@@ -1,6 +1,6 @@
 @extends('partials.layouts.master')
 
-@section('title', 'UI Accordions | FabKin Admin & Dashboards Template')
+@section('title', 'UI Accordions | Arise Digital App')
 
 @section('title-sub', 'Base UI')
 @section('pagetitle', 'Accordions')

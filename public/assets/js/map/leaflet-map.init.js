@@ -1,5 +1,5 @@
 /*
-Template Name: Fabkin - Admin & Dashboard Template
+Template Name: Arise Digital App
 Author: Pixeleyez
 Website: https://pixeleyez.com/
 Contact: pixeleyez@gmail.com

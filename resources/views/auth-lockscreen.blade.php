@@ -1,6 +1,6 @@
 @extends('partials.layouts.master_auth')
 
-@section('title', 'Two Step Verification | FabKin Admin & Dashboards Template')
+@section('title', 'Two Step Verification | Arise Digital App')
 
 @section('content')
 

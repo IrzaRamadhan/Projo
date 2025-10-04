@@ -1,6 +1,6 @@
 @extends('partials.layouts.master_auth')
 
-@section('title', 'Under Maintenance| FabKin Admin & Dashboards Template')
+@section('title', 'Under Maintenance| Arise Digital App')
 
 @section('content')
 

@@ -1,6 +1,6 @@
 @extends('partials.layouts.master')
 
-@section('title', 'UI Checkbox & Radio | FabKin Admin & Dashboards Template')
+@section('title', 'UI Checkbox & Radio | Arise Digital App')
 
 @section('title-sub', 'Base UI')
 @section('pagetitle', 'Checkbox & Radio')

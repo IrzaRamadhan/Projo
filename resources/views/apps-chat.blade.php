@@ -1,6 +1,6 @@
 @extends('partials.layouts.master')
 
-@section('title', 'Chat | FabKin Admin & Dashboards Template')
+@section('title', 'Chat | Arise Digital App')
 @section('title-sub', 'Applications')
 @section('pagetitle', 'Chat')
 @section('content')

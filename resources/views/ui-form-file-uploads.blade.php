@@ -1,6 +1,6 @@
 @extends('partials.layouts.master')
 
-@section('title', 'UI File Upload | FabKin Admin & Dashboards Template')
+@section('title', 'UI File Upload | Arise Digital App')
 
 @section('title-sub', 'Base UI')
 @section('pagetitle', 'File Upload')

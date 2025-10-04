@@ -1,6 +1,6 @@
 @extends('partials.layouts.master')
 
-@section('title', 'UI Range Slider | FabKin Admin & Dashboards Template')
+@section('title', 'UI Range Slider | Arise Digital App')
 
 @section('title-sub', 'Base UI')
 @section('pagetitle', 'Range Slider')

@@ -1,5 +1,5 @@
 /*
-Template Name: FabKin - Admin & Dashboard Template
+Template Name: Arise Digital App
 Author: Pixeleyez
 File: Air Datapickr js
 */
