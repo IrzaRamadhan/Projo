@@ -159,9 +159,9 @@
                 <button type="button" class="btn header-btn d-none d-md-block" data-bs-toggle="modal" data-bs-target="#exampleModal" data-bs-whatever="@mdo">
                     <i class="bi bi-search"></i>
                 </button>
-                <button class="btn header-btn d-none d-md-block" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" aria-controls="offcanvasRight">
+                <!-- <button class="btn header-btn d-none d-md-block" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" aria-controls="offcanvasRight">
                     <i class="bi bi-gear"></i>
-                </button>
+                </button> -->
                 <div class="dark-mode-btn" id="toggleMode">
                     <button class="btn header-btn active" id="lightModeBtn">
                         <i class="bi bi-brightness-high"></i>
@@ -275,7 +275,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="dropdown pe-dropdown-mega d-none d-md-block">
+                <!-- <div class="dropdown pe-dropdown-mega d-none d-md-block">
                     <button class="btn btn-icon header-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="bi bi-cart"></i>
                     </button>
@@ -380,8 +380,8 @@
                             </div>
                         </div>
                     </ul>
-                </div>
-                <div class="dropdown pe-dropdown-mega d-none d-md-block">
+                </div> -->
+                <!-- <div class="dropdown pe-dropdown-mega d-none d-md-block">
                     <button class="btn btn-icon header-btn p-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <img src="assets/images/flag/us.svg" alt="Flag Image" height="16" width="16" class="object-fit-cover rounded">
                     </button>
@@ -429,7 +429,7 @@
                             </a>
                         </li>
                     </ul>
-                </div>
+                </div> -->
                 <div class="dropdown pe-dropdown-mega d-none d-md-block">
                     <button class="header-profile-btn btn gap-1 text-start" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <span class="header-btn btn position-relative">
@@ -437,8 +437,8 @@
                             <span class="position-absolute translate-middle badge border border-light rounded-circle bg-success"><span class="visually-hidden">unread messages</span></span>
                         </span>
                         <div class="d-none d-lg-block pe-2">
-                            <span class="d-block mb-0 fs-13 fw-semibold">Paul Danielle</span>
-                            <span class="d-block mb-0 fs-12 text-muted">Founder</span>
+                            <span class="d-block mb-0 fs-13 fw-semibold" id="headerUserName">{{ $user->name }}</span>
+                            <span class="d-block mb-0 fs-12 text-muted text-uppercase" id="headerUserRole">{{ $user->role }}</span>
                         </div>
                     </button>
                     <div class="dropdown-menu dropdown-mega-sm header-dropdown-menu p-3">
@@ -446,9 +446,9 @@
                             <img src="assets/images/avatar/avatar-10.jpg" alt="Avatar Image" class="avatar-md">
                             <div>
                                 <a href="javascript:void(0)">
-                                    <h6 class="mb-0 lh-base">Paul Danielle</h6>
+                                    <h6 class="mb-0 lh-base" id="dropdownUserName">{{ $user->name }}</h6>
                                 </a>
-                                <p class="mb-0 fs-13 text-muted">paul@fabkin.com</p>
+                                <p class="mb-0 fs-13 text-muted" id="dropdownUserEmail">{{ $user->email }}</p>
                             </div>
                         </div>
                         <ul class="list-unstyled mb-1 border-bottom pb-1">
@@ -462,7 +462,15 @@
                             <li><a class="dropdown-item" href="javascript:void(0)"><i class="bi bi-headset me-1"></i> Support</a></li>
                         </ul>
                         <ul class="list-unstyled mb-0">
-                            <li><a class="dropdown-item" href="javascript:void(0)"><i class="bi bi-box-arrow-right me-1"></i> Sign Out</a></li>
+                            <!-- Form logout menggunakan POST -->
+                            <li>
+                                <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+                                    </button>
+                                </form>
+                            </li>
                         </ul>
                     </div>
                 </div>

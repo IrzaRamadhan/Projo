@@ -14,9 +14,9 @@
                 <div class="col-12 col-md-8 col-lg-6 col-xl-5">
                     <div class="card mx-xxl-8">
                         <div class="card-body py-12 px-8">
-                            <img src="assets/images/logo-dark.png" alt="Logo Dark" height="30"
+                            <img src="assets/images/logo-dark.png" alt="Logo Dark" height="90"
                                 class="mb-4 mx-auto d-block">
-                            <h6 class="mb-3 mb-8 fw-medium text-center">Register to Unlock Your Benefits</h6>
+                            <h6 class="mb-3 mb-8 fw-medium text-center">Welcome back, please fill in your credentials!</h6>
                             <form>
                                 <div class="row g-4">
                                     <div class="col-12">
@@ -61,7 +61,7 @@
                             </div>
                         </div>
                     </div>
-                    <p class="position-relative text-center fs-12 mb-0">© 2025 Fabkin. Crafted with ❤️ by Pixeleyez</p>
+                    <p class="position-relative text-center fs-12 mb-0">© 2025 Arise.</p>
                 </div>
             </div>
         </div>
