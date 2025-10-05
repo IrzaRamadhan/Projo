@@ -100,7 +100,7 @@
                             <li>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
-                                        <h6 class="mb-0">Fabkin Project</h6>
+                                        <h6 class="mb-0">Arise Project</h6>
                                         <span class="fs-10">Today - 6:00 PM </span>
                                     </div>
                                     <div>

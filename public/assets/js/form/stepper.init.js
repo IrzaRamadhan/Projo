@@ -1,8 +1,8 @@
 /*
 Template Name: Arise Digital App
-Author: Pixeleyez
-Website: https://pixeleyez.com/
-Contact: pixeleyez@gmail.com
+Author: Arise
+Website: https://Arise.com/
+Contact: Arise@gmail.com
 File: Stepper init js
 */
 

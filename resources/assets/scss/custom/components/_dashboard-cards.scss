@@ -1,0 +1,79 @@
+// Dashboard Cards Styles
+.dashboard-card-row {
+    .card {
+        min-height: 200px; // Ensures all cards have minimum height
+        transition: all 0.3s ease;
+        
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+    }
+    
+    // Welcome card specific styles
+    .welcome-card {
+        .card-body {
+            padding: 2rem;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .welcome-img {
+            max-width: 180px;
+            height: auto;
+        }
+    }
+    
+    // Statistics cards
+    .stats-card {
+        .card-body {
+            padding: 1.5rem;
+            min-height: 200px;
+        }
+        
+        .icon-badge {
+            min-width: 50px;
+            min-height: 50px;
+            flex-shrink: 0;
+        }
+        
+        h4 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .percentage {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .time-label {
+            font-size: 0.75rem;
+            color: var(--bs-text-muted);
+        }
+    }
+}
+
+// Mobile responsiveness
+@media (max-width: 575.98px) {
+    .dashboard-card-row {
+        .card {
+            margin-bottom: 1rem;
+        }
+        
+        .stats-card .card-body {
+            padding: 1rem;
+            min-height: 150px;
+        }
+    }
+}
+
+// Tablet responsiveness
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .dashboard-card-row {
+        .col-6 {
+            margin-bottom: 1rem;
+        }
+    }
+}

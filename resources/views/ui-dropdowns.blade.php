@@ -900,7 +900,7 @@
                                     Header
                                 </button>
                                 <div class="dropdown-menu">
-                                    <div class="dropdown-header"> Welcome Fabkin User! </div>
+                                    <div class="dropdown-header"> Welcome Arise User! </div>
                                     <!-- item-->
                                     <a class="dropdown-item" href="javascript:void(0)">Action</a>
                                     <a class="dropdown-item" href="javascript:void(0)">Another action</a>

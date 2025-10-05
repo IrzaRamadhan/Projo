@@ -16,7 +16,7 @@
                     <button type="button" class="horizontal-toggle btn btn-light-light text-muted icon-btn fs-5 rounded-pill d-none" id="toggleHorizontal">
                         <i class="ri-menu-2-line header-icon"></i>
                     </button>
-                    <div class="header-dropdown d-flex align-items-center">
+                    <!-- <div class="header-dropdown d-flex align-items-center">
                         <div class="dropdown pe-dropdown-mega pe-dropdown-hover">
                             <button class="btn pe-dropdown-button" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 About
@@ -89,9 +89,9 @@
                                             your
                                             experience!</p>
                                     </div>
-                                    <!-- <div class="flex-shrink-0">
+                                    <div class="flex-shrink-0">
                                         <a href="javascript:void(0)" class="btn btn-sm btn-primary">Documentation</a>
-                                    </div> -->
+                                    </div>
                                 </div>
                                 <div class="p-4">
                                     <div class="row">
@@ -152,7 +152,7 @@
                                 </ul>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                 </div>
             </div>
             <div class="flex-shrink-0 d-flex align-items-center gap-1">
@@ -433,7 +433,8 @@
                 <div class="dropdown pe-dropdown-mega d-none d-md-block">
                     <button class="header-profile-btn btn gap-1 text-start" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <span class="header-btn btn position-relative">
-                            <img src="assets/images/avatar/avatar-10.jpg" alt="Avatar Image" class="img-fluid rounded-circle">
+                            <!-- <img src="assets/images/avatar/avatar-10.jpg" alt="Avatar Image" class="img-fluid rounded-circle"> -->
+                            <i class="ri-user-line" style="font-size: x-large;"></i>
                             <span class="position-absolute translate-middle badge border border-light rounded-circle bg-success"><span class="visually-hidden">unread messages</span></span>
                         </span>
                         <div class="d-none d-lg-block pe-2">

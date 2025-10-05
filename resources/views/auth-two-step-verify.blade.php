@@ -59,7 +59,7 @@
                             </form>
                         </div>
                     </div>
-                    <p class="position-relative text-center fs-12 mb-0">© 2025 Fabkin. Crafted with ❤️ by Pixeleyez</p>
+                    <p class="position-relative text-center fs-12 mb-0">© 2025 Arise. Crafted with ❤️ by Arise</p>
                 </div>
             </div>
         </div>

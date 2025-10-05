@@ -1,8 +1,8 @@
 /*
 Template Name: Arise Digital App
-Author: Pixeleyez
-Website: https://pixeleyez.com/
-Contact: pixeleyez@gmail.com
+Author: Arise
+Website: https://Arise.com/
+Contact: Arise@gmail.com
 File: sweetalert.init.js
 */
 const commonAlertOptions = {
@@ -75,7 +75,7 @@ const alerts = {
     }),
 
     customImage: () => Swal.fire({
-        title: "Fabkin!",
+        title: "Arise!",
         text: "Modal with a Brand Logo.",
         imageUrl: "assets/images/logo-md.png",
         imageWidth: 80,
@@ -184,7 +184,7 @@ const alerts = {
     }).then(result => {
         if (result.isConfirmed) {
             Swal.fire({
-                title: `${result.value.login}'s Fabkin`,
+                title: `${result.value.login}'s Arise`,
                 imageUrl: result.value.avatar_url,
                 ...commonAlertOptions
             });

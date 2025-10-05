@@ -6,7 +6,7 @@
             <img height="30" class="pe-app-sidebar-logo-light d-none" alt="Logo" src="assets/images/logo-light.png">
             <img height="30" class="pe-app-sidebar-logo-minimize d-none" alt="Logo" src="assets/images/logo-md.png">
             <img height="30" class="pe-app-sidebar-logo-minimize-light d-none" alt="Logo" src="assets/images/logo-md-light.png">
-            <!-- FabKin -->
+            <!-- Arise -->
         </a>
         <!--end::Brand Image-->
     </div> 
@@ -19,9 +19,9 @@
                 <a href="#collapseDashboards" class="pe-nav-link" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseDashboards">
                     <i class="bi bi-speedometer2 pe-nav-icon"></i>
                     <span class="pe-nav-content">Dashboards</span>
-                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                    <!-- <i class="ri-arrow-down-s-line pe-nav-arrow"></i> -->
                 </a>
-                <ul class="pe-slide-menu collapse" id="collapseDashboards">
+                <!-- <ul class="pe-slide-menu collapse" id="collapseDashboards">
                     <li class="pe-slide-item">
                         <a href="index" class="pe-nav-link">
                             Academy
@@ -57,9 +57,9 @@
                             Students
                         </a>
                     </li>
-                </ul>
+                </ul> -->
             </li>
-            <li class="pe-menu-title">
+            <!-- <li class="pe-menu-title">
                 Applications
             </li>
             <li class="pe-slide pe-has-sub">
@@ -894,7 +894,7 @@
                         </ul>
                     </li>
                 </ul>
-            </li>
+            </li> -->
         </ul>
     </nav>
 </aside>

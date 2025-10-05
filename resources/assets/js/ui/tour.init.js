@@ -1,8 +1,8 @@
 /*
 Template Name: Arise Digital App
-Author: Pixeleyez
-Website: https://pixeleyez.com/
-Contact: pixeleyez@gmail.com
+Author: Arise
+Website: https://Arise.com/
+Contact: Arise@gmail.com
 File: Tour init js
 */
 
@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     tour.addStep({
         id: 'welcome',
-        text: 'Welcome to Fabkin! This template offers advanced features for your admin dashboard.',
+        text: 'Welcome to Arise! This template offers advanced features for your admin dashboard.',
         attachTo: { element: 'h2', on: 'bottom' },
         buttons: [{ text: 'Next', action: tour.next }]
     });

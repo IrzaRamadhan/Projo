@@ -21,7 +21,7 @@ class AuthController extends Controller
             $user = Auth::user();
             $token = JWTAuth::fromUser($user);
 
-            return view('dashboard.index', ['user' => $user, 'token' => $token]);
+            return redirect()->route('dashboard')->with('jwt_token', $token);
         }
 
         return redirect()->back()->withErrors(['email' => 'Invalid credentials'])->withInput();

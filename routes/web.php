@@ -21,4 +21,4 @@ Route::group(['middleware' => 'auth'], function () {
 });
 
 // Catch-all route for SPA routing
-Route::get('{any}', [DashboardController::class, 'index'])->where('any', '.*');
+Route::get('{any}', [DashboardController::class, 'spa'])->where('any', '.*');

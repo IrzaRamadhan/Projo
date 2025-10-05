@@ -1,6 +1,6 @@
 /*
 Template Name: Arise Digital App
-Author: Pixeleyez
+Author: Arise
 File: Air Datapickr js
 */
 const localeEn = {

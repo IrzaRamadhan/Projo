@@ -16,7 +16,7 @@
             <div class="col-12 pt-5 mt-5">
                 <section>
                     <div class="d-flex flex-column justify-content-center align-items-center pb-5 mb-5">
-                        <h2 class="fw-semibold mb-5">Welcome to <span class="text-primary">Fabkin</span></h2>
+                        <h2 class="fw-semibold mb-5">Welcome to <span class="text-primary">Arise</span></h2>
                         <p>Discover our advanced SCSS admin template with flexible structure and clean code.</p>
                         <a href="javascript:void(0)" class="btn btn-primary btn-sm fw-semibold" id="start-tour">Get
                             Started</a>

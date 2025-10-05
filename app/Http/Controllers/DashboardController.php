@@ -7,14 +7,15 @@ use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    // public function index(Request $request)
-    // {
-    //     if (view()->exists($request->path())) {
-    //         return view($request->path());
-    //     } else {
-    //         abort(404);
-    //     }
-    // }
+    public function spa(Request $request)
+    {
+        $user = Auth::user();
+        if (view()->exists($request->path())) {
+            return view($request->path(), compact('user'));
+        } else {
+            abort(404);
+        }
+    }
 
     public function index()
     {
