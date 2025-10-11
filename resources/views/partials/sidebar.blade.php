@@ -2,10 +2,10 @@
     <div class="pe-app-sidebar-logo px-6 d-flex align-items-center position-relative">
         <!--begin::Brand Image-->
         <a href="index" class="fs-18 fw-semibold">
-            <img height="30" class="pe-app-sidebar-logo-default d-none" alt="Logo" src="assets/images/logo-dark.png">
-            <img height="30" class="pe-app-sidebar-logo-light d-none" alt="Logo" src="assets/images/logo-light.png">
-            <img height="30" class="pe-app-sidebar-logo-minimize d-none" alt="Logo" src="assets/images/logo-md.png">
-            <img height="30" class="pe-app-sidebar-logo-minimize-light d-none" alt="Logo" src="assets/images/logo-md-light.png">
+            <img height="30" class="pe-app-sidebar-logo-default d-none" alt="Logo" src="{{  asset('assets/images/logo.png')  }}">
+            <img height="30" class="pe-app-sidebar-logo-light d-none" alt="Logo" src="{{  asset('assets/images/logo-light.png')  }}">
+            <img height="30" class="pe-app-sidebar-logo-minimize d-none" alt="Logo" src="{{  asset('assets/images/logo-md.png')  }}">
+            <img height="30" class="pe-app-sidebar-logo-minimize-light d-none" alt="Logo" src="{{  asset('assets/images/logo-md-light.png')  }}">
             <!-- Arise -->
         </a>
         <!--end::Brand Image-->
@@ -16,7 +16,7 @@
                 Main
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="#collapseDashboards" class="pe-nav-link" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseDashboards">
+                <a href="{{  route('dashboard')}}" class="pe-nav-link">
                     <i class="bi bi-speedometer2 pe-nav-icon"></i>
                     <span class="pe-nav-content">Dashboards</span>
                     <!-- <i class="ri-arrow-down-s-line pe-nav-arrow"></i> -->
@@ -59,7 +59,30 @@
                     </li>
                 </ul> -->
             </li>
-            <!-- <li class="pe-menu-title">
+
+            @if(Auth::check() && Auth::user()->role->name === 'diskominfo')
+            <li class="pe-menu-title">
+                Account Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('admin.account-management.index')}}" class="pe-nav-link">
+                    <i class="bi bi-person pe-nav-icon"></i>
+                    <span class="pe-nav-content">Account</span>
+                </a>
+            </li>
+
+            <li class="pe-menu-title">
+                FAQ & Bantuan Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('admin.faq-bantuan.index')}}" class="pe-nav-link">
+                    <i class="bi bi-question-circle pe-nav-icon"></i>
+                    <span class="pe-nav-content">FAQ & Bantuan</span>
+                </a>
+            </li>
+            @endif
+            
+            <li class="pe-menu-title">
                 Applications
             </li>
             <li class="pe-slide pe-has-sub">
@@ -894,7 +917,7 @@
                         </ul>
                     </li>
                 </ul>
-            </li> -->
+            </li>
         </ul>
     </nav>
 </aside>

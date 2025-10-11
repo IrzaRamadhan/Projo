@@ -14,7 +14,9 @@
                 <div class="col-12 col-md-8 col-lg-6 col-xl-5">
                     <div class="card mx-xxl-8">
                         <div class="card-body py-12 px-8">
-                            <img src="assets/images/logo-dark.png" alt="Logo Dark" height="90"
+                            <!-- <img src="assets/images/logo-dark.png" alt="Logo Dark" height="90"
+                                class="mb-4 mx-auto d-block"> -->
+                            <img src="{{  asset('assets/images/logo.png')  }}" alt="Logo Light" height="90"
                                 class="mb-4 mx-auto d-block">
                             <h6 class="mb-3 mb-8 fw-medium text-center">Welcome back, please fill in your credentials!</h6>
                             <form action="{{ route('login.post') }}" method="POST">
@@ -39,10 +41,11 @@
                                 <div id="errorMessage" class="alert alert-danger d-none mb-4"></div>
                                 <div class="row g-4">
                                     <div class="col-12">
-                                        <label for="email" class="form-label">Email <span
+                                        <label for="login" class="form-label">Email or Username <span
                                                 class="text-danger">*</span></label>
-                                        <input type="email" class="form-control" id="email" name="email"
-                                            placeholder="Enter your email" required>
+
+                                        <input type="text" class="form-control" id="login" name="login"
+                                            placeholder="Enter your email or username" value="{{ old('login') }}" required>
                                     </div>
                                     <div class="col-12">
                                         <label for="password" class="form-label">Password <span
@@ -75,15 +78,12 @@
                                     class="mb-10 btn btn-outline-light w-full mb-4 d-flex align-items-center gap-2 justify-content-center text-muted"><img
                                         src="assets/images/google.png" alt="Google Image" class="h-20px w-20px">Sign in with
                                     google</button>
-                                <p class="mb-0 fw-semibold position-relative text-center fs-12">Don't have an account? <a
-                                        href="{{ route('register') }}" class="text-decoration-underline text-primary">Sign up here</a>
-                                </p>
+                                <p class="position-relative text-center fs-12 mb-0">© 2025 Arise.</p>
                             </form>
                             <div class="text-center">
                             </div>
                         </div>
                     </div>
-                    <p class="position-relative text-center fs-12 mb-0">© 2025 Arise.</p>
                 </div>
             </div>
         </div>

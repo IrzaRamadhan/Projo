@@ -1,0 +1,110 @@
+/* =======================================
+   1. Global Editor Container & Editable Area
+   ======================================= */
+
+/* Kontainer utama yang membungkus toolbar dan area edit */
+.ck.ck-editor__main {
+    /* Menghilangkan border default yang mungkin tumpang tindih */
+    border: none !important;
+}
+
+/* Area konten yang dapat diedit (di bawah toolbar) */
+.ck-editor__editable {
+    /* Mengatur tinggi minimal dan border radius bawah */
+    min-height: 300px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-top: none !important; /* Agar tidak ada garis ganda di bawah toolbar */
+    border-radius: 0 0 6px 6px !important;
+    padding: 1rem !important;
+}
+
+/* KODE DARI ANDA: Ini sebenarnya menargetkan area edit secara terpisah, 
+   namun kita pastikan border-radius yang benar diterapkan */
+.ck.ck-editor__main > .ck-editor__editable {
+    border-radius: 0 0 6px 6px !important;
+}
+
+/* =======================================
+   2. Toolbar Styling
+   ======================================= */
+
+/* Toolbar itu sendiri */
+.ck.ck-toolbar {
+    /* Mengatur border radius atas dan warna background */
+    border-radius: 6px 6px 0 0 !important;
+    border: 1px solid #e2e8f0 !important; /* Beri border penuh di atas */
+    padding: 0.25rem 0.25rem !important; /* Padding yang lebih rapi */
+}
+
+/* =======================================
+   3. Fokus State (Saat di-klik)
+   ======================================= */
+
+/* Fokus pada seluruh editor (toolbar dan area edit) */
+.ck.ck-focused .ck-toolbar,
+.ck.ck-focused .ck-editor__editable {
+    border-color: #2563eb !important;
+}
+
+/* Menambahkan box-shadow fokus pada seluruh editor */
+.ck.ck-focused .ck-toolbar {
+    box-shadow: 0 -1px 0 0.2rem rgba(37, 99, 235, 0.15) !important;
+}
+.ck.ck-focused .ck-editor__editable {
+    box-shadow: 0 1px 0 0.2rem rgba(37, 99, 235, 0.15) !important;
+}
+
+/* =======================================
+   4. Tombol Toolbar Styling
+   ======================================= */
+
+/* Tombol default */
+.ck.ck-button {
+    transition: all 0.2s ease;
+}
+
+/* Hover pada tombol */
+.ck.ck-button:not(.ck-disabled):hover {
+    background: #e2e8f0 !important; /* Background hover */
+}
+
+/* Tombol aktif (misalnya saat Bold diaktifkan) */
+.ck.ck-button.ck-on:not(.ck-disabled) {
+    background: #dbeafe !important; /* Background aktif */
+    color: #1d4ed8 !important; /* Warna ikon saat aktif */
+}
+
+/* =======================================
+   5. Error State (Perbaikan)
+   ======================================= */
+
+/* Target elemen induk CKEditor saat textarea di atasnya memiliki class is-invalid */
+.is-invalid + .ck.ck-editor .ck-toolbar,
+.is-invalid + .ck.ck-editor .ck-editor__editable {
+    border-color: #dc3545 !important;
+}
+
+.is-invalid + .ck.ck-editor .ck-toolbar {
+    /* Hapus shadow fokus jika ada error */
+    box-shadow: none !important; 
+}
+.is-invalid + .ck.ck-editor .ck-editor__editable {
+    /* Hapus shadow fokus jika ada error */
+    box-shadow: none !important;
+}
+
+/* =======================================
+   6. Responsif & Lain-lain
+   ======================================= */
+   
+/* Responsif toolbar (Anda sudah benar) */
+@media (max-width: 768px) {
+    .ck.ck-toolbar {
+        flex-wrap: wrap;
+        height: auto !important; /* Penting untuk mengizinkan wrapping */
+    }
+    
+    .ck.ck-toolbar .ck-toolbar__items {
+        flex-wrap: wrap;
+    }
+}

@@ -22,6 +22,70 @@ class AuthController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *      path="/api/login",
+     *      operationId="login",
+     *      tags={"Authentication"},
+     *      summary="User login",
+     *      description="Login user with email and password",
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              required={"email","password"},
+     *              @OA\Property(property="email", type="string", format="email", example="diskominfo@example.com", description="Available: diskominfo@example.com, opd@example.com, verificator@example.com, auditor@example.com"),
+     *              @OA\Property(property="password", type="string", format="password", example="password", description="Default password for all seeder users")
+     *          ),
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Login successful",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Login successful"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  @OA\Property(
+     *                      property="user",
+     *                      type="object",
+     *                      @OA\Property(property="id", type="integer", example=1),
+     *                      @OA\Property(property="name", type="string", example="Diskominfo User"),
+     *                      @OA\Property(property="email", type="string", example="diskominfo@example.com"),
+     *                      @OA\Property(property="username", type="string", example="diskominfo"),
+     *                      @OA\Property(property="status", type="string", example="Active"),
+     *                      @OA\Property(property="role_id", type="integer", example=1)
+     *                  ),
+     *                  @OA\Property(property="token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...")
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Invalid credentials",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="error"),
+     *              @OA\Property(property="message", type="string", example="Invalid credentials")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Validation failed",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="error"),
+     *              @OA\Property(property="message", type="string", example="Validation failed"),
+     *              @OA\Property(
+     *                  property="errors",
+     *                  type="object",
+     *                  @OA\Property(
+     *                      property="email",
+     *                      type="array",
+     *                      @OA\Items(type="string", example="The email field is required.")
+     *                  )
+     *              )
+     *          )
+     *      )
+     * )
+     *
      * Get a JWT via given credentials.
      */
     public function login(Request $request)
@@ -86,6 +150,31 @@ class AuthController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *      path="/api/logout",
+     *      operationId="logout",
+     *      tags={"Authentication"},
+     *      summary="User logout",
+     *      description="Logout user and invalidate JWT token",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Response(
+     *          response=200,
+     *          description="Logout successful",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Successfully logged out")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="error"),
+     *              @OA\Property(property="message", type="string", example="Unauthorized")
+     *          )
+     *      )
+     * )
+     *
      * Log the user out (Invalidate the token).
      */
     public function logout()
@@ -99,6 +188,42 @@ class AuthController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *      path="/api/refresh",
+     *      operationId="refresh",
+     *      tags={"Authentication"},
+     *      summary="Refresh JWT token",
+     *      description="Refresh the JWT token to get a new one",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Response(
+     *          response=200,
+     *          description="Token refreshed successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="access_token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."),
+     *              @OA\Property(property="token_type", type="string", example="bearer"),
+     *              @OA\Property(property="expires_in", type="integer", example=3600),
+     *              @OA\Property(
+     *                  property="user",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=1),
+     *                  @OA\Property(property="name", type="string", example="Diskominfo User"),
+     *                  @OA\Property(property="email", type="string", example="diskominfo@example.com"),
+     *                  @OA\Property(property="username", type="string", example="diskominfo"),
+     *                  @OA\Property(property="role_id", type="integer", example=1)
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Token refresh failed",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="error"),
+     *              @OA\Property(property="message", type="string", example="Token refresh failed")
+     *          )
+     *      )
+     * )
+     *
      * Refresh a token.
      */
     public function refresh()
@@ -115,6 +240,40 @@ class AuthController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *      path="/api/me",
+     *      operationId="me",
+     *      tags={"Authentication"},
+     *      summary="Get current user",
+     *      description="Get the authenticated user information",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Response(
+     *          response=200,
+     *          description="User information retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(
+     *                  property="user",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=1),
+     *                  @OA\Property(property="name", type="string", example="Diskominfo User"),
+     *                  @OA\Property(property="email", type="string", example="diskominfo@example.com"),
+     *                  @OA\Property(property="username", type="string", example="diskominfo"),
+     *                  @OA\Property(property="status", type="string", example="Active"),
+     *                  @OA\Property(property="role_id", type="integer", example=1)
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="error"),
+     *              @OA\Property(property="message", type="string", example="Unauthorized")
+     *          )
+     *      )
+     * )
+     *
      * Get the authenticated User.
      */
     public function me()

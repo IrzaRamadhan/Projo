@@ -14,11 +14,22 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        // Create user for Diskominfo role
+        User::create([
+            'name' => 'Diskominfo User',
+            'username' => 'diskominfo',
+            'email' => 'diskominfo@example.com',
+            'role_id' => 1,
+            'password' => Hash::make('password'),
+            'email_verified_at' => now(),
+        ]);
+        
         // Create user for OPD role
         User::create([
             'name' => 'OPD User',
+            'username' => 'opd',
             'email' => 'opd@example.com',
-            'role' => 'opd',
+            'role_id' => 2,
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
         ]);
@@ -26,17 +37,9 @@ class UserSeeder extends Seeder
         // Create user for Verificator role
         User::create([
             'name' => 'Verificator User',
+            'username' => 'verificator',
             'email' => 'verificator@example.com',
-            'role' => 'verificator',
-            'password' => Hash::make('password'),
-            'email_verified_at' => now(),
-        ]);
-
-        // Create user for Diskominfo role
-        User::create([
-            'name' => 'Diskominfo User',
-            'email' => 'diskominfo@example.com',
-            'role' => 'diskominfo',
+            'role_id' => 3,
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
         ]);
@@ -44,8 +47,9 @@ class UserSeeder extends Seeder
         // Create user for Auditor role
         User::create([
             'name' => 'Auditor User',
+            'username' => 'auditor',
             'email' => 'auditor@example.com',
-            'role' => 'auditor',
+            'role_id' => 4,
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
         ]);

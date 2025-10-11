@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DashboardController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -21,9 +22,24 @@ Route::post('/register', [AuthController::class, 'register']);
 
 // Protected routes
 Route::middleware('auth:api')->group(function () {
+    // Auth routes
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::get('/me', [AuthController::class, 'me']);
+    
+    // Dashboard routes
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('api.dashboard');
+    Route::get('/dashboard/stats', [DashboardController::class, 'getStats'])->name('api.dashboard.stats');
+    
+    // Admin routes (Account Management)
+    Route::group(['prefix' => 'account-management'], function () {
+        require __DIR__.'/api/account-management.php';
+    });
+    
+    // Admin routes (FAQ Bantuan)
+    Route::group(['prefix' => 'faq-bantuan'], function () {
+        require __DIR__.'/api/faq-bantuan.php';
+    });
     
     // Role-based routes
     Route::middleware(['role:opd'])->group(function () {

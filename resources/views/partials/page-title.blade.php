@@ -1,5 +1,7 @@
  <div class="d-flex align-items-center mt-2 mb-2">
-    <h6 class="mb-0 flex-grow-1">@yield('pagetitle')</h6>
+    <h6 class="mb-0 flex-grow-1">
+        <!-- @yield('pagetitle') -->
+    </h6>
     <div class="flex-shrink-0">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb justify-content-end mb-0">

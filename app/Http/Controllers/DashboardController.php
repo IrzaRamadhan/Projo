@@ -9,7 +9,7 @@ class DashboardController extends Controller
 {
     public function spa(Request $request)
     {
-        $user = Auth::user();
+        $user = Auth::user();        
         if (view()->exists($request->path())) {
             return view($request->path(), compact('user'));
         } else {
@@ -20,7 +20,6 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
-
         return view('dashboard.index', compact('user'));
     }
 }

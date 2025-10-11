@@ -44,6 +44,9 @@ mix.webpackConfig({
     }
 });
 
+// Handle JavaScript compilation
+mix.js('resources/js/app.js', 'assets/js/app.js');
+
 // Handle SCSS files with proper error handling
 mix.sass(path.join(folder.src_assets, 'scss/app.scss'), 'assets/css/app.min.css')
    .sass(path.join(folder.src_assets, 'scss/bootstrap.scss'), 'assets/css/bootstrap.min.css')

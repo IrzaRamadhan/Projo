@@ -1,0 +1,382 @@
+{
+    "info": {
+        "name": "Arise Digital App API",
+        "description": "API collection for Arise Digital App - Account Management and FAQ System",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "_postman_id": "arise-digital-api-collection",
+        "version": {
+            "major": 1,
+            "minor": 0,
+            "patch": 0
+        }
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8000/api",
+            "type": "string"
+        },
+        {
+            "key": "jwt_token",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{jwt_token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "item": [
+        {
+            "name": "Authentication",
+            "item": [
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const response = pm.response.json();",
+                                    "    if (response.status === 'success' && response.access_token) {",
+                                    "        pm.collectionVariables.set('jwt_token', response.access_token);",
+                                    "        console.log('JWT token saved:', response.access_token);",
+                                    "    }",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"diskominfo@example.com\",\n    \"password\": \"password\",\n    \"_note\": \"Available users from seeder: diskominfo@example.com, opd@example.com, verificator@example.com, auditor@example.com - all with password 'password'\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": ["{{base_url}}"],
+                            "path": ["login"]
+                        },
+                        "description": "Login with email and password to get JWT token"
+                    }
+                },
+                {
+                    "name": "Get Current User",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/me",
+                            "host": ["{{base_url}}"],
+                            "path": ["me"]
+                        },
+                        "description": "Get current authenticated user information"
+                    }
+                },
+                {
+                    "name": "Refresh Token",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const response = pm.response.json();",
+                                    "    if (response.status === 'success' && response.access_token) {",
+                                    "        pm.collectionVariables.set('jwt_token', response.access_token);",
+                                    "        console.log('JWT token refreshed:', response.access_token);",
+                                    "    }",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/refresh",
+                            "host": ["{{base_url}}"],
+                            "path": ["refresh"]
+                        },
+                        "description": "Refresh JWT token to get a new one"
+                    }
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/logout",
+                            "host": ["{{base_url}}"],
+                            "path": ["logout"]
+                        },
+                        "description": "Logout and invalidate JWT token"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Dashboard",
+            "item": [
+                {
+                    "name": "Get Dashboard Data",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/dashboard",
+                            "host": ["{{base_url}}"],
+                            "path": ["dashboard"]
+                        },
+                        "description": "Get dashboard data for authenticated user"
+                    }
+                },
+                {
+                    "name": "Get Dashboard Statistics",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/dashboard/stats",
+                            "host": ["{{base_url}}"],
+                            "path": ["dashboard", "stats"]
+                        },
+                        "description": "Get user statistics based on role"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Account Management",
+            "item": [
+                {
+                    "name": "Get All Users",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/account-management?per_page=10",
+                            "host": ["{{base_url}}"],
+                            "path": ["account-management"],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Get paginated list of all users"
+                    }
+                },
+                {
+                    "name": "Get User by ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/account-management/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["account-management", "1"]
+                        },
+                        "description": "Get specific user by ID"
+                    }
+                },
+                {
+                    "name": "Create New User",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"New Test User\",\n    \"username\": \"newtestuser\",\n    \"email\": \"newtest@example.com\",\n    \"password\": \"password\",\n    \"role_id\": 1,\n    \"_note\": \"role_id options: 1=diskominfo, 2=opd, 3=verificator, 4=auditor (from RoleSeeder)\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/account-management",
+                            "host": ["{{base_url}}"],
+                            "path": ["account-management"]
+                        },
+                        "description": "Create a new user account"
+                    }
+                },
+                {
+                    "name": "Update User",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Updated User\",\n    \"status\": \"Active\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/account-management/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["account-management", "1"]
+                        },
+                        "description": "Update user information"
+                    }
+                },
+                {
+                    "name": "Delete User",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/account-management/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["account-management", "1"]
+                        },
+                        "description": "Delete user account"
+                    }
+                },
+                {
+                    "name": "Get All Roles",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/account-management/roles",
+                            "host": ["{{base_url}}"],
+                            "path": ["account-management", "roles"]
+                        },
+                        "description": "Get all available roles"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "FAQ Bantuan",
+            "item": [
+                {
+                    "name": "Get All FAQs",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/faq-bantuan?per_page=10",
+                            "host": ["{{base_url}}"],
+                            "path": ["faq-bantuan"],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Get paginated list of all FAQ entries"
+                    }
+                },
+                {
+                    "name": "Get FAQ by ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/faq-bantuan/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["faq-bantuan", "1"]
+                        },
+                        "description": "Get specific FAQ entry by ID"
+                    }
+                },
+                {
+                    "name": "Create New FAQ",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"judul\": \"Bagaimana cara login dengan akun seeder?\",\n    \"jawaban\": \"Gunakan salah satu email berikut dengan password 'password': diskominfo@example.com (admin penuh), opd@example.com (akses terbatas), verificator@example.com (verifikasi), atau auditor@example.com (audit).\",\n    \"role_id\": 1,\n    \"_note\": \"role_id: 1=diskominfo, 2=opd, 3=verificator, 4=auditor\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/faq-bantuan",
+                            "host": ["{{base_url}}"],
+                            "path": ["faq-bantuan"]
+                        },
+                        "description": "Create a new FAQ entry"
+                    }
+                },
+                {
+                    "name": "Update FAQ",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"judul\": \"Bagaimana cara menggunakan sistem dengan baik?\",\n    \"jawaban\": \"Untuk menggunakan sistem dengan baik, silakan ikuti panduan yang tersedia dan pastikan Anda sudah login dengan benar.\",\n    \"role_id\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/faq-bantuan/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["faq-bantuan", "1"]
+                        },
+                        "description": "Update FAQ entry"
+                    }
+                },
+                {
+                    "name": "Delete FAQ",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/faq-bantuan/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["faq-bantuan", "1"]
+                        },
+                        "description": "Delete FAQ entry"
+                    }
+                },
+                {
+                    "name": "Get All Roles for FAQ",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/faq-bantuan/roles",
+                            "host": ["{{base_url}}"],
+                            "path": ["faq-bantuan", "roles"]
+                        },
+                        "description": "Get all roles for FAQ creation/editing"
+                    }
+                }
+            ]
+        }
+    ]
+}

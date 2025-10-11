@@ -5,10 +5,10 @@
             <div class="me-auto">
                 <div class="d-inline-flex align-items-center gap-5">
                     <a href="index" class="fs-18 fw-semibold">
-                        <img height="30" class="header-sidebar-logo-default d-none" alt="Logo" src="assets/images/logo-dark.png">
-                        <img height="30" class="header-sidebar-logo-light d-none" alt="Logo" src="assets/images/logo-light.png">
-                        <img height="30" class="header-sidebar-logo-small d-none" alt="Logo" src="assets/images/logo-md.png">
-                        <img height="30" class="header-sidebar-logo-small-light d-none" alt="Logo" src="../assets/images/logo-md-light.png">
+                        <img height="30" class="header-sidebar-logo-default d-none" alt="Logo" src="{{  asset('assets/images/logo.png')  }}">
+                        <img height="30" class="header-sidebar-logo-light d-none" alt="Logo" src="{{  asset('assets/images/logo-light.png')  }}">
+                        <img height="30" class="header-sidebar-logo-small d-none" alt="Logo" src="{{  asset('assets/images/logo-md.png')  }}">
+                        <img height="30" class="header-sidebar-logo-small-light d-none" alt="Logo" src="{{  asset('assets/images/logo-md-light.png')  }}">
                     </a>
                     <button type="button" class="vertical-toggle btn btn-light-light text-muted icon-btn fs-5 rounded-pill" id="toggleSidebar">
                         <i class="bi bi-arrow-bar-left header-icon"></i>
@@ -180,7 +180,7 @@
                         </div>
                         <div class="p-3">
                             <div class="noti-item">
-                                <img src="assets/images/logo-md.png" alt="Logo Image" class="avatar-md">
+                                <img src="{{  asset('assets/images/avatar/avatar-1.jpg')}}" alt="Logo Image" class="avatar-md">
                                 <div>
                                     <a href="javascript:void(0)" class="stretched-link">
                                         <h6 class="mb-1">Item Back in Stock</h6>
@@ -193,7 +193,7 @@
                                 <a href="javascript:void(0)" class="position-absolute top-10 end-0 fs-18 z-1 link link-danger"><i class="bi bi-x"></i></a>
                             </div>
                             <div class="noti-item">
-                                <img src="assets/images/avatar/avatar-8.jpg" alt="Avatar Image" class="avatar-md">
+                                <img src="{{  asset('assets/images/avatar/avatar-2.jpg')}}" alt="Avatar Image" class="avatar-md">
                                 <div>
                                     <a href="javascript:void(0)" class="stretched-link">
                                         <h6 class="mb-1 text-muted"><strong class="fw-semibold text-body">Donald</strong> liked your post</h6>
@@ -218,7 +218,7 @@
                                 <a href="javascript:void(0)" class="position-absolute top-10 end-0 fs-18 z-1 link link-danger"><i class="bi bi-x"></i></a>
                             </div>
                             <div class="noti-item">
-                                <img src="assets/images/avatar/avatar-5.jpg" alt="Avatar Image" class="avatar-md">
+                                <img src="{{  asset('assets/images/avatar/avatar-5.jpg')}}" alt="Avatar Image" class="avatar-md">
                                 <div>
                                     <a href="javascript:void(0)" class="stretched-link">
                                         <h6 class="mb-1 text-muted"><strong class="fw-semibold text-body">Richard</strong> followed you</h6>
@@ -228,7 +228,7 @@
                                 <a href="javascript:void(0)" class="position-absolute top-10 end-0 fs-18 z-1 link link-danger"><i class="bi bi-x"></i></a>
                             </div>
                             <div class="noti-item">
-                                <img src="assets/images/avatar/avatar-6.jpg" alt="Avatar Image" class="avatar-md">
+                                <img src="{{  asset('assets/images/avatar/avatar-6.jpg')}}" alt="Avatar Image" class="avatar-md">
                                 <div>
                                     <a href="javascript:void(0)" class="stretched-link">
                                         <h6 class="mb-1 text-muted"><strong class="fw-semibold text-body">Daniel</strong> invited you to join <strong class="fw-semibold text-body">Website Redesign</strong></h6>
@@ -242,7 +242,7 @@
                                 <a href="javascript:void(0)" class="position-absolute top-10 end-0 fs-18 z-1 link link-danger"><i class="bi bi-x"></i></a>
                             </div>
                             <div class="noti-item">
-                                <img src="assets/images/avatar/avatar-4.jpg" alt="Avatar Image" class="avatar-md">
+                                <img src="{{  asset('assets/images/avatar/avatar-4.jpg')}}" alt="Avatar Image" class="avatar-md">
                                 <div>
                                     <a href="javascript:void(0)" class="stretched-link">
                                         <h6 class="mb-1 text-muted"><strong class="fw-semibold text-body">Olivia</strong> liked your recent post</h6>
@@ -252,7 +252,7 @@
                                 <a href="javascript:void(0)" class="position-absolute top-10 end-0 fs-18 z-1 link link-danger"><i class="bi bi-x"></i></a>
                             </div>
                             <div class="noti-item">
-                                <img src="assets/images/avatar/avatar-1.jpg" alt="Avatar Image" class="avatar-md">
+                                <img src="{{  asset('assets/images/avatar/avatar-1.jpg')}}" alt="Avatar Image" class="avatar-md">
                                 <div>
                                     <a href="javascript:void(0)" class="stretched-link">
                                         <h6 class="mb-1 text-muted"><strong class="fw-semibold text-body">Mia</strong> shared a file in Marketing Campaign</h6>
@@ -438,18 +438,19 @@
                             <span class="position-absolute translate-middle badge border border-light rounded-circle bg-success"><span class="visually-hidden">unread messages</span></span>
                         </span>
                         <div class="d-none d-lg-block pe-2">
-                            <span class="d-block mb-0 fs-13 fw-semibold" id="headerUserName">{{ $user->name }}</span>
-                            <span class="d-block mb-0 fs-12 text-muted text-uppercase" id="headerUserRole">{{ $user->role }}</span>
+                            <span class="d-block mb-0 fs-13 fw-semibold" id="headerUserName">{{ Auth::user()->name }}</span>
+                            <span class="d-block mb-0 fs-12 text-muted text-uppercase" id="headerUserRole">{{ Auth::user()->role->name }}</span>
                         </div>
                     </button>
                     <div class="dropdown-menu dropdown-mega-sm header-dropdown-menu p-3">
                         <div class="border-bottom pb-2 mb-2 d-flex align-items-center gap-2">
-                            <img src="assets/images/avatar/avatar-10.jpg" alt="Avatar Image" class="avatar-md">
+                            <!-- <img src="assets/images/avatar/avatar-10.jpg" alt="Avatar Image" class="avatar-md"> -->
+                             <i class="ri-user-line" style="font-size: x-large;"></i>
                             <div>
                                 <a href="javascript:void(0)">
-                                    <h6 class="mb-0 lh-base" id="dropdownUserName">{{ $user->name }}</h6>
+                                    <h6 class="mb-0 lh-base" id="dropdownUserName">{{ Auth::user()->name }}</h6>
                                 </a>
-                                <p class="mb-0 fs-13 text-muted" id="dropdownUserEmail">{{ $user->email }}</p>
+                                <p class="mb-0 fs-13 text-muted" id="dropdownUserEmail">{{ Auth::user()->email }}</p>
                             </div>
                         </div>
                         <ul class="list-unstyled mb-1 border-bottom pb-1">

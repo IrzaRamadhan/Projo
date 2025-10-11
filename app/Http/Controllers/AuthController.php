@@ -13,18 +13,37 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
+            'login' => 'required|string',
             'password' => 'required',
         ]);
 
-        if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
+        $loginField = $request->login;
+        $password = $request->password;
+
+        // Determine if login field is email or username
+        $credentials = [];
+        if (filter_var($loginField, FILTER_VALIDATE_EMAIL)) {
+            // It's an email
+            $credentials = [
+                'email' => $loginField,
+                'password' => $password
+            ];
+        } else {
+            // It's a username
+            $credentials = [
+                'username' => $loginField,
+                'password' => $password
+            ];
+        }
+
+        if (Auth::attempt($credentials)) {
             $user = Auth::user();
             $token = JWTAuth::fromUser($user);
 
             return redirect()->route('dashboard')->with('jwt_token', $token);
         }
 
-        return redirect()->back()->withErrors(['email' => 'Invalid credentials'])->withInput();
+        return redirect()->back()->withErrors(['login' => 'Invalid credentials'])->withInput();
     }
 
     public function logout(Request $request)

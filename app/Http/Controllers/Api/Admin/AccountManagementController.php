@@ -1,0 +1,328 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+
+class AccountManagementController extends Controller
+{
+    /**
+     * @OA\Get(
+     *      path="/api/account-management",
+     *      operationId="getUsers",
+     *      tags={"Account Management"},
+     *      summary="Get all users",
+     *      description="Get paginated list of all users with their roles",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Parameter(
+     *          name="per_page",
+     *          description="Number of users per page",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="integer", example=10)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Users retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Users retrieved successfully"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  @OA\Property(
+     *                      property="users",
+     *                      type="object",
+     *                      @OA\Property(property="current_page", type="integer", example=1),
+     *                      @OA\Property(property="per_page", type="integer", example=10),
+     *                      @OA\Property(property="total", type="integer", example=4, description="Based on UserSeeder: 4 users total"),
+     *                      @OA\Property(
+     *                          property="data",
+     *                          type="array",
+     *                          @OA\Items(
+     *                              @OA\Property(property="id", type="integer", example=1),
+     *                              @OA\Property(property="name", type="string", example="Diskominfo User"),
+     *                              @OA\Property(property="email", type="string", example="diskominfo@example.com"),
+     *                              @OA\Property(property="username", type="string", example="diskominfo"),
+     *                              @OA\Property(property="status", type="string", example="Active"),
+     *                              @OA\Property(property="role_id", type="integer", example=1),
+     *                              @OA\Property(
+     *                                  property="role",
+     *                                  type="object",
+     *                                  @OA\Property(property="id", type="integer", example=1),
+     *                                  @OA\Property(property="name", type="string", example="diskominfo")
+     *                              )
+     *                          )
+     *                      )
+     *                  ),
+     *                  @OA\Property(
+     *                      property="roles",
+     *                      type="array",
+     *                      @OA\Items(
+     *                          @OA\Property(property="id", type="integer", example=1),
+     *                          @OA\Property(property="name", type="string", example="diskominfo")
+     *                      )
+     *                  )
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized"
+     *      )
+     * )
+     *
+     * Display a listing of users
+     */
+    public function index(Request $request)
+    {
+        try {
+            $perPage = $request->get('per_page', 10);
+            $users = User::with('role')->paginate($perPage);
+            $roles = Role::all();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Users retrieved successfully',
+                'data' => [
+                    'users' => $users,
+                    'roles' => $roles
+                ]
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to retrieve users',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Display the specified user
+     */
+    public function show($id)
+    {
+        try {
+            $user = User::with('role')->findOrFail($id);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'User retrieved successfully',
+                'data' => $user
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'User not found',
+                'error' => $e->getMessage()
+            ], 404);
+        }
+    }
+
+    /**
+     * @OA\Post(
+     *      path="/api/account-management",
+     *      operationId="createUser",
+     *      tags={"Account Management"},
+     *      summary="Create new user",
+     *      description="Create a new user account",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              required={"name","username","email","password","role_id"},
+     *              @OA\Property(property="name", type="string", example="New User", description="User full name"),
+     *              @OA\Property(property="username", type="string", example="newuser", description="Unique username"),
+     *              @OA\Property(property="email", type="string", format="email", example="newuser@example.com", description="Unique email address"),
+     *              @OA\Property(property="password", type="string", format="password", example="password", description="Password (default 'password' for seeder users)"),
+     *              @OA\Property(property="role_id", type="integer", example=1, description="Role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor")
+     *          ),
+     *      ),
+     *      @OA\Response(
+     *          response=201,
+     *          description="Account created successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Account created successfully"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=5),
+     *                  @OA\Property(property="name", type="string", example="New User"),
+     *                  @OA\Property(property="email", type="string", example="newuser@example.com"),
+     *                  @OA\Property(property="username", type="string", example="newuser"),
+     *                  @OA\Property(property="status", type="string", example="Active"),
+     *                  @OA\Property(property="role_id", type="integer", example=1),
+     *                  @OA\Property(
+     *                      property="role",
+     *                      type="object",
+     *                      @OA\Property(property="id", type="integer", example=1),
+     *                      @OA\Property(property="name", type="string", example="diskominfo")
+     *                  )
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Validation failed"
+     *      )
+     * )
+     *
+     * Store a newly created user
+     */
+    public function store(Request $request)
+    {
+        try {
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'username' => 'required|string|max:255|unique:users',
+                'email' => 'required|string|email|max:255|unique:users',
+                'password' => 'required|string|min:8',
+                'role_id' => 'required|in:1,2,3,4',
+            ]);
+
+            $user = User::create([
+                'name' => $request->name,
+                'username' => $request->username,
+                'email' => $request->email,
+                'password' => bcrypt($request->password),
+                'role_id' => $request->role_id,
+                'status' => 'Active',
+            ]);
+
+            // Load the role relationship
+            $user->load('role');
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Account created successfully',
+                'data' => $user
+            ], 201);
+
+        } catch (ValidationException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while creating the account',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Update the specified user
+     */
+    public function update(Request $request, $id)
+    {
+        try {
+            $user = User::findOrFail($id);
+
+            $request->validate([
+                'name' => 'sometimes|required|string|max:255',
+                'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
+                'role_id' => 'sometimes|required|in:1,2,3,4',
+                'status' => 'required|in:Active,Inactive,Suspended',
+            ]);
+
+            $user->name = $request->name ?? $user->name;
+            $user->email = $request->email ?? $user->email;
+            $user->role_id = $request->role_id ?? $user->role_id;
+            $user->status = $request->status ?? $user->status;
+
+            if ($request->filled('password')) {
+                $request->validate([
+                    'password' => 'required|string|min:8|confirmed',
+                ]);
+                $user->password = bcrypt($request->password);
+            }
+
+            $user->save();
+            $user->load('role');
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Account updated successfully',
+                'data' => $user
+            ], 200);
+
+        } catch (ValidationException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'User not found or update failed',
+                'error' => $e->getMessage()
+            ], 404);
+        }
+    }
+
+    /**
+     * Remove the specified user
+     */
+    public function destroy($id)
+    {
+        try {
+            $user = User::findOrFail($id);
+            
+            // Prevent users from deleting their own account
+            if ($user->id === Auth::id()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'You cannot delete your own account'
+                ], 403);
+            }
+            
+            $userName = $user->name;
+            $user->delete();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Account '{$userName}' has been deleted successfully"
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'User not found or deletion failed',
+                'error' => $e->getMessage()
+            ], 404);
+        }
+    }
+
+    /**
+     * Get all roles
+     */
+    public function getRoles()
+    {
+        try {
+            $roles = Role::all();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Roles retrieved successfully',
+                'data' => $roles
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to retrieve roles',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+}

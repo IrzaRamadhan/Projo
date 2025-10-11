@@ -20,9 +20,12 @@ class User extends Authenticatable implements JWTSubject
      */
     protected $fillable = [
         'name',
+        'username',
         'email',
         'password',
-        'role',
+        'dinas_id',
+        'role_id',
+        'status',
     ];
 
     /**
@@ -66,5 +69,15 @@ class User extends Authenticatable implements JWTSubject
     public function getJWTCustomClaims()
     {
         return [];
+    }
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+    
+    public function dinas()
+    {
+        return $this->belongsTo(Dinas::class);
     }
 }

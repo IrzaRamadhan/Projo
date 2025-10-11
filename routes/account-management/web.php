@@ -1,0 +1,11 @@
+<?php
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\AccountManagement;
+
+Route::group(['prefix' => 'account-management', 'middleware' => 'auth'], function () {
+    Route::get('/', [AccountManagement::class, 'index'])->name('admin.account-management.index');
+    Route::get('/{id}', [AccountManagement::class, 'show'])->name('admin.account-management.show');
+    Route::post('/', [AccountManagement::class, 'store'])->name('admin.account-management.store');
+    Route::put('/{id}', [AccountManagement::class, 'update'])->name('admin.account-management.update');
+    Route::delete('/{id}', [AccountManagement::class, 'destroy'])->name('admin.account-management.destroy');
+});

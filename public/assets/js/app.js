@@ -6,23 +6,39 @@ Contact: Arise@gmail.com
 File: app js
 */
 
-// Initialize Bootstrap tooltips and popovers
-function initializeBootstrapComponents(selector, Component) {
-    const triggerList = document.querySelectorAll(selector);
-    return [...triggerList].map((triggerEl) => new Component(triggerEl));
+// Check if bootstrap is loaded
+if (typeof bootstrap === 'undefined') {
+    console.error('Bootstrap is not loaded yet. Make sure bootstrap.bundle.min.js is loaded before this script.');
 }
 
-// Initialize tooltips
-const tooltips = initializeBootstrapComponents(
-    '[data-bs-toggle="tooltip"]',
-    bootstrap.Tooltip
-);
+// Avoid duplicate initialization
+if (!window.appInitialized) {
+    window.appInitialized = true;
 
-// Initialize popovers
-const popovers = initializeBootstrapComponents(
-    '[data-bs-toggle="popover"]',
-    bootstrap.Popover
-);
+    // Initialize Bootstrap tooltips and popovers
+    function initializeBootstrapComponents(selector, Component) {
+        const triggerList = document.querySelectorAll(selector);
+        return [...triggerList].map((triggerEl) => new Component(triggerEl));
+    }
+
+    // Initialize tooltips only if bootstrap is available
+    let tooltips = [];
+    if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+        tooltips = initializeBootstrapComponents(
+            '[data-bs-toggle="tooltip"]',
+            bootstrap.Tooltip
+        );
+    }
+
+    // Initialize popovers only if bootstrap is available  
+    let popovers = [];
+    if (typeof bootstrap !== 'undefined' && bootstrap.Popover) {
+        popovers = initializeBootstrapComponents(
+            '[data-bs-toggle="popover"]',
+            bootstrap.Popover
+        );
+    }
+}
 
 // Function to handle both sticky menu and button loading
 function initializeAppFeatures() {
