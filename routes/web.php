@@ -21,20 +21,14 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 });
 
-// Debug route (remove after testing)
-Route::get('/debug-auth', function () {
-    return response()->json([
-        'authenticated' => Auth::check(),
-        'user' => Auth::user(),
-        'guard' => config('auth.defaults.guard'),
-    ]);
-})->middleware('web');
-
 // Include account-management routes before catch-all
 require __DIR__.'/account-management/web.php';
 
 // Include faq-bantuan routes before catch-all
 require __DIR__.'/faq-bantuan/web.php';
+
+// Include assets routes before catch-all
+require __DIR__.'/asset/web.php';
 
 // API Documentation routes
 Route::get('/api-docs', function () {

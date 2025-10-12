@@ -80,6 +80,32 @@
                     <span class="pe-nav-content">FAQ & Bantuan</span>
                 </a>
             </li>
+
+            <li class="pe-menu-title">
+                Asset Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="#collapseAssets" class="pe-nav-link" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseAssets">
+                    <i class="bi bi-box-seam pe-nav-icon"></i>
+                    <span class="pe-nav-content">Assets</span>
+                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                </a>
+                <ul class="pe-slide-menu collapse" id="collapseAssets">
+                    <li class="slide pe-nav-content1">
+                        <a href="javascript:void(0)">Assets</a>
+                    </li>
+                    <li class="pe-slide-item">
+                        <a href="{{ route('assets.index') }}" class="pe-nav-link">
+                            All Assets
+                        </a>
+                    </li>
+                    <li class="pe-slide-item">
+                        <a href="{{ route('assets.create') }}" class="pe-nav-link">
+                            Add New Asset
+                        </a>
+                    </li>
+                </ul>
+            </li>
             @endif
             
             <li class="pe-menu-title">

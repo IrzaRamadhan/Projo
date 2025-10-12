@@ -25,5 +25,9 @@ class DatabaseSeeder extends Seeder
         $this->call(UnitKerjaSeeder::class);
         $this->call(FaqBantuanSeeder::class);
         $this->call(UserSeeder::class);
+        $this->call(SubKategoriSeeder::class);
+        $this->call(LokasiSeeder::class);
+        $this->call(VendorSeeder::class);
+        $this->call(AssetSeeder::class);
     }
 }

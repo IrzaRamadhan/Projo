@@ -41,6 +41,9 @@ Route::middleware('auth:api')->group(function () {
         require __DIR__.'/api/faq-bantuan.php';
     });
     
+    // Asset routes
+    // Route::apiResource('assets', \App\Http\Controllers\Api\Admin\AssetController::class);
+    
     // Role-based routes
     Route::middleware(['role:opd'])->group(function () {
         Route::get('/opd/dashboard', function () {

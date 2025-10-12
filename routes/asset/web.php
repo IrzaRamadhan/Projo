@@ -1,0 +1,14 @@
+<?php
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\AssetController;
+
+// Temporary: Assets routes without auth middleware for testing
+Route::group(['prefix' => 'asset', 'middleware' => 'auth'], function () {
+    Route::get('/', [AssetController::class, 'index'])->name('assets.index');
+    Route::post('/', [AssetController::class, 'store'])->name('assets.store');
+    Route::get('/create', [AssetController::class, 'create'])->name('assets.create');
+    Route::get('/{asset}/edit', [AssetController::class, 'edit'])->name('assets.edit');
+    Route::get('/{asset}', [AssetController::class, 'show'])->name('assets.show');
+    Route::put('/{asset}', [AssetController::class, 'update'])->name('assets.update');
+    Route::delete('/{asset}', [AssetController::class, 'destroy'])->name('assets.destroy');
+});

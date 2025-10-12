@@ -1,0 +1,280 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\AssetRequest;
+use App\Services\AssetFileService;
+use App\Models\Asset;
+use App\Models\SubKategori;
+use App\Models\Lokasi;
+use App\Models\UnitKerja;
+use App\Models\Vendor;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+use Exception;
+
+class AssetController extends Controller
+{
+    public function __construct(
+        private AssetFileService $fileService
+    ) {
+    }
+    /**
+     * Display a listing of assets with pagination and search functionality
+     */
+    public function index(Request $request): View
+    {
+        $query = Asset::with([
+            'subKategori',
+            'lokasi',
+            'penanggungJawab',
+            'unitKerja',
+            'vendor'
+        ]);
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('subKategori', function ($subQ) use ($search) {
+                    $subQ->where('nama', 'like', "%{$search}%");
+                })
+                ->orWhereHas('lokasi', function ($lokQ) use ($search) {
+                    $lokQ->where('nama', 'like', "%{$search}%");
+                })
+                ->orWhereHas('penanggungJawab', function ($userQ) use ($search) {
+                    $userQ->where('name', 'like', "%{$search}%");
+                })
+                ->orWhere('kategori', 'like', "%{$search}%")
+                ->orWhere('kondisi', 'like', "%{$search}%")
+                ->orWhere('status', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by kategori
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->get('kategori'));
+        }
+
+        // Filter by status
+        if ($request->filled('status')) {
+            $query->where('status', $request->get('status'));
+        }
+
+        // Filter by kondisi
+        if ($request->filled('kondisi')) {
+            $query->where('kondisi', $request->get('kondisi'));
+        }
+
+        $assets = $query->orderBy('created_at', 'desc')->paginate(15);
+
+        // return dd($assets);
+        return view('admin.assets.index', compact('assets'));
+    }
+
+    /**
+     * Show the form for creating a new asset
+     */
+    public function create(): View|RedirectResponse
+    {
+        try {
+            $subKategoris = SubKategori::orderBy('nama')->get();
+            $lokasis = Lokasi::orderBy('nama')->get();
+            $unitKerjas = UnitKerja::orderBy('name')->get();
+            $vendors = Vendor::orderBy('nama')->get();
+            $users = User::orderBy('name')->get(); // Removed is_active check as it might not exist
+
+            return view('admin.assets.create', compact('subKategoris', 'lokasis', 'unitKerjas', 'vendors', 'users'));
+        } catch (Exception $e) {
+            Log::error('Error loading asset create form: ' . $e->getMessage());
+            return redirect()->route('assets.index')
+                ->with('error', 'Terjadi kesalahan saat memuat form. Silakan coba lagi.');
+        }
+    }
+
+    /**
+     * Store a newly created asset in storage
+     */
+    public function store(AssetRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        try {
+            DB::beginTransaction();
+
+            // Handle file upload
+            if ($request->hasFile('lampiran_file')) {
+                $validated['lampiran_file'] = $this->fileService->uploadFile($request->file('lampiran_file'));
+            }
+
+            Asset::create($validated);
+
+            DB::commit();
+
+            return redirect()->route('assets.index')
+                ->with('success', 'Asset berhasil dibuat.');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            
+            // Delete uploaded file if exists
+            if (isset($validated['lampiran_file'])) {
+                $this->fileService->deleteFile($validated['lampiran_file']);
+            }
+            
+            Log::error('Error creating asset: ' . $e->getMessage(), [
+                'request_data' => $request->except(['lampiran_file']),
+                'user_id' => Auth::id()
+            ]);
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Terjadi kesalahan saat membuat asset. Silakan coba lagi.');
+        }
+    }
+
+    /**
+     * Display the specified asset
+     */
+    public function show(string $id): View|RedirectResponse
+    {
+        try {
+            $asset = Asset::with([
+                'subKategori',
+                'lokasi', 
+                'penanggungJawab',
+                'unitKerja',
+                'vendor'
+            ])->findOrFail($id);
+
+            return view('admin.assets.show', compact('asset'));
+
+        } catch (Exception $e) {
+            Log::error('Error loading asset details: ' . $e->getMessage(), ['asset_id' => $id]);
+
+            return redirect()->route('admin.assets.index')
+                ->with('error', 'Asset tidak ditemukan atau terjadi kesalahan.');
+        }
+    }
+
+    /**
+     * Show the form for editing the specified asset
+     */
+    public function edit(string $id): View|RedirectResponse
+    {
+        try {
+            $asset = Asset::findOrFail($id);
+            $subKategoris = SubKategori::orderBy('nama')->get();
+            $lokasis = Lokasi::orderBy('nama')->get();
+            $unitKerjas = UnitKerja::orderBy('nama')->get();
+            $vendors = Vendor::orderBy('nama')->get();
+            $users = User::orderBy('name')->get();
+
+            return view('admin.assets.edit', compact('asset', 'subKategoris', 'lokasis', 'unitKerjas', 'vendors', 'users'));
+
+        } catch (Exception $e) {
+            Log::error('Error loading asset edit form: ' . $e->getMessage(), ['asset_id' => $id]);
+            
+            return redirect()->route('admin.assets.index')
+                ->with('error', 'Asset tidak ditemukan atau terjadi kesalahan saat memuat form edit.');
+        }
+    }
+
+    /**
+     * Update the specified asset in storage
+     */
+    public function update(AssetRequest $request, string $id): RedirectResponse
+    {
+        try {
+            $asset = Asset::findOrFail($id);
+
+            $validated = $request->validated();
+
+            DB::beginTransaction();
+
+            $oldFile = $asset->lampiran_file;
+
+            // Handle file removal
+            if ($request->filled('remove_file') && $request->get('remove_file')) {
+                $this->fileService->deleteFile($oldFile);
+                $validated['lampiran_file'] = null;
+            }
+            // Handle new file upload
+            elseif ($request->hasFile('lampiran_file')) {
+                $validated['lampiran_file'] = $this->fileService->replaceFile($oldFile, $request->file('lampiran_file'));
+            }
+
+            // Remove the remove_file flag from validated data
+            unset($validated['remove_file']);
+
+            $asset->update($validated);
+
+            DB::commit();
+
+            return redirect()->route('admin.assets.index')
+                ->with('success', 'Asset berhasil diupdate.');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            
+            // Delete newly uploaded file if exists and there was an error
+            if (isset($validated['lampiran_file']) && $validated['lampiran_file'] && 
+                $validated['lampiran_file'] !== $asset->lampiran_file) {
+                $this->fileService->deleteFile($validated['lampiran_file']);
+            }
+            
+            Log::error('Error updating asset: ' . $e->getMessage(), [
+                'asset_id' => $id,
+                'request_data' => $request->except(['lampiran_file']),
+                'user_id' => Auth::id()
+            ]);
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Terjadi kesalahan saat mengupdate asset. Silakan coba lagi.');
+        }
+    }
+
+    /**
+     * Remove the specified asset from storage
+     */
+    public function destroy(string $id): RedirectResponse
+    {
+        try {
+            $asset = Asset::findOrFail($id);
+            $fileName = $asset->lampiran_file;
+            
+            DB::beginTransaction();
+            
+            // Delete the asset first
+            $asset->delete();
+            
+            // Then delete file if exists
+            if ($fileName) {
+                $this->fileService->deleteFile($fileName);
+            }
+
+            DB::commit();
+
+            return redirect()->route('admin.assets.index')
+                ->with('success', 'Asset berhasil dihapus.');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            
+            Log::error('Error deleting asset: ' . $e->getMessage(), [
+                'asset_id' => $id,
+                'user_id' => Auth::id()
+            ]);
+
+            return redirect()->route('assets.index')
+                ->with('error', 'Terjadi kesalahan saat menghapus asset. Silakan coba lagi.');
+        }
+    }
+}
