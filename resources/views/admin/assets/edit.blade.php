@@ -20,89 +20,148 @@
                 </div>
             </div>
             <div class="card-body">
-                <form id="editAssetForm" enctype="multipart/form-data">
+                <form id="editAssetForm" enctype="multipart/form-data" method="POST" action="{{ route('assets.update', $asset->id) }}">
                     @csrf
                     @method('PUT')
+                    
+                    <!-- Asset Identification Fields -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="kode_bmd" class="form-label">Kode BMD <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control @error('kode_bmd') is-invalid @enderror" 
+                                       id="kode_bmd" name="kode_bmd" value="{{ old('kode_bmd', $asset->kode_bmd) }}" 
+                                       placeholder="Masukkan kode BMD" required>
+                                @error('kode_bmd')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="nomor_seri" class="form-label">Nomor Seri <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control @error('nomor_seri') is-invalid @enderror" 
+                                       id="nomor_seri" name="nomor_seri" value="{{ old('nomor_seri', $asset->nomor_seri) }}" 
+                                       placeholder="Masukkan nomor seri" required>
+                                @error('nomor_seri')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="nama_aset" class="form-label">Nama Asset <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control @error('nama_aset') is-invalid @enderror" 
+                                       id="nama_aset" name="nama_aset" value="{{ old('nama_aset', $asset->nama_aset) }}" 
+                                       placeholder="Masukkan nama asset" required>
+                                @error('nama_aset')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category Fields -->
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="kategori" class="form-label">Kategori <span class="text-danger">*</span></label>
-                                <select class="form-select" id="kategori" name="kategori" required>
+                                <select class="form-select @error('kategori') is-invalid @enderror" id="kategori" name="kategori" required>
                                     <option value="">Pilih Kategori</option>
-                                    <option value="ti" {{ $asset->kategori === 'ti' ? 'selected' : '' }}>TI</option>
-                                    <option value="non-ti" {{ $asset->kategori === 'non-ti' ? 'selected' : '' }}>Non-TI</option>
+                                    <option value="ti" {{ old('kategori', $asset->kategori) === 'ti' ? 'selected' : '' }}>TI</option>
+                                    <option value="non-ti" {{ old('kategori', $asset->kategori) === 'non-ti' ? 'selected' : '' }}>Non-TI</option>
                                 </select>
+                                @error('kategori')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="sub_kategori_id" class="form-label">Sub Kategori <span class="text-danger">*</span></label>
-                                <select class="form-select" id="sub_kategori_id" name="sub_kategori_id" required>
+                                <select class="form-select @error('sub_kategori_id') is-invalid @enderror" id="sub_kategori_id" name="sub_kategori_id" required>
                                     <option value="">Pilih Sub Kategori</option>
                                     @foreach($subKategoris as $subKategori)
-                                        <option value="{{ $subKategori->id }}" {{ $asset->sub_kategori_id == $subKategori->id ? 'selected' : '' }}>
+                                        <option value="{{ $subKategori->id }}" {{ old('sub_kategori_id', $asset->sub_kategori_id) == $subKategori->id ? 'selected' : '' }}>
                                             {{ $subKategori->nama }}
                                         </option>
                                     @endforeach
                                 </select>
+                                @error('sub_kategori_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                     </div>
 
+                    <!-- Location & Responsibility -->
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="lokasi_id" class="form-label">Lokasi <span class="text-danger">*</span></label>
-                                <select class="form-select" id="lokasi_id" name="lokasi_id" required>
+                                <select class="form-select @error('lokasi_id') is-invalid @enderror" id="lokasi_id" name="lokasi_id" required>
                                     <option value="">Pilih Lokasi</option>
                                     @foreach($lokasis as $lokasi)
-                                        <option value="{{ $lokasi->id }}" {{ $asset->lokasi_id == $lokasi->id ? 'selected' : '' }}>
+                                        <option value="{{ $lokasi->id }}" {{ old('lokasi_id', $asset->lokasi_id) == $lokasi->id ? 'selected' : '' }}>
                                             {{ $lokasi->nama }}
                                         </option>
                                     @endforeach
                                 </select>
+                                @error('lokasi_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="penanggungjawab" class="form-label">Penanggung Jawab <span class="text-danger">*</span></label>
-                                <select class="form-select" id="penanggungjawab" name="penanggungjawab" required>
+                                <select class="form-select @error('penanggungjawab') is-invalid @enderror" id="penanggungjawab" name="penanggungjawab" required>
                                     <option value="">Pilih Penanggung Jawab</option>
                                     @foreach($users as $user)
-                                        <option value="{{ $user->id }}" {{ $asset->penanggungjawab == $user->id ? 'selected' : '' }}>
+                                        <option value="{{ $user->id }}" {{ old('penanggungjawab', $asset->penanggungjawab) == $user->id ? 'selected' : '' }}>
                                             {{ $user->name }}
                                         </option>
                                     @endforeach
                                 </select>
+                                @error('penanggungjawab')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                     </div>
 
+                    <!-- Unit Kerja & Vendor -->
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="unit_kerja_id" class="form-label">Unit Kerja <span class="text-danger">*</span></label>
-                                <select class="form-select" id="unit_kerja_id" name="unit_kerja_id" required>
+                                <select class="form-select @error('unit_kerja_id') is-invalid @enderror" id="unit_kerja_id" name="unit_kerja_id" required>
                                     <option value="">Pilih Unit Kerja</option>
                                     @foreach($unitKerjas as $unitKerja)
-                                        <option value="{{ $unitKerja->id }}" {{ $asset->unit_kerja_id == $unitKerja->id ? 'selected' : '' }}>
-                                            {{ $unitKerja->nama }}
+                                        <option value="{{ $unitKerja->id }}" {{ old('unit_kerja_id', $asset->unit_kerja_id) == $unitKerja->id ? 'selected' : '' }}>
+                                            {{ $unitKerja->name }}
                                         </option>
                                     @endforeach
                                 </select>
+                                @error('unit_kerja_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="vendor_id" class="form-label">Vendor <span class="text-danger">*</span></label>
-                                <select class="form-select" id="vendor_id" name="vendor_id" required>
+                                <select class="form-select @error('vendor_id') is-invalid @enderror" id="vendor_id" name="vendor_id" required>
                                     <option value="">Pilih Vendor</option>
                                     @foreach($vendors as $vendor)
-                                        <option value="{{ $vendor->id }}" {{ $asset->vendor_id == $vendor->id ? 'selected' : '' }}>
+                                        <option value="{{ $vendor->id }}" {{ old('vendor_id', $asset->vendor_id) == $vendor->id ? 'selected' : '' }}>
                                             {{ $vendor->nama }}
                                         </option>
                                     @endforeach
                                 </select>
+                                @error('vendor_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                     </div>
@@ -186,6 +245,7 @@
             </div>
         </div>
     </div>
+</main>
 
 @endsection
 

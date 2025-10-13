@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Asset extends Model
 {
     protected $fillable = [
+        'kode_bmd',
+        'nomor_seri',
+        'nama_aset',
         'kategori',
         'sub_kategori_id',
         'lokasi_id',

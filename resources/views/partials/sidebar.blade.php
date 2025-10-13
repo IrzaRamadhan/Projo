@@ -62,26 +62,6 @@
 
             @if(Auth::check() && Auth::user()->role->name === 'diskominfo')
             <li class="pe-menu-title">
-                Account Management
-            </li>
-            <li class="pe-slide pe-has-sub">
-                <a href="{{  route('admin.account-management.index')}}" class="pe-nav-link">
-                    <i class="bi bi-person pe-nav-icon"></i>
-                    <span class="pe-nav-content">Account</span>
-                </a>
-            </li>
-
-            <li class="pe-menu-title">
-                FAQ & Bantuan Management
-            </li>
-            <li class="pe-slide pe-has-sub">
-                <a href="{{  route('admin.faq-bantuan.index')}}" class="pe-nav-link">
-                    <i class="bi bi-question-circle pe-nav-icon"></i>
-                    <span class="pe-nav-content">FAQ & Bantuan</span>
-                </a>
-            </li>
-
-            <li class="pe-menu-title">
                 Asset Management
             </li>
             <li class="pe-slide pe-has-sub">
@@ -96,15 +76,35 @@
                     </li>
                     <li class="pe-slide-item">
                         <a href="{{ route('assets.index') }}" class="pe-nav-link">
-                            All Assets
+                            Daftar Asset
                         </a>
                     </li>
                     <li class="pe-slide-item">
                         <a href="{{ route('assets.create') }}" class="pe-nav-link">
-                            Add New Asset
+                            Tambah Asset
                         </a>
                     </li>
                 </ul>
+            </li>
+
+            <li class="pe-menu-title">
+                Account Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('admin.account-management.index')}}" class="pe-nav-link">
+                    <i class="bi bi-person pe-nav-icon"></i>
+                    <span class="pe-nav-content">Akun</span>
+                </a>
+            </li>
+
+            <li class="pe-menu-title">
+                FAQ & Bantuan Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('admin.faq-bantuan.index')}}" class="pe-nav-link">
+                    <i class="bi bi-question-circle pe-nav-icon"></i>
+                    <span class="pe-nav-content">FAQ & Bantuan</span>
+                </a>
             </li>
             @endif
             

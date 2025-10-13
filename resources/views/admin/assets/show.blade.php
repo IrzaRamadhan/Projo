@@ -26,149 +26,353 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-8">
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <h6 class="text-muted">ID</h6>
-                                <p class="mb-0">{{ $asset->id }}</p>
+                        <!-- Basic Information Section -->
+                        <div class="mb-8">
+                            <h5 class="mb-3">
+                                <i class="bi bi-info-circle me-2"></i>Informasi Dasar
+                            </h5>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Kode BMD</h6>
+                                    <p class="mb-0">{{ $asset->kode_bmd ?? '-' }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Nomor Seri</h6>
+                                    <p class="mb-0">{{ $asset->nomor_seri ?? '-' }}</p>
+                                </div>
                             </div>
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Kategori</h6>
-                                <span class="badge {{ $asset->kategori === 'ti' ? 'bg-primary' : 'bg-secondary' }}">
-                                    {{ strtoupper($asset->kategori) }}
-                                </span>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Kategori</h6>
+                                    <p class="mb-0 font-capitalize">{{ $asset->kategori ?? '-' }}</p>
+                                    <!-- <span class="badge bg-primary-subtle text-primary-emphasis fs-6">
+                                        {{ strtoupper($asset->kategori) }}
+                                    </span> -->
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Sub Kategori</h6>
+                                    <p class="mb-0">{{ $asset->subKategori->nama ?? '-' }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Nama Asset</h6>
+                                    <p class="mb-0">{{ $asset->nama_aset ?? '-' }}</p>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Sub Kategori</h6>
-                                <p class="mb-0">{{ $asset->subKategori->nama ?? '-' }}</p>
+                        <!-- Location & Responsibility Section -->
+                        <div class="mb-8">
+                            <h5 class=" mb-3">
+                                <i class="ri-map-pin-line"></i> Lokasi & Penanggung Jawab
+                            </h5>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Lokasi</h6>
+                                    <p class="mb-0">
+                                        <!-- <i class="bi bi-pin-map me-1 text-muted"></i> -->
+                                        {{ $asset->lokasi->nama ?? '-' }}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Unit Kerja</h6>
+                                    <p class="mb-0">
+                                        <!-- <i class="bi bi-building me-1 text-muted"></i> -->
+                                        {{ $asset->unitKerja->name ?? '-' }}
+                                    </p>
+                                </div>
                             </div>
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Lokasi</h6>
-                                <p class="mb-0">{{ $asset->lokasi->nama ?? '-' }}</p>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Penanggung Jawab</h6>
+                                    <p class="mb-0">
+                                        <!-- <i class="bi bi-person me-1 text-muted"></i> -->
+                                        {{ $asset->penanggungJawab->name ?? '-' }}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Vendor</h6>
+                                    <p class="mb-0">
+                                        <!-- <i class="bi bi-shop me-1 text-muted"></i> -->
+                                        {{ $asset->vendor->nama ?? '-' }}
+                                    </p>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Penanggung Jawab</h6>
-                                <p class="mb-0">{{ $asset->penanggungJawab->name ?? '-' }}</p>
+                        <!-- Financial & Technical Section -->
+                        <div class="mb-8">
+                            <h5 class="mb-3">
+                                    <i class="ri-settings-3-line"></i> Informasi Finansial & Teknis
+                            </h5>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Tanggal Perolehan</h6>
+                                    <p class="mb-0">
+                                        <!-- <i class="bi bi-calendar3 me-1 text-muted"></i> -->
+                                        {{ $asset->tanggal_perolehan->format('d F Y') }}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Nilai Perolehan</h6>
+                                    <p class="mb-0 fw-bold  ">
+                                        <!-- <i class="bi bi-cash me-1"></i> -->
+                                        Rp {{ number_format($asset->nilai_perolehan, 0, ',', '.') }}
+                                    </p>
+                                </div>
                             </div>
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Unit Kerja</h6>
-                                <p class="mb-0">{{ $asset->unitKerja->nama ?? '-' }}</p>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Kondisi</h6>
+                                    <x-asset-status-badge type="kondisi" :value="$asset->kondisi" />
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Status</h6>
+                                    <x-asset-status-badge type="status" :value="$asset->status" />
+                                </div>
                             </div>
                         </div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Vendor</h6>
-                                <p class="mb-0">{{ $asset->vendor->nama ?? '-' }}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Tanggal Perolehan</h6>
-                                <p class="mb-0">{{ $asset->tanggal_perolehan->format('d F Y') }}</p>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Nilai Perolehan</h6>
-                                <p class="mb-0">Rp {{ number_format($asset->nilai_perolehan, 0, ',', '.') }}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Kondisi</h6>
-                                @php
-                                    $kondisiClass = match($asset->kondisi) {
-                                        'baik' => 'bg-success',
-                                        'rusak-ringan' => 'bg-warning',
-                                        'rusak-berat' => 'bg-danger',
-                                        default => 'bg-secondary'
-                                    };
-                                @endphp
-                                <span class="badge {{ $kondisiClass }}">{{ $asset->kondisi }}</span>
+                        <!-- System Information Section -->
+                        <div class="mb-3">
+                            <h5 class=" mb-3">
+                                <i class="bi bi-clock-history me-2"></i>Informasi Sistem
+                            </h5>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Dibuat Pada</h6>
+                                    <p class="mb-0">
+                                        <!-- <i class="bi bi-calendar-plus me-1 text-muted"></i> -->
+                                        {{ $asset->created_at->format('d F Y H:i') }}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Terakhir Diperbarui</h6>
+                                    <p class="mb-0">
+                                        <!-- <i class="bi bi-calendar-check me-1 text-muted"></i> -->
+                                        {{ $asset->updated_at->format('d F Y H:i') }}
+                                    </p>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Status</h6>
-                                @php
-                                    $statusClass = match($asset->status) {
-                                        'aktif' => 'bg-success',
-                                        'maintenance' => 'bg-warning',
-                                        'end-of-life' => 'bg-danger',
-                                        'akan-dihapus' => 'bg-dark',
-                                        default => 'bg-secondary'
-                                    };
-                                @endphp
-                                <span class="badge {{ $statusClass }}">{{ $asset->status }}</span>
-                            </div>
-                            <div class="col-md-6">
-                                <h6 class="text-muted">Created At</h6>
-                                <p class="mb-0">{{ $asset->created_at->format('d F Y H:i') }}</p>
-                            </div>
-                        </div>
-
+                        <!-- Additional Links Section -->
                         @if($asset->lampiran_link)
-                        <div class="row mb-3">
-                            <div class="col-12">
-                                <h6 class="text-muted">Lampiran Link</h6>
-                                <a href="{{ $asset->lampiran_link }}" target="_blank" class="btn btn-outline-primary btn-sm">
-                                    <i class="bi bi-link-45deg me-1"></i>Open Link
+                        <div class="mb-3">
+                            <h5 class="mb-3">
+                                <i class="bi bi-link-45deg me-2"></i>Link Tambahan
+                            </h5>
+                            <div class="d-flex align-items-center p-3 rounded">
+                                <i class="bi bi-globe2 me-3 text-primary fs-4"></i>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted">{{ $asset->lampiran_link }}</small>
+                                </div>
+                                <a href="{{ $asset->lampiran_link }}" 
+                                   target="_blank" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i>Buka Link
                                 </a>
                             </div>
                         </div>
                         @endif
                     </div>
 
+                    <!-- Attachment Section -->
                     <div class="col-md-4">
-                        @if($asset->lampiran_file)
-                        <div class="card">
-                            <div class="card-header">
-                                <h6 class="mb-0">Lampiran File</h6>
-                            </div>
-                            <div class="card-body text-center">
-                                @php
-                                    $fileExtension = pathinfo($asset->lampiran_file, PATHINFO_EXTENSION);
-                                    $isImage = in_array(strtolower($fileExtension), ['jpg', 'jpeg', 'png', 'gif']);
-                                @endphp
-                                
-                                @if($isImage)
-                                    <img src="{{ asset('storage/' . $asset->lampiran_file) }}" 
-                                         alt="Asset Image" 
-                                         class="img-fluid rounded mb-2" 
-                                         style="max-height: 200px;">
-                                @else
-                                    <div class="mb-2">
-                                        <i class="bi bi-file-earmark fs-1 text-muted"></i>
+                        <div class="sticky-top" style="top: 20px;">
+                            @if($asset->lampiran_file)
+                            <div class="card shadow-sm border-0">
+                                <div class="card-header">
+                                    <h6 class="mb-0">
+                                        <i class="ri-attachment-line"></i> Lampiran File
+                                    </h6>
+                                </div>
+                                <div class="card-body text-center p-4">
+                                    @php
+                                        $fileExtension = pathinfo($asset->lampiran_file, PATHINFO_EXTENSION);
+                                        $isImage = in_array(strtolower($fileExtension), ['jpg', 'jpeg', 'png', 'gif']);
+                                        $fileName = basename($asset->lampiran_file);
+                                        
+                                        // Helper function for file size formatting
+                                        $formatBytes = function($size, $precision = 2) {
+                                            if ($size > 0) {
+                                                $size = (int) $size;
+                                                $base = log($size) / log(1024);
+                                                $suffixes = array(' bytes', ' KB', ' MB', ' GB', ' TB');
+                                                return round(pow(1024, $base - floor($base)), $precision) . $suffixes[floor($base)];
+                                            } else {
+                                                return $size;
+                                            }
+                                        };
+                                        
+                                        $fileSize = file_exists(storage_path('app/public/' . $asset->lampiran_file)) 
+                                                  ? $formatBytes(filesize(storage_path('app/public/' . $asset->lampiran_file))) 
+                                                  : 'N/A';
+                                    @endphp
+                                    
+                                    @if($isImage)
+                                        <div class="position-relative mb-3">
+                                            <img src="{{ asset('storage/' . $asset->lampiran_file) }}" 
+                                                 alt="Asset Image" 
+                                                 class="img-fluid rounded shadow" 
+                                                 style="max-height: 250px; width: 100%; object-fit: cover;">
+                                            <div class="position-absolute top-0 end-0 m-2">
+                                                <span class="badge bg-dark bg-opacity-75">
+                                                    {{ strtoupper($fileExtension) }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div class="mb-3">
+                                            @php
+                                                $fileIcon = match(strtolower($fileExtension)) {
+                                                    'pdf' => 'bi-file-earmark-pdf text-danger',
+                                                    'doc', 'docx' => 'bi-file-earmark-word text-primary',
+                                                    'xls', 'xlsx' => 'bi-file-earmark-excel text-success',
+                                                    'ppt', 'pptx' => 'bi-file-earmark-ppt text-warning',
+                                                    'zip', 'rar' => 'bi-file-earmark-zip text-info',
+                                                    default => 'bi-file-earmark text-muted'
+                                                };
+                                            @endphp
+                                            <i class="bi {{ $fileIcon }}" style="font-size: 4rem;"></i>
+                                        </div>
+                                        <h6 class="text-muted mb-0">{{ strtoupper($fileExtension) }} File</h6>
+                                    @endif
+                                    
+                                    <div class="mt-3 p-2 bg-light rounded">
+                                        <small class="text-muted d-block">
+                                            <strong>Nama File:</strong><br>
+                                            {{ $fileName }}
+                                        </small>
+                                        @if(isset($fileSize))
+                                        <small class="text-muted d-block mt-1">
+                                            <strong>Ukuran:</strong> {{ $fileSize }}
+                                        </small>
+                                        @endif
                                     </div>
-                                    <p class="text-muted">{{ strtoupper($fileExtension) }} File</p>
-                                @endif
-                                
-                                <a href="{{ asset('storage/' . $asset->lampiran_file) }}" 
-                                   target="_blank" 
-                                   class="btn btn-outline-primary btn-sm">
-                                    <i class="bi bi-download me-1"></i>Download
-                                </a>
+                                    
+                                    <div class="d-grid gap-2 mt-3">
+                                        <a href="{{ asset('storage/' . $asset->lampiran_file) }}" 
+                                           target="_blank" 
+                                           class="btn btn-primary">
+                                            <i class="bi bi-eye me-2"></i>Lihat File
+                                        </a>
+                                        <a href="{{ asset('storage/' . $asset->lampiran_file) }}" 
+                                           download 
+                                           class="btn btn-outline-primary">
+                                            <i class="bi bi-download me-2"></i>Download
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                        @else
-                        <div class="card">
-                            <div class="card-body text-center">
-                                <i class="bi bi-image fs-1 text-muted"></i>
-                                <p class="text-muted mt-2">No attachment available</p>
+                            @else
+                            <div class="card shadow-sm border-0">
+                                <div class="card-header">
+                                    <h6 class="mb-0">
+                                        <i class="ri-attachment-line"></i> Lampiran File
+                                    </h6>
+                                </div>
+                                <div class="card-body text-center p-5">
+                                    <i class="bi bi-file-earmark-x text-muted" style="font-size: 3rem;"></i>
+                                    <p class="text-muted mt-3 mb-0">Tidak ada lampiran file</p>
+                                    <small class="text-muted">File belum diupload untuk asset ini</small>
+                                </div>
                             </div>
+                            @endif
                         </div>
-                        @endif
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    </main>
 
 @endsection
 
 @section('script')
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // Show success message
+        showToast('Link berhasil disalin!', 'success');
+    }, function(err) {
+        console.error('Could not copy text: ', err);
+        showToast('Gagal menyalin link', 'error');
+    });
+}
+
+function showToast(message, type) {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 250px;';
+    toast.innerHTML = `
+        <i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        if (toast.parentElement) {
+            toast.remove();
+        }
+    }, 3000);
+}
+
+// Print styles
+window.addEventListener('beforeprint', function() {
+    document.body.classList.add('printing');
+});
+
+window.addEventListener('afterprint', function() {
+    document.body.classList.remove('printing');
+});
+</script>
+
+<style>
+@media print {
+    .btn, .card-header, nav, .sidebar, .no-print {
+        display: none !important;
+    }
+    
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    
+    .col-md-4 {
+        display: none !important;
+    }
+    
+    .col-md-8 {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    
+    body {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+    
+    h5 {
+        font-size: 16px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 5px;
+    }
+}
+
+.sticky-top {
+    position: -webkit-sticky;
+    position: sticky;
+}
+</style>
 @endsection

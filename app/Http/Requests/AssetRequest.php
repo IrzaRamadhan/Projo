@@ -23,6 +23,9 @@ class AssetRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
+            'kode_bmd' => 'nullable|string|max:50|unique:assets,kode_bmd,' . ($this->route('asset') ? $this->route('asset') : 'NULL'),
+            'nomor_seri' => 'nullable|string|max:100|unique:assets,nomor_seri,' . ($this->route('asset') ? $this->route('asset') : 'NULL'),
+            'nama_aset' => 'required|string|max:255',
             'kategori' => ['required', Rule::in(['ti', 'non-ti'])],
             'sub_kategori_id' => 'required|exists:sub_kategoris,id',
             'lokasi_id' => 'required|exists:lokasis,id',
@@ -53,6 +56,15 @@ class AssetRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'kode_bmd.string' => 'Kode BMD harus berupa teks.',
+            'kode_bmd.max' => 'Kode BMD tidak boleh lebih dari 50 karakter.',
+            'kode_bmd.unique' => 'Kode BMD sudah digunakan untuk asset lain.',
+            'nomor_seri.string' => 'Nomor seri harus berupa teks.',
+            'nomor_seri.max' => 'Nomor seri tidak boleh lebih dari 100 karakter.',
+            'nomor_seri.unique' => 'Nomor seri sudah digunakan untuk asset lain.',
+            'nama_aset.required' => 'Nama asset wajib diisi.',
+            'nama_aset.string' => 'Nama asset harus berupa teks.',
+            'nama_aset.max' => 'Nama asset tidak boleh lebih dari 255 karakter.',
             'kategori.required' => 'Kategori asset wajib dipilih.',
             'kategori.in' => 'Kategori asset harus berupa TI atau Non-TI.',
             'sub_kategori_id.required' => 'Sub kategori wajib dipilih.',
@@ -91,6 +103,9 @@ class AssetRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'kode_bmd' => 'kode BMD',
+            'nomor_seri' => 'nomor seri',
+            'nama_aset' => 'nama asset',
             'kategori' => 'kategori',
             'sub_kategori_id' => 'sub kategori',
             'lokasi_id' => 'lokasi',

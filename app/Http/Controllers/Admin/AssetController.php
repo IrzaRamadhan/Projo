@@ -42,7 +42,13 @@ class AssetController extends Controller
         if ($request->filled('search')) {
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
-                $q->whereHas('subKategori', function ($subQ) use ($search) {
+                $q->where('kode_bmd', 'like', "%{$search}%")
+                ->orWhere('nomor_seri', 'like', "%{$search}%")
+                ->orWhere('nama_aset', 'like', "%{$search}%")
+                ->orWhere('kategori', 'like', "%{$search}%")
+                ->orWhere('kondisi', 'like', "%{$search}%")
+                ->orWhere('status', 'like', "%{$search}%")
+                ->orWhereHas('subKategori', function ($subQ) use ($search) {
                     $subQ->where('nama', 'like', "%{$search}%");
                 })
                 ->orWhereHas('lokasi', function ($lokQ) use ($search) {
@@ -50,10 +56,7 @@ class AssetController extends Controller
                 })
                 ->orWhereHas('penanggungJawab', function ($userQ) use ($search) {
                     $userQ->where('name', 'like', "%{$search}%");
-                })
-                ->orWhere('kategori', 'like', "%{$search}%")
-                ->orWhere('kondisi', 'like', "%{$search}%")
-                ->orWhere('status', 'like', "%{$search}%");
+                });
             });
         }
 
@@ -172,7 +175,7 @@ class AssetController extends Controller
             $asset = Asset::findOrFail($id);
             $subKategoris = SubKategori::orderBy('nama')->get();
             $lokasis = Lokasi::orderBy('nama')->get();
-            $unitKerjas = UnitKerja::orderBy('nama')->get();
+            $unitKerjas = UnitKerja::orderBy('name')->get();
             $vendors = Vendor::orderBy('nama')->get();
             $users = User::orderBy('name')->get();
 
@@ -181,7 +184,7 @@ class AssetController extends Controller
         } catch (Exception $e) {
             Log::error('Error loading asset edit form: ' . $e->getMessage(), ['asset_id' => $id]);
             
-            return redirect()->route('admin.assets.index')
+            return redirect()->route('assets.index')
                 ->with('error', 'Asset tidak ditemukan atau terjadi kesalahan saat memuat form edit.');
         }
     }
@@ -217,7 +220,7 @@ class AssetController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.assets.index')
+        return redirect()->route('assets.index')
                 ->with('success', 'Asset berhasil diupdate.');
 
         } catch (Exception $e) {

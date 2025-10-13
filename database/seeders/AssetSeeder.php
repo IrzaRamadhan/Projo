@@ -32,6 +32,9 @@ class AssetSeeder extends Seeder
         // Sample assets data
         $assets = [
             [
+                'kode_bmd' => 'BMD.01.001.001',
+                'nomor_seri' => 'LNV-TP-X230-001',
+                'nama_aset' => 'Laptop Lenovo ThinkPad X230',
                 'kategori' => 'ti',
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,
@@ -42,8 +45,12 @@ class AssetSeeder extends Seeder
                 'nilai_perolehan' => 15000000,
                 'kondisi' => 'baik',
                 'status' => 'aktif',
+                'lampiran_link' => 'https://www.arise.com/'
             ],
             [
+                'kode_bmd' => 'BMD.02.001.001',
+                'nomor_seri' => 'HP-LJ-P1102W-001',
+                'nama_aset' => 'Printer HP LaserJet Pro P1102w',
                 'kategori' => 'non-ti',
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,
@@ -56,6 +63,9 @@ class AssetSeeder extends Seeder
                 'status' => 'maintenance',
             ],
             [
+                'kode_bmd' => 'BMD.01.001.002',
+                'nomor_seri' => 'DELL-OP-3020-001',
+                'nama_aset' => 'PC Dell OptiPlex 3020',
                 'kategori' => 'ti',
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,
@@ -68,6 +78,9 @@ class AssetSeeder extends Seeder
                 'status' => 'end-of-life',
             ],
             [
+                'kode_bmd' => 'BMD.01.002.001',
+                'nomor_seri' => 'ASUS-ZB-UX305-001',
+                'nama_aset' => 'Laptop ASUS ZenBook UX305FA',
                 'kategori' => 'ti',
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,
@@ -80,6 +93,9 @@ class AssetSeeder extends Seeder
                 'status' => 'aktif',
             ],
             [
+                'kode_bmd' => 'BMD.03.001.001',
+                'nomor_seri' => 'CANON-MP-287-001',
+                'nama_aset' => 'Printer Canon PIXMA MP287',
                 'kategori' => 'non-ti',
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,

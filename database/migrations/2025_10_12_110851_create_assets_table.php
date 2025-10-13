@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('assets', function (Blueprint $table) {
             $table->id();
+            $table->string('kode_bmd')->nullable()->comment('Kode Barang Milik Daerah');
+            $table->string('nomor_seri')->nullable()->comment('Nomor seri perangkat');
+            $table->string('nama_aset')->comment('Nama aset (misal: Laptop Lenovo ThinkPad X230)');
             $table->enum('kategori', ['ti', 'non-ti']);
             $table->foreignId('sub_kategori_id')->constrained('sub_kategoris');
             $table->foreignId('lokasi_id')->constrained('lokasis');
@@ -26,6 +29,11 @@ return new class extends Migration
             $table->string('lampiran_file')->nullable();
             $table->string('lampiran_link')->nullable();
             $table->timestamps();
+
+            // Add indexes for better performance
+            $table->index('kode_bmd');
+            $table->index('nomor_seri');
+            $table->index('nama_aset');
         });
     }
 

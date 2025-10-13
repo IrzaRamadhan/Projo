@@ -3,19 +3,37 @@
 @section('title', 'Asset Management | Arise Digital App')
 
 @section('title-sub', 'Asset Management')
-@section('pagetitle', 'Assets List')
+@section('pagetitle', 'Daftar Asset')
 
 @push('css')
 <style>
-    .badge-kategori-ti { background-color: #0d6efd; }
-    .badge-kategori-non-ti { background-color: #6c757d; }
-    .badge-kondisi-baik { background-color: #198754; }
-    .badge-kondisi-rusak-ringan { background-color: #ffc107; color: #000; }
-    .badge-kondisi-rusak-berat { background-color: #dc3545; }
-    .badge-status-aktif { background-color: #198754; }
-    .badge-status-maintenance { background-color: #fd7e14; }
-    .badge-status-end-of-life { background-color: #dc3545; }
-    .badge-status-akan-dihapus { background-color: #495057; }
+    /* Custom styles for asset table */
+    .table-responsive {
+        border-radius: 0.375rem;
+        overflow: hidden;
+    }
+    
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.375rem 0.5rem;
+    }
+
+    .avatar-xs {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .avatar-title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .bg-soft-primary {
+        background-color: rgba(13, 110, 253, 0.1);
+    }
 </style>
 @endpush
 
@@ -41,7 +59,7 @@
             <div class="row align-items-center">
                 <div class="col-md-6">
                     <h5 class="card-title mb-0">
-                        <i class="ri-database-2-line me-2"></i>Daftar Asset
+                        <i class="ri-folder-2-line"></i> Daftar Asset
                     </h5>
                     <small class="text-muted">Total: {{ $assets->total() }} asset</small>
                 </div>
@@ -54,13 +72,16 @@
         </div>
 
         <!-- Filter & Search Form -->
-        <div class="card-body border-bottom">
+        <div class="card-body">
             <form method="GET" action="{{ route('assets.index') }}" class="row g-3">
                 <div class="col-md-4">
-                    <div class="form-group">
-                        <input type="text" name="search" class="form-control" 
-                               placeholder="Cari asset..." 
+                    <div class="position-relative">
+                        <input type="text" name="search" class="form-control pe-5" 
+                               placeholder="Cari nama asset, kode BMD, atau nomor seri..." 
                                value="{{ request('search') }}">
+                        <div class="position-absolute top-50 end-0 translate-middle-y me-3">
+                            <i class="ri-search-2-line text-muted"></i>
+                        </div>
                     </div>
                 </div>
                 <div class="col-md-2">
@@ -104,18 +125,16 @@
             @if($assets->count() > 0)
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
-                        <thead class="table-light">
+                        <thead class="">
                             <tr>
-                                <th class="text-center" width="5%">#</th>
-                                <th width="10%">Kategori</th>
-                                <th width="15%">Sub Kategori</th>
-                                <th width="12%">Lokasi</th>
-                                <th width="12%">PJ</th>
-                                <th width="12%">Unit Kerja</th>
-                                <th width="10%">Kondisi</th>
-                                <th width="10%">Status</th>
-                                <th width="12%">Nilai</th>
-                                <th class="text-center" width="12%">Aksi</th>
+                                <th class="text-center" width="4%">#</th>
+                                <th width="12%">Kode BMD & No. Seri</th>
+                                <th width="20%">Nama Asset</th>
+                                <th width="8%">Kategori</th>
+                                <th width="8%">Kondisi</th>
+                                <th width="8%">Status</th>
+                                <th width="12%">Nilai & Tgl. Perolehan</th>
+                                <th class="text-center" width="10%">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -125,36 +144,23 @@
                                     <span class="fw-semibold text-muted">{{ $assets->firstItem() + $loop->index }}</span>
                                 </td>
                                 <td>
-                                    <x-asset-status-badge type="kategori" :value="$asset->kategori" />
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-semibold text-primary">{{ $asset->kode_bmd ?? '-' }}</span>
+                                        @if($asset->nomor_seri)
+                                            <small class="text-muted">S/N: {{ $asset->nomor_seri }}</small>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td>
                                     <div class="d-flex flex-column">
-                                        <span class="fw-semibold">{{ $asset->subKategori->nama ?? '-' }}</span>
-                                        <small class="text-muted">ID: {{ $asset->id }}</small>
+                                        <span class="fw-semibold text-dark">{{ $asset->nama_aset }}</span>
+                                        <!-- <small class="text-muted">{{ $asset->subKategori->nama ?? '-' }}</small> -->
                                     </div>
                                 </td>
                                 <td>
-                                    <i class="ri-map-pin-line text-muted me-1"></i>
-                                    {{ $asset->lokasi->nama ?? '-' }}
+                                    <x-asset-status-badge type="kategori" :value="$asset->kategori" />
                                 </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="avatar-xs me-2">
-                                            <div class="avatar-title bg-soft-primary text-primary rounded-circle fs-6">
-                                                {{ get_initials($asset->penanggungJawab->name ?? null) }}
-                                            </div>
-                                        </div>
-                                        <span class="text-truncate" style="max-width: 100px;">
-                                            {{ $asset->penanggungJawab->name ?? '-' }}
-                                        </span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <i class="ri-building-line text-muted me-1"></i>
-                                    <span class="text-truncate d-inline-block" style="max-width: 100px;">
-                                        {{ $asset->unitKerja->nama ?? '-' }}
-                                    </span>
-                                </td>
+
                                 <td>
                                     <x-asset-status-badge type="kondisi" :value="$asset->kondisi" />
                                 </td>
@@ -168,33 +174,38 @@
                                     </div>
                                 </td>
                                 <td class="text-center">
-                                    <div class="btn-group" role="group">
-                                        <a href="{{ route('assets.show', $asset->id) }}" 
-                                           class="btn btn-sm btn-outline-info" 
-                                           data-bs-toggle="tooltip" 
-                                           title="Lihat Detail">
-                                            <i class="ri-eye-line"></i>
-                                        </a>
-                                        <a href="{{ route('assets.edit', $asset->id) }}" 
-                                           class="btn btn-sm btn-outline-warning" 
-                                           data-bs-toggle="tooltip" 
-                                           title="Edit Asset">
-                                            <i class="ri-edit-line"></i>
-                                        </a>
-                                        <button type="button" 
-                                                class="btn btn-sm btn-outline-danger delete-btn" 
-                                                data-bs-toggle="tooltip" 
-                                                title="Hapus Asset"
-                                                data-delete-url="{{ route('assets.destroy', $asset->id) }}"
-                                                data-asset-name="{{ $asset->subKategori->nama ?? 'Asset ID: '.$asset->id }}">
-                                            <i class="ri-delete-bin-line"></i>
+                                    <div class="dropdown">
+                                        <button class="btn btn-light btn-sm dropdown-toggle" type="button" 
+                                                data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="ri-more-2-fill"></i>
                                         </button>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('assets.show', $asset->id) }}">
+                                                    <i class="ri-eye-line me-2"></i>Lihat Detail
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('assets.edit', $asset->id) }}">
+                                                    <i class="ri-edit-line me-2"></i>Edit
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <button type="button" 
+                                                        class="dropdown-item text-danger delete-btn"
+                                                        data-delete-url="{{ route('assets.destroy', $asset->id) }}"
+                                                        data-asset-name="{{ $asset->nama_aset ?? 'Asset ID: '.$asset->id }}">
+                                                    <i class="ri-delete-bin-line me-2"></i>Hapus
+                                                </button>
+                                            </li>
+                                        </ul>
                                     </div>
                                 </td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="10" class="text-center py-4">
+                                <td colspan="9" class="text-center py-4">
                                     <div class="d-flex flex-column align-items-center">
                                         <i class="ri-database-line fs-1 text-muted mb-2"></i>
                                         <h6 class="text-muted">Tidak ada data asset</h6>
@@ -237,7 +248,7 @@
 
 @endsection
 
-@push('scripts')
+@section('scripts')
 <script>
 // Initialize tooltips
 document.addEventListener('DOMContentLoaded', function() {
@@ -310,4 +321,4 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
-@endpush
+@endsection
