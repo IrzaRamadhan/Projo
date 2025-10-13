@@ -108,7 +108,7 @@
             </li>
             @endif
             
-            <li class="pe-menu-title">
+            <!-- <li class="pe-menu-title">
                 Applications
             </li>
             <li class="pe-slide pe-has-sub">
@@ -943,7 +943,7 @@
                         </ul>
                     </li>
                 </ul>
-            </li>
+            </li> -->
         </ul>
     </nav>
 </aside>

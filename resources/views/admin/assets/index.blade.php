@@ -6,6 +6,8 @@
 @section('pagetitle', 'Daftar Asset')
 
 @push('css')
+<!-- SweetAlert2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
 <style>
     /* Custom styles for asset table */
     .table-responsive {
@@ -39,20 +41,7 @@
 
 @section('content')
 <div class="container-fluid">
-    <!-- Alert Messages -->
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="ri-check-circle-line me-2"></i>{{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="ri-error-warning-line me-2"></i>{{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
+    <!-- Alert Messages will be handled by SweetAlert -->
     <!-- Main Card -->
     <div class="card">
         <div class="card-header">
@@ -243,64 +232,109 @@
             @endif
         </div>
     </div>
-</main>
+
 </div>
+</main>
 
 @endsection
 
-@section('scripts')
+@section('js')
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-// Initialize tooltips
+// Initialize tooltips and alerts
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize Bootstrap tooltips
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
-
-    // Auto-dismiss alerts after 5 seconds
-    setTimeout(function() {
-        var alerts = document.querySelectorAll('.alert');
-        alerts.forEach(function(alert) {
-            var bsAlert = new bootstrap.Alert(alert);
-            bsAlert.close();
-        });
-    }, 5000);
 });
+
+
 
 // Handle delete button clicks
 document.addEventListener('DOMContentLoaded', function() {
-    // Delete button handlers
-    document.querySelectorAll('.delete-btn').forEach(button => {
-        button.addEventListener('click', function() {
-            const deleteUrl = this.getAttribute('data-delete-url');
-            const assetName = this.getAttribute('data-asset-name');
+    // Get CSRF token from meta tag
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    
+    // Delete button handlers using event delegation to handle dynamically loaded content
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.delete-btn')) {
+            e.preventDefault();
             
-            if (confirm(`Apakah Anda yakin ingin menghapus asset "${assetName}"?\n\nData yang dihapus tidak dapat dikembalikan.`)) {
-                // Create form for DELETE request
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = deleteUrl;
-                
-                // Add CSRF token
-                const csrfInput = document.createElement('input');
-                csrfInput.type = 'hidden';
-                csrfInput.name = '_token';
-                csrfInput.value = '{{ csrf_token() }}';
-                form.appendChild(csrfInput);
-                
-                // Add method spoofing for DELETE
-                const methodInput = document.createElement('input');
-                methodInput.type = 'hidden';
-                methodInput.name = '_method';
-                methodInput.value = 'DELETE';
-                form.appendChild(methodInput);
-                
-                // Submit form
-                document.body.appendChild(form);
-                form.submit();
+            const deleteBtn = e.target.closest('.delete-btn');
+            const deleteUrl = deleteBtn.getAttribute('data-delete-url');
+            const assetName = deleteBtn.getAttribute('data-asset-name');
+            
+            console.log('Delete URL:', deleteUrl); // Debug log
+            console.log('Asset Name:', assetName); // Debug log
+            console.log('CSRF Token:', csrfToken); // Debug log
+            
+            if (!deleteUrl) {
+                alert('Error: URL hapus tidak ditemukan!');
+                return;
             }
-        });
+            
+            // Show SweetAlert confirmation dialog
+            Swal.fire({
+                title: 'Konfirmasi Hapus',
+                html: `Apakah Anda yakin ingin menghapus asset:<br><strong>"${assetName}"</strong>?<br><br><small class="text-muted">Data yang dihapus tidak dapat dikembalikan.</small>`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: '<i class="ri-delete-bin-line me-1"></i>Ya, Hapus!',
+                cancelButtonText: '<i class="ri-close-line me-1"></i>Batal',
+                reverseButtons: true,
+                focusCancel: true,
+                showClass: {
+                    popup: 'animate__animated animate__fadeInDown'
+                },
+                hideClass: {
+                    popup: 'animate__animated animate__fadeOutUp'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Show loading state
+                    Swal.fire({
+                        title: 'Menghapus Asset...',
+                        text: 'Mohon tunggu sebentar',
+                        icon: 'info',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                    
+                    // Create form for DELETE request
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = deleteUrl;
+                    form.style.display = 'none';
+                    
+                    // Add CSRF token
+                    const csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = '_token';
+                    csrfInput.value = csrfToken || '{{ csrf_token() }}';
+                    form.appendChild(csrfInput);
+                    
+                    // Add method spoofing for DELETE
+                    const methodInput = document.createElement('input');
+                    methodInput.type = 'hidden';
+                    methodInput.name = '_method';
+                    methodInput.value = 'DELETE';
+                    form.appendChild(methodInput);
+                    
+                    // Submit form
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+            });
+        }
     });
 });
 
@@ -321,4 +355,40 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+
+<!-- Session Messages SweetAlert -->
+@if(session('success'))
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        Swal.fire({
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            icon: 'success',
+            confirmButtonColor: '#198754',
+            confirmButtonText: 'OK',
+            timer: 3000,
+            timerProgressBar: true
+        });
+    }, 100);
+});
+</script>
+@endif
+
+@if(session('error'))
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        Swal.fire({
+            title: 'Error!',
+            text: '{{ session('error') }}',
+            icon: 'error',
+            confirmButtonColor: '#dc3545',
+            confirmButtonText: 'OK'
+        });
+    }, 100);
+});
+</script>
+@endif
+
 @endsection

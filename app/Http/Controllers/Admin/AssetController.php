@@ -265,7 +265,7 @@ class AssetController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.assets.index')
+            return redirect()->route('assets.index')
                 ->with('success', 'Asset berhasil dihapus.');
 
         } catch (Exception $e) {
