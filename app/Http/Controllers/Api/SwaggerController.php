@@ -50,6 +50,11 @@ use App\Http\Controllers\Controller;
  *      name="FAQ Bantuan",
  *      description="API Endpoints for FAQ Management"
  * )
+ * 
+ * @OA\Tag(
+ *      name="Assets",
+ *      description="API Endpoints for Asset Management"
+ * )    
  */
 class SwaggerController extends Controller
 {

@@ -104,6 +104,54 @@ class AccountManagementController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *      path="/api/account-management/{id}",
+     *      operationId="getUserDetail",
+     *      tags={"Account Management"},
+     *      summary="Get specific user details",
+     *      description="Returns detailed information for a specific user",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="User ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="User retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="User retrieved successfully"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=1),
+     *                  @OA\Property(property="name", type="string", example="Diskominfo User"),
+     *                  @OA\Property(property="email", type="string", example="diskominfo@example.com"),
+     *                  @OA\Property(property="username", type="string", example="diskominfo"),
+     *                  @OA\Property(property="status", type="string", example="Active"),
+     *                  @OA\Property(property="role_id", type="integer", example=1),
+     *                  @OA\Property(
+     *                      property="role",
+     *                      type="object",
+     *                      @OA\Property(property="id", type="integer", example=1),
+     *                      @OA\Property(property="name", type="string", example="diskominfo")
+     *                  )
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="User not found"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized"
+     *      )
+     * )
+     *
      * Display the specified user
      */
     public function show($id)
@@ -204,7 +252,6 @@ class AccountManagementController extends Controller
                 'message' => 'Account created successfully',
                 'data' => $user
             ], 201);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -221,6 +268,65 @@ class AccountManagementController extends Controller
     }
 
     /**
+     * @OA\Put(
+     *      path="/api/account-management/{id}",
+     *      operationId="updateUser",
+     *      tags={"Account Management"},
+     *      summary="Update existing user",
+     *      description="Update a user's information including role and status",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="User ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              @OA\Property(property="name", type="string", example="Updated User Name"),
+     *              @OA\Property(property="email", type="string", format="email", example="updated@example.com"),
+     *              @OA\Property(property="password", type="string", format="password", example="newpassword"),
+     *              @OA\Property(property="password_confirmation", type="string", format="password", example="newpassword"),
+     *              @OA\Property(property="role_id", type="integer", example=2, description="Role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor"),
+     *              @OA\Property(property="status", type="string", example="Active", description="User status: Active, Inactive, or Suspended")
+     *          ),
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Account updated successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Account updated successfully"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=1),
+     *                  @OA\Property(property="name", type="string", example="Updated User Name"),
+     *                  @OA\Property(property="email", type="string", example="updated@example.com"),
+     *                  @OA\Property(property="username", type="string", example="diskominfo"),
+     *                  @OA\Property(property="status", type="string", example="Active"),
+     *                  @OA\Property(property="role_id", type="integer", example=2),
+     *                  @OA\Property(
+     *                      property="role",
+     *                      type="object",
+     *                      @OA\Property(property="id", type="integer", example=2),
+     *                      @OA\Property(property="name", type="string", example="opd")
+     *                  )
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Validation failed"
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="User not found"
+     *      )
+     * )
+     *
      * Update the specified user
      */
     public function update(Request $request, $id)
@@ -255,7 +361,6 @@ class AccountManagementController extends Controller
                 'message' => 'Account updated successfully',
                 'data' => $user
             ], 200);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -272,13 +377,49 @@ class AccountManagementController extends Controller
     }
 
     /**
+     * @OA\Delete(
+     *      path="/api/account-management/{id}",
+     *      operationId="deleteUser",
+     *      tags={"Account Management"},
+     *      summary="Delete user",
+     *      description="Delete an existing user account (cannot delete own account)",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="User ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=5)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Account deleted successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Account 'New User' has been deleted successfully")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=403,
+     *          description="Cannot delete own account",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="error"),
+     *              @OA\Property(property="message", type="string", example="You cannot delete your own account")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="User not found"
+     *      )
+     * )
+     *
      * Remove the specified user
      */
     public function destroy($id)
     {
         try {
             $user = User::findOrFail($id);
-            
+
             // Prevent users from deleting their own account
             if ($user->id === Auth::id()) {
                 return response()->json([
@@ -286,7 +427,7 @@ class AccountManagementController extends Controller
                     'message' => 'You cannot delete your own account'
                 ], 403);
             }
-            
+
             $userName = $user->name;
             $user->delete();
 
@@ -294,7 +435,6 @@ class AccountManagementController extends Controller
                 'status' => 'success',
                 'message' => "Account '{$userName}' has been deleted successfully"
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
