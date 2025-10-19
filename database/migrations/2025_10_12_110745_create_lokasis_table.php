@@ -14,6 +14,9 @@ return new class extends Migration
         Schema::create('lokasis', function (Blueprint $table) {
             $table->id();
             $table->string('nama');
+            $table->longText('alamat');
+            $table->string('latitude');
+            $table->string('longitude');
             $table->timestamps();
         });
     }

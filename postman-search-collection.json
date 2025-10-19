@@ -1,0 +1,420 @@
+{
+  "info": {
+    "name": "Arise Digital - Search API",
+    "_postman_id": "search-api-collection",
+    "description": "Collection untuk testing fitur search di semua modul",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('jwt_token', jsonData.access_token);",
+                  "    console.log('Token saved:', jsonData.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"diskominfo@example.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": ["{{base_url}}"],
+              "path": ["login"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Account Management Search",
+      "item": [
+        {
+          "name": "Search Users - Basic",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/account-management?search=diskominfo",
+              "host": ["{{base_url}}"],
+              "path": ["account-management"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "diskominfo"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Users - With Role Filter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/account-management?search=user&role_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["account-management"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "user"
+                },
+                {
+                  "key": "role_id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Users - With Status Filter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/account-management?search=user&status=Active",
+              "host": ["{{base_url}}"],
+              "path": ["account-management"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "user"
+                },
+                {
+                  "key": "status",
+                  "value": "Active"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Users - All Filters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/account-management?search=user&role_id=1&status=Active&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["account-management"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "user"
+                },
+                {
+                  "key": "role_id",
+                  "value": "1"
+                },
+                {
+                  "key": "status",
+                  "value": "Active"
+                },
+                {
+                  "key": "per_page",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "FAQ Bantuan Search",
+      "item": [
+        {
+          "name": "Search FAQ - Basic",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/faq-bantuan?search=login",
+              "host": ["{{base_url}}"],
+              "path": ["faq-bantuan"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "login"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search FAQ - With Role Filter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/faq-bantuan?search=cara&role_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["faq-bantuan"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "cara"
+                },
+                {
+                  "key": "role_id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Filter FAQ - By Role Only",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/faq-bantuan?role_id=2&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["faq-bantuan"],
+              "query": [
+                {
+                  "key": "role_id",
+                  "value": "2"
+                },
+                {
+                  "key": "per_page",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vendor Search",
+      "item": [
+        {
+          "name": "Search Vendors - Basic",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/vendors?search=PT",
+              "host": ["{{base_url}}"],
+              "path": ["vendors"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "PT"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Vendors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/vendors?per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["vendors"],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Vendor by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/vendors/1",
+              "host": ["{{base_url}}"],
+              "path": ["vendors", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Vendor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"PT Test Vendor\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/vendors",
+              "host": ["{{base_url}}"],
+              "path": ["vendors"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Lokasi Search",
+      "item": [
+        {
+          "name": "Search Lokasi - Basic",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lokasi?search=Gedung",
+              "host": ["{{base_url}}"],
+              "path": ["lokasi"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Gedung"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Lokasi - By Address",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lokasi?search=Bandung",
+              "host": ["{{base_url}}"],
+              "path": ["lokasi"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Bandung"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Lokasi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lokasi?per_page=15",
+              "host": ["{{base_url}}"],
+              "path": ["lokasi"],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "15"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Lokasi by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lokasi/1",
+              "host": ["{{base_url}}"],
+              "path": ["lokasi", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Lokasi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Test Location\",\n  \"alamat\": \"Jl. Test No. 123\",\n  \"latitude\": -6.900691,\n  \"longitude\": 107.618763\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/lokasi",
+              "host": ["{{base_url}}"],
+              "path": ["lokasi"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

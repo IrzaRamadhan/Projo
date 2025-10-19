@@ -25,19 +25,20 @@ class AccountManagement extends Controller
     public function show($id)
     {
         $user = User::findOrFail($id);
-        // return $user;
+        // return $user->role;
         return view('admin.account-management.show', compact('user'));
     }
 
     public function store(Request $request)
     {
+        // return $request;
         try {
             $request->validate([
                 'name' => 'required|string|max:255',
                 'username' => 'required|string|max:255|unique:users',
                 'email' => 'required|string|email|max:255|unique:users',
                 'password' => 'required|string|min:8',
-                'role_id' => 'required|in:1,2,3,4',
+                'role' => 'required|in:1,2,3,4',
             ]);
 
             User::create([
@@ -45,7 +46,7 @@ class AccountManagement extends Controller
                 'username' => $request->username,
                 'email' => $request->email,
                 'password' => bcrypt($request->password),
-                'role_id' => $request->role_id,
+                'role_id' => $request->role,
                 'status' => 'Active',
             ]);
 
@@ -104,5 +105,29 @@ class AccountManagement extends Controller
             return redirect()->route('admin.account-management.index')
                 ->with('error', 'An error occurred while deleting the account. Please try again.');
         }
+    }
+
+    /**
+     * Bulk delete selected users
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:users,id',
+        ]);
+
+        // prevent deleting yourself in bulk
+        $ids = collect($validated['ids'])->filter(fn($id) => (int)$id !== (int)Auth::id())->values();
+        if ($ids->isEmpty()) {
+            return redirect()->route('admin.account-management.index')
+                ->with('error', 'Tidak ada akun yang bisa dihapus.');
+        }
+
+        $count = User::whereIn('id', $ids)->count();
+        User::whereIn('id', $ids)->delete();
+
+        return redirect()->route('admin.account-management.index')
+            ->with('success', $count . ' akun berhasil dihapus.');
     }
 }

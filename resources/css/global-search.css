@@ -1,0 +1,373 @@
+/**
+ * Global Search Styling
+ * Enhanced UI for search modal
+ */
+
+/* Modal Styling */
+#globalSearchModal .modal-dialog {
+    margin-top: 10vh;
+}
+
+#globalSearchModal .modal-content {
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* Search Input */
+#globalSearchInput {
+    font-size: 1.1rem;
+    padding: 0.75rem 0;
+}
+
+#globalSearchInput:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+/* Search Icon */
+#globalSearchModal .bi-search {
+    font-size: 1.25rem;
+    color: #6c757d;
+}
+
+/* Tabs Styling */
+#searchScopeTabs {
+    border-bottom: 1px solid #dee2e6;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+#searchScopeTabs .nav-link {
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #6c757d;
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+    border-radius: 0;
+}
+
+#searchScopeTabs .nav-link:hover {
+    color: #0d6efd;
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+#searchScopeTabs .nav-link.active {
+    color: #0d6efd;
+    border-bottom-color: #0d6efd;
+    background-color: transparent;
+    font-weight: 600;
+}
+
+#searchScopeTabs .nav-link i {
+    font-size: 1rem;
+}
+
+/* Results Container */
+.modal-body {
+    background-color: #f8f9fa;
+}
+
+.tab-content {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 1rem;
+    min-height: 200px;
+}
+
+/* List Group Items */
+.list-group-item {
+    border: none;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+    transform: translateX(4px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.list-group-item h6 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #212529;
+}
+
+.list-group-item p {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+/* Badges */
+.list-group-item .badge {
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+}
+
+/* Section Headers */
+.tab-content h6.text-muted {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 1rem;
+}
+
+/* Empty State */
+.text-center.text-muted {
+    padding: 3rem 1rem;
+}
+
+.text-center.text-muted i {
+    opacity: 0.3;
+    margin-bottom: 1rem;
+}
+
+/* Loading State */
+#searchLoadingState {
+    padding: 3rem 1rem;
+}
+
+#searchLoadingState .spinner-border {
+    width: 3rem;
+    height: 3rem;
+    border-width: 0.3em;
+}
+
+/* Keyboard Hint (kbd) */
+kbd {
+    background-color: #e9ecef;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.85rem;
+    font-family: monospace;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* Footer */
+.modal-footer {
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    padding: 0.75rem 1rem;
+}
+
+.modal-footer small {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    #globalSearchModal .modal-dialog {
+        margin: 0.5rem;
+    }
+
+    #searchScopeTabs {
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #searchScopeTabs .nav-item {
+        flex-shrink: 0;
+    }
+
+    #searchScopeTabs .nav-link {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.75rem;
+    }
+
+    .modal-body {
+        max-height: 60vh !important;
+    }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+    #globalSearchModal .modal-content {
+        background-color: #212529;
+        color: #f8f9fa;
+    }
+
+    #globalSearchInput {
+        color: #f8f9fa;
+        background-color: transparent;
+    }
+
+    #globalSearchInput::placeholder {
+        color: #adb5bd;
+    }
+
+    .modal-header,
+    .modal-footer {
+        background-color: #1a1d20;
+        border-color: #495057;
+    }
+
+    .modal-body {
+        background-color: #1a1d20;
+    }
+
+    .tab-content {
+        background-color: #212529;
+    }
+
+    #searchScopeTabs {
+        border-bottom-color: #495057;
+    }
+
+    #searchScopeTabs .nav-link {
+        color: #adb5bd;
+    }
+
+    #searchScopeTabs .nav-link:hover {
+        color: #0d6efd;
+        background-color: rgba(13, 110, 253, 0.1);
+    }
+
+    #searchScopeTabs .nav-link.active {
+        color: #0d6efd;
+    }
+
+    .list-group-item {
+        background-color: #2c3034;
+        color: #f8f9fa;
+    }
+
+    .list-group-item:hover {
+        background-color: #343a40;
+    }
+
+    .list-group-item h6 {
+        color: #f8f9fa;
+    }
+
+    .list-group-item p {
+        color: #adb5bd;
+    }
+
+    kbd {
+        background-color: #343a40;
+        border-color: #495057;
+        color: #f8f9fa;
+    }
+}
+
+/* Animation for results */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.list-group-item {
+    animation: fadeInUp 0.3s ease;
+}
+
+/* Custom Scrollbar */
+.modal-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Focus ring for accessibility */
+#globalSearchInput:focus-visible {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+.list-group-item:focus-visible {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+/* Highlight matched text (optional - requires JS) */
+.search-highlight {
+    background-color: #fff3cd;
+    padding: 0 2px;
+    border-radius: 2px;
+    font-weight: 600;
+}
+
+/* Section divider */
+.search-section {
+    margin-bottom: 2rem;
+}
+
+.search-section:last-child {
+    margin-bottom: 0;
+}
+
+/* Result count badge */
+.result-count {
+    display: inline-block;
+    padding: 0.25em 0.6em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+    background-color: #6c757d;
+    border-radius: 50rem;
+    margin-left: 0.5rem;
+}
+
+/* "View All" link styling */
+.view-all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    color: #0d6efd;
+    text-decoration: none;
+    margin-top: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.view-all-link:hover {
+    color: #0a58ca;
+    gap: 0.5rem;
+}
+
+/* Error alert styling */
+.alert {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Quick action buttons (optional) */
+.search-quick-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.search-quick-actions .btn {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+}

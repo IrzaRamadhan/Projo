@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Lokasi;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class LokasiController extends Controller
+{
+
+    public function index()
+    {
+        $lokasis = Lokasi::orderByDesc('created_at')
+            ->paginate(10)
+            ->withQueryString();
+        return view('admin.lokasi.index', compact('lokasis'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('admin.lokasi.create');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Lokasi $lokasi)
+    {
+        return view('admin.lokasi.show', compact('lokasi'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Lokasi $lokasi)
+    {
+        return view('admin.lokasi.edit', compact('lokasi'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        // Check if it's an AJAX request
+        if ($request->expectsJson()) {
+            $validator = Validator::make($request->all(), [
+                'nama' => 'required|string|max:255',
+                'alamat' => 'required|string',
+                'latitude' => 'required|numeric|between:-90,90',
+                'longitude' => 'required|numeric|between:-180,180',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi gagal',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
+
+            try {
+                $lokasi = Lokasi::create([
+                    'nama' => $request->nama,
+                    'alamat' => $request->alamat,
+                    'latitude' => $request->latitude,
+                    'longitude' => $request->longitude,
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Lokasi berhasil ditambahkan',
+                    'lokasi' => $lokasi
+                ], 201);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal menambahkan lokasi: ' . $e->getMessage()
+                ], 500);
+            }
+        }
+
+        // Regular form submission
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'alamat' => 'required|string',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ]);
+
+        try {
+            $lokasi = Lokasi::create($validated);
+
+            // Redirect back to the form that opened this page with lokasi_id in session
+            return redirect()->route('assets.create')
+                ->with('success', 'Lokasi berhasil ditambahkan!')
+                ->with('new_lokasi_id', $lokasi->id);
+        } catch (\Exception $e) {
+            return back()
+                ->withInput()
+                ->with('error', 'Gagal menambahkan lokasi: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Lokasi $lokasi)
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'alamat' => 'required|string',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ]);
+
+        try {
+            $lokasi->update($validated);
+
+            return redirect()->route('admin.lokasi.index')
+                ->with('success', 'Lokasi berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return back()
+                ->withInput()
+                ->with('error', 'Gagal memperbarui lokasi: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Lokasi $lokasi)
+    {
+        try {
+            $lokasi->delete();
+            return redirect()->route('admin.lokasi.index')
+                ->with('success', 'Lokasi berhasil dihapus.');
+        } catch (\Throwable $e) {
+            return redirect()->route('admin.lokasi.index')
+                ->with('error', 'Gagal menghapus lokasi. Pastikan tidak sedang digunakan.');
+        }
+    }
+
+    /**
+     * Bulk delete lokasi items.
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:lokasis,id',
+        ]);
+
+        $count = Lokasi::whereIn('id', $validated['ids'])->count();
+        Lokasi::whereIn('id', $validated['ids'])->delete();
+
+        return redirect()->route('admin.lokasi.index')
+            ->with('success', $count . ' lokasi berhasil dihapus.');
+    }
+}

@@ -20,12 +20,12 @@ return new class extends Migration
             $table->foreignId('sub_kategori_id')->constrained('sub_kategoris');
             $table->foreignId('lokasi_id')->constrained('lokasis');
             $table->foreignId('penanggungjawab')->constrained('users');
-            $table->foreignId('unit_kerja_id')->constrained('unit_kerjas');
+            $table->foreignId('dinas_id')->constrained('dinas');
             $table->foreignId('vendor_id')->constrained('vendors');
             $table->date('tanggal_perolehan');
             $table->bigInteger('nilai_perolehan');
             $table->enum('kondisi', ['baik', 'rusak-ringan', 'rusak-berat']);
-            $table->enum('status', ['aktif', 'maintenance', 'end-of-life', 'akan-dihapus']);
+            $table->enum('status', ['aktif', 'maintenance', 'nonaktif', 'akan-dihapus', 'pending', 'ditolak']);
             $table->string('lampiran_file')->nullable();
             $table->string('lampiran_link')->nullable();
             $table->timestamps();

@@ -48,9 +48,9 @@
                                         <label for="role" class="form-label fw-bold">Role <span class="text-danger">*</span></label>
                                         <select class="form-select @error('role') is-invalid @enderror" id="role" name="role" required>
                                             <option value="">Select Role</option>
-                                            <option value="opd" {{ old('role', $user->role) == 'opd' ? 'selected' : '' }}>OPD</option>
-                                            <option value="verificator" {{ old('role', $user->role) == 'verificator' ? 'selected' : '' }}>Verificator</option>
-                                            <option value="auditor" {{ old('role', $user->role) == 'auditor' ? 'selected' : '' }}>Auditor</option>
+                                            <option value="opd" {{ old('role', $user->role->name) == 'opd' ? 'selected' : '' }}>OPD</option>
+                                            <option value="verificator" {{ old('role', $user->role->name) == 'verificator' ? 'selected' : '' }}>Verificator</option>
+                                            <option value="auditor" {{ old('role', $user->role->name) == 'auditor' ? 'selected' : '' }}>Auditor</option>
                                         </select>
                                         @error('role')
                                             <div class="invalid-feedback">{{ $message }}</div>

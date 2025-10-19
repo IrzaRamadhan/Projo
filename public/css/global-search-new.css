@@ -1,0 +1,381 @@
+/**
+ * Global Search Styling - Template Compatible
+ * Enhanced UI matching template design system
+ */
+
+/* Modal Styling - Sesuai Template */
+#globalSearchModal .modal-dialog {
+    margin-top: 8vh;
+    max-width: 700px;
+}
+
+#globalSearchModal .modal-content {
+    border-radius: 12px;
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+#globalSearchModal .modal-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 1.25rem 1.5rem;
+    background-color: var(--bs-body-bg);
+}
+
+#globalSearchModal .modal-body {
+    padding: 0;
+    max-height: 60vh;
+    overflow-y: auto;
+    background-color: var(--bs-body-bg);
+}
+
+/* Search Input - Clean & Modern */
+#globalSearchInput {
+    font-size: 1.1rem;
+    padding: 0.75rem 0;
+    border: none;
+    background: transparent;
+}
+
+#globalSearchInput:focus {
+    outline: none;
+    box-shadow: none;
+    border: none;
+}
+
+#globalSearchInput::placeholder {
+    color: var(--bs-secondary);
+    opacity: 0.7;
+}
+
+/* Search Icon */
+#globalSearchModal .bi-search {
+    font-size: 1.25rem;
+    color: var(--bs-secondary);
+}
+
+/* Tabs Styling - Matching Template */
+#searchScopeTabs {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    gap: 0;
+    flex-wrap: wrap;
+    padding: 0 1rem;
+    background-color: rgba(var(--bs-light-rgb), 0.3);
+}
+
+#searchScopeTabs .nav-link {
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--bs-secondary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 1rem 1.25rem;
+    transition: all 0.2s ease;
+    border-radius: 0;
+    position: relative;
+}
+
+#searchScopeTabs .nav-link:hover {
+    color: var(--bs-primary);
+    background-color: rgba(var(--bs-primary-rgb), 0.08);
+}
+
+#searchScopeTabs .nav-link.active {
+    color: var(--bs-primary);
+    border-bottom-color: var(--bs-primary);
+    background-color: transparent;
+    font-weight: 700;
+}
+
+/* Results Container */
+.search-results-container {
+    padding: 0;
+    min-height: 200px;
+}
+
+/* Loading State */
+.search-loading {
+    text-align: center;
+    padding: 4rem 1rem;
+}
+
+.search-loading .spinner-border {
+    width: 3rem;
+    height: 3rem;
+    border-width: 0.3rem;
+    color: var(--bs-primary);
+}
+
+/* List Group Items - Template Style */
+.search-results-container .list-group-item {
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    transition: all 0.25s ease;
+    background-color: var(--bs-body-bg);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.search-results-container .list-group-item:hover {
+    background-color: rgba(var(--bs-primary-rgb), 0.04);
+    border-color: rgba(var(--bs-primary-rgb), 0.25);
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(var(--bs-primary-rgb), 0.15);
+}
+
+.search-results-container .list-group-flush {
+    margin-bottom: 0;
+}
+
+.search-results-container .list-group-item h6 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--bs-dark);
+    margin-bottom: 0.25rem;
+}
+
+.search-results-container .list-group-item p {
+    font-size: 0.875rem;
+    color: var(--bs-secondary);
+    margin-bottom: 0;
+    line-height: 1.5;
+}
+
+/* Section Headers */
+.search-results-container h6.text-muted {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--bs-secondary) !important;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid rgba(var(--bs-primary-rgb), 0.15);
+    display: flex;
+    align-items: center;
+}
+
+.search-results-container h6.text-muted i {
+    font-size: 1rem;
+    color: var(--bs-primary);
+}
+
+/* Badges */
+.search-results-container .badge {
+    font-size: 0.7rem;
+    padding: 0.4em 0.75em;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.search-results-container .badge.rounded-pill {
+    padding-left: 0.85em;
+    padding-right: 0.85em;
+}
+
+/* Icons */
+.search-results-container .bi {
+    font-size: 1rem;
+}
+
+.bi-chevron-right {
+    color: var(--bs-secondary);
+    opacity: 0.4;
+    transition: all 0.25s ease;
+    font-size: 1.1rem;
+}
+
+.list-group-item:hover .bi-chevron-right {
+    opacity: 1;
+    color: var(--bs-primary);
+    transform: translateX(3px);
+}
+
+/* Empty State */
+.search-empty-state {
+    text-align: center;
+    padding: 4rem 1.5rem;
+    color: var(--bs-secondary);
+}
+
+.search-empty-state .bi {
+    font-size: 3.5rem;
+    opacity: 0.25;
+    margin-bottom: 1.5rem;
+    color: var(--bs-primary);
+}
+
+.search-empty-state h6 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--bs-dark);
+    margin-bottom: 0.5rem;
+}
+
+.search-empty-state p {
+    font-size: 0.9rem;
+    color: var(--bs-secondary);
+    margin-bottom: 0;
+}
+
+/* Keyboard Shortcut Badge */
+.keyboard-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    background-color: rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-family: monospace;
+    color: var(--bs-secondary);
+}
+
+/* Scrollbar Styling */
+#globalSearchModal .modal-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+#globalSearchModal .modal-body::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+#globalSearchModal .modal-body::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+
+#globalSearchModal .modal-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+/* Alert Styling */
+.search-results-container .alert {
+    margin: 1rem 0;
+    font-size: 0.875rem;
+}
+
+/* Dark Mode Support */
+[data-bs-theme="dark"] #globalSearchModal .modal-content {
+    background-color: var(--bs-dark);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme="dark"] #globalSearchModal .modal-header {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme="dark"] #searchScopeTabs {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme="dark"] #searchScopeTabs .nav-link {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+[data-bs-theme="dark"] #searchScopeTabs .nav-link:hover {
+    color: var(--bs-primary);
+    background-color: rgba(var(--bs-primary-rgb), 0.2);
+}
+
+[data-bs-theme="dark"] #searchScopeTabs .nav-link.active {
+    color: var(--bs-primary);
+}
+
+[data-bs-theme="dark"] .search-results-container .list-group-item {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme="dark"] .search-results-container .list-group-item:hover {
+    background-color: rgba(var(--bs-primary-rgb), 0.1);
+    border-color: rgba(var(--bs-primary-rgb), 0.3);
+}
+
+[data-bs-theme="dark"] .search-results-container .list-group-item h6 {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+[data-bs-theme="dark"] .search-results-container .list-group-item p {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+[data-bs-theme="dark"] .keyboard-shortcut {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #globalSearchModal .modal-dialog {
+        margin: 0;
+        max-width: 100%;
+        height: 100vh;
+    }
+
+    #globalSearchModal .modal-content {
+        border-radius: 0;
+        height: 100vh;
+    }
+
+    #globalSearchModal .modal-body {
+        max-height: calc(100vh - 160px);
+    }
+
+    #searchScopeTabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+    }
+
+    #searchScopeTabs .nav-link {
+        white-space: nowrap;
+        font-size: 0.8rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .search-results-container {
+        padding: 1rem;
+    }
+
+    .search-results-container .list-group-item {
+        padding: 0.75rem;
+    }
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.search-results-container .list-group-item {
+    animation: fadeIn 0.3s ease;
+}
+
+/* Focus States */
+#globalSearchModal .list-group-item:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+/* Loading Dots Animation */
+@keyframes loadingDots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+}
+
+.loading-dots::after {
+    content: '';
+    animation: loadingDots 1.5s infinite;
+}

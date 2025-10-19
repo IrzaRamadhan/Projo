@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Vendor;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class VendorController extends Controller
+{
+    public function index()
+    {
+        $vendors = Vendor::orderByDesc('created_at')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.vendor.index', compact('vendors'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('admin.vendor.create');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show($id)
+    {
+        $vendor = Vendor::findOrFail($id);
+        return view('admin.vendor.show', compact('vendor'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit($id)
+    {
+        $vendor = Vendor::findOrFail($id);
+        return view('admin.vendor.edit', compact('vendor'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        // Handle AJAX submission
+        if ($request->expectsJson()) {
+            $validator = Validator::make($request->all(), [
+                'nama' => 'required|string|max:255',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi gagal',
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
+            try {
+                $vendor = Vendor::create([
+                    'nama' => $request->nama,
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Vendor berhasil ditambahkan',
+                    'vendor' => $vendor,
+                ], 201);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal menambahkan vendor: ' . $e->getMessage(),
+                ], 500);
+            }
+        }
+
+        // Regular form submission
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+        ]);
+
+        try {
+            Vendor::create($validated);
+            return redirect()->route('admin.vendor.index')
+                ->with('success', 'Vendor berhasil ditambahkan.');
+        } catch (\Exception $e) {
+            return back()
+                ->withInput()
+                ->with('error', 'Gagal menambahkan vendor: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+        ]);
+
+        try {
+            $vendor = Vendor::findOrFail($id);
+            $vendor->update($validated);
+
+            return redirect()->route('admin.vendor.index')
+                ->with('success', 'Vendor berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return back()
+                ->withInput()
+                ->with('error', 'Gagal memperbarui vendor: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($id)
+    {
+        try {
+            $vendor = Vendor::findOrFail($id);
+            $vendor->delete();
+
+            return redirect()->back()
+                ->with('success', 'Vendor berhasil dihapus.');
+        } catch (\Throwable $e) {
+            return redirect()->back()
+                ->with('error', 'Gagal menghapus vendor. Pastikan tidak sedang digunakan.');
+        }
+    }
+
+    /**
+     * Bulk delete vendors.
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:vendors,id',
+        ]);
+
+        $count = Vendor::whereIn('id', $validated['ids'])->count();
+        Vendor::whereIn('id', $validated['ids'])->delete();
+
+        return redirect()->route('admin.vendor.index')
+            ->with('success', $count . ' vendor berhasil dihapus.');
+    }
+}

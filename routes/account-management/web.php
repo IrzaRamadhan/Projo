@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\AccountManagement;
 
 Route::group(['prefix' => 'account-management', 'middleware' => 'auth'], function () {
     Route::get('/', [AccountManagement::class, 'index'])->name('admin.account-management.index');
+    // Bulk delete must be placed before dynamic {id} route
+    Route::delete('/bulk-destroy', [AccountManagement::class, 'bulkDestroy'])->name('admin.account-management.bulk-destroy');
     Route::get('/{id}', [AccountManagement::class, 'show'])->name('admin.account-management.show');
     Route::post('/', [AccountManagement::class, 'store'])->name('admin.account-management.store');
     Route::put('/{id}', [AccountManagement::class, 'update'])->name('admin.account-management.update');

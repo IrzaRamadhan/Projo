@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Models\SubKategori;
 use App\Models\Lokasi;
-use App\Models\UnitKerja;
+use App\Models\Dinas;
 use App\Models\Vendor;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -147,7 +147,7 @@ class AssetController extends Controller
             'subKategori',
             'lokasi',
             'penanggungJawab',
-            'unitKerja',
+            'dinas',
             'vendor'
         ]);
 
@@ -278,7 +278,7 @@ class AssetController extends Controller
             'sub_kategori_id' => 'required|exists:sub_kategoris,id',
             'lokasi_id' => 'required|exists:lokasis,id',
             'penanggungjawab' => 'required|exists:users,id',
-            'unit_kerja_id' => 'required|exists:unit_kerjas,id',
+            'dinas_id' => 'required|exists:dinas,id',
             'vendor_id' => 'required|exists:vendors,id',
             'tanggal_perolehan' => 'required|date',
             'nilai_perolehan' => 'required|integer|min:0',
@@ -305,7 +305,7 @@ class AssetController extends Controller
                 'subKategori',
                 'lokasi',
                 'penanggungJawab',
-                'unitKerja',
+                'dinas',
                 'vendor'
             ])
         ], 201);
@@ -399,7 +399,7 @@ class AssetController extends Controller
                 'subKategori',
                 'lokasi',
                 'penanggungJawab',
-                'unitKerja',
+                'dinas',
                 'vendor'
             ])
         ]);
@@ -497,7 +497,7 @@ class AssetController extends Controller
             'sub_kategori_id' => 'sometimes|exists:sub_kategoris,id',
             'lokasi_id' => 'sometimes|exists:lokasis,id',
             'penanggungjawab' => 'sometimes|exists:users,id',
-            'unit_kerja_id' => 'sometimes|exists:unit_kerjas,id',
+            'dinas_id' => 'sometimes|exists:dinas,id',
             'vendor_id' => 'sometimes|exists:vendors,id',
             'tanggal_perolehan' => 'sometimes|date',
             'nilai_perolehan' => 'sometimes|integer|min:0',
@@ -529,7 +529,7 @@ class AssetController extends Controller
                 'subKategori',
                 'lokasi',
                 'penanggungJawab',
-                'unitKerja',
+                'dinas',
                 'vendor'
             ])
         ]);

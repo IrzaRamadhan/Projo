@@ -74,10 +74,12 @@
                                         </button>
                                     </div>
                                 </div>
-                                <button type="submit"
+                                <a href="{{ route('google.redirect') }}"
                                     class="mb-10 btn btn-outline-light w-full mb-4 d-flex align-items-center gap-2 justify-content-center text-muted"><img
                                         src="assets/images/google.png" alt="Google Image" class="h-20px w-20px">Sign in with
-                                    google</button>
+                                    google
+                                </a>
+                                
                                 <p class="position-relative text-center fs-12 mb-0">© 2025 Arise.</p>
                             </form>
                             <div class="text-center">

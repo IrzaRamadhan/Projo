@@ -10,7 +10,7 @@
     <div id="layout-wrapper">
 
         <div class="row">
-            <!-- First Card: Welcome -->
+            <!-- First Card: Ringkasan Aset Aktif -->
             <div class="col-xxl-5 col-xl-12">
                 <div class="row">
                     <div class="col-12">
@@ -18,14 +18,13 @@
                             <div class="card-body d-flex flex-column">
                                 <div class="d-flex flex-md-row flex-column align-items-center">
                                     <div class="welcome-content text-md-start text-center">
-                                        <h4 class="mb-1 fw-normal">Welcome to <span class="fw-semibold">{{ $user->name }}!</span> 🎉</h4>
-                                        <p class="mb-5 fs-15 text-opacity-70">Boost your sales and track leads effortlessly.</p>
-                                        <h4 class="fw-medium mb-1 fs-18">$14.26k</h4>
-                                        <p class="text-opacity-70">85% of selling target</p>
-                                        <a href="javascript:void(0)" class="btn btn-primary mt-1">View Reports</a>
+                                        <h4 class="mb-1 fw-normal">Halo, <span class="fw-semibold">{{ $user->name }}</span> 👋</h4>
+                                        <p class="mb-5 fs-15 text-opacity-70">Ringkasan aset aktif saat ini.</p>
+                                        <h3 class="fw-semibold mb-1">{{ number_format($totalAktif) }}</h3>
+                                        <p class="text-opacity-70 mb-0">Total Aset Aktif</p>
                                     </div>
                                     <div class="vector-image ms-md-auto text-center">
-                                        <img src="assets/images/dashboard/welcome.png" alt="CRM Vector" class="img-fluid welcome-img w-208px">
+                                        <img src="assets/images/dashboard/welcome.png" alt="Ilustrasi" class="img-fluid welcome-img w-208px">
                                     </div>
                                 </div>
                             </div>
@@ -37,63 +36,66 @@
             <!-- Second Row of Cards -->
             <div class="col-xxl-7 col-xl-12">
                 <div class="row" style="height: 100%!important;">
-                    <!-- Card 1: Students -->
+                    <!-- Card: Aset Aktif Kategori TI -->
                     <div class="col-md-6 col-xl-4">
                         <div class="card h-100 overflow-hidden">
                             <div class="card-body position-relative z-1 d-flex flex-column">
                                 <div class="d-flex gap-2 justify-content-between">
                                     <div>
-                                        <span class="d-block mb-5">Students</span>
-                                        <h4 class="mb-4 fw-semibold">23.15K</h4>
-                                        <p class="mb-0 fw-medium">24.24% <i class="bi bi-arrow-up-right text-success ms-1"></i></p>
-                                        <p class="mb-0 fs-12">Since last week</p>
+                                        <span class="d-block mb-5">Aset Aktif</span>
+                                        <h4 class="mb-1 fw-semibold">{{ number_format($perKategori['ti'] ?? 0) }}</h4>
+                                        <p class="mb-0 fs-12 text-opacity-70">Kategori TI</p>
                                     </div>
                                     <div class="h-50px w-50px d-flex justify-content-center align-items-center bg-info rounded-pill text-white fs-4">
-                                        <i class="ri-graduation-cap-line"></i>
+                                        <i class="ri-macbook-line"></i>
                                     </div>
                                 </div>
                             </div>
-                            <img src="assets/images/dashboard/academy-bg1.png" alt="Academy Image" class="position-absolute bottom-0 right h-100 w-100 object-fit-cover opacity-5">
+                            <img src="assets/images/dashboard/academy-bg1.png" alt="Background" class="position-absolute bottom-0 right h-100 w-100 object-fit-cover opacity-5">
                         </div>
                     </div>
 
-                    <!-- Card 2: Teachers -->
+                    <!-- Card: Aset Aktif Kategori Non-TI -->
                     <div class="col-md-6 col-xl-4">
                         <div class="card h-100 overflow-hidden">
                             <div class="card-body position-relative z-1 d-flex flex-column">
                                 <div class="d-flex gap-2 justify-content-between">
                                     <div>
-                                        <span class="d-block mb-5">Teachers</span>
-                                        <h4 class="mb-4 fw-semibold">2.01K</h4>
-                                        <p class="mb-0 fw-medium">24.24% <i class="bi bi-arrow-up-right text-success ms-1"></i></p>
-                                        <p class="mb-0 fs-12">Since last week</p>
+                                        <span class="d-block mb-5">Aset Aktif</span>
+                                        <h4 class="mb-1 fw-semibold">{{ number_format($perKategori['non-ti'] ?? 0) }}</h4>
+                                        <p class="mb-0 fs-12 text-opacity-70">Kategori Non-TI</p>
                                     </div>
                                     <div class="h-50px w-50px d-flex justify-content-center align-items-center bg-primary rounded-pill text-white fs-4">
-                                        <i class="ri-presentation-line"></i>
+                                        <i class="ri-archive-drawer-line"></i>
                                     </div>
                                 </div>
                             </div>
-                            <img src="assets/images/dashboard/academy-bg3.png" alt="Academy Image" class="position-absolute bottom-0 right h-100 w-100 object-fit-cover opacity-5">
+                            <img src="assets/images/dashboard/academy-bg3.png" alt="Background" class="position-absolute bottom-0 right h-100 w-100 object-fit-cover opacity-5">
                         </div>
                     </div>
 
-                    <!-- Card 3: Parents -->
+                    <!-- Card: Persentase TI dari Total -->
                     <div class="col-md-6 col-xl-4">
                         <div class="card h-100 overflow-hidden">
                             <div class="card-body position-relative z-1 d-flex flex-column">
+                                @php
+                                    $ti = (int) ($perKategori['ti'] ?? 0);
+                                    $nonTi = (int) ($perKategori['non-ti'] ?? 0);
+                                    $total = max(1, $ti + $nonTi);
+                                    $persenTi = round(($ti / $total) * 100);
+                                @endphp
                                 <div class="d-flex gap-2 justify-content-between">
                                     <div>
-                                        <span class="d-block mb-5">Parents</span>
-                                        <h4 class="mb-4 fw-semibold">6.21K</h4>
-                                        <p class="mb-0 fw-medium">24.24% <i class="bi bi-arrow-up-right text-success ms-1"></i></p>
-                                        <p class="mb-0 fs-12">Since last week</p>
+                                        <span class="d-block mb-5">Komposisi</span>
+                                        <h4 class="mb-1 fw-semibold">{{ $persenTi }}%</h4>
+                                        <p class="mb-0 fs-12 text-opacity-70">Aset TI dari total aktif</p>
                                     </div>
                                     <div class="h-50px w-50px d-flex justify-content-center align-items-center bg-secondary rounded-pill text-white fs-4">
-                                        <i class="ri-group-line"></i>
+                                        <i class="ri-pie-chart-2-line"></i>
                                     </div>
                                 </div>
                             </div>
-                            <img src="assets/images/dashboard/academy-bg2.png" alt="Academy Image" class="position-absolute bottom-0 right h-100 w-100 object-fit-cover opacity-5">
+                            <img src="assets/images/dashboard/academy-bg2.png" alt="Background" class="position-absolute bottom-0 right h-100 w-100 object-fit-cover opacity-5">
                         </div>
                     </div>
                 </div>

@@ -17,7 +17,7 @@ class FaqBantuanController extends Controller
      *      operationId="getFaqs",
      *      tags={"FAQ Bantuan"},
      *      summary="Get all FAQ entries",
-     *      description="Get paginated list of all FAQ entries with their roles",
+     *      description="Get paginated list of all FAQ entries with their roles and search functionality",
      *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="per_page",
@@ -27,8 +27,15 @@ class FaqBantuanController extends Controller
      *          @OA\Schema(type="integer", example=10)
      *      ),
      *      @OA\Parameter(
+     *          name="search",
+     *          description="Search by title (judul) or content (jawaban)",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="string", example="login")
+     *      ),
+     *      @OA\Parameter(
      *          name="role_id",
-     *          description="Filter FAQs by role ID",
+     *          description="Filter by role ID (1=diskominfo, 2=opd, 3=verificator, 4=auditor)",
      *          required=false,
      *          in="query",
      *          @OA\Schema(type="integer", example=1)
@@ -66,17 +73,24 @@ class FaqBantuanController extends Controller
     {
         try {
             $perPage = $request->get('per_page', 10);
-            $roleId = $request->get('role_id');
-
             $query = FaqBantuan::with('role');
 
-            // Apply role filter if provided
-            if ($roleId) {
-                $query->where('role_id', $roleId);
+            // Search functionality
+            if ($request->filled('search')) {
+                $search = $request->get('search');
+                $query->where(function($q) use ($search) {
+                    $q->where('judul', 'like', "%{$search}%")
+                      ->orWhere('jawaban', 'like', "%{$search}%");
+                });
+            }
+
+            // Filter by role
+            if ($request->filled('role_id')) {
+                $query->where('role_id', $request->get('role_id'));
             }
 
             $data = $query->paginate($perPage);
-            // $roles = Role::all();
+            $roles = Role::all();
 
             return response()->json([
                 'status' => 'success',
