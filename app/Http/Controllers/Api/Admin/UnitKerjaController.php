@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\UnitKerja;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class UnitKerjaController extends Controller
+{
+    /**
+     * @OA\Get(
+     *      path="/api/unit-kerja",
+     *      operationId="getUnitKerjaList",
+     *      tags={"Unit Kerja"},
+     *      summary="Get list of all work units",
+     *      description="Returns list of all registered work units",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Work units retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="array",
+     *                  @OA\Items(
+     *                      @OA\Property(property="id", type="integer", example=1),
+     *                      @OA\Property(property="nama", type="string", example="Bidang Infrastruktur"),
+     *                      @OA\Property(property="dinas_id", type="integer", example=1),
+     *                      @OA\Property(property="created_at", type="string", format="date-time"),
+     *                      @OA\Property(property="updated_at", type="string", format="date-time"),
+     *                      @OA\Property(
+     *                          property="dinas",
+     *                          type="object",
+     *                          nullable=true,
+     *                          @OA\Property(property="id", type="integer", example=1),
+     *                          @OA\Property(property="nama", type="string", example="Dinas Komunikasi dan Informatika")
+     *                      )
+     *                  )
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized"
+     *      )
+     * )
+     *
+     * Display a listing of work units.
+     */
+    public function index(): JsonResponse
+    {
+        $unitKerja = UnitKerja::with('dinas')->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $unitKerja
+        ]);
+    }
+
+    /**
+     * @OA\Get(
+     *      path="/api/unit-kerja/{id}",
+     *      operationId="getUnitKerjaDetail",
+     *      tags={"Unit Kerja"},
+     *      summary="Get specific work unit details",
+     *      description="Returns detailed information for a specific work unit",
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="Work Unit ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Work unit retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=1),
+     *                  @OA\Property(property="nama", type="string", example="Bidang Infrastruktur"),
+     *                  @OA\Property(property="dinas_id", type="integer", example=1),
+     *                  @OA\Property(property="created_at", type="string", format="date-time"),
+     *                  @OA\Property(property="updated_at", type="string", format="date-time"),
+     *                  @OA\Property(
+     *                      property="dinas",
+     *                      type="object",
+     *                      nullable=true,
+     *                      @OA\Property(property="id", type="integer", example=1),
+     *                      @OA\Property(property="nama", type="string", example="Dinas Komunikasi dan Informatika")
+     *                  )
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Work unit not found"
+     *      )
+     * )
+     *
+     * Display the specified work unit.
+     */
+    public function show(UnitKerja $unitKerja): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $unitKerja->load('dinas')
+        ]);
+    }
+}

@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\SubKategori;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class SubKategoriController extends Controller
+{
+    /**
+     * @OA\Get(
+     *      path="/api/sub-kategori",
+     *      operationId="getSubKategoriList",
+     *      tags={"Sub Kategori"},
+     *      summary="Get list of all sub categories",
+     *      description="Returns list of all available sub categories for assets",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Sub categories retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="array",
+     *                  @OA\Items(
+     *                      @OA\Property(property="id", type="integer", example=1),
+     *                      @OA\Property(property="nama", type="string", example="Laptop"),
+     *                      @OA\Property(property="kategori", type="string", example="ti"),
+     *                      @OA\Property(property="deskripsi", type="string", example="Komputer portabel untuk penggunaan kantor", nullable=true),
+     *                      @OA\Property(property="created_at", type="string", format="date-time"),
+     *                      @OA\Property(property="updated_at", type="string", format="date-time")
+     *                  )
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized"
+     *      )
+     * )
+     *
+     * Display a listing of sub categories.
+     */
+    public function index(): JsonResponse
+    {
+        $subKategori = SubKategori::all();
+
+        return response()->json([
+            'success' => true,
+            'data' => $subKategori
+        ]);
+    }
+
+    /**
+     * @OA\Get(
+     *      path="/api/sub-kategori/{id}",
+     *      operationId="getSubKategoriDetail",
+     *      tags={"Sub Kategori"},
+     *      summary="Get specific sub category details",
+     *      description="Returns detailed information for a specific sub category",
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="Sub Category ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Sub category retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=1),
+     *                  @OA\Property(property="nama", type="string", example="Laptop"),
+     *                  @OA\Property(property="kategori", type="string", example="ti"),
+     *                  @OA\Property(property="deskripsi", type="string", example="Komputer portabel untuk penggunaan kantor", nullable=true),
+     *                  @OA\Property(property="created_at", type="string", format="date-time"),
+     *                  @OA\Property(property="updated_at", type="string", format="date-time")
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Sub category not found"
+     *      )
+     * )
+     *
+     * Display the specified sub category.
+     */
+    public function show(SubKategori $subKategori): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $subKategori
+        ]);
+    }
+
+    /**
+     * @OA\Get(
+     *      path="/api/sub-kategori/by-kategori/{kategori}",
+     *      operationId="getSubKategoriByKategori",
+     *      tags={"Sub Kategori"},
+     *      summary="Get list of sub categories by main category",
+     *      description="Returns filtered list of sub categories based on main category (ti/non-ti)",
+     *      @OA\Parameter(
+     *          name="kategori",
+     *          description="Main category (ti or non-ti)",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="string", enum={"ti", "non-ti"}, example="ti")
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Sub categories retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="array",
+     *                  @OA\Items(
+     *                      @OA\Property(property="id", type="integer", example=1),
+     *                      @OA\Property(property="nama", type="string", example="Laptop"),
+     *                      @OA\Property(property="kategori", type="string", example="ti"),
+     *                      @OA\Property(property="deskripsi", type="string", example="Komputer portabel untuk penggunaan kantor", nullable=true),
+     *                      @OA\Property(property="created_at", type="string", format="date-time"),
+     *                      @OA\Property(property="updated_at", type="string", format="date-time")
+     *                  )
+     *              )
+     *          )
+     *      )
+     * )
+     *
+     * Get sub categories filtered by main category.
+     */
+    public function getByKategori($kategori): JsonResponse
+    {
+        $subKategori = SubKategori::where('kategori', $kategori)->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $subKategori
+        ]);
+    }
+}

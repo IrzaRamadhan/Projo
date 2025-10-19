@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Role;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class RoleController extends Controller
+{
+    /**
+     * @OA\Get(
+     *      path="/api/roles",
+     *      operationId="getRolesList",
+     *      tags={"Roles"},
+     *      summary="Get list of all roles",
+     *      description="Returns list of all available roles in the system",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Roles retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="array",
+     *                  @OA\Items(
+     *                      @OA\Property(property="id", type="integer", example=1),
+     *                      @OA\Property(property="name", type="string", example="admin"),
+     *                      @OA\Property(property="description", type="string", example="Administrator role with full access", nullable=true),
+     *                      @OA\Property(property="created_at", type="string", format="date-time"),
+     *                      @OA\Property(property="updated_at", type="string", format="date-time")
+     *                  )
+     *              )
+     *          )
+     *      )
+     * )
+     *
+     * Display a listing of roles.
+     */
+    public function index(): JsonResponse
+    {
+        $roles = Role::all();
+
+        return response()->json([
+            'success' => true,
+            'data' => $roles
+        ]);
+    }
+
+    /**
+     * @OA\Get(
+     *      path="/api/roles/{id}",
+     *      operationId="getRoleDetail",
+     *      tags={"Roles"},
+     *      summary="Get specific role details",
+     *      description="Returns detailed information for a specific role",
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="Role ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Role retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=1),
+     *                  @OA\Property(property="name", type="string", example="admin"),
+     *                  @OA\Property(property="description", type="string", example="Administrator role with full access", nullable=true),
+     *                  @OA\Property(property="created_at", type="string", format="date-time"),
+     *                  @OA\Property(property="updated_at", type="string", format="date-time")
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Role not found"
+     *      )
+     * )
+     *
+     * Display the specified role.
+     */
+    public function show(Role $role): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $role
+        ]);
+    }
+}
