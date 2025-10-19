@@ -35,6 +35,8 @@ require __DIR__.'/faq-bantuan/web.php';
 // Include assets routes before catch-all
 require __DIR__.'/asset/web.php';
 
+require __DIR__.'/lokasi/web.php';
+
 // API Documentation routes
 Route::get('/api-docs', function () {
     return view('api-documentation');

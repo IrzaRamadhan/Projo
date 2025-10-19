@@ -11,9 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('google_id')->nullable()->after('email');
-            $table->string('password')->nullable()->change();
+        Schema::table('unit_kerjas', function (Blueprint $table) {
+            $table->string('kode')->nullable()->after('name');
+            $table->text('deskripsi')->nullable()->after('kode');
         });
     }
 
@@ -22,8 +22,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn('google_id');
+        Schema::table('unit_kerjas', function (Blueprint $table) {
+            $table->dropColumn(['kode', 'deskripsi']);
         });
     }
 };

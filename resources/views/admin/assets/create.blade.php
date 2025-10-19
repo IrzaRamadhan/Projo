@@ -112,7 +112,7 @@
                                 <select class="form-select @error('lokasi_id') is-invalid @enderror" id="lokasi_id" name="lokasi_id" required>
                                     <option value="">Pilih Lokasi</option>
                                     @foreach($lokasis as $lokasi)
-                                        <option value="{{ $lokasi->id }}" {{ old('lokasi_id') == $lokasi->id ? 'selected' : '' }}>
+                                        <option value="{{ $lokasi->id }}" {{ (old('lokasi_id') == $lokasi->id || session('new_lokasi_id') == $lokasi->id) ? 'selected' : '' }}>
                                             {{ $lokasi->nama }}
                                         </option>
                                     @endforeach
@@ -120,6 +120,11 @@
                                 @error('lokasi_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                                <div class="mt-2">
+                                    <a href="{{ route('lokasi.create') }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="bi bi-plus-circle me-1"></i>Tambah Lokasi Baru
+                                    </a>
+                                </div>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -148,7 +153,7 @@
                                 <select class="form-select @error('unit_kerja_id') is-invalid @enderror" id="unit_kerja_id" name="unit_kerja_id" required>
                                     <option value="">Pilih Unit Kerja</option>
                                     @foreach($unitKerjas as $unitKerja)
-                                        <option value="{{ $unitKerja->id }}" {{ old('unit_kerja_id') == $unitKerja->id ? 'selected' : '' }}>
+                                        <option value="{{ $unitKerja->id }}" {{ (old('unit_kerja_id') == $unitKerja->id || session('new_unit_kerja_id') == $unitKerja->id) ? 'selected' : '' }}>
                                             {{ $unitKerja->name }}
                                         </option>
                                     @endforeach
@@ -156,6 +161,11 @@
                                 @error('unit_kerja_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                                <div class="mt-2">
+                                    <a href="{{ route('unit-kerja.create') }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="bi bi-plus-circle me-1"></i>Tambah Unit Kerja Baru
+                                    </a>
+                                </div>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -323,6 +333,14 @@
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Menyimpan...';
             });
+
+            // Auto reload page after new lokasi/unit kerja added (from another tab)
+            @if(session('new_lokasi_id') || session('new_unit_kerja_id'))
+                // Show success message
+                setTimeout(() => {
+                    window.location.reload();
+                }, 2000);
+            @endif
         });
     </script>
 @endsection

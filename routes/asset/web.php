@@ -1,6 +1,8 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\AssetController;
+use App\Http\Controllers\Admin\LokasiController;
+use App\Http\Controllers\Admin\UnitKerjaController;
 
 // Temporary: Assets routes without auth middleware for testing
 Route::group(['prefix' => 'asset', 'middleware' => 'auth'], function () {
@@ -11,4 +13,10 @@ Route::group(['prefix' => 'asset', 'middleware' => 'auth'], function () {
     Route::get('/{asset}', [AssetController::class, 'show'])->name('assets.show');
     Route::put('/{asset}', [AssetController::class, 'update'])->name('assets.update');
     Route::delete('/{asset}', [AssetController::class, 'destroy'])->name('assets.destroy');
+});
+
+// Unit Kerja routes
+Route::middleware('auth')->group(function () {
+    Route::get('/unit-kerja/create', [UnitKerjaController::class, 'create'])->name('unit-kerja.create');
+    Route::post('/unit-kerja', [UnitKerjaController::class, 'store'])->name('unit-kerja.store');
 });

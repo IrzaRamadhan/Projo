@@ -13,5 +13,7 @@ class UnitKerja extends Model
 
     protected $fillable = [
         'name',
+        'kode',
+        'deskripsi',
     ];
 }

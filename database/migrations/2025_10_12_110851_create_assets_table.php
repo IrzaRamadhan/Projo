@@ -25,7 +25,7 @@ return new class extends Migration
             $table->date('tanggal_perolehan');
             $table->bigInteger('nilai_perolehan');
             $table->enum('kondisi', ['baik', 'rusak-ringan', 'rusak-berat']);
-            $table->enum('status', ['aktif', 'maintenance', 'end-of-life', 'akan-dihapus']);
+            $table->enum('status', ['aktif', 'maintenance', 'nonaktif', 'akan-dihapus', 'pending', 'ditolak']);
             $table->string('lampiran_file')->nullable();
             $table->string('lampiran_link')->nullable();
             $table->timestamps();
