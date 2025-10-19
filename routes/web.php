@@ -16,6 +16,11 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/check-token', [AuthController::class, 'checkToken'])->name('check.token');
 
+// Google OAuth routes (Session-based untuk web traditional)
+Route::get('/google', [\App\Http\Controllers\Auth\GoogleController::class, 'redirectToGoogle'])->name('google.redirect');
+Route::get('/google/callback', [\App\Http\Controllers\Auth\GoogleController::class, 'handleGoogleCallback'])->name('google.callback');
+Route::post('/google/logout', [\App\Http\Controllers\Auth\GoogleController::class, 'logout'])->name('google.logout');
+
 // Dashboard route (protected)
 Route::group(['middleware' => 'auth'], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');

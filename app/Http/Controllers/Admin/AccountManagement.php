@@ -25,19 +25,20 @@ class AccountManagement extends Controller
     public function show($id)
     {
         $user = User::findOrFail($id);
-        // return $user;
+        // return $user->role;
         return view('admin.account-management.show', compact('user'));
     }
 
     public function store(Request $request)
     {
+        // return $request;
         try {
             $request->validate([
                 'name' => 'required|string|max:255',
                 'username' => 'required|string|max:255|unique:users',
                 'email' => 'required|string|email|max:255|unique:users',
                 'password' => 'required|string|min:8',
-                'role_id' => 'required|in:1,2,3,4',
+                'role' => 'required|in:1,2,3,4',
             ]);
 
             User::create([
@@ -45,7 +46,7 @@ class AccountManagement extends Controller
                 'username' => $request->username,
                 'email' => $request->email,
                 'password' => bcrypt($request->password),
-                'role_id' => $request->role_id,
+                'role_id' => $request->role,
                 'status' => 'Active',
             ]);
 

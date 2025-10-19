@@ -48,7 +48,7 @@
                                 </div>
                                 <button type="button" class="btn btn-light-primary" data-bs-toggle="modal"
                                     data-bs-target="#createContactModal">
-                                    <i class="bi bi-plus-lg me-1"></i>Create Contact
+                                    <i class="bi bi-plus-lg me-1"></i>Create Acccount
                                 </button>
                             </div>
                         </div>
@@ -157,6 +157,11 @@
                                         placeholder="Enter email address" required>
                                 </div>
                                 <div class="col-12">
+                                    <label for="contactUsername" class="form-label">Username</label>
+                                    <input name="username" type="text" class="form-control" id="contactUsername"
+                                        placeholder="Enter username" required>
+                                </div>
+                                <div class="col-12">
                                     <label for="contactPhone" class="form-label">Password</label>
                                     <div class="position-relative">
                                         <input name="password" type="password" class="form-control pe-5" id="contactPhone"
@@ -179,7 +184,7 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-                            <button type="submit" class="btn btn-primary">Create Contact</button>
+                            <button type="submit" class="btn btn-primary">Create Acccount</button>
                         </div>
                     </form>
                 </div>
