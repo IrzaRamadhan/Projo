@@ -20,6 +20,43 @@ use Illuminate\Support\Facades\Route;
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 
+// Role routes (public)
+Route::group(['prefix' => 'roles'], function () {
+    Route::get('/', 'App\Http\Controllers\Api\Admin\RoleController@index');
+    Route::get('/{role}', 'App\Http\Controllers\Api\Admin\RoleController@show');
+});
+
+// Vendor routes (public)
+Route::group(['prefix' => 'vendors'], function () {
+    Route::get('/', 'App\Http\Controllers\Api\Admin\VendorController@index');
+    Route::get('/{vendor}', 'App\Http\Controllers\Api\Admin\VendorController@show');
+});
+
+// Unit Kerja routes (public)
+Route::group(['prefix' => 'unit-kerja'], function () {
+    Route::get('/', 'App\Http\Controllers\Api\Admin\UnitKerjaController@index');
+    Route::get('/{unitKerja}', 'App\Http\Controllers\Api\Admin\UnitKerjaController@show');
+});
+
+// Sub Kategori routes (public)
+Route::group(['prefix' => 'sub-kategori'], function () {
+    Route::get('/', 'App\Http\Controllers\Api\Admin\SubKategoriController@index');
+    Route::get('/by-kategori/{kategori}', 'App\Http\Controllers\Api\Admin\SubKategoriController@getByKategori');
+    Route::get('/{subKategori}', 'App\Http\Controllers\Api\Admin\SubKategoriController@show');
+});
+
+// Lokasi routes (public)
+Route::group(['prefix' => 'lokasi'], function () {
+    Route::get('/', 'App\Http\Controllers\Api\Admin\LokasiController@index');
+    Route::get('/{lokasi}', 'App\Http\Controllers\Api\Admin\LokasiController@show');
+});
+
+// Dinas routes (public)
+Route::group(['prefix' => 'dinas'], function () {
+    Route::get('/', 'App\Http\Controllers\Api\Admin\DinasController@index');
+    Route::get('/{dina}', 'App\Http\Controllers\Api\Admin\DinasController@show');
+});
+
 // Protected routes
 Route::middleware('auth:api')->group(function () {
     // Auth routes
@@ -41,18 +78,20 @@ Route::middleware('auth:api')->group(function () {
         require __DIR__ . '/api/faq-bantuan.php';
     });
 
-    // Tambahkan di routes/api.php
+    // Asset routes
     Route::group(['prefix' => 'assets', 'middleware' => ['auth:api']], function () {
         Route::get('/', 'App\Http\Controllers\Api\Admin\AssetController@index');
         Route::post('/', 'App\Http\Controllers\Api\Admin\AssetController@store');
         Route::get('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@show');
         Route::put('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@update');
         Route::delete('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@destroy');
-    });
-    // Asset routes
-    // Route::apiResource('assets', \App\Http\Controllers\Api\Admin\AssetController::class);
 
-    // Role-based routes
+        // Asset approval endpoints
+        Route::post('/{asset}/approve', 'App\Http\Controllers\Api\Admin\AssetController@approve');
+        Route::post('/{asset}/reject', 'App\Http\Controllers\Api\Admin\AssetController@reject');
+    });
+
+    // Endpoint lain yang membutuhkan autentikasi dapat ditambahkan di sini    // Role-based routes
     Route::middleware(['role:opd'])->group(function () {
         Route::get('/opd/dashboard', function () {
             return response()->json([
