@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AssetController extends Controller
 {
@@ -24,6 +25,55 @@ class AssetController extends Controller
      *      summary="Get list of all assets",
      *      description="Returns list of assets with all related information",
      *      security={{"bearerAuth":{}}},
+     *      @OA\Parameter(
+     *          name="kategori",
+     *          description="Filter assets by category (ti or non-ti)",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="string", enum={"ti", "non-ti"})
+     *      ),
+     *      @OA\Parameter(
+     *          name="sub_kategori_id",
+     *          description="Filter assets by sub-category ID",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="integer")
+     *      ),
+     *      @OA\Parameter(
+     *          name="lokasi_id",
+     *          description="Filter assets by location ID",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="integer")
+     *      ),
+     *      @OA\Parameter(
+     *          name="penanggungjawab",
+     *          description="Filter assets by person in charge (user ID)",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="integer")
+     *      ),
+     *      @OA\Parameter(
+     *          name="unit_kerja_id",
+     *          description="Filter assets by work unit ID",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="integer")
+     *      ),
+     *      @OA\Parameter(
+     *          name="vendor_id",
+     *          description="Filter assets by vendor ID",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="integer")
+     *      ),
+     *      @OA\Parameter(
+     *          name="status",
+     *          description="Filter assets by status",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="string", enum={"aktif", "maintenance", "end-of-life", "akan-dihapus", "pending", "reject"})
+     *      ),
      *      @OA\Response(
      *          response=200,
      *          description="Assets retrieved successfully",
@@ -91,15 +141,46 @@ class AssetController extends Controller
      *
      * Display a listing of the resource.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $assets = Asset::with([
+        $query = Asset::with([
             'subKategori',
             'lokasi',
             'penanggungJawab',
             'unitKerja',
             'vendor'
-        ])->get();
+        ]);
+
+        // Apply filters if provided
+        if ($request->has('kategori')) {
+            $query->where('kategori', $request->kategori);
+        }
+
+        if ($request->has('sub_kategori_id')) {
+            $query->where('sub_kategori_id', $request->sub_kategori_id);
+        }
+
+        if ($request->has('lokasi_id')) {
+            $query->where('lokasi_id', $request->lokasi_id);
+        }
+
+        if ($request->has('penanggungjawab')) {
+            $query->where('penanggungjawab', $request->penanggungjawab);
+        }
+
+        if ($request->has('unit_kerja_id')) {
+            $query->where('unit_kerja_id', $request->unit_kerja_id);
+        }
+
+        if ($request->has('vendor_id')) {
+            $query->where('vendor_id', $request->vendor_id);
+        }
+
+        if ($request->has('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $assets = $query->get();
 
         return response()->json([
             'success' => true,
@@ -133,7 +214,7 @@ class AssetController extends Controller
      *                  @OA\Property(property="tanggal_perolehan", type="string", format="date", example="2025-01-15", description="Acquisition date"),
      *                  @OA\Property(property="nilai_perolehan", type="integer", example=15000000, description="Acquisition value in IDR"),
      *                  @OA\Property(property="kondisi", type="string", enum={"baik", "rusak-ringan", "rusak-berat"}, example="baik", description="Asset condition"),
-     *                  @OA\Property(property="status", type="string", enum={"aktif", "maintenance", "end-of-life", "akan-dihapus"}, example="aktif", description="Asset status"),
+     *                  @OA\Property(property="status", type="string", enum={"aktif", "maintenance", "end-of-life", "akan-dihapus", "pending", "reject"}, example="aktif", description="Asset status"),
      *                  @OA\Property(property="lampiran_file", type="string", format="binary", description="Attachment file (optional)"),
      *                  @OA\Property(property="lampiran_link", type="string", format="url", example="https://drive.google.com/file/document", description="Attachment link (optional)")
      *              )
@@ -202,7 +283,7 @@ class AssetController extends Controller
             'tanggal_perolehan' => 'required|date',
             'nilai_perolehan' => 'required|integer|min:0',
             'kondisi' => ['required', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
-            'status' => ['required', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus'])],
+            'status' => ['required', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'reject'])],
             'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
             'lampiran_link' => 'nullable|url',
         ]);
@@ -356,7 +437,7 @@ class AssetController extends Controller
      *                  @OA\Property(property="tanggal_perolehan", type="string", format="date", example="2025-02-20", description="Updated acquisition date"),
      *                  @OA\Property(property="nilai_perolehan", type="integer", example=18000000, description="Updated acquisition value in IDR"),
      *                  @OA\Property(property="kondisi", type="string", enum={"baik", "rusak-ringan", "rusak-berat"}, example="rusak-ringan", description="Updated asset condition"),
-     *                  @OA\Property(property="status", type="string", enum={"aktif", "maintenance", "end-of-life", "akan-dihapus"}, example="maintenance", description="Updated asset status"),
+     *                  @OA\Property(property="status", type="string", enum={"aktif", "maintenance", "end-of-life", "akan-dihapus", "pending", "reject"}, example="maintenance", description="Updated asset status"),
      *                  @OA\Property(property="lampiran_file", type="string", format="binary", description="Updated attachment file (optional)"),
      *                  @OA\Property(property="lampiran_link", type="string", format="url", example="https://drive.google.com/file/new-document", description="Updated attachment link (optional)")
      *              )
@@ -421,7 +502,7 @@ class AssetController extends Controller
             'tanggal_perolehan' => 'sometimes|date',
             'nilai_perolehan' => 'sometimes|integer|min:0',
             'kondisi' => ['sometimes', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
-            'status' => ['sometimes', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus'])],
+            'status' => ['sometimes', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'reject'])],
             'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
             'lampiran_link' => 'nullable|url',
         ]);
@@ -498,5 +579,175 @@ class AssetController extends Controller
             'success' => true,
             'message' => 'Asset berhasil dihapus'
         ]);
+    }
+
+    /**
+     * @OA\Post(
+     *      path="/api/assets/{asset}/approve",
+     *      operationId="approveAsset",
+     *      tags={"Assets"},
+     *      summary="Approve asset",
+     *      description="Approve an asset by updating its status to 'aktif'",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Parameter(
+     *          name="asset",
+     *          description="Asset ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Asset approved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", type="string", example="Asset berhasil disetujui"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  allOf={
+     *                      @OA\Schema(
+     *                          @OA\Property(property="id", type="integer", example=1),
+     *                          @OA\Property(property="status", type="string", example="aktif")
+     *                      )
+     *                  }
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Asset not found"
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Asset cannot be approved"
+     *      )
+     * )
+     *
+     * Approve the asset.
+     */
+    public function approve(Asset $asset): JsonResponse
+    {
+        try {
+            // Validate if asset can be approved (e.g. if it's in pending status)
+            if ($asset->status !== 'pending') {
+                throw new ValidationException(validator([], []), [
+                    'status' => ['Hanya aset dengan status pending yang dapat disetujui']
+                ]);
+            }
+
+            // Update asset status to 'aktif'
+            $asset->status = 'aktif';
+            $asset->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Asset berhasil disetujui',
+                'data' => $asset->load([
+                    'subKategori',
+                    'lokasi',
+                    'penanggungJawab',
+                    'unitKerja',
+                    'vendor'
+                ])
+            ]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Asset tidak dapat disetujui',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat menyetujui aset',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * @OA\Post(
+     *      path="/api/assets/{asset}/reject",
+     *      operationId="rejectAsset",
+     *      tags={"Assets"},
+     *      summary="Reject asset",
+     *      description="Reject an asset by updating its status to 'reject'",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Parameter(
+     *          name="asset",
+     *          description="Asset ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Asset rejected successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", type="string", example="Asset berhasil ditolak"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  allOf={
+     *                      @OA\Schema(
+     *                          @OA\Property(property="id", type="integer", example=1),
+     *                          @OA\Property(property="status", type="string", example="reject")
+     *                      )
+     *                  }
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Asset not found"
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Asset cannot be rejected"
+     *      )
+     * )
+     *
+     * Reject the asset.
+     */
+    public function reject(Asset $asset): JsonResponse
+    {
+        try {
+            // Validate if asset can be rejected (e.g. if it's in pending status)
+            if ($asset->status !== 'pending') {
+                throw new ValidationException(validator([], []), [
+                    'status' => ['Hanya aset dengan status pending yang dapat ditolak']
+                ]);
+            }
+
+            // Update asset status to 'reject'
+            $asset->status = 'reject';
+            $asset->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Asset berhasil ditolak',
+                'data' => $asset->load([
+                    'subKategori',
+                    'lokasi',
+                    'penanggungJawab',
+                    'unitKerja',
+                    'vendor'
+                ])
+            ]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Asset tidak dapat ditolak',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat menolak aset',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 }

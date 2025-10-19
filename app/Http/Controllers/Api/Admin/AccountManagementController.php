@@ -26,6 +26,13 @@ class AccountManagementController extends Controller
      *          in="query",
      *          @OA\Schema(type="integer", example=10)
      *      ),
+     *      @OA\Parameter(
+     *          name="role_id",
+     *          description="Filter users by role ID",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
      *      @OA\Response(
      *          response=200,
      *          description="Users retrieved successfully",
@@ -59,14 +66,6 @@ class AccountManagementController extends Controller
      *                              )
      *                          )
      *                      )
-     *                  ),
-     *                  @OA\Property(
-     *                      property="roles",
-     *                      type="array",
-     *                      @OA\Items(
-     *                          @OA\Property(property="id", type="integer", example=1),
-     *                          @OA\Property(property="name", type="string", example="diskominfo")
-     *                      )
      *                  )
      *              )
      *          )
@@ -83,15 +82,24 @@ class AccountManagementController extends Controller
     {
         try {
             $perPage = $request->get('per_page', 10);
-            $users = User::with('role')->paginate($perPage);
-            $roles = Role::all();
+            $roleId = $request->get('role_id');
+
+            $query = User::with('role');
+
+            // Apply role filter if provided
+            if ($roleId) {
+                $query->where('role_id', $roleId);
+            }
+
+            $users = $query->paginate($perPage);
+            // $roles = Role::all();
 
             return response()->json([
                 'status' => 'success',
                 'message' => 'Users retrieved successfully',
                 'data' => [
                     'users' => $users,
-                    'roles' => $roles
+                    // 'roles' => $roles
                 ]
             ], 200);
         } catch (\Exception $e) {
@@ -461,6 +469,82 @@ class AccountManagementController extends Controller
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to retrieve roles',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * @OA\Get(
+     *      path="/api/account-management/penanggung-jawab",
+     *      operationId="getPenanggungJawabList",
+     *      tags={"Account Management"},
+     *      summary="Get list of eligible users for penanggung jawab (person in charge)",
+     *      description="Get list of users that can be assigned as penanggung jawab, excluding verificator and diskominfo roles",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Response(
+     *          response=200,
+     *          description="Users retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Penanggung jawab list retrieved successfully"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="array",
+     *                  @OA\Items(
+     *                      @OA\Property(property="id", type="integer", example=2),
+     *                      @OA\Property(property="name", type="string", example="OPD User"),
+     *                      @OA\Property(property="email", type="string", example="opd@example.com"),
+     *                      @OA\Property(property="role_id", type="integer", example=2),
+     *                      @OA\Property(
+     *                          property="role",
+     *                          type="object",
+     *                          @OA\Property(property="id", type="integer", example=2),
+     *                          @OA\Property(property="name", type="string", example="opd")
+     *                      )
+     *                  )
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized"
+     *      )
+     * )
+     *
+     * Get list of users eligible for penanggung jawab (excluding verificator and diskominfo roles)
+     */
+    public function getPenanggungJawab()
+    {
+        try {
+            // Get IDs of verificator and diskominfo roles
+            $verificatorRole = Role::where('name', 'verificator')->first();
+            $diskomInfoRole = Role::where('name', 'diskominfo')->first();
+
+            $excludeRoleIds = [];
+            if ($verificatorRole) {
+                $excludeRoleIds[] = $verificatorRole->id;
+            }
+            if ($diskomInfoRole) {
+                $excludeRoleIds[] = $diskomInfoRole->id;
+            }
+
+            // Get active users excluding verificator and diskominfo roles
+            $users = User::with('role')
+                ->whereNotIn('role_id', $excludeRoleIds)
+                ->where('status', 'Active')
+                ->select('id', 'name', 'email', 'role_id')
+                ->get();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Penanggung jawab list retrieved successfully',
+                'data' => $users
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to retrieve penanggung jawab list',
                 'error' => $e->getMessage()
             ], 500);
         }
