@@ -26,6 +26,13 @@ class FaqBantuanController extends Controller
      *          in="query",
      *          @OA\Schema(type="integer", example=10)
      *      ),
+     *      @OA\Parameter(
+     *          name="role_id",
+     *          description="Filter FAQs by role ID",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
      *      @OA\Response(
      *          response=200,
      *          description="FAQ entries retrieved successfully",
@@ -47,11 +54,6 @@ class FaqBantuanController extends Controller
      *                              )
      *                          )
      *                      }
-     *                  ),
-     *                  @OA\Property(
-     *                      property="roles",
-     *                      type="array",
-     *                      @OA\Items(ref="#/components/schemas/Role")
      *                  )
      *              )
      *          )
@@ -64,15 +66,23 @@ class FaqBantuanController extends Controller
     {
         try {
             $perPage = $request->get('per_page', 10);
-            $data = FaqBantuan::with('role')->paginate($perPage);
-            $roles = Role::all();
+            $roleId = $request->get('role_id');
+
+            $query = FaqBantuan::with('role');
+
+            // Apply role filter if provided
+            if ($roleId) {
+                $query->where('role_id', $roleId);
+            }
+
+            $data = $query->paginate($perPage);
+            // $roles = Role::all();
 
             return response()->json([
                 'status' => 'success',
                 'message' => 'FAQ entries retrieved successfully',
                 'data' => [
                     'faqs' => $data,
-                    'roles' => $roles
                 ]
             ], 200);
         } catch (\Exception $e) {
