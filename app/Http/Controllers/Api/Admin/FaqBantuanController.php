@@ -61,11 +61,6 @@ class FaqBantuanController extends Controller
      *                              )
      *                          )
      *                      }
-     *                  ),
-     *                  @OA\Property(
-     *                      property="roles",
-     *                      type="array",
-     *                      @OA\Items(ref="#/components/schemas/Role")
      *                  )
      *              )
      *          )
@@ -102,7 +97,6 @@ class FaqBantuanController extends Controller
                 'message' => 'FAQ entries retrieved successfully',
                 'data' => [
                     'faqs' => $data,
-                    'roles' => $roles
                 ]
             ], 200);
         } catch (\Exception $e) {
@@ -115,6 +109,39 @@ class FaqBantuanController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *      path="/api/faq-bantuan/{id}",
+     *      operationId="getFaqDetail",
+     *      tags={"FAQ Bantuan"},
+     *      summary="Get specific FAQ entry details",
+     *      description="Returns detailed information for a specific FAQ entry",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="FAQ ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="FAQ entry retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="FAQ entry retrieved successfully"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  ref="#/components/schemas/FaqBantuan"
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="FAQ entry not found",
+     *          @OA\JsonContent(ref="#/components/schemas/ErrorResponse")
+     *      )
+     * )
+     *
      * Display the specified FAQ entry
      */
     public function show($id)
@@ -205,7 +232,6 @@ class FaqBantuanController extends Controller
                 'message' => 'FAQ Bantuan berhasil ditambahkan',
                 'data' => $faq
             ], 201);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -214,7 +240,7 @@ class FaqBantuanController extends Controller
             ], 422);
         } catch (\Exception $e) {
             Log::error('FAQ Store Error:', ['error' => $e->getMessage()]);
-            
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Terjadi kesalahan saat menyimpan FAQ',
@@ -224,6 +250,50 @@ class FaqBantuanController extends Controller
     }
 
     /**
+     * @OA\Put(
+     *      path="/api/faq-bantuan/{id}",
+     *      operationId="updateFaq",
+     *      tags={"FAQ Bantuan"},
+     *      summary="Update existing FAQ entry",
+     *      description="Update a specific FAQ entry content and role assignment",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="FAQ ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              required={"judul","jawaban","role_id"},
+     *              @OA\Property(property="judul", type="string", example="Bagaimana cara reset password?", description="Updated FAQ title/question"),
+     *              @OA\Property(property="jawaban", type="string", example="Untuk melakukan reset password, silakan hubungi administrator sistem melalui email support@example.com.", description="Updated FAQ answer/content"),
+     *              @OA\Property(property="role_id", type="integer", example=2, description="Target role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor")
+     *          ),
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="FAQ entry updated successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="FAQ Bantuan berhasil diperbarui"),
+     *              @OA\Property(property="data", ref="#/components/schemas/FaqBantuan")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Validation failed",
+     *          @OA\JsonContent(ref="#/components/schemas/ErrorResponse")
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="FAQ entry not found",
+     *          @OA\JsonContent(ref="#/components/schemas/ErrorResponse")
+     *      )
+     * )
+     *
      * Update the specified FAQ entry
      */
     public function update(Request $request, $id)
@@ -238,7 +308,7 @@ class FaqBantuanController extends Controller
 
             $faq = FaqBantuan::findOrFail($id);
             $faq->update($request->only(['judul', 'jawaban', 'role_id']));
-            
+
             // Load the role relationship
             $faq->load('role');
 
@@ -247,7 +317,6 @@ class FaqBantuanController extends Controller
                 'message' => 'FAQ Bantuan berhasil diperbarui',
                 'data' => $faq
             ], 200);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -264,6 +333,35 @@ class FaqBantuanController extends Controller
     }
 
     /**
+     * @OA\Delete(
+     *      path="/api/faq-bantuan/{id}",
+     *      operationId="deleteFaq",
+     *      tags={"FAQ Bantuan"},
+     *      summary="Delete FAQ entry",
+     *      description="Delete an existing FAQ entry",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="FAQ ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="FAQ entry deleted successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="FAQ berhasil dihapus")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="FAQ entry not found",
+     *          @OA\JsonContent(ref="#/components/schemas/ErrorResponse")
+     *      )
+     * )
+     *
      * Remove the specified FAQ entry
      */
     public function destroy($id)
@@ -271,9 +369,9 @@ class FaqBantuanController extends Controller
         try {
             $faq = FaqBantuan::findOrFail($id);
             $faqTitle = $faq->judul;
-            
+
             $faq->delete();
-            
+
             Log::info('FAQ Deleted Successfully:', [
                 'id' => $id,
                 'title' => $faqTitle
@@ -283,13 +381,12 @@ class FaqBantuanController extends Controller
                 'status' => 'success',
                 'message' => 'FAQ "' . $faqTitle . '" berhasil dihapus'
             ], 200);
-
         } catch (\Exception $e) {
             Log::error('FAQ Delete Error:', [
                 'id' => $id,
                 'error' => $e->getMessage()
             ]);
-            
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'FAQ entry not found or deletion failed',

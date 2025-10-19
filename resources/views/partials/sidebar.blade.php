@@ -9,14 +9,14 @@
             <!-- Arise -->
         </a>
         <!--end::Brand Image-->
-    </div> 
+    </div>
     <nav class="pe-app-sidebar-menu nav nav-pills" data-simplebar id="sidebar-simplebar">
         <ul class="pe-main-menu list-unstyled">
             <li class="pe-menu-title">
                 Main
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{  route('dashboard')}}" class="pe-nav-link">
+                <a href="{{ route('dashboard') }}" class="pe-nav-link">
                     <i class="bi bi-speedometer2 pe-nav-icon"></i>
                     <span class="pe-nav-content">Dashboards</span>
                     <!-- <i class="ri-arrow-down-s-line pe-nav-arrow"></i> -->
@@ -71,15 +71,15 @@
                 </a>
             </li>
 
-            <li class="pe-menu-title">
-                Account Management
-            </li>
-            <li class="pe-slide pe-has-sub">
-                <a href="{{  route('admin.account-management.index')}}" class="pe-nav-link">
-                    <i class="bi bi-person pe-nav-icon"></i>
-                    <span class="pe-nav-content">Akun</span>
-                </a>
-            </li>
+                <li class="pe-menu-title">
+                    Account Management
+                </li>
+                <li class="pe-slide pe-has-sub">
+                    <a href="{{ route('admin.account-management.index') }}" class="pe-nav-link">
+                        <i class="bi bi-person pe-nav-icon"></i>
+                        <span class="pe-nav-content">Akun</span>
+                    </a>
+                </li>
 
             <li class="pe-menu-title">
                 FAQ & Bantuan Management
@@ -770,7 +770,7 @@
                     <li class="pe-slide-item">
                         <a href="ui-form-editor" class="pe-nav-link">Editor</a>
                     </li>
-                    <li class="pe-slide-item"> 
+                    <li class="pe-slide-item">
                         <a href="ui-form-validation" class="pe-nav-link">Form Validation</a>
                     </li>
                     <li class="pe-slide-item">

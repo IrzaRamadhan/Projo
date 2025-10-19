@@ -14,7 +14,7 @@
     },
     "servers": [
         {
-            "url": "http://my-default-host.com",
+            "url": "http://localhost:8000",
             "description": "API Server"
         }
     ],
@@ -36,6 +36,16 @@
                         "schema": {
                             "type": "integer",
                             "example": 10
+                        }
+                    },
+                    {
+                        "name": "role_id",
+                        "in": "query",
+                        "description": "Filter users by role ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
                         }
                     }
                 ],
@@ -67,8 +77,9 @@
                                                             "example": 10
                                                         },
                                                         "total": {
+                                                            "description": "Based on UserSeeder: 4 users total",
                                                             "type": "integer",
-                                                            "example": 25
+                                                            "example": 4
                                                         },
                                                         "data": {
                                                             "type": "array",
@@ -80,19 +91,23 @@
                                                                     },
                                                                     "name": {
                                                                         "type": "string",
-                                                                        "example": "John Doe"
+                                                                        "example": "Diskominfo User"
                                                                     },
                                                                     "email": {
                                                                         "type": "string",
-                                                                        "example": "john@example.com"
+                                                                        "example": "diskominfo@example.com"
                                                                     },
                                                                     "username": {
                                                                         "type": "string",
-                                                                        "example": "johndoe"
+                                                                        "example": "diskominfo"
                                                                     },
                                                                     "status": {
                                                                         "type": "string",
                                                                         "example": "Active"
+                                                                    },
+                                                                    "role_id": {
+                                                                        "type": "integer",
+                                                                        "example": 1
                                                                     },
                                                                     "role": {
                                                                         "properties": {
@@ -113,22 +128,6 @@
                                                         }
                                                     },
                                                     "type": "object"
-                                                },
-                                                "roles": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer",
-                                                                "example": 1
-                                                            },
-                                                            "name": {
-                                                                "type": "string",
-                                                                "example": "diskominfo"
-                                                            }
-                                                        },
-                                                        "type": "object"
-                                                    }
                                                 }
                                             },
                                             "type": "object"
@@ -170,25 +169,29 @@
                                 ],
                                 "properties": {
                                     "name": {
+                                        "description": "User full name",
                                         "type": "string",
-                                        "example": "John Doe"
+                                        "example": "New User"
                                     },
                                     "username": {
+                                        "description": "Unique username",
                                         "type": "string",
-                                        "example": "johndoe"
+                                        "example": "newuser"
                                     },
                                     "email": {
+                                        "description": "Unique email address",
                                         "type": "string",
                                         "format": "email",
-                                        "example": "john@example.com"
+                                        "example": "newuser@example.com"
                                     },
                                     "password": {
+                                        "description": "Password (default 'password' for seeder users)",
                                         "type": "string",
                                         "format": "password",
-                                        "example": "password123"
+                                        "example": "password"
                                     },
                                     "role_id": {
-                                        "description": "Role ID (1-4)",
+                                        "description": "Role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor",
                                         "type": "integer",
                                         "example": 1
                                     }
@@ -217,23 +220,27 @@
                                             "properties": {
                                                 "id": {
                                                     "type": "integer",
-                                                    "example": 1
+                                                    "example": 5
                                                 },
                                                 "name": {
                                                     "type": "string",
-                                                    "example": "John Doe"
+                                                    "example": "New User"
                                                 },
                                                 "email": {
                                                     "type": "string",
-                                                    "example": "john@example.com"
+                                                    "example": "newuser@example.com"
                                                 },
                                                 "username": {
                                                     "type": "string",
-                                                    "example": "johndoe"
+                                                    "example": "newuser"
                                                 },
                                                 "status": {
                                                     "type": "string",
                                                     "example": "Active"
+                                                },
+                                                "role_id": {
+                                                    "type": "integer",
+                                                    "example": 1
                                                 },
                                                 "role": {
                                                     "properties": {
@@ -268,6 +275,1639 @@
                 ]
             }
         },
+        "/api/account-management/{id}": {
+            "get": {
+                "tags": [
+                    "Account Management"
+                ],
+                "summary": "Get specific user details",
+                "description": "Returns detailed information for a specific user",
+                "operationId": "getUserDetail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "User ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "User retrieved successfully"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Diskominfo User"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "diskominfo@example.com"
+                                                },
+                                                "username": {
+                                                    "type": "string",
+                                                    "example": "diskominfo"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "Active"
+                                                },
+                                                "role_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "role": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "example": "diskominfo"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User not found"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Account Management"
+                ],
+                "summary": "Update existing user",
+                "description": "Update a user's information including role and status",
+                "operationId": "updateUser",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "User ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Updated User Name"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "updated@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "newpassword"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "newpassword"
+                                    },
+                                    "role_id": {
+                                        "description": "Role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "status": {
+                                        "description": "User status: Active, Inactive, or Suspended",
+                                        "type": "string",
+                                        "example": "Active"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Account updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Account updated successfully"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Updated User Name"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "updated@example.com"
+                                                },
+                                                "username": {
+                                                    "type": "string",
+                                                    "example": "diskominfo"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "Active"
+                                                },
+                                                "role_id": {
+                                                    "type": "integer",
+                                                    "example": 2
+                                                },
+                                                "role": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 2
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "example": "opd"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Account Management"
+                ],
+                "summary": "Delete user",
+                "description": "Delete an existing user account (cannot delete own account)",
+                "operationId": "deleteUser",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "User ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 5
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Account deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Account 'New User' has been deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Cannot delete own account",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "You cannot delete your own account"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/account-management/penanggung-jawab": {
+            "get": {
+                "tags": [
+                    "Account Management"
+                ],
+                "summary": "Get list of eligible users for penanggung jawab (person in charge)",
+                "description": "Get list of users that can be assigned as penanggung jawab, excluding verificator and diskominfo roles",
+                "operationId": "getPenanggungJawabList",
+                "responses": {
+                    "200": {
+                        "description": "Users retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Penanggung jawab list retrieved successfully"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 2
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "OPD User"
+                                                    },
+                                                    "email": {
+                                                        "type": "string",
+                                                        "example": "opd@example.com"
+                                                    },
+                                                    "role_id": {
+                                                        "type": "integer",
+                                                        "example": 2
+                                                    },
+                                                    "role": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 2
+                                                            },
+                                                            "name": {
+                                                                "type": "string",
+                                                                "example": "opd"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets": {
+            "get": {
+                "tags": [
+                    "Assets"
+                ],
+                "summary": "Get list of all assets",
+                "description": "Returns list of assets with all related information",
+                "operationId": "getAssetsList",
+                "parameters": [
+                    {
+                        "name": "kategori",
+                        "in": "query",
+                        "description": "Filter assets by category (ti or non-ti)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ti",
+                                "non-ti"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sub_kategori_id",
+                        "in": "query",
+                        "description": "Filter assets by sub-category ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "lokasi_id",
+                        "in": "query",
+                        "description": "Filter assets by location ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "penanggungjawab",
+                        "in": "query",
+                        "description": "Filter assets by person in charge (user ID)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "unit_kerja_id",
+                        "in": "query",
+                        "description": "Filter assets by work unit ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "vendor_id",
+                        "in": "query",
+                        "description": "Filter assets by vendor ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter assets by status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "aktif",
+                                "maintenance",
+                                "end-of-life",
+                                "akan-dihapus",
+                                "pending",
+                                "reject"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Assets retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "kode_bmd": {
+                                                        "type": "string",
+                                                        "example": "BMD001",
+                                                        "nullable": true
+                                                    },
+                                                    "nomor_seri": {
+                                                        "type": "string",
+                                                        "example": "SN12345",
+                                                        "nullable": true
+                                                    },
+                                                    "nama_aset": {
+                                                        "type": "string",
+                                                        "example": "Laptop Dell XPS 13"
+                                                    },
+                                                    "kategori": {
+                                                        "type": "string",
+                                                        "example": "ti"
+                                                    },
+                                                    "sub_kategori_id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "lokasi_id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "penanggungjawab": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "unit_kerja_id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "vendor_id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "tanggal_perolehan": {
+                                                        "type": "string",
+                                                        "format": "date",
+                                                        "example": "2025-01-15"
+                                                    },
+                                                    "nilai_perolehan": {
+                                                        "type": "integer",
+                                                        "example": 15000000
+                                                    },
+                                                    "kondisi": {
+                                                        "type": "string",
+                                                        "example": "baik"
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "example": "aktif"
+                                                    },
+                                                    "lampiran_file": {
+                                                        "type": "string",
+                                                        "example": "images/lampiran_aset/1635123456_dokumen.pdf",
+                                                        "nullable": true
+                                                    },
+                                                    "lampiran_link": {
+                                                        "type": "string",
+                                                        "example": "https://drive.google.com/file/document",
+                                                        "nullable": true
+                                                    },
+                                                    "sub_kategori": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "Laptop"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    },
+                                                    "lokasi": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "Gedung Utama Lt.3"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    },
+                                                    "penanggung_jawab": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "name": {
+                                                                "type": "string",
+                                                                "example": "Ahmad Rizal"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    },
+                                                    "unit_kerja": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "Bidang Infrastruktur"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    },
+                                                    "vendor": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "PT Maju Teknologi"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Assets"
+                ],
+                "summary": "Create new asset",
+                "description": "Create a new asset with all related information",
+                "operationId": "createAsset",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "nama_aset",
+                                    "kategori",
+                                    "sub_kategori_id",
+                                    "lokasi_id",
+                                    "penanggungjawab",
+                                    "unit_kerja_id",
+                                    "vendor_id",
+                                    "tanggal_perolehan",
+                                    "nilai_perolehan",
+                                    "kondisi",
+                                    "status"
+                                ],
+                                "properties": {
+                                    "kode_bmd": {
+                                        "description": "Asset BMD code (optional)",
+                                        "type": "string",
+                                        "example": "BMD001"
+                                    },
+                                    "nomor_seri": {
+                                        "description": "Asset serial number (optional)",
+                                        "type": "string",
+                                        "example": "SN12345"
+                                    },
+                                    "nama_aset": {
+                                        "description": "Asset name",
+                                        "type": "string",
+                                        "example": "Laptop Dell XPS 13"
+                                    },
+                                    "kategori": {
+                                        "description": "Asset category: IT or Non-IT",
+                                        "type": "string",
+                                        "enum": [
+                                            "ti",
+                                            "non-ti"
+                                        ],
+                                        "example": "ti"
+                                    },
+                                    "sub_kategori_id": {
+                                        "description": "Asset sub-category ID reference",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "lokasi_id": {
+                                        "description": "Asset location ID reference",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "penanggungjawab": {
+                                        "description": "Person in charge (user ID)",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "unit_kerja_id": {
+                                        "description": "Work unit ID reference",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "vendor_id": {
+                                        "description": "Vendor ID reference",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "tanggal_perolehan": {
+                                        "description": "Acquisition date",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-01-15"
+                                    },
+                                    "nilai_perolehan": {
+                                        "description": "Acquisition value in IDR",
+                                        "type": "integer",
+                                        "example": 15000000
+                                    },
+                                    "kondisi": {
+                                        "description": "Asset condition",
+                                        "type": "string",
+                                        "enum": [
+                                            "baik",
+                                            "rusak-ringan",
+                                            "rusak-berat"
+                                        ],
+                                        "example": "baik"
+                                    },
+                                    "status": {
+                                        "description": "Asset status",
+                                        "type": "string",
+                                        "enum": [
+                                            "aktif",
+                                            "maintenance",
+                                            "end-of-life",
+                                            "akan-dihapus",
+                                            "pending",
+                                            "reject"
+                                        ],
+                                        "example": "aktif"
+                                    },
+                                    "lampiran_file": {
+                                        "description": "Attachment file (optional)",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "lampiran_link": {
+                                        "description": "Attachment link (optional)",
+                                        "type": "string",
+                                        "format": "url",
+                                        "example": "https://drive.google.com/file/document"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Asset created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset berhasil dibuat"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "allOf": [
+                                                {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "kode_bmd": {
+                                                            "type": "string",
+                                                            "example": "BMD001",
+                                                            "nullable": true
+                                                        },
+                                                        "nomor_seri": {
+                                                            "type": "string",
+                                                            "example": "SN12345",
+                                                            "nullable": true
+                                                        },
+                                                        "nama_aset": {
+                                                            "type": "string",
+                                                            "example": "Laptop Dell XPS 13"
+                                                        },
+                                                        "kategori": {
+                                                            "type": "string",
+                                                            "example": "ti"
+                                                        },
+                                                        "sub_kategori_id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "lokasi_id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "penanggungjawab": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "unit_kerja_id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "vendor_id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "tanggal_perolehan": {
+                                                            "type": "string",
+                                                            "format": "date",
+                                                            "example": "2025-01-15"
+                                                        },
+                                                        "nilai_perolehan": {
+                                                            "type": "integer",
+                                                            "example": 15000000
+                                                        },
+                                                        "kondisi": {
+                                                            "type": "string",
+                                                            "example": "baik"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "example": "aktif"
+                                                        },
+                                                        "lampiran_file": {
+                                                            "type": "string",
+                                                            "example": "images/lampiran_aset/1635123456_dokumen.pdf",
+                                                            "nullable": true
+                                                        },
+                                                        "lampiran_link": {
+                                                            "type": "string",
+                                                            "example": "https://drive.google.com/file/document",
+                                                            "nullable": true
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The given data was invalid."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "nama_aset": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The nama aset field is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}": {
+            "get": {
+                "tags": [
+                    "Assets"
+                ],
+                "summary": "Get specific asset details",
+                "description": "Returns detailed information for a specific asset",
+                "operationId": "getAssetDetail",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "kode_bmd": {
+                                                    "type": "string",
+                                                    "example": "BMD001",
+                                                    "nullable": true
+                                                },
+                                                "nomor_seri": {
+                                                    "type": "string",
+                                                    "example": "SN12345",
+                                                    "nullable": true
+                                                },
+                                                "nama_aset": {
+                                                    "type": "string",
+                                                    "example": "Laptop Dell XPS 13"
+                                                },
+                                                "kategori": {
+                                                    "type": "string",
+                                                    "example": "ti"
+                                                },
+                                                "sub_kategori_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "lokasi_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "penanggungjawab": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "unit_kerja_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "vendor_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "tanggal_perolehan": {
+                                                    "type": "string",
+                                                    "format": "date",
+                                                    "example": "2025-01-15"
+                                                },
+                                                "nilai_perolehan": {
+                                                    "type": "integer",
+                                                    "example": 15000000
+                                                },
+                                                "kondisi": {
+                                                    "type": "string",
+                                                    "example": "baik"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "aktif"
+                                                },
+                                                "lampiran_file": {
+                                                    "type": "string",
+                                                    "example": "images/lampiran_aset/1635123456_dokumen.pdf",
+                                                    "nullable": true
+                                                },
+                                                "lampiran_link": {
+                                                    "type": "string",
+                                                    "example": "https://drive.google.com/file/document",
+                                                    "nullable": true
+                                                },
+                                                "sub_kategori": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "nama": {
+                                                            "type": "string",
+                                                            "example": "Laptop"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "lokasi": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "nama": {
+                                                            "type": "string",
+                                                            "example": "Gedung Utama Lt.3"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "penanggung_jawab": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "example": "Ahmad Rizal"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "unit_kerja": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "nama": {
+                                                            "type": "string",
+                                                            "example": "Bidang Infrastruktur"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "vendor": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "nama": {
+                                                            "type": "string",
+                                                            "example": "PT Maju Teknologi"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Assets"
+                ],
+                "summary": "Update existing asset",
+                "description": "Update an asset's information including attachments",
+                "operationId": "updateAsset",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "kode_bmd": {
+                                        "description": "Updated BMD code",
+                                        "type": "string",
+                                        "example": "BMD002"
+                                    },
+                                    "nomor_seri": {
+                                        "description": "Updated serial number",
+                                        "type": "string",
+                                        "example": "SN54321"
+                                    },
+                                    "nama_aset": {
+                                        "description": "Updated asset name",
+                                        "type": "string",
+                                        "example": "Laptop Dell XPS 15"
+                                    },
+                                    "kategori": {
+                                        "description": "Asset category: IT or Non-IT",
+                                        "type": "string",
+                                        "enum": [
+                                            "ti",
+                                            "non-ti"
+                                        ],
+                                        "example": "ti"
+                                    },
+                                    "sub_kategori_id": {
+                                        "description": "Updated asset sub-category ID reference",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "lokasi_id": {
+                                        "description": "Updated asset location ID reference",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "penanggungjawab": {
+                                        "description": "Updated person in charge (user ID)",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "unit_kerja_id": {
+                                        "description": "Updated work unit ID reference",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "vendor_id": {
+                                        "description": "Updated vendor ID reference",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "tanggal_perolehan": {
+                                        "description": "Updated acquisition date",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-02-20"
+                                    },
+                                    "nilai_perolehan": {
+                                        "description": "Updated acquisition value in IDR",
+                                        "type": "integer",
+                                        "example": 18000000
+                                    },
+                                    "kondisi": {
+                                        "description": "Updated asset condition",
+                                        "type": "string",
+                                        "enum": [
+                                            "baik",
+                                            "rusak-ringan",
+                                            "rusak-berat"
+                                        ],
+                                        "example": "rusak-ringan"
+                                    },
+                                    "status": {
+                                        "description": "Updated asset status",
+                                        "type": "string",
+                                        "enum": [
+                                            "aktif",
+                                            "maintenance",
+                                            "end-of-life",
+                                            "akan-dihapus",
+                                            "pending",
+                                            "reject"
+                                        ],
+                                        "example": "maintenance"
+                                    },
+                                    "lampiran_file": {
+                                        "description": "Updated attachment file (optional)",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "lampiran_link": {
+                                        "description": "Updated attachment link (optional)",
+                                        "type": "string",
+                                        "format": "url",
+                                        "example": "https://drive.google.com/file/new-document"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Asset updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset berhasil diupdate"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "allOf": [
+                                                {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "kode_bmd": {
+                                                            "type": "string",
+                                                            "example": "BMD002",
+                                                            "nullable": true
+                                                        },
+                                                        "nomor_seri": {
+                                                            "type": "string",
+                                                            "example": "SN54321",
+                                                            "nullable": true
+                                                        },
+                                                        "nama_aset": {
+                                                            "type": "string",
+                                                            "example": "Laptop Dell XPS 15"
+                                                        },
+                                                        "kategori": {
+                                                            "type": "string",
+                                                            "example": "ti"
+                                                        },
+                                                        "sub_kategori_id": {
+                                                            "type": "integer",
+                                                            "example": 2
+                                                        },
+                                                        "lokasi_id": {
+                                                            "type": "integer",
+                                                            "example": 2
+                                                        },
+                                                        "penanggungjawab": {
+                                                            "type": "integer",
+                                                            "example": 2
+                                                        },
+                                                        "unit_kerja_id": {
+                                                            "type": "integer",
+                                                            "example": 2
+                                                        },
+                                                        "vendor_id": {
+                                                            "type": "integer",
+                                                            "example": 2
+                                                        },
+                                                        "tanggal_perolehan": {
+                                                            "type": "string",
+                                                            "format": "date",
+                                                            "example": "2025-02-20"
+                                                        },
+                                                        "nilai_perolehan": {
+                                                            "type": "integer",
+                                                            "example": 18000000
+                                                        },
+                                                        "kondisi": {
+                                                            "type": "string",
+                                                            "example": "rusak-ringan"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "example": "maintenance"
+                                                        },
+                                                        "lampiran_file": {
+                                                            "type": "string",
+                                                            "example": "images/lampiran_aset/1635654321_dokumen.pdf",
+                                                            "nullable": true
+                                                        },
+                                                        "lampiran_link": {
+                                                            "type": "string",
+                                                            "example": "https://drive.google.com/file/new-document",
+                                                            "nullable": true
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Assets"
+                ],
+                "summary": "Delete asset",
+                "description": "Delete an existing asset and its attachments",
+                "operationId": "deleteAsset",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset berhasil dihapus"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/approve": {
+            "post": {
+                "tags": [
+                    "Assets"
+                ],
+                "summary": "Approve asset",
+                "description": "Approve an asset by updating its status to 'aktif'",
+                "operationId": "approveAsset",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset approved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset berhasil disetujui"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "allOf": [
+                                                {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "example": "aktif"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset cannot be approved"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/reject": {
+            "post": {
+                "tags": [
+                    "Assets"
+                ],
+                "summary": "Reject asset",
+                "description": "Reject an asset by updating its status to 'reject'",
+                "operationId": "rejectAsset",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset rejected successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset berhasil ditolak"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "allOf": [
+                                                {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "example": "reject"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset cannot be rejected"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/dinas": {
+            "get": {
+                "tags": [
+                    "Dinas"
+                ],
+                "summary": "Get list of all departments (dinas)",
+                "description": "Returns list of all departments in the system",
+                "operationId": "getDinasList",
+                "responses": {
+                    "200": {
+                        "description": "Departments retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "nama": {
+                                                        "type": "string",
+                                                        "example": "Dinas Komunikasi dan Informatika"
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "updated_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/dinas/{id}": {
+            "get": {
+                "tags": [
+                    "Dinas"
+                ],
+                "summary": "Get specific department details",
+                "description": "Returns detailed information for a specific department",
+                "operationId": "getDinasDetail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Department ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Department retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nama": {
+                                                    "type": "string",
+                                                    "example": "Dinas Komunikasi dan Informatika"
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Department not found"
+                    }
+                }
+            }
+        },
         "/api/faq-bantuan": {
             "get": {
                 "tags": [
@@ -285,6 +1925,16 @@
                         "schema": {
                             "type": "integer",
                             "example": 10
+                        }
+                    },
+                    {
+                        "name": "role_id",
+                        "in": "query",
+                        "description": "Filter FAQs by role ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
                         }
                     }
                 ],
@@ -322,12 +1972,6 @@
                                                             "type": "object"
                                                         }
                                                     ]
-                                                },
-                                                "roles": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "$ref": "#/components/schemas/Role"
-                                                    }
                                                 }
                                             },
                                             "type": "object"
@@ -364,15 +2008,17 @@
                                 ],
                                 "properties": {
                                     "judul": {
+                                        "description": "FAQ title/question",
                                         "type": "string",
-                                        "example": "Bagaimana cara login?"
+                                        "example": "Bagaimana cara login ke sistem?"
                                     },
                                     "jawaban": {
+                                        "description": "FAQ answer/content",
                                         "type": "string",
-                                        "example": "Untuk login, silakan masukkan email dan password Anda"
+                                        "example": "Untuk login, silakan gunakan email dan password yang telah diberikan. Email tersedia: diskominfo@example.com, opd@example.com, verificator@example.com, auditor@example.com dengan password: 'password'"
                                     },
                                     "role_id": {
-                                        "description": "Role ID",
+                                        "description": "Target role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor",
                                         "type": "integer",
                                         "example": 1
                                     }
@@ -424,6 +2070,991 @@
                 ]
             }
         },
+        "/api/faq-bantuan/{id}": {
+            "get": {
+                "tags": [
+                    "FAQ Bantuan"
+                ],
+                "summary": "Get specific FAQ entry details",
+                "description": "Returns detailed information for a specific FAQ entry",
+                "operationId": "getFaqDetail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FAQ ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FAQ entry retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "FAQ entry retrieved successfully"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/FaqBantuan"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "FAQ entry not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "FAQ Bantuan"
+                ],
+                "summary": "Update existing FAQ entry",
+                "description": "Update a specific FAQ entry content and role assignment",
+                "operationId": "updateFaq",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FAQ ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "judul",
+                                    "jawaban",
+                                    "role_id"
+                                ],
+                                "properties": {
+                                    "judul": {
+                                        "description": "Updated FAQ title/question",
+                                        "type": "string",
+                                        "example": "Bagaimana cara reset password?"
+                                    },
+                                    "jawaban": {
+                                        "description": "Updated FAQ answer/content",
+                                        "type": "string",
+                                        "example": "Untuk melakukan reset password, silakan hubungi administrator sistem melalui email support@example.com."
+                                    },
+                                    "role_id": {
+                                        "description": "Target role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor",
+                                        "type": "integer",
+                                        "example": 2
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "FAQ entry updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "FAQ Bantuan berhasil diperbarui"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/FaqBantuan"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "FAQ entry not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "FAQ Bantuan"
+                ],
+                "summary": "Delete FAQ entry",
+                "description": "Delete an existing FAQ entry",
+                "operationId": "deleteFaq",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FAQ ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FAQ entry deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "FAQ berhasil dihapus"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "FAQ entry not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/lokasi": {
+            "get": {
+                "tags": [
+                    "Lokasi"
+                ],
+                "summary": "Get list of all locations",
+                "description": "Returns list of all registered asset locations",
+                "operationId": "getLokasiList",
+                "responses": {
+                    "200": {
+                        "description": "Locations retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "nama": {
+                                                        "type": "string",
+                                                        "example": "Gedung Utama Lt.3"
+                                                    },
+                                                    "alamat": {
+                                                        "type": "string",
+                                                        "example": "Jl. Raya Pemerintahan No. 1",
+                                                        "nullable": true
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "updated_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/api/lokasi/{id}": {
+            "get": {
+                "tags": [
+                    "Lokasi"
+                ],
+                "summary": "Get specific location details",
+                "description": "Returns detailed information for a specific location",
+                "operationId": "getLokasiDetail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Location ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Location retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nama": {
+                                                    "type": "string",
+                                                    "example": "Gedung Utama Lt.3"
+                                                },
+                                                "alamat": {
+                                                    "type": "string",
+                                                    "example": "Jl. Raya Pemerintahan No. 1",
+                                                    "nullable": true
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Location not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/roles": {
+            "get": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Get list of all roles",
+                "description": "Returns list of all available roles in the system",
+                "operationId": "getRolesList",
+                "responses": {
+                    "200": {
+                        "description": "Roles retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "admin"
+                                                    },
+                                                    "description": {
+                                                        "type": "string",
+                                                        "example": "Administrator role with full access",
+                                                        "nullable": true
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "updated_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/roles/{id}": {
+            "get": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Get specific role details",
+                "description": "Returns detailed information for a specific role",
+                "operationId": "getRoleDetail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Role ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Role retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "admin"
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "example": "Administrator role with full access",
+                                                    "nullable": true
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Role not found"
+                    }
+                }
+            }
+        },
+        "/api/sub-kategori": {
+            "get": {
+                "tags": [
+                    "Sub Kategori"
+                ],
+                "summary": "Get list of all sub categories",
+                "description": "Returns list of all available sub categories for assets",
+                "operationId": "getSubKategoriList",
+                "responses": {
+                    "200": {
+                        "description": "Sub categories retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "nama": {
+                                                        "type": "string",
+                                                        "example": "Laptop"
+                                                    },
+                                                    "kategori": {
+                                                        "type": "string",
+                                                        "example": "ti"
+                                                    },
+                                                    "deskripsi": {
+                                                        "type": "string",
+                                                        "example": "Komputer portabel untuk penggunaan kantor",
+                                                        "nullable": true
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "updated_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/api/sub-kategori/{id}": {
+            "get": {
+                "tags": [
+                    "Sub Kategori"
+                ],
+                "summary": "Get specific sub category details",
+                "description": "Returns detailed information for a specific sub category",
+                "operationId": "getSubKategoriDetail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Sub Category ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sub category retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nama": {
+                                                    "type": "string",
+                                                    "example": "Laptop"
+                                                },
+                                                "kategori": {
+                                                    "type": "string",
+                                                    "example": "ti"
+                                                },
+                                                "deskripsi": {
+                                                    "type": "string",
+                                                    "example": "Komputer portabel untuk penggunaan kantor",
+                                                    "nullable": true
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Sub category not found"
+                    }
+                }
+            }
+        },
+        "/api/sub-kategori/by-kategori/{kategori}": {
+            "get": {
+                "tags": [
+                    "Sub Kategori"
+                ],
+                "summary": "Get list of sub categories by main category",
+                "description": "Returns filtered list of sub categories based on main category (ti/non-ti)",
+                "operationId": "getSubKategoriByKategori",
+                "parameters": [
+                    {
+                        "name": "kategori",
+                        "in": "path",
+                        "description": "Main category (ti or non-ti)",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ti",
+                                "non-ti"
+                            ],
+                            "example": "ti"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sub categories retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "nama": {
+                                                        "type": "string",
+                                                        "example": "Laptop"
+                                                    },
+                                                    "kategori": {
+                                                        "type": "string",
+                                                        "example": "ti"
+                                                    },
+                                                    "deskripsi": {
+                                                        "type": "string",
+                                                        "example": "Komputer portabel untuk penggunaan kantor",
+                                                        "nullable": true
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "updated_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/unit-kerja": {
+            "get": {
+                "tags": [
+                    "Unit Kerja"
+                ],
+                "summary": "Get list of all work units",
+                "description": "Returns list of all registered work units",
+                "operationId": "getUnitKerjaList",
+                "responses": {
+                    "200": {
+                        "description": "Work units retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "nama": {
+                                                        "type": "string",
+                                                        "example": "Bidang Infrastruktur"
+                                                    },
+                                                    "dinas_id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "updated_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "dinas": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "Dinas Komunikasi dan Informatika"
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "nullable": true
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/api/unit-kerja/{id}": {
+            "get": {
+                "tags": [
+                    "Unit Kerja"
+                ],
+                "summary": "Get specific work unit details",
+                "description": "Returns detailed information for a specific work unit",
+                "operationId": "getUnitKerjaDetail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Work Unit ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Work unit retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nama": {
+                                                    "type": "string",
+                                                    "example": "Bidang Infrastruktur"
+                                                },
+                                                "dinas_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "dinas": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "nama": {
+                                                            "type": "string",
+                                                            "example": "Dinas Komunikasi dan Informatika"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Work unit not found"
+                    }
+                }
+            }
+        },
+        "/api/vendors": {
+            "get": {
+                "tags": [
+                    "Vendors"
+                ],
+                "summary": "Get list of all vendors",
+                "description": "Returns list of all registered vendors",
+                "operationId": "getVendorsList",
+                "responses": {
+                    "200": {
+                        "description": "Vendors retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "nama": {
+                                                        "type": "string",
+                                                        "example": "PT Maju Teknologi"
+                                                    },
+                                                    "alamat": {
+                                                        "type": "string",
+                                                        "example": "Jl. Raya Teknologi No. 123, Jakarta"
+                                                    },
+                                                    "kontak": {
+                                                        "type": "string",
+                                                        "example": "021-5551234"
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "updated_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/api/vendors/{id}": {
+            "get": {
+                "tags": [
+                    "Vendors"
+                ],
+                "summary": "Get specific vendor details",
+                "description": "Returns detailed information for a specific vendor",
+                "operationId": "getVendorDetail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Vendor ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Vendor retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nama": {
+                                                    "type": "string",
+                                                    "example": "PT Maju Teknologi"
+                                                },
+                                                "alamat": {
+                                                    "type": "string",
+                                                    "example": "Jl. Raya Teknologi No. 123, Jakarta"
+                                                },
+                                                "kontak": {
+                                                    "type": "string",
+                                                    "example": "021-5551234"
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Vendor not found"
+                    }
+                }
+            }
+        },
         "/api/login": {
             "post": {
                 "tags": [
@@ -443,14 +3074,16 @@
                                 ],
                                 "properties": {
                                     "email": {
+                                        "description": "Available: diskominfo@example.com, opd@example.com, verificator@example.com, auditor@example.com",
                                         "type": "string",
                                         "format": "email",
-                                        "example": "admin@example.com"
+                                        "example": "diskominfo@example.com"
                                     },
                                     "password": {
+                                        "description": "Default password for all seeder users",
                                         "type": "string",
                                         "format": "password",
-                                        "example": "password123"
+                                        "example": "password"
                                     }
                                 },
                                 "type": "object"
@@ -483,19 +3116,23 @@
                                                         },
                                                         "name": {
                                                             "type": "string",
-                                                            "example": "Admin User"
+                                                            "example": "Diskominfo User"
                                                         },
                                                         "email": {
                                                             "type": "string",
-                                                            "example": "admin@example.com"
+                                                            "example": "diskominfo@example.com"
                                                         },
                                                         "username": {
                                                             "type": "string",
-                                                            "example": "admin"
+                                                            "example": "diskominfo"
                                                         },
                                                         "status": {
                                                             "type": "string",
                                                             "example": "Active"
+                                                        },
+                                                        "role_id": {
+                                                            "type": "integer",
+                                                            "example": 1
                                                         }
                                                     },
                                                     "type": "object"
@@ -664,11 +3301,19 @@
                                                 },
                                                 "name": {
                                                     "type": "string",
-                                                    "example": "Admin User"
+                                                    "example": "Diskominfo User"
                                                 },
                                                 "email": {
                                                     "type": "string",
-                                                    "example": "admin@example.com"
+                                                    "example": "diskominfo@example.com"
+                                                },
+                                                "username": {
+                                                    "type": "string",
+                                                    "example": "diskominfo"
+                                                },
+                                                "role_id": {
+                                                    "type": "integer",
+                                                    "example": 1
                                                 }
                                             },
                                             "type": "object"
@@ -734,15 +3379,15 @@
                                                 },
                                                 "name": {
                                                     "type": "string",
-                                                    "example": "Admin User"
+                                                    "example": "Diskominfo User"
                                                 },
                                                 "email": {
                                                     "type": "string",
-                                                    "example": "admin@example.com"
+                                                    "example": "diskominfo@example.com"
                                                 },
                                                 "username": {
                                                     "type": "string",
-                                                    "example": "admin"
+                                                    "example": "diskominfo"
                                                 },
                                                 "status": {
                                                     "type": "string",
@@ -822,11 +3467,23 @@
                                                         },
                                                         "name": {
                                                             "type": "string",
-                                                            "example": "Admin User"
+                                                            "example": "Diskominfo User"
                                                         },
                                                         "email": {
                                                             "type": "string",
-                                                            "example": "admin@example.com"
+                                                            "example": "diskominfo@example.com"
+                                                        },
+                                                        "username": {
+                                                            "type": "string",
+                                                            "example": "diskominfo"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "example": "Active"
+                                                        },
+                                                        "role_id": {
+                                                            "type": "integer",
+                                                            "example": 1
                                                         }
                                                     },
                                                     "type": "object"
@@ -920,18 +3577,22 @@
                                         "data": {
                                             "properties": {
                                                 "total_users": {
+                                                    "description": "Based on seeder: 4 users (diskominfo, opd, verificator, auditor)",
                                                     "type": "integer",
-                                                    "example": 25
+                                                    "example": 4
                                                 },
                                                 "total_faqs": {
+                                                    "description": "Based on FaqBantuanSeeder: 10 FAQ entries",
                                                     "type": "integer",
                                                     "example": 10
                                                 },
                                                 "active_users": {
+                                                    "description": "All seeder users are active by default",
                                                     "type": "integer",
-                                                    "example": 20
+                                                    "example": 4
                                                 },
                                                 "total_roles": {
+                                                    "description": "Based on RoleSeeder: diskominfo, opd, verificator, auditor",
                                                     "type": "integer",
                                                     "example": 4
                                                 }
@@ -977,7 +3638,7 @@
         "schemas": {
             "User": {
                 "title": "User",
-                "description": "User model",
+                "description": "User model - Based on UserSeeder data",
                 "properties": {
                     "id": {
                         "type": "integer",
@@ -985,16 +3646,16 @@
                     },
                     "name": {
                         "type": "string",
-                        "example": "John Doe"
+                        "example": "Diskominfo User"
                     },
                     "username": {
                         "type": "string",
-                        "example": "johndoe"
+                        "example": "diskominfo"
                     },
                     "email": {
                         "type": "string",
                         "format": "email",
-                        "example": "john@example.com"
+                        "example": "diskominfo@example.com"
                     },
                     "status": {
                         "type": "string",
@@ -1022,19 +3683,17 @@
             },
             "Role": {
                 "title": "Role",
-                "description": "Role model",
+                "description": "Role model - Based on RoleSeeder: diskominfo, opd, verificator, auditor",
                 "properties": {
                     "id": {
+                        "description": "1=diskominfo, 2=opd, 3=verificator, 4=auditor",
                         "type": "integer",
                         "example": 1
                     },
                     "name": {
+                        "description": "Available roles from seeder: diskominfo, opd, verificator, auditor",
                         "type": "string",
                         "example": "diskominfo"
-                    },
-                    "display_name": {
-                        "type": "string",
-                        "example": "Diskominfo"
                     },
                     "created_at": {
                         "type": "string",
@@ -1051,21 +3710,24 @@
             },
             "FaqBantuan": {
                 "title": "FAQ Bantuan",
-                "description": "FAQ Bantuan model",
+                "description": "FAQ Bantuan model - Based on FaqBantuanSeeder (10 entries with faker data)",
                 "properties": {
                     "id": {
                         "type": "integer",
                         "example": 1
                     },
                     "judul": {
+                        "description": "Generated from faker sentence",
                         "type": "string",
-                        "example": "Bagaimana cara login?"
+                        "example": "Bagaimana cara mengakses dashboard sesuai role?"
                     },
                     "jawaban": {
+                        "description": "Generated from faker paragraphs",
                         "type": "string",
-                        "example": "Untuk login, silakan masukkan email dan password Anda"
+                        "example": "Dashboard akan menampilkan menu yang sesuai dengan role Anda. Role diskominfo memiliki akses penuh, role opd terbatas pada modul tertentu, role verificator dapat melakukan verifikasi, dan role auditor dapat mengaudit sistem."
                     },
                     "role_id": {
+                        "description": "Random role ID 1-4 from seeder",
                         "type": "integer",
                         "example": 1
                     },
@@ -1220,6 +3882,34 @@
         {
             "name": "FAQ Bantuan",
             "description": "API Endpoints for FAQ Management"
+        },
+        {
+            "name": "Assets",
+            "description": "API Endpoints for Asset Management"
+        },
+        {
+            "name": "Dinas",
+            "description": "Dinas"
+        },
+        {
+            "name": "Lokasi",
+            "description": "Lokasi"
+        },
+        {
+            "name": "Roles",
+            "description": "Roles"
+        },
+        {
+            "name": "Sub Kategori",
+            "description": "Sub Kategori"
+        },
+        {
+            "name": "Unit Kerja",
+            "description": "Unit Kerja"
+        },
+        {
+            "name": "Vendors",
+            "description": "Vendors"
         }
     ]
 }
