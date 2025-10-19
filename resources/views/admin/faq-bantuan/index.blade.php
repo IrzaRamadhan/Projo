@@ -55,6 +55,10 @@
                                 <a href="{{ route('admin.faq-bantuan.create') }}" class="btn btn-light-primary">
                                     <i class="bi bi-plus-lg me-1"></i>Create FAQ & Bantuan
                                 </a>
+                                <button id="bulkDeleteBtn" type="button" class="btn btn-light-danger ms-1 d-none">
+                                    <i class="ri-delete-bin-line me-1"></i>Delete Selected
+                                    <span class="badge bg-white text-danger rounded-pill ms-2 d-none" id="selectedCount">0</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -65,8 +69,8 @@
                                     <tr>
                                         <th scope="col">
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="flexCheckDefault"
-                                                    id="flexCheckDefault">
+                                                <input class="form-check-input" type="checkbox"
+                                                    id="selectAllCheckbox">
                                             </div>
                                         </th>
                                         <th scope="col">Judul</th>
@@ -80,8 +84,8 @@
                                     <tr>
                                         <th scope="row">
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="flexCheckDefault1"
-                                                    id="flexCheckDefault1">
+                                                <input class="form-check-input row-checkbox" type="checkbox"
+                                                    value="{{ $item->id }}" data-id="{{ $item->id }}">
                                             </div>
                                         </th>
                                         <td>{{ Str::limit($item->judul, 25, '...') }}</td>
@@ -173,6 +177,11 @@
                 </div>
             </div>
         </div>
+        <!-- Hidden flash data for JS toast -->
+        <div id="flash-data" style="display:none" 
+            data-success="{{ session('success') }}" 
+            data-error="{{ session('error') }}">
+        </div>
     </div>
     </main>
 
@@ -221,9 +230,110 @@
             }
         });
 
-        // Delete FAQ Functionality
+        // Helpers to manage selection state
         document.addEventListener('DOMContentLoaded', function() {
             const deleteButtons = document.querySelectorAll('.delete-faq-btn');
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+            const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+            const selectedCount = document.getElementById('selectedCount');
+
+            function updateBulkUI() {
+                const selected = Array.from(rowCheckboxes).filter(cb => cb.checked);
+                const count = selected.length;
+                if (bulkDeleteBtn) {
+                    // Show/hide button based on selection
+                    bulkDeleteBtn.classList.toggle('d-none', count === 0);
+                    // Switch to solid danger when active
+                    if (count > 0) {
+                        bulkDeleteBtn.classList.remove('btn-light-danger');
+                        bulkDeleteBtn.classList.add('btn-danger');
+                    } else {
+                        bulkDeleteBtn.classList.add('btn-light-danger');
+                        bulkDeleteBtn.classList.remove('btn-danger');
+                    }
+                }
+                if (selectedCount) {
+                    selectedCount.textContent = count;
+                    selectedCount.classList.toggle('d-none', count === 0);
+                }
+                // If all rows selected, mark selectAll checked
+                if (rowCheckboxes.length) {
+                    selectAllCheckbox.checked = count === rowCheckboxes.length;
+                    selectAllCheckbox.indeterminate = count > 0 && count < rowCheckboxes.length;
+                }
+            }
+
+            // Select all toggle
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    rowCheckboxes.forEach(cb => cb.checked = selectAllCheckbox.checked);
+                    updateBulkUI();
+                });
+            }
+
+            // Per-row checkbox change
+            rowCheckboxes.forEach(cb => cb.addEventListener('change', updateBulkUI));
+
+            // Bulk delete click
+            if (bulkDeleteBtn) {
+                bulkDeleteBtn.addEventListener('click', function() {
+                    const ids = Array.from(rowCheckboxes)
+                        .filter(cb => cb.checked)
+                        .map(cb => cb.getAttribute('data-id'));
+
+                    if (ids.length === 0) return;
+
+                    Swal.fire({
+                        title: 'Delete selected FAQs?',
+                        html: `You are about to delete <strong>${ids.length}</strong> selected item(s).<br><small class="text-muted">This action cannot be undone!</small>`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: '<i class="ri-delete-bin-line me-1"></i>Yes, Delete!',
+                        cancelButtonText: '<i class="ri-close-line me-1"></i>Cancel',
+                        customClass: {
+                            confirmButton: 'btn btn-danger',
+                            cancelButton: 'btn btn-secondary'
+                        },
+                        focusCancel: true
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Create and submit form to bulk destroy route
+                            const form = document.createElement('form');
+                            form.method = 'POST';
+                            form.action = `{{ route('admin.faq-bantuan.bulk-destroy') }}`;
+
+                            // CSRF
+                            const csrfToken = document.createElement('input');
+                            csrfToken.type = 'hidden';
+                            csrfToken.name = '_token';
+                            csrfToken.value = '{{ csrf_token() }}';
+                            form.appendChild(csrfToken);
+
+                            // Method spoofing
+                            const methodField = document.createElement('input');
+                            methodField.type = 'hidden';
+                            methodField.name = '_method';
+                            methodField.value = 'DELETE';
+                            form.appendChild(methodField);
+
+                            // ids[] inputs
+                            ids.forEach(id => {
+                                const input = document.createElement('input');
+                                input.type = 'hidden';
+                                input.name = 'ids[]';
+                                input.value = id;
+                                form.appendChild(input);
+                            });
+
+                            document.body.appendChild(form);
+                            form.submit();
+                        }
+                    });
+                });
+            }
             
             deleteButtons.forEach(button => {
                 button.addEventListener('click', function(e) {
@@ -275,23 +385,22 @@
                     });
                 });
             });
+
+            // Initialize bulk UI state on load
+            updateBulkUI();
         });
 
-        // Show success/error toast based on session flash messages
-        @if(session('success'))
-            const successMessage = @json(session('success'));
-            ToastMixin.fire({
-                icon: 'success',
-                title: successMessage
-            });
-        @endif
-
-        @if(session('error'))
-            const errorMessage = @json(session('error'));
-            ToastMixin.fire({
-                icon: 'error',
-                title: errorMessage
-            });
-        @endif
+        // Show success/error toast based on session flash messages (read from hidden DOM element)
+        const flashEl = document.getElementById('flash-data');
+        if (flashEl) {
+            const successMsg = flashEl.getAttribute('data-success');
+            const errorMsg = flashEl.getAttribute('data-error');
+            if (successMsg) {
+                ToastMixin.fire({ icon: 'success', title: successMsg });
+            }
+            if (errorMsg) {
+                ToastMixin.fire({ icon: 'error', title: errorMsg });
+            }
+        }
     </script>
 @endsection

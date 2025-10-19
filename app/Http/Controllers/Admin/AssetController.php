@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AssetRequest;
 use App\Services\AssetFileService;
 use App\Models\Asset;
+use App\Models\Dinas;
 use App\Models\SubKategori;
 use App\Models\Lokasi;
 use App\Models\UnitKerja;
@@ -28,13 +29,13 @@ class AssetController extends Controller
     /**
      * Display a listing of assets with pagination and search functionality
      */
-    public function index(Request $request): View
+    public function index(Request $request)
     {
         $query = Asset::with([
             'subKategori',
             'lokasi',
             'penanggungJawab',
-            'unitKerja',
+            'dinas',
             'vendor'
         ]);
 
@@ -77,7 +78,11 @@ class AssetController extends Controller
 
         $assets = $query->orderBy('created_at', 'desc')->paginate(15);
 
-        // return dd($assets);
+        // If the request is AJAX, return only the table partial
+        if ($request->ajax()) {
+            return view('admin.assets.partials.table', compact('assets'));
+        }
+
         return view('admin.assets.index', compact('assets'));
     }
 
@@ -89,11 +94,11 @@ class AssetController extends Controller
         try {
             $subKategoris = SubKategori::orderBy('nama')->get();
             $lokasis = Lokasi::orderBy('nama')->get();
-            $unitKerjas = UnitKerja::orderBy('name')->get();
+            $dinas = Dinas::orderBy('name')->get();
             $vendors = Vendor::orderBy('nama')->get();
-            $users = User::orderBy('name')->get(); // Removed is_active check as it might not exist
+            $users = User::orderBy('name')->get();
 
-            return view('admin.assets.create', compact('subKategoris', 'lokasis', 'unitKerjas', 'vendors', 'users'));
+            return view('admin.assets.create', compact('subKategoris', 'lokasis', 'dinas', 'vendors', 'users'));
         } catch (Exception $e) {
             Log::error('Error loading asset create form: ' . $e->getMessage());
             return redirect()->route('assets.index')
@@ -152,16 +157,16 @@ class AssetController extends Controller
                 'subKategori',
                 'lokasi', 
                 'penanggungJawab',
-                'unitKerja',
+                'dinas',
                 'vendor'
             ])->findOrFail($id);
 
-            return view('admin.assets.show', compact('asset'));
+            return view('assets.show', compact('asset'));
 
         } catch (Exception $e) {
             Log::error('Error loading asset details: ' . $e->getMessage(), ['asset_id' => $id]);
 
-            return redirect()->route('admin.assets.index')
+            return redirect()->route('assets.index')
                 ->with('error', 'Asset tidak ditemukan atau terjadi kesalahan.');
         }
     }
@@ -175,11 +180,11 @@ class AssetController extends Controller
             $asset = Asset::findOrFail($id);
             $subKategoris = SubKategori::orderBy('nama')->get();
             $lokasis = Lokasi::orderBy('nama')->get();
-            $unitKerjas = UnitKerja::orderBy('name')->get();
+            $dinas = Dinas::orderBy('name')->get();
             $vendors = Vendor::orderBy('nama')->get();
             $users = User::orderBy('name')->get();
 
-            return view('admin.assets.edit', compact('asset', 'subKategoris', 'lokasis', 'unitKerjas', 'vendors', 'users'));
+            return view('admin.assets.edit', compact('asset', 'subKategoris', 'lokasis', 'dinas', 'vendors', 'users'));
 
         } catch (Exception $e) {
             Log::error('Error loading asset edit form: ' . $e->getMessage(), ['asset_id' => $id]);

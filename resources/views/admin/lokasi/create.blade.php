@@ -62,7 +62,7 @@
                                 <label for="alamat_lokasi" class="form-label">Alamat <span class="text-danger">*</span></label>
                                 <textarea class="form-control @error('alamat') is-invalid @enderror" 
                                           id="alamat_lokasi" name="alamat" rows="3" required 
-                                          placeholder="Masukkan alamat lengkap">{{ old('alamat') }}</textarea>
+                                          placeholder="Masukkan alamat lengkap">{{ old('alamat', 'Gedung Teknik Informatika A10 Universitas Negeri Surabaya') }}</textarea>
                                 @error('alamat')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -75,8 +75,8 @@
                             <div class="mb-3">
                                 <label for="latitude_lokasi" class="form-label">Latitude <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('latitude') is-invalid @enderror" 
-                                       id="latitude_lokasi" name="latitude" value="{{ old('latitude') }}" 
-                                       required placeholder="-6.200000" step="any">
+                                       id="latitude_lokasi" name="latitude" value="{{ old('latitude', '-7.316350') }}" 
+                                       required placeholder="-7.316350" step="any">
                                 <small class="text-muted">Klik pada peta untuk set lokasi</small>
                                 @error('latitude')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -87,8 +87,8 @@
                             <div class="mb-3">
                                 <label for="longitude_lokasi" class="form-label">Longitude <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('longitude') is-invalid @enderror" 
-                                       id="longitude_lokasi" name="longitude" value="{{ old('longitude') }}" 
-                                       required placeholder="106.816666" step="any">
+                                       id="longitude_lokasi" name="longitude" value="{{ old('longitude', '112.725322') }}" 
+                                       required placeholder="112.725322" step="any">
                                 <small class="text-muted">Klik pada peta untuk set lokasi</small>
                                 @error('longitude')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -106,23 +106,24 @@
                             <small class="text-muted align-self-center">atau klik pada peta untuk menentukan lokasi</small>
                         </div>
                         <div id="map" style="height: 500px; border-radius: 8px;"></div>
-                        <small class="text-muted">Klik pada peta untuk menentukan lokasi, atau gunakan fitur di atas</small>
                     </div>
 
                     <div class="mb-4">
                         <div class="input-group">
-                            <input type="text" class="form-control" id="searchMap" placeholder="Cari alamat... (contoh: Jalan Sudirman Jakarta)">
+                            <input type="text" class="form-control" id="searchMap" placeholder="Cari alamat... (contoh: Universitas Negeri Surabaya)">
                             <button class="btn btn-outline-secondary" type="button" id="btnSearchMap">
                                 <i class="bi bi-search"></i> Cari Lokasi
                             </button>
                         </div>
-                    </div>
+                    </div>  
 
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary" id="btnSimpan">
-                            <i class="bi bi-save me-1"></i>Simpan Lokasi
-                        </button>
-                        <a href="javascript:history.back()" class="btn btn-outline-secondary">Batal</a>
+                    <div class="col-md-12 d-flex justify-content-end mt-8">
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" id="btnSimpan">
+                                <i class="bi bi-save me-1"></i>Simpan Lokasi
+                            </button>
+                            <a href="javascript:history.back()" class="btn btn-outline-secondary">Batal</a>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -141,9 +142,9 @@
 
             // Initialize Leaflet Map
             function initMap() {
-                // Default coordinates (Jakarta)
-                const defaultLat = {{ old('latitude', '-6.2088') }};
-                const defaultLng = {{ old('longitude', '106.8456') }};
+                // Default coordinates (Gedung Teknik Informatika A10 Unesa)
+                const defaultLat = {{ old('latitude', '-7.316350') }};
+                const defaultLng = {{ old('longitude', '112.725322') }};
 
                 map = L.map('map').setView([defaultLat, defaultLng], 13);
 

@@ -106,4 +106,28 @@ class AccountManagement extends Controller
                 ->with('error', 'An error occurred while deleting the account. Please try again.');
         }
     }
+
+    /**
+     * Bulk delete selected users
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:users,id',
+        ]);
+
+        // prevent deleting yourself in bulk
+        $ids = collect($validated['ids'])->filter(fn($id) => (int)$id !== (int)Auth::id())->values();
+        if ($ids->isEmpty()) {
+            return redirect()->route('admin.account-management.index')
+                ->with('error', 'Tidak ada akun yang bisa dihapus.');
+        }
+
+        $count = User::whereIn('id', $ids)->count();
+        User::whereIn('id', $ids)->delete();
+
+        return redirect()->route('admin.account-management.index')
+            ->with('success', $count . ' akun berhasil dihapus.');
+    }
 }

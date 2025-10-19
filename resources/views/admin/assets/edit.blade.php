@@ -130,20 +130,20 @@
                         </div>
                     </div>
 
-                    <!-- Unit Kerja & Vendor -->
+                    <!-- Dinas & Vendor -->
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="unit_kerja_id" class="form-label">Unit Kerja <span class="text-danger">*</span></label>
-                                <select class="form-select @error('unit_kerja_id') is-invalid @enderror" id="unit_kerja_id" name="unit_kerja_id" required>
-                                    <option value="">Pilih Unit Kerja</option>
-                                    @foreach($unitKerjas as $unitKerja)
-                                        <option value="{{ $unitKerja->id }}" {{ old('unit_kerja_id', $asset->unit_kerja_id) == $unitKerja->id ? 'selected' : '' }}>
-                                            {{ $unitKerja->name }}
+                                <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
+                                <select class="form-select @error('dinas_id') is-invalid @enderror" id="dinas_id" name="dinas_id" required>
+                                    <option value="">Pilih Dinas</option>
+                                    @foreach($dinas as $dinasItem)
+                                        <option value="{{ $dinasItem->id }}" {{ old('dinas_id', $asset->dinas_id) == $dinasItem->id ? 'selected' : '' }}>
+                                            {{ $dinasItem->name }}
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('unit_kerja_id')
+                                @error('dinas_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>

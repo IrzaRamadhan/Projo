@@ -2,6 +2,10 @@
 
 @section('title', 'Asset Details | Arise Digital App')
 @section('css')
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+      crossorigin=""/>
 @endsection
 @section('title-sub', 'Asset Management')
 @section('pagetitle', 'Asset Details')
@@ -76,12 +80,22 @@
                                         <!-- <i class="bi bi-pin-map me-1 text-muted"></i> -->
                                         {{ $asset->lokasi->nama ?? '-' }}
                                     </p>
+                                    @if($asset->lokasi && $asset->lokasi->latitude && $asset->lokasi->longitude)
+                                    <div class="mt-3">
+                                        <div id="map" 
+                                             style="height: 250px; width: 100%; border-radius: 8px; overflow: hidden;"
+                                             data-lat="{{ $asset->lokasi->latitude }}"
+                                             data-lng="{{ $asset->lokasi->longitude }}"
+                                             data-name="{{ $asset->lokasi->nama }}">
+                                        </div>
+                                    </div>
+                                    @endif
                                 </div>
                                 <div class="col-md-6">
                                     <h6 class="text-muted fw-semibold">Unit Kerja</h6>
                                     <p class="mb-0">
                                         <!-- <i class="bi bi-building me-1 text-muted"></i> -->
-                                        {{ $asset->unitKerja->name ?? '-' }}
+                                        {{ $asset->dinas->name ?? '-' }}
                                     </p>
                                 </div>
                             </div>
@@ -185,6 +199,27 @@
                     <!-- Attachment Section -->
                     <div class="col-md-4">
                         <div class="sticky-top" style="top: 20px;">
+                            <!-- Barcode Section -->
+                            <div class="card shadow-sm border-0 mb-3">
+                                <div class="card-header">
+                                    <h6 class="mb-0">
+                                        <i class="bi bi-upc-scan me-2"></i>Barcode Asset
+                                    </h6>
+                                </div>
+                                <div class="card-body text-center p-4">
+                                    <div class="mb-3 p-3 bg-light rounded">
+                                        {!! $asset->generateBarcode('C128', 2, 50) !!}
+                                    </div>
+                                    <!-- <div class="mt-2">
+                                        <small class="text-muted d-block">Asset ID</small>
+                                        <strong class="fs-5">{{ $asset->barcode_number }}</strong>
+                                    </div> -->
+                                    <button onclick="printBarcode()" class="btn btn-outline-primary btn-sm mt-3">
+                                        <i class="bi bi-printer me-1"></i>Cetak Barcode
+                                    </button>
+                                </div>
+                            </div>
+
                             @if($asset->lampiran_file)
                             <div class="card shadow-sm border-0">
                                 <div class="card-header">
@@ -294,7 +329,7 @@
 
 @endsection
 
-@section('script')
+@section('js')
 <script>
 function copyToClipboard(text) {
     navigator.clipboard.writeText(text).then(function() {
@@ -327,6 +362,70 @@ function showToast(message, type) {
     }, 3000);
 }
 
+function printBarcode() {
+    const barcodeContent = document.querySelector('.card-body .bg-light').innerHTML;
+    const barcodeNumber = '{{ $asset->barcode_number }}';
+    const assetName = '{{ $asset->nama_aset }}';
+    
+    const printWindow = window.open('', '', 'width=600,height=400');
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Print Barcode - ${assetName}</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    min-height: 100vh;
+                    margin: 0;
+                    padding: 20px;
+                }
+                .barcode-container {
+                    text-align: center;
+                    padding: 20px;
+                    border: 2px solid #000;
+                    border-radius: 8px;
+                }
+                .barcode-svg {
+                    margin: 20px 0;
+                }
+                .barcode-number {
+                    font-size: 20px;
+                    font-weight: bold;
+                    margin: 10px 0;
+                }
+                .asset-name {
+                    font-size: 14px;
+                    color: #666;
+                    margin-top: 10px;
+                }
+                @media print {
+                    body {
+                        padding: 0;
+                    }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="barcode-container">
+                <div class="barcode-svg">${barcodeContent}</div>
+                <div class="barcode-number">${barcodeNumber}</div>
+                <div class="asset-name">${assetName}</div>
+            </div>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
+    
+    setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+    }, 250);
+}
+
 // Print styles
 window.addEventListener('beforeprint', function() {
     document.body.classList.add('printing');
@@ -335,7 +434,42 @@ window.addEventListener('beforeprint', function() {
 window.addEventListener('afterprint', function() {
     document.body.classList.remove('printing');
 });
+
+// Map rendering
+document.addEventListener('DOMContentLoaded', function() {
+    const mapElement = document.getElementById('map');
+    if (mapElement) {
+        const lat = parseFloat(mapElement.dataset.lat);
+        const lng = parseFloat(mapElement.dataset.lng);
+        const locationName = mapElement.dataset.name;
+        
+        if (!isNaN(lat) && !isNaN(lng)) {
+            try {
+                const map = L.map('map').setView([lat, lng], 16);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap'
+                }).addTo(map);
+                L.marker([lat, lng]).addTo(map)
+                    .bindPopup(locationName)
+                    .openPopup();
+                
+                // Refresh map size after a short delay
+                setTimeout(function() {
+                    map.invalidateSize();
+                }, 100);
+            } catch (error) {
+                console.error('Error initializing map:', error);
+            }
+        }
+    }
+});
 </script>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
+        crossorigin=""></script>
 
 <style>
 @media print {

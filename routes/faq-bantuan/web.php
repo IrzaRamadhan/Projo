@@ -9,5 +9,7 @@ Route::group(['prefix' => 'faq-bantuan', 'middleware' => 'auth'], function () {
     Route::get('/{id}/edit', [FaqBantuanController::class, 'edit'])->name('admin.faq-bantuan.edit');
     Route::post('/', [FaqBantuanController::class, 'store'])->name('admin.faq-bantuan.store');
     Route::put('/{id}', [FaqBantuanController::class, 'update'])->name('admin.faq-bantuan.update');
+    // Bulk delete must be defined before dynamic {id} route to avoid conflicts
+    Route::delete('/bulk-destroy', [FaqBantuanController::class, 'bulkDestroy'])->name('admin.faq-bantuan.bulk-destroy');
     Route::delete('/{id}', [FaqBantuanController::class, 'destroy'])->name('admin.faq-bantuan.destroy');
 });

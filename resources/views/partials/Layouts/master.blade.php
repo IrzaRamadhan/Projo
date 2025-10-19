@@ -10,6 +10,9 @@
 <!-- App favicon -->
 <link rel="shortcut icon" href="{{ asset('assets/images/k_favicon_32x.png') }}">
 
+<!-- Global Search CSS -->
+<link rel="stylesheet" href="{{ asset('css/global-search.css') }}">
+
 @yield('css')
 @include('partials.head-css')
 
@@ -34,6 +37,7 @@
             
 
             @yield('js')
+            <script src="{{ asset('js/global-search.js') }}"></script>
         </div>
     </main>
 </body>

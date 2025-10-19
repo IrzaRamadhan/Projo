@@ -156,7 +156,7 @@
                 </div>
             </div>
             <div class="flex-shrink-0 d-flex align-items-center gap-1">
-                <button type="button" class="btn header-btn d-none d-md-block" data-bs-toggle="modal" data-bs-target="#exampleModal" data-bs-whatever="@mdo">
+                <button type="button" class="btn header-btn d-none d-md-block" data-bs-toggle="modal" data-bs-target="#globalSearchModal" data-bs-whatever="@mdo" title="Search (Ctrl+K)">
                     <i class="bi bi-search"></i>
                 </button>
                 <!-- <button class="btn header-btn d-none d-md-block" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" aria-controls="offcanvasRight">
@@ -170,7 +170,8 @@
                         <i class="bi bi-moon-stars"></i>
                     </button>
                 </div>
-                <div class="dropdown pe-dropdown-mega d-none d-md-block">
+                @include('partials.notifications')
+                <div class="dropdown pe-dropdown-mega d-none d-md-block" style="display: none !important;">
                     <button class="btn header-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="bi bi-bell"></i>
                     </button>
@@ -455,13 +456,7 @@
                         </div>
                         <ul class="list-unstyled mb-1 border-bottom pb-1">
                             <li><a class="dropdown-item" href="javascript:void(0)"><i class="bi bi-person me-1"></i> View Profile</a></li>
-                            <li><a class="dropdown-item" href="javascript:void(0)"><i class="bi bi-gear me-1"></i> Settings</a></li>
-                            <li><a class="dropdown-item" href="javascript:void(0)"><i class="bi bi-award me-1"></i> Subscription</a></li>
-                        </ul>
-                        <ul class="list-unstyled mb-1 border-bottom pb-1">
                             <li><a class="dropdown-item" href="javascript:void(0)"><i class="bi bi-clock me-1"></i> ChangLog</a></li>
-                            <li><a class="dropdown-item" href="javascript:void(0)"><i class="bi bi-people me-1"></i> Team</a></li>
-                            <li><a class="dropdown-item" href="javascript:void(0)"><i class="bi bi-headset me-1"></i> Support</a></li>
                         </ul>
                         <ul class="list-unstyled mb-0">
                             <!-- Form logout menggunakan POST -->
@@ -482,24 +477,147 @@
 </header>
 <!-- END Header -->
 
-<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content border-0 bg-transparent">
-            <div class="d-flex justify-content-between align-items-center bg-body">
-                <div class="d-flex align-items-center border-0 px-3">
-                    <i class="bi bi-search me-2"></i>
-                    <input class="d-flex w-full py-3 bg-transparent border-0 focus-ring" placeholder="Search Here.." autocomplete="off" autocorrect="off" spellcheck="false" aria-autocomplete="list" role="combobox" aria-expanded="true" type="text">
+<!-- Global Search Modal -->
+<div class="modal fade" id="globalSearchModal" tabindex="-1" aria-labelledby="globalSearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0">
+            <!-- Search Input -->
+            <div class="modal-header border-0 pb-0">
+                <div class="d-flex align-items-center w-100">
+                    <i class="bi bi-search me-2 text-muted"></i>
+                    <input 
+                        id="globalSearchInput" 
+                        class="form-control border-0 shadow-none" 
+                        placeholder="Cari users, FAQ, vendor, lokasi, atau aset..." 
+                        autocomplete="off" 
+                        autocorrect="off" 
+                        spellcheck="false"
+                        type="text">
                 </div>
-                <button type="button" class="btn-close pe-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body bg-body mt-4">
-                <p class="font-normal mb-2">Searching For...</p>
-                <span class="badge bg-light-subtle border text-body">Analytics <i class="ri-close-line"></i></span>
-                <span class="badge bg-light-subtle border text-body">Project <i class="ri-close-line"></i></span>
-                <span class="badge bg-light-subtle border text-body">Eccomerce <i class="ri-close-line"></i></span>
-                <span class="badge bg-light-subtle border text-body">CRM <i class="ri-close-line"></i></span>
-                <span class="badge bg-light-subtle border text-body">Logistics <i class="ri-close-line"></i></span>
-                <span class="badge bg-light-subtle border text-body">Academy <i class="ri-close-line"></i></span>
+
+            <!-- Search Scope Tabs -->
+            <div class="modal-header border-bottom pt-2">
+                <ul class="nav nav-tabs border-0" id="searchScopeTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-results" 
+                                type="button" role="tab" data-scope="all">
+                            <i class="bi bi-grid-3x3-gap me-1"></i> Semua
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users-results" 
+                                type="button" role="tab" data-scope="users">
+                            <i class="bi bi-people me-1"></i> Users
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="faq-tab" data-bs-toggle="tab" data-bs-target="#faq-results" 
+                                type="button" role="tab" data-scope="faq">
+                            <i class="bi bi-question-circle me-1"></i> FAQ
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="vendor-tab" data-bs-toggle="tab" data-bs-target="#vendor-results" 
+                                type="button" role="tab" data-scope="vendor">
+                            <i class="bi bi-building me-1"></i> Vendor
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="lokasi-tab" data-bs-toggle="tab" data-bs-target="#lokasi-results" 
+                                type="button" role="tab" data-scope="lokasi">
+                            <i class="bi bi-geo-alt me-1"></i> Lokasi
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="asset-tab" data-bs-toggle="tab" data-bs-target="#asset-results" 
+                                type="button" role="tab" data-scope="asset">
+                            <i class="bi bi-box-seam me-1"></i> Aset
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Search Results -->
+            <div class="modal-body" style="max-height: 500px; overflow-y: auto;">
+                <div class="tab-content" id="searchResultsContent">
+                    <!-- All Results Tab -->
+                    <div class="tab-pane fade show active" id="all-results" role="tabpanel">
+                        <div id="allResultsContainer">
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-search fs-1 d-block mb-2"></i>
+                                <p class="mb-0">Mulai mengetik untuk mencari...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Users Results Tab -->
+                    <div class="tab-pane fade" id="users-results" role="tabpanel">
+                        <div id="usersResultsContainer">
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-people fs-1 d-block mb-2"></i>
+                                <p class="mb-0">Cari users berdasarkan nama, email, atau username</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ Results Tab -->
+                    <div class="tab-pane fade" id="faq-results" role="tabpanel">
+                        <div id="faqResultsContainer">
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-question-circle fs-1 d-block mb-2"></i>
+                                <p class="mb-0">Cari FAQ berdasarkan judul atau jawaban</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vendor Results Tab -->
+                    <div class="tab-pane fade" id="vendor-results" role="tabpanel">
+                        <div id="vendorResultsContainer">
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-building fs-1 d-block mb-2"></i>
+                                <p class="mb-0">Cari vendor berdasarkan nama</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lokasi Results Tab -->
+                    <div class="tab-pane fade" id="lokasi-results" role="tabpanel">
+                        <div id="lokasiResultsContainer">
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-geo-alt fs-1 d-block mb-2"></i>
+                                <p class="mb-0">Cari lokasi berdasarkan nama atau alamat</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Asset Results Tab -->
+                    <div class="tab-pane fade" id="asset-results" role="tabpanel">
+                        <div id="assetResultsContainer">
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-box-seam fs-1 d-block mb-2"></i>
+                                <p class="mb-0">Cari aset berdasarkan nama atau kode</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="searchLoadingState" class="text-center py-4 d-none">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Mencari...</p>
+                </div>
+            </div>
+
+            <!-- Search Tips -->
+            <div class="modal-footer border-top">
+                <small class="text-muted">
+                    <i class="bi bi-lightbulb me-1"></i> 
+                    Tips: Gunakan <kbd>Ctrl+K</kbd> untuk membuka pencarian cepat
+                </small>
             </div>
         </div>
     </div>

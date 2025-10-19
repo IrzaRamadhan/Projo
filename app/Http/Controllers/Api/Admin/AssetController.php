@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Models\SubKategori;
 use App\Models\Lokasi;
-use App\Models\UnitKerja;
+use App\Models\Dinas;
 use App\Models\Vendor;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -25,7 +25,7 @@ class AssetController extends Controller
             'subKategori',
             'lokasi',
             'penanggungJawab',
-            'unitKerja',
+            'dinas',
             'vendor'
         ])->get();
 
@@ -41,16 +41,19 @@ class AssetController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
+            'kode_bmd' => 'nullable|string|max:255',
+            'nomor_seri' => 'nullable|string|max:255',
+            'nama_aset' => 'required|string|max:255',
             'kategori' => ['required', Rule::in(['ti', 'non-ti'])],
             'sub_kategori_id' => 'required|exists:sub_kategoris,id',
             'lokasi_id' => 'required|exists:lokasis,id',
             'penanggungjawab' => 'required|exists:users,id',
-            'unit_kerja_id' => 'required|exists:unit_kerjas,id',
+            'dinas_id' => 'required|exists:dinas,id',
             'vendor_id' => 'required|exists:vendors,id',
             'tanggal_perolehan' => 'required|date',
             'nilai_perolehan' => 'required|integer|min:0',
             'kondisi' => ['required', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
-            'status' => ['required', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus'])],
+            'status' => ['required', Rule::in(['aktif', 'maintenance', 'nonaktif', 'akan-dihapus', 'pending', 'ditolak'])],
             'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
             'lampiran_link' => 'nullable|url',
         ]);
@@ -72,7 +75,7 @@ class AssetController extends Controller
                 'subKategori',
                 'lokasi',
                 'penanggungJawab',
-                'unitKerja',
+                'dinas',
                 'vendor'
             ])
         ], 201);
@@ -89,7 +92,7 @@ class AssetController extends Controller
                 'subKategori',
                 'lokasi',
                 'penanggungJawab',
-                'unitKerja',
+                'dinas',
                 'vendor'
             ])
         ]);
@@ -101,16 +104,19 @@ class AssetController extends Controller
     public function update(Request $request, Asset $asset): JsonResponse
     {
         $validated = $request->validate([
+            'kode_bmd' => 'sometimes|nullable|string|max:255',
+            'nomor_seri' => 'sometimes|nullable|string|max:255',
+            'nama_aset' => 'sometimes|string|max:255',
             'kategori' => ['sometimes', Rule::in(['ti', 'non-ti'])],
             'sub_kategori_id' => 'sometimes|exists:sub_kategoris,id',
             'lokasi_id' => 'sometimes|exists:lokasis,id',
             'penanggungjawab' => 'sometimes|exists:users,id',
-            'unit_kerja_id' => 'sometimes|exists:unit_kerjas,id',
+            'dinas_id' => 'sometimes|exists:dinas,id',
             'vendor_id' => 'sometimes|exists:vendors,id',
             'tanggal_perolehan' => 'sometimes|date',
             'nilai_perolehan' => 'sometimes|integer|min:0',
             'kondisi' => ['sometimes', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
-            'status' => ['sometimes', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus'])],
+            'status' => ['sometimes', Rule::in(['aktif', 'maintenance', 'nonaktif', 'akan-dihapus', 'pending', 'ditolak'])],
             'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
             'lampiran_link' => 'nullable|url',
         ]);
@@ -137,7 +143,7 @@ class AssetController extends Controller
                 'subKategori',
                 'lokasi',
                 'penanggungJawab',
-                'unitKerja',
+                'dinas',
                 'vendor'
             ])
         ]);

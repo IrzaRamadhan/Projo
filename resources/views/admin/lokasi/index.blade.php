@@ -49,6 +49,10 @@
                                 <a href="{{ route('lokasi.create') }}" class="btn btn-light-primary">
                                     <i class="bi bi-plus-lg me-1"></i>Tambah Lokasi
                                 </a>
+                                <button id="bulkDeleteBtn" type="button" class="btn btn-light-danger d-none">
+                                    <i class="ri-delete-bin-line me-1"></i>Delete Selected
+                                    <span class="badge bg-white text-danger rounded-pill ms-2 d-none" id="selectedCount">0</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -59,8 +63,7 @@
                                     <tr>
                                         <th scope="col">
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="flexCheckDefault"
-                                                    id="flexCheckDefault">
+                                                <input class="form-check-input" type="checkbox" id="selectAllCheckbox">
                                             </div>
                                         </th>
                                         <th scope="col">Nama</th>
@@ -74,8 +77,7 @@
                                     <tr>
                                         <th scope="row">
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="flexCheckDefault1"
-                                                    id="flexCheckDefault1">
+                                                <input class="form-check-input row-checkbox" type="checkbox" value="{{ $lokasi->id }}" data-id="{{ $lokasi->id }}">
                                             </div>
                                         </th>
                                         <td>{{ $lokasi->nama }}</td>
@@ -86,11 +88,11 @@
                                         </td>
                                         <td>
                                             <div class="hstack gap-2">
-                                                <a href="{{ route('lokasi.show', $lokasi) }}" class="btn btn-light-secondary icon-btn-sm"
+                                                <!-- <a href="{{ route('lokasi.show', $lokasi) }}" class="btn btn-light-secondary icon-btn-sm"
                                                     data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
                                                     data-bs-placement="top" data-bs-title="Detail Lokasi">
                                                     <i class="bi bi-eye"></i>
-                                                </a>
+                                                </a> -->
                                                 <a href="{{ route('lokasi.edit', $lokasi) }}">
                                                     <button type="button" class="btn btn-light-primary icon-btn-sm"
                                                         data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
@@ -126,6 +128,10 @@
                     </div>
                 </div>
             </div>
+        </div>
+        <div id="flash-data" style="display:none" 
+            data-success="{{ session('success') }}" 
+            data-error="{{ session('error') }}">
         </div>
     </div>
     </main>
@@ -173,9 +179,66 @@
             }
         });
 
-        // Delete Lokasi Functionality
+        // Selection + Delete Lokasi Functionality
         document.addEventListener('DOMContentLoaded', function() {
             const deleteButtons = document.querySelectorAll('.delete-lokasi-btn');
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+            const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+            const selectedCount = document.getElementById('selectedCount');
+
+            function updateBulkUI() {
+                const selected = Array.from(rowCheckboxes).filter(cb => cb.checked);
+                const count = selected.length;
+                if (bulkDeleteBtn) {
+                    bulkDeleteBtn.classList.toggle('d-none', count === 0);
+                    if (count > 0) { bulkDeleteBtn.classList.add('btn-danger'); bulkDeleteBtn.classList.remove('btn-light-danger'); }
+                    else { bulkDeleteBtn.classList.add('btn-light-danger'); bulkDeleteBtn.classList.remove('btn-danger'); }
+                }
+                if (selectedCount) { selectedCount.textContent = count; selectedCount.classList.toggle('d-none', count === 0); }
+                if (rowCheckboxes.length) {
+                    selectAllCheckbox.checked = count === rowCheckboxes.length;
+                    selectAllCheckbox.indeterminate = count > 0 && count < rowCheckboxes.length;
+                }
+            }
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    rowCheckboxes.forEach(cb => cb.checked = selectAllCheckbox.checked);
+                    updateBulkUI();
+                });
+            }
+            rowCheckboxes.forEach(cb => cb.addEventListener('change', updateBulkUI));
+
+            if (bulkDeleteBtn) {
+                bulkDeleteBtn.addEventListener('click', function() {
+                    const ids = Array.from(rowCheckboxes).filter(cb => cb.checked).map(cb => cb.getAttribute('data-id'));
+                    if (ids.length === 0) return;
+                    Swal.fire({
+                        title: 'Hapus lokasi terpilih?',
+                        html: `Anda akan menghapus <strong>${ids.length}</strong> data terpilih.<br><small class=\"text-muted\">Tindakan ini tidak dapat dibatalkan.</small>`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: '<i class="ri-delete-bin-line me-1"></i>Ya, Hapus!',
+                        cancelButtonText: '<i class="ri-close-line me-1"></i>Batal',
+                        customClass: { confirmButton: 'btn btn-danger', cancelButton: 'btn btn-secondary' },
+                        focusCancel: true
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            const form = document.createElement('form');
+                            form.method = 'POST';
+                            form.action = `{{ route('admin.lokasi.bulk-destroy') }}`;
+                            const csrf = document.createElement('input'); csrf.type='hidden'; csrf.name='_token'; csrf.value='{{ csrf_token() }}';
+                            const method = document.createElement('input'); method.type='hidden'; method.name='_method'; method.value='DELETE';
+                            form.appendChild(csrf); form.appendChild(method);
+                            ids.forEach(id => { const input = document.createElement('input'); input.type='hidden'; input.name='ids[]'; input.value=id; form.appendChild(input); });
+                            document.body.appendChild(form); form.submit();
+                        }
+                    });
+                });
+            }
             
             deleteButtons.forEach(button => {
                 button.addEventListener('click', function(e) {
@@ -209,21 +272,13 @@
             });
         });
 
-        // Show success/error toast based on session flash messages
-        @if(session('success'))
-            const successMessage = @json(session('success'));
-            ToastMixin.fire({
-                icon: 'success',
-                title: successMessage
-            });
-        @endif
-
-        @if(session('error'))
-            const errorMessage = @json(session('error'));
-            ToastMixin.fire({
-                icon: 'error',
-                title: errorMessage
-            });
-        @endif
+        // Show success/error toast based on session flash messages (DOM-based)
+        const flashEl = document.getElementById('flash-data');
+        if (flashEl) {
+            const successMessage = flashEl.getAttribute('data-success');
+            const errorMessage = flashEl.getAttribute('data-error');
+            if (successMessage) ToastMixin.fire({ icon: 'success', title: successMessage });
+            if (errorMessage) ToastMixin.fire({ icon: 'error', title: errorMessage });
+        }
     </script>
 @endsection

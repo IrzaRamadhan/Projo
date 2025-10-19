@@ -110,7 +110,8 @@
                             <div class="mb-3">
                                 <label for="lokasi_id" class="form-label">Lokasi <span class="text-danger">*</span></label>
                                 <select class="form-select @error('lokasi_id') is-invalid @enderror" id="lokasi_id" name="lokasi_id" required>
-                                    <option value="">Pilih Lokasi</option>
+                                    <option value="">
+                                    </option>
                                     @foreach($lokasis as $lokasi)
                                         <option value="{{ $lokasi->id }}" {{ (old('lokasi_id') == $lokasi->id || session('new_lokasi_id') == $lokasi->id) ? 'selected' : '' }}>
                                             {{ $lokasi->nama }}
@@ -145,27 +146,22 @@
                         </div>
                     </div>
 
-                    <!-- Unit Kerja & Vendor -->
+                    <!-- Dinas & Vendor -->
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="unit_kerja_id" class="form-label">Unit Kerja <span class="text-danger">*</span></label>
-                                <select class="form-select @error('unit_kerja_id') is-invalid @enderror" id="unit_kerja_id" name="unit_kerja_id" required>
-                                    <option value="">Pilih Unit Kerja</option>
-                                    @foreach($unitKerjas as $unitKerja)
-                                        <option value="{{ $unitKerja->id }}" {{ (old('unit_kerja_id') == $unitKerja->id || session('new_unit_kerja_id') == $unitKerja->id) ? 'selected' : '' }}>
-                                            {{ $unitKerja->name }}
+                                <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
+                                <select class="form-select @error('dinas_id') is-invalid @enderror" id="dinas_id" name="dinas_id" required>
+                                    <option value="">Pilih Dinas</option>
+                                    @foreach($dinas as $dinasItem)
+                                        <option value="{{ $dinasItem->id }}" {{ old('dinas_id') == $dinasItem->id ? 'selected' : '' }}>
+                                            {{ $dinasItem->name }}
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('unit_kerja_id')
+                                @error('dinas_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-                                <div class="mt-2">
-                                    <a href="{{ route('unit-kerja.create') }}" class="btn btn-sm btn-outline-primary" target="_blank">
-                                        <i class="bi bi-plus-circle me-1"></i>Tambah Unit Kerja Baru
-                                    </a>
-                                </div>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -334,8 +330,8 @@
                 submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Menyimpan...';
             });
 
-            // Auto reload page after new lokasi/unit kerja added (from another tab)
-            @if(session('new_lokasi_id') || session('new_unit_kerja_id'))
+            // Auto reload page after new lokasi added (from another tab)
+            @if(session('new_lokasi_id'))
                 // Show success message
                 setTimeout(() => {
                     window.location.reload();

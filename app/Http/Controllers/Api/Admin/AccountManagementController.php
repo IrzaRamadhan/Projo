@@ -17,7 +17,7 @@ class AccountManagementController extends Controller
      *      operationId="getUsers",
      *      tags={"Account Management"},
      *      summary="Get all users",
-     *      description="Get paginated list of all users with their roles",
+     *      description="Get paginated list of all users with their roles and search functionality",
      *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="per_page",
@@ -25,6 +25,27 @@ class AccountManagementController extends Controller
      *          required=false,
      *          in="query",
      *          @OA\Schema(type="integer", example=10)
+     *      ),
+     *      @OA\Parameter(
+     *          name="search",
+     *          description="Search by name, email, or username",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="string", example="john")
+     *      ),
+     *      @OA\Parameter(
+     *          name="role_id",
+     *          description="Filter by role ID (1=diskominfo, 2=opd, 3=verificator, 4=auditor)",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Parameter(
+     *          name="status",
+     *          description="Filter by status",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="string", enum={"Active", "Inactive", "Suspended"}, example="Active")
      *      ),
      *      @OA\Response(
      *          response=200,
@@ -83,7 +104,29 @@ class AccountManagementController extends Controller
     {
         try {
             $perPage = $request->get('per_page', 10);
-            $users = User::with('role')->paginate($perPage);
+            $query = User::with('role');
+
+            // Search functionality
+            if ($request->filled('search')) {
+                $search = $request->get('search');
+                $query->where(function($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%")
+                      ->orWhere('username', 'like', "%{$search}%");
+                });
+            }
+
+            // Filter by role
+            if ($request->filled('role_id')) {
+                $query->where('role_id', $request->get('role_id'));
+            }
+
+            // Filter by status
+            if ($request->filled('status')) {
+                $query->where('status', $request->get('status'));
+            }
+
+            $users = $query->paginate($perPage);
             $roles = Role::all();
 
             return response()->json([

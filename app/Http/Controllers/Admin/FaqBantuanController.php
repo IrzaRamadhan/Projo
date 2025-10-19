@@ -113,4 +113,35 @@ class FaqBantuanController extends Controller
                            ->with('error', 'Terjadi kesalahan saat menghapus FAQ: ' . $e->getMessage());
         }
     }
+
+    /**
+     * Bulk delete selected FAQ & Bantuan items
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:faq_bantuans,id'
+        ]);
+
+        try {
+            $count = FaqBantuan::whereIn('id', $validated['ids'])->count();
+            FaqBantuan::whereIn('id', $validated['ids'])->delete();
+
+            Log::info('FAQ Bulk Delete Successfully', [
+                'count' => $count,
+                'ids' => $validated['ids']
+            ]);
+
+            return redirect()->route('admin.faq-bantuan.index')
+                ->with('success', $count . ' FAQ berhasil dihapus.');
+        } catch (\Exception $e) {
+            Log::error('FAQ Bulk Delete Error', [
+                'ids' => $request->input('ids'),
+                'error' => $e->getMessage()
+            ]);
+            return redirect()->route('admin.faq-bantuan.index')
+                ->with('error', 'Gagal menghapus beberapa FAQ: ' . $e->getMessage());
+        }
+    }
 }

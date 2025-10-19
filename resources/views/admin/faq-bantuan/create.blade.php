@@ -71,7 +71,6 @@
                                             id="role_id" 
                                             name="role_id" 
                                             required>
-                                        <option value="">Pilih Role</option>
                                         @foreach($roles as $role)
                                             <option value="{{ $role->id }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
                                                 {{ $role->name }}

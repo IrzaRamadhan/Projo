@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Models\Asset;
 use App\Models\SubKategori;
 use App\Models\Lokasi;
-use App\Models\UnitKerja;
+use App\Models\Dinas;
 use App\Models\Vendor;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -20,12 +20,12 @@ class AssetSeeder extends Seeder
         // Get first available records from each related table
         $subKategori = SubKategori::first();
         $lokasi = Lokasi::first();
-        $unitKerja = UnitKerja::first();
+        $dinas = Dinas::first();
         $vendor = Vendor::first();
         $user = User::first();
 
-        if (!$subKategori || !$lokasi || !$unitKerja || !$vendor || !$user) {
-            $this->command->info('Please run other seeders first (SubKategori, Lokasi, UnitKerja, Vendor, User)');
+        if (!$subKategori || !$lokasi || !$dinas || !$vendor || !$user) {
+            $this->command->info('Please run other seeders first (SubKategori, Lokasi, Dinas, Vendor, User)');
             return;
         }
 
@@ -39,7 +39,7 @@ class AssetSeeder extends Seeder
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,
                 'penanggungjawab' => $user->id,
-                'unit_kerja_id' => $unitKerja->id,
+                'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2023-01-15',
                 'nilai_perolehan' => 15000000,
@@ -55,7 +55,7 @@ class AssetSeeder extends Seeder
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,
                 'penanggungjawab' => $user->id,
-                'unit_kerja_id' => $unitKerja->id,
+                'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2023-03-20',
                 'nilai_perolehan' => 8500000,
@@ -70,7 +70,7 @@ class AssetSeeder extends Seeder
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,
                 'penanggungjawab' => $user->id,
-                'unit_kerja_id' => $unitKerja->id,
+                'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2022-11-10',
                 'nilai_perolehan' => 25000000,
@@ -85,7 +85,7 @@ class AssetSeeder extends Seeder
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,
                 'penanggungjawab' => $user->id,
-                'unit_kerja_id' => $unitKerja->id,
+                'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2024-02-28',
                 'nilai_perolehan' => 12000000,
@@ -100,7 +100,7 @@ class AssetSeeder extends Seeder
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,
                 'penanggungjawab' => $user->id,
-                'unit_kerja_id' => $unitKerja->id,
+                'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2023-07-05',
                 'nilai_perolehan' => 5500000,
@@ -115,7 +115,7 @@ class AssetSeeder extends Seeder
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,
                 'penanggungjawab' => $user->id,
-                'unit_kerja_id' => $unitKerja->id,
+                'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2024-05-10',
                 'nilai_perolehan' => 18000000,
@@ -130,7 +130,7 @@ class AssetSeeder extends Seeder
                 'sub_kategori_id' => $subKategori->id,
                 'lokasi_id' => $lokasi->id,
                 'penanggungjawab' => $user->id,
-                'unit_kerja_id' => $unitKerja->id,
+                'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2024-06-15',
                 'nilai_perolehan' => 3500000,

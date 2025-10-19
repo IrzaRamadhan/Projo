@@ -48,6 +48,12 @@ Route::middleware('auth:api')->group(function () {
     // Asset routes
     // Route::apiResource('assets', \App\Http\Controllers\Api\Admin\AssetController::class);
     
+    // Vendor routes
+    Route::apiResource('vendors', \App\Http\Controllers\Api\Admin\VendorController::class);
+    
+    // Lokasi routes
+    Route::apiResource('lokasi', \App\Http\Controllers\Api\Admin\LokasiController::class);
+    
     // Role-based routes
     Route::middleware(['role:opd'])->group(function () {
         Route::get('/opd/dashboard', function () {

@@ -145,4 +145,21 @@ class LokasiController extends Controller
                 ->with('error', 'Gagal menghapus lokasi. Pastikan tidak sedang digunakan.');
         }
     }
+
+    /**
+     * Bulk delete lokasi items.
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:lokasis,id',
+        ]);
+
+        $count = Lokasi::whereIn('id', $validated['ids'])->count();
+        Lokasi::whereIn('id', $validated['ids'])->delete();
+
+        return redirect()->route('admin.lokasi.index')
+            ->with('success', $count . ' lokasi berhasil dihapus.');
+    }
 }

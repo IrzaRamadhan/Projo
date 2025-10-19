@@ -589,16 +589,30 @@ class ComposerStaticInit4b8e87d037a3bd8655fd4325761792b0
         ),
     );
 
+    public static $prefixesPsr0 = array (
+        'M' => 
+        array (
+            'Milon\\Barcode' => 
+            array (
+                0 => __DIR__ . '/..' . '/milon/barcode/src',
+            ),
+        ),
+    );
+
     public static $classMap = array (
         'App\\Http\\Controllers\\Admin\\AccountManagement' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/AccountManagement.php',
         'App\\Http\\Controllers\\Admin\\AssetController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/AssetController.php',
         'App\\Http\\Controllers\\Admin\\FaqBantuanController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/FaqBantuanController.php',
+        'App\\Http\\Controllers\\Admin\\LokasiController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/LokasiController.php',
+        'App\\Http\\Controllers\\Admin\\UnitKerjaController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/UnitKerjaController.php',
+        'App\\Http\\Controllers\\Admin\\VendorController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/VendorController.php',
         'App\\Http\\Controllers\\Api\\Admin\\AccountManagementController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/Admin/AccountManagementController.php',
         'App\\Http\\Controllers\\Api\\Admin\\AssetController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/Admin/AssetController.php',
         'App\\Http\\Controllers\\Api\\Admin\\FaqBantuanController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/Admin/FaqBantuanController.php',
         'App\\Http\\Controllers\\Api\\ApiSchemas' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/ApiSchemas.php',
         'App\\Http\\Controllers\\Api\\AuthController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/AuthController.php',
         'App\\Http\\Controllers\\Api\\DashboardController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/DashboardController.php',
+        'App\\Http\\Controllers\\Api\\GoogleAuthController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/GoogleAuthController.php',
         'App\\Http\\Controllers\\Api\\SwaggerController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/SwaggerController.php',
         'App\\Http\\Controllers\\AuthController' => __DIR__ . '/../..' . '/app/Http/Controllers/AuthController.php',
         'App\\Http\\Controllers\\Auth\\GoogleController' => __DIR__ . '/../..' . '/app/Http/Controllers/Auth/GoogleController.php',
@@ -3700,6 +3714,20 @@ class ComposerStaticInit4b8e87d037a3bd8655fd4325761792b0
         'League\\Uri\\UriTemplate\\TemplateCanNotBeExpanded' => __DIR__ . '/..' . '/league/uri/UriTemplate/TemplateCanNotBeExpanded.php',
         'League\\Uri\\UriTemplate\\VarSpecifier' => __DIR__ . '/..' . '/league/uri/UriTemplate/VarSpecifier.php',
         'League\\Uri\\UriTemplate\\VariableBag' => __DIR__ . '/..' . '/league/uri/UriTemplate/VariableBag.php',
+        'Milon\\Barcode\\BarcodeServiceProvider' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/BarcodeServiceProvider.php',
+        'Milon\\Barcode\\DNS1D' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/DNS1D.php',
+        'Milon\\Barcode\\DNS2D' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/DNS2D.php',
+        'Milon\\Barcode\\Datamatrix' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/Datamatrix.php',
+        'Milon\\Barcode\\Facades\\DNS1DFacade' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/Facades/DNS1DFacade.php',
+        'Milon\\Barcode\\Facades\\DNS2DFacade' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/Facades/DNS2DFacade.php',
+        'Milon\\Barcode\\GS1_128\\AIData' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/GS1_128/AIData.php',
+        'Milon\\Barcode\\GS1_128\\GS1128' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/GS1_128/GS1128.php',
+        'Milon\\Barcode\\GS1_128\\Section' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/GS1_128/Section.php',
+        'Milon\\Barcode\\GS1_128\\SectionSlicer' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/GS1_128/SectionSlicer.php',
+        'Milon\\Barcode\\GS1_128\\Subsets' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/GS1_128/Subsets.php',
+        'Milon\\Barcode\\PDF417' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/PDF417.php',
+        'Milon\\Barcode\\QRcode' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/QRcode.php',
+        'Milon\\Barcode\\WrongCheckDigitException' => __DIR__ . '/..' . '/milon/barcode/src/Milon/Barcode/WrongCheckDigitException.php',
         'Mockery\\Adapter\\Phpunit\\MockeryPHPUnitIntegration' => __DIR__ . '/..' . '/mockery/mockery/library/Mockery/Adapter/Phpunit/MockeryPHPUnitIntegration.php',
         'Mockery\\Adapter\\Phpunit\\MockeryPHPUnitIntegrationAssertPostConditions' => __DIR__ . '/..' . '/mockery/mockery/library/Mockery/Adapter/Phpunit/MockeryPHPUnitIntegrationAssertPostConditions.php',
         'Mockery\\Adapter\\Phpunit\\MockeryTestCase' => __DIR__ . '/..' . '/mockery/mockery/library/Mockery/Adapter/Phpunit/MockeryTestCase.php',
@@ -7488,6 +7516,7 @@ class ComposerStaticInit4b8e87d037a3bd8655fd4325761792b0
         return \Closure::bind(function () use ($loader) {
             $loader->prefixLengthsPsr4 = ComposerStaticInit4b8e87d037a3bd8655fd4325761792b0::$prefixLengthsPsr4;
             $loader->prefixDirsPsr4 = ComposerStaticInit4b8e87d037a3bd8655fd4325761792b0::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInit4b8e87d037a3bd8655fd4325761792b0::$prefixesPsr0;
             $loader->classMap = ComposerStaticInit4b8e87d037a3bd8655fd4325761792b0::$classMap;
 
         }, null, ClassLoader::class);
