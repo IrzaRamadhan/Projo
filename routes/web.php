@@ -58,6 +58,7 @@ Route::get('/test-email', function () {
     }
 })->name('test-email');
 
+
 // Preview OTP Email Template (Remove in production)
 Route::get('/preview-otp-email', function () {
     $user = (object) [
