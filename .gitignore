@@ -1,2 +1,61 @@
+# Dependencies
 /vendor
+/node_modules
+
+# Environment & Config
 .env
+.env.backup
+.env.production
+.phpunit.result.cache
+
+# IDE & Editor
+.idea
+.vscode
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Laravel specific
+/storage/*.key
+/storage/app/*
+!/storage/app/.gitignore
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+
+/public/hot
+/public/storage
+
+# Build & Compiled Assets
+/public/build
+/public/css
+/public/js
+/public/mix-manifest.json
+
+# Testing
+Homestead.yaml
+Homestead.json
+/.vagrant
+.phpunit.result.cache
+
+# NPM & Yarn
+npm-debug.log
+yarn-error.log
+
+# API Documentation (jika auto-generated)
+/storage/api-docs/api-docs.json
+
+# Auth
+auth.json
