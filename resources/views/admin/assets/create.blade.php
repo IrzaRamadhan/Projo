@@ -3,6 +3,32 @@
 @section('title', 'Create Asset | Arise Digital App')
 @section('css')
     <link rel="stylesheet" href="{{ asset('assets/libs/choices.js/public/assets/styles/choices.min.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+          crossorigin=""/>
+    <style>
+        #map {
+            height: 450px;
+            width: 100%;
+            border-radius: 0.375rem;
+            border: 1px solid #dee2e6;
+            z-index: 1;
+            position: relative;
+        }
+        
+        /* Fix z-index untuk Choices.js dropdown agar tidak tertutup peta */
+        .choices__list--dropdown {
+            z-index: 1000 !important;
+        }
+        
+        .choices[data-type*="select-one"] .choices__inner {
+            z-index: 100;
+        }
+        
+        .choices.is-open {
+            z-index: 1001 !important;
+        }
+    </style>
 @endsection
 @section('title-sub', 'Asset Management')
 @section('pagetitle', 'Create New Asset')
@@ -109,11 +135,14 @@
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="lokasi_id" class="form-label">Lokasi <span class="text-danger">*</span></label>
-                                <select class="form-select @error('lokasi_id') is-invalid @enderror" id="lokasi_id" name="lokasi_id" required>
-                                    <option value="">
-                                    </option>
+                                <select class="form-select @error('lokasi_id') is-invalid @enderror" id="lokasi_id" name="lokasi_id" required>  
                                     @foreach($lokasis as $lokasi)
-                                        <option value="{{ $lokasi->id }}" {{ (old('lokasi_id') == $lokasi->id || session('new_lokasi_id') == $lokasi->id) ? 'selected' : '' }}>
+                                        <option value="{{ $lokasi->id }}" 
+                                                data-latitude="{{ $lokasi->latitude }}" 
+                                                data-longitude="{{ $lokasi->longitude }}"
+                                                data-nama="{{ $lokasi->nama }}"
+                                                data-alamat="{{ $lokasi->alamat }}"
+                                                {{ (old('lokasi_id') == $lokasi->id || session('new_lokasi_id') == $lokasi->id) ? 'selected' : '' }}>
                                             {{ $lokasi->nama }}
                                         </option>
                                     @endforeach
@@ -122,7 +151,7 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                                 <div class="mt-2">
-                                    <a href="{{ route('lokasi.create') }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                    <a href="{{ route('lokasi.create') }}" class="btn btn-sm btn-outline-primary">
                                         <i class="bi bi-plus-circle me-1"></i>Tambah Lokasi Baru
                                     </a>
                                 </div>
@@ -130,18 +159,35 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="penanggungjawab" class="form-label">Penanggung Jawab <span class="text-danger">*</span></label>
-                                <select class="form-select @error('penanggungjawab') is-invalid @enderror" id="penanggungjawab" name="penanggungjawab" required>
-                                    <option value="">Pilih Penanggung Jawab</option>
-                                    @foreach($users as $user)
-                                        <option value="{{ $user->id }}" {{ old('penanggungjawab') == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }}
+                                <label for="vendor_id" class="form-label">Vendor <span class="text-danger">*</span></label>
+                                <select class="form-select @error('vendor_id') is-invalid @enderror" id="vendor_id" name="vendor_id" required>
+                                    <option value="">Pilih Vendor</option>
+                                    @foreach($vendors as $vendor)
+                                        <option value="{{ $vendor->id }}" {{ (old('vendor_id') == $vendor->id || session('new_vendor_id') == $vendor->id) ? 'selected' : '' }}>
+                                            {{ $vendor->nama }}
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('penanggungjawab')
+                                @error('vendor_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                                <div class="mt-2">
+                                    <a href="{{ route('vendor.create') }}?redirect_to=asset_create" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-plus-circle me-1"></i>Tambah Vendor Baru
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map Container (Full Width) -->
+                    <div class="row" id="mapContainer" style="display: none;">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <div id="map"></div>
+                                <div class="mt-2">
+                                    <small class="text-muted" id="mapInfo"></small>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -166,16 +212,16 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="vendor_id" class="form-label">Vendor <span class="text-danger">*</span></label>
-                                <select class="form-select @error('vendor_id') is-invalid @enderror" id="vendor_id" name="vendor_id" required>
-                                    <option value="">Pilih Vendor</option>
-                                    @foreach($vendors as $vendor)
-                                        <option value="{{ $vendor->id }}" {{ old('vendor_id') == $vendor->id ? 'selected' : '' }}>
-                                            {{ $vendor->nama }}
+                                <label for="penanggungjawab" class="form-label">Penanggung Jawab <span class="text-danger">*</span></label>
+                                <select class="form-select @error('penanggungjawab') is-invalid @enderror" id="penanggungjawab" name="penanggungjawab" required>
+                                    <option value="">Pilih Penanggung Jawab</option>
+                                    @foreach($users as $user)
+                                        <option value="{{ $user->id }}" {{ old('penanggungjawab') == $user->id ? 'selected' : '' }}>
+                                            {{ $user->name }}
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('vendor_id')
+                                @error('penanggungjawab')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -188,10 +234,12 @@
                             <div class="mb-3">
                                 <label for="tanggal_perolehan" class="form-label">Tanggal Perolehan <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control @error('tanggal_perolehan') is-invalid @enderror" 
-                                       id="tanggal_perolehan" name="tanggal_perolehan" value="{{ old('tanggal_perolehan') }}" required>
+                                       id="tanggal_perolehan" name="tanggal_perolehan" value="{{ old('tanggal_perolehan') }}" 
+                                       max="{{ date('Y-m-d') }}" required>
                                 @error('tanggal_perolehan')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                                <small class="text-muted">Tidak boleh lebih dari hari ini</small>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -199,14 +247,46 @@
                                 <label for="nilai_perolehan" class="form-label">Nilai Perolehan (Rp) <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <span class="input-group-text">Rp</span>
-                                    <input type="number" class="form-control @error('nilai_perolehan') is-invalid @enderror" 
-                                           id="nilai_perolehan" name="nilai_perolehan" value="{{ old('nilai_perolehan') }}" 
-                                           min="0" step="1000" placeholder="0" required>
+                                    <input type="text" class="form-control @error('nilai_perolehan') is-invalid @enderror" 
+                                           id="nilai_perolehan_display" 
+                                           placeholder="0" 
+                                           autocomplete="off">
+                                    <input type="hidden" id="nilai_perolehan" name="nilai_perolehan" value="{{ old('nilai_perolehan') }}" required>
                                 </div>
                                 @error('nilai_perolehan')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                                <small class="text-muted">Masukkan nilai dalam Rupiah (format otomatis)</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Maintenance Details -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="tanggal_pemeliharaan" class="form-label">Tanggal Pemeliharaan <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control @error('tanggal_pemeliharaan') is-invalid @enderror" 
+                                       id="tanggal_pemeliharaan" name="tanggal_pemeliharaan" value="{{ old('tanggal_pemeliharaan') }}" 
+                                       max="{{ date('Y-m-d') }}" required>
+                                @error('tanggal_pemeliharaan')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-                                <small class="text-muted">Masukkan nilai dalam Rupiah</small>
+                                <small class="text-muted">Tidak boleh lebih dari hari ini</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="periode_pemeliharaan" class="form-label">Periode Pemeliharaan <span class="text-danger">*</span></label>
+                                <select class="form-select @error('periode_pemeliharaan') is-invalid @enderror" id="periode_pemeliharaan" name="periode_pemeliharaan" required>
+                                    <option value="">Pilih Periode</option>
+                                    <option value="3" {{ old('periode_pemeliharaan') == '3' ? 'selected' : '' }}>3 Bulan</option>
+                                    <option value="6" {{ old('periode_pemeliharaan') == '6' ? 'selected' : '' }}>6 Bulan</option>
+                                    <option value="12" {{ old('periode_pemeliharaan') == '12' ? 'selected' : '' }}>12 Bulan</option>
+                                </select>
+                                @error('periode_pemeliharaan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                     </div>
@@ -285,28 +365,118 @@
 
 @endsection
 
-@section('script')
+@section('js')
     <script src="{{ asset('assets/libs/choices.js/public/assets/scripts/choices.min.js') }}"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
+            crossorigin=""></script>
     <script>
+        let map = null;
+        let marker = null;
+        let lokasiChoices = null;
+
         document.addEventListener('DOMContentLoaded', function() {
             // Initialize Choices.js for select elements
             const selects = document.querySelectorAll('select');
             selects.forEach(select => {
-                new Choices(select, {
+                const choices = new Choices(select, {
                     searchEnabled: true,
                     itemSelectText: '',
                     placeholder: true,
                     placeholderValue: select.querySelector('option[value=""]')?.textContent || 'Pilih...',
                 });
+                
+                // Store lokasi choices instance
+                if (select.id === 'lokasi_id') {
+                    lokasiChoices = choices;
+                }
             });
+
+            // Initialize map (hidden by default)
+            map = L.map('map').setView([-6.9175, 107.6191], 13); // Default to Bandung
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19,
+            }).addTo(map);
+
+            // Handle location selection change
+            const lokasiSelect = document.getElementById('lokasi_id');
+            lokasiSelect.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const latitude = selectedOption.getAttribute('data-latitude');
+                const longitude = selectedOption.getAttribute('data-longitude');
+                const nama = selectedOption.getAttribute('data-nama');
+                const alamat = selectedOption.getAttribute('data-alamat');
+                
+                if (latitude && longitude) {
+                    showMapWithLocation(parseFloat(latitude), parseFloat(longitude), nama, alamat);
+                } else {
+                    hideMap();
+                }
+            });
+
+            // Check if there's already a selected location
+            if (lokasiSelect.value) {
+                const selectedOption = lokasiSelect.options[lokasiSelect.selectedIndex];
+                const latitude = selectedOption.getAttribute('data-latitude');
+                const longitude = selectedOption.getAttribute('data-longitude');
+                const nama = selectedOption.getAttribute('data-nama');
+                const alamat = selectedOption.getAttribute('data-alamat');
+                
+                if (latitude && longitude) {
+                    showMapWithLocation(parseFloat(latitude), parseFloat(longitude), nama, alamat);
+                }
+            }
 
             // Format number input for nilai_perolehan
             const nilaiInput = document.getElementById('nilai_perolehan');
-            if (nilaiInput) {
-                nilaiInput.addEventListener('input', function(e) {
-                    let value = e.target.value.replace(/[^0-9]/g, '');
-                    e.target.value = value;
+            const nilaiInputDisplay = document.getElementById('nilai_perolehan_display');
+            
+            if (nilaiInputDisplay) {
+                // Set initial value if exists (from old input)
+                if (nilaiInput.value) {
+                    nilaiInputDisplay.value = formatRupiah(nilaiInput.value);
+                }
+                
+                nilaiInputDisplay.addEventListener('keyup', function(e) {
+                    // Format displayed value
+                    let value = this.value.replace(/[^0-9]/g, '');
+                    this.value = formatRupiah(value);
+                    
+                    // Store raw value in hidden input
+                    nilaiInput.value = value;
                 });
+                
+                nilaiInputDisplay.addEventListener('focus', function() {
+                    if (this.value === '0') {
+                        this.value = '';
+                    }
+                });
+                
+                nilaiInputDisplay.addEventListener('blur', function() {
+                    if (this.value === '') {
+                        this.value = '0';
+                        nilaiInput.value = '0';
+                    }
+                });
+            }
+            
+            // Function to format number with thousand separator
+            function formatRupiah(angka) {
+                if (!angka) return '0';
+                let number_string = angka.toString().replace(/[^,\d]/g, '');
+                let split = number_string.split(',');
+                let sisa = split[0].length % 3;
+                let rupiah = split[0].substr(0, sisa);
+                let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+                
+                if (ribuan) {
+                    let separator = sisa ? '.' : '';
+                    rupiah += separator + ribuan.join('.');
+                }
+                
+                return split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
             }
 
             // File size validation
@@ -330,13 +500,46 @@
                 submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Menyimpan...';
             });
 
-            // Auto reload page after new lokasi added (from another tab)
-            @if(session('new_lokasi_id'))
+            // Auto reload page after new lokasi or vendor added (from another tab)
+            @if(session('new_lokasi_id') || session('new_vendor_id'))
                 // Show success message
                 setTimeout(() => {
                     window.location.reload();
                 }, 2000);
             @endif
         });
+
+        function showMapWithLocation(lat, lng, nama, alamat) {
+            // Show map container
+            document.getElementById('mapContainer').style.display = 'block';
+            
+            // Invalidate size to ensure proper rendering
+            setTimeout(() => {
+                map.invalidateSize();
+                
+                // Set view to location
+                map.setView([lat, lng], 15);
+                
+                // Remove existing marker if any
+                if (marker) {
+                    map.removeLayer(marker);
+                }
+                
+                // Add new marker
+                marker = L.marker([lat, lng]).addTo(map);
+                marker.bindPopup(`<b>${nama}</b><br>${alamat}`).openPopup();
+                
+                // Update map info
+                document.getElementById('mapInfo').textContent = `Lokasi: ${nama} - ${alamat}`;
+            }, 100);
+        }
+
+        function hideMap() {
+            document.getElementById('mapContainer').style.display = 'none';
+            if (marker) {
+                map.removeLayer(marker);
+                marker = null;
+            }
+        }
     </script>
 @endsection

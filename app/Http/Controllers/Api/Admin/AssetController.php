@@ -280,12 +280,15 @@ class AssetController extends Controller
             'penanggungjawab' => 'required|exists:users,id',
             'dinas_id' => 'required|exists:dinas,id',
             'vendor_id' => 'required|exists:vendors,id',
-            'tanggal_perolehan' => 'required|date',
+            'tanggal_perolehan' => 'required|date|before_or_equal:today',
+            'tanggal_pemeliharaan' => 'required|date|before_or_equal:today',
+            'periode_pemeliharaan' => ['required', Rule::in(['3', '6', '12'])],
             'nilai_perolehan' => 'required|integer|min:0',
             'kondisi' => ['required', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
             'status' => ['required', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'reject'])],
             'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
             'lampiran_link' => 'nullable|url',
+            'keterangan' => 'nullable|string',
         ]);
 
         // Handle file upload
@@ -499,12 +502,15 @@ class AssetController extends Controller
             'penanggungjawab' => 'sometimes|exists:users,id',
             'dinas_id' => 'sometimes|exists:dinas,id',
             'vendor_id' => 'sometimes|exists:vendors,id',
-            'tanggal_perolehan' => 'sometimes|date',
+            'tanggal_perolehan' => 'sometimes|date|before_or_equal:today',
+            'tanggal_pemeliharaan' => 'sometimes|required|date|before_or_equal:today',
+            'periode_pemeliharaan' => ['sometimes', 'required', Rule::in(['3', '6', '12'])],
             'nilai_perolehan' => 'sometimes|integer|min:0',
             'kondisi' => ['sometimes', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
             'status' => ['sometimes', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'reject'])],
             'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
             'lampiran_link' => 'nullable|url',
+            'keterangan' => 'nullable|string',
         ]);
 
         // Handle file upload
@@ -540,8 +546,8 @@ class AssetController extends Controller
      *      path="/api/assets/{asset}",
      *      operationId="deleteAsset",
      *      tags={"Assets"},
-     *      summary="Delete asset",
-     *      description="Delete an existing asset and its attachments",
+     *      summary="Soft delete asset",
+     *      description="Soft delete asset by changing status to 'akan-dihapus' instead of permanent deletion",
      *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="asset",
@@ -552,10 +558,16 @@ class AssetController extends Controller
      *      ),
      *      @OA\Response(
      *          response=200,
-     *          description="Asset deleted successfully",
+     *          description="Asset soft deleted successfully",
      *          @OA\JsonContent(
      *              @OA\Property(property="success", type="boolean", example=true),
-     *              @OA\Property(property="message", type="string", example="Asset berhasil dihapus")
+     *              @OA\Property(property="message", type="string", example="Asset berhasil ditandai untuk dihapus"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=1),
+     *                  @OA\Property(property="status", type="string", example="akan-dihapus")
+     *              )
      *          )
      *      ),
      *      @OA\Response(
@@ -564,20 +576,69 @@ class AssetController extends Controller
      *      )
      * )
      *
-     * Remove the specified resource from storage.
+     * Soft delete - Change status to 'akan-dihapus' instead of permanent deletion
      */
     public function destroy(Asset $asset): JsonResponse
+    {
+        // Soft delete: Change status to 'akan-dihapus'
+        $asset->status = 'akan-dihapus';
+        $asset->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Asset berhasil ditandai untuk dihapus. Status diubah menjadi "Akan Dihapus".',
+            'data' => [
+                'id' => $asset->id,
+                'status' => $asset->status,
+                'nama_aset' => $asset->nama_aset
+            ]
+        ]);
+    }
+
+    /**
+     * @OA\Delete(
+     *      path="/api/assets/{asset}/force",
+     *      operationId="forceDeleteAsset",
+     *      tags={"Assets"},
+     *      summary="Permanently delete asset",
+     *      description="Permanently delete an asset and its attachments from database",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Parameter(
+     *          name="asset",
+     *          description="Asset ID",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Asset permanently deleted successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", type="string", example="Asset berhasil dihapus permanen")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Asset not found"
+     *      )
+     * )
+     *
+     * Permanently delete asset from database (hard delete)
+     */
+    public function forceDelete(Asset $asset): JsonResponse
     {
         // Delete file if exists
         if ($asset->lampiran_file && Storage::disk('public')->exists($asset->lampiran_file)) {
             Storage::disk('public')->delete($asset->lampiran_file);
         }
 
+        $assetName = $asset->nama_aset;
         $asset->delete();
 
         return response()->json([
             'success' => true,
-            'message' => 'Asset berhasil dihapus'
+            'message' => "Asset '{$assetName}' berhasil dihapus permanen dari database"
         ]);
     }
 

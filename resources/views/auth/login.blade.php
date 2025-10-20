@@ -37,6 +37,12 @@
                                         {{ session('error') }}
                                     </div>
                                 @endif
+
+                                @if (session('success'))
+                                    <div class="alert alert-success mb-4">
+                                        {{ session('success') }}
+                                    </div>
+                                @endif
                                 
                                 <div id="errorMessage" class="alert alert-danger d-none mb-4"></div>
                                 <div class="row g-4">

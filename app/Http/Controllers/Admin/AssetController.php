@@ -96,7 +96,14 @@ class AssetController extends Controller
             $lokasis = Lokasi::orderBy('nama')->get();
             $dinas = Dinas::orderBy('name')->get();
             $vendors = Vendor::orderBy('nama')->get();
-            $users = User::orderBy('name')->get();
+            
+            // Get all users except those with 'diskominfo' and 'auditor' roles
+            $users = User::with('role')
+                ->whereHas('role', function($query) {
+                    $query->whereNotIn('name', ['diskominfo', 'auditor']);
+                })
+                ->orderBy('name')
+                ->get();
 
             return view('admin.assets.create', compact('subKategoris', 'lokasis', 'dinas', 'vendors', 'users'));
         } catch (Exception $e) {
@@ -161,7 +168,7 @@ class AssetController extends Controller
                 'vendor'
             ])->findOrFail($id);
 
-            return view('assets.show', compact('asset'));
+            return view('admin.assets.show', compact('asset'));
 
         } catch (Exception $e) {
             Log::error('Error loading asset details: ' . $e->getMessage(), ['asset_id' => $id]);
@@ -182,7 +189,14 @@ class AssetController extends Controller
             $lokasis = Lokasi::orderBy('nama')->get();
             $dinas = Dinas::orderBy('name')->get();
             $vendors = Vendor::orderBy('nama')->get();
-            $users = User::orderBy('name')->get();
+            
+            // Get all users except those with 'diskominfo' and 'auditor' roles
+            $users = User::with('role')
+                ->whereHas('role', function($query) {
+                    $query->whereNotIn('name', ['diskominfo', 'auditor']);
+                })
+                ->orderBy('name')
+                ->get();
 
             return view('admin.assets.edit', compact('asset', 'subKategoris', 'lokasis', 'dinas', 'vendors', 'users'));
 
@@ -250,9 +264,42 @@ class AssetController extends Controller
     }
 
     /**
-     * Remove the specified asset from storage
+     * Soft delete - Change status to 'akan-dihapus' instead of permanent deletion
      */
     public function destroy(string $id): RedirectResponse
+    {
+        try {
+            $asset = Asset::findOrFail($id);
+            
+            DB::beginTransaction();
+            
+            // Soft delete: Change status to 'akan-dihapus' instead of deleting
+            $asset->status = 'akan-dihapus';
+            $asset->save();
+
+            DB::commit();
+
+            return redirect()->route('assets.index')
+                ->with('success', 'Asset berhasil ditandai untuk dihapus. Status diubah menjadi "Akan Dihapus".');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            
+            Log::error('Error soft deleting asset: ' . $e->getMessage(), [
+                'asset_id' => $id,
+                'user_id' => Auth::id()
+            ]);
+
+            return redirect()->route('assets.index')
+                ->with('error', 'Terjadi kesalahan saat menghapus asset. Silakan coba lagi.');
+        }
+    }
+
+    /**
+     * Permanently delete asset from database (hard delete)
+     * This should be used with caution, only for admin purposes
+     */
+    public function forceDelete(string $id): RedirectResponse
     {
         try {
             $asset = Asset::findOrFail($id);
@@ -260,7 +307,7 @@ class AssetController extends Controller
             
             DB::beginTransaction();
             
-            // Delete the asset first
+            // Permanently delete the asset
             $asset->delete();
             
             // Then delete file if exists
@@ -271,18 +318,18 @@ class AssetController extends Controller
             DB::commit();
 
             return redirect()->route('assets.index')
-                ->with('success', 'Asset berhasil dihapus.');
+                ->with('success', 'Asset berhasil dihapus permanen dari database.');
 
         } catch (Exception $e) {
             DB::rollBack();
             
-            Log::error('Error deleting asset: ' . $e->getMessage(), [
+            Log::error('Error permanently deleting asset: ' . $e->getMessage(), [
                 'asset_id' => $id,
                 'user_id' => Auth::id()
             ]);
 
             return redirect()->route('assets.index')
-                ->with('error', 'Terjadi kesalahan saat menghapus asset. Silakan coba lagi.');
+                ->with('error', 'Terjadi kesalahan saat menghapus asset permanen. Silakan coba lagi.');
         }
     }
 }

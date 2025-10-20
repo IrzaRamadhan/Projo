@@ -13,6 +13,9 @@ Route::group(['prefix' => 'asset', 'middleware' => 'auth'], function () {
     Route::get('/{asset}', [AssetController::class, 'show'])->name('assets.show');
     Route::put('/{asset}', [AssetController::class, 'update'])->name('assets.update');
     Route::delete('/{asset}', [AssetController::class, 'destroy'])->name('assets.destroy');
+    
+    // Force delete route (permanent deletion) - optional for admin
+    Route::delete('/{asset}/force', [AssetController::class, 'forceDelete'])->name('assets.force-delete');
 });
 
 // Unit Kerja routes

@@ -85,6 +85,9 @@ Route::middleware('auth:api')->group(function () {
         Route::get('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@show');
         Route::put('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@update');
         Route::delete('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@destroy');
+        
+        // Force delete (permanent deletion)
+        Route::delete('/{asset}/force', 'App\Http\Controllers\Api\Admin\AssetController@forceDelete');
 
         // Asset approval endpoints
         Route::post('/{asset}/approve', 'App\Http\Controllers\Api\Admin\AssetController@approve');

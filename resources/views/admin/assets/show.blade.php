@@ -152,6 +152,39 @@
                             </div>
                         </div>
 
+                        <!-- Maintenance Information Section -->
+                        <div class="mb-8">
+                            <h5 class="mb-3">
+                                <i class="bi bi-tools me-2"></i>Informasi Pemeliharaan
+                            </h5>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Tanggal Pemeliharaan</h6>
+                                    <p class="mb-0">
+                                        {{ $asset->tanggal_pemeliharaan->format('d F Y') }}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Periode Pemeliharaan</h6>
+                                    <p class="mb-0">
+                                        <span class="badge bg-info-subtle text-info-emphasis fs-6">
+                                            {{ $asset->periode_pemeliharaan }} Bulan
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                            @if($asset->keterangan)
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h6 class="text-muted fw-semibold">Catatan Pemeliharaan</h6>
+                                    <div class="p-3 bg-light rounded">
+                                        <p class="mb-0" style="white-space: pre-wrap;">{{ $asset->keterangan }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            @endif
+                        </div>
+
                         <!-- System Information Section -->
                         <div class="mb-3">
                             <h5 class=" mb-3">
@@ -199,23 +232,23 @@
                     <!-- Attachment Section -->
                     <div class="col-md-4">
                         <div class="sticky-top" style="top: 20px;">
-                            <!-- Barcode Section -->
+                            <!-- QR Code Section -->
                             <div class="card shadow-sm border-0 mb-3">
                                 <div class="card-header">
                                     <h6 class="mb-0">
-                                        <i class="bi bi-upc-scan me-2"></i>Barcode Asset
+                                        <i class="bi bi-qr-code me-2"></i>QR Code Asset
                                     </h6>
                                 </div>
                                 <div class="card-body text-center p-4">
-                                    <div class="mb-3 p-3 bg-light rounded">
-                                        {!! $asset->generateBarcode('C128', 2, 50) !!}
+                                    <div class="mb-3 p-3 bg-light rounded d-flex justify-content-center">
+                                        {!! $asset->generateQRCode(5) !!}
                                     </div>
-                                    <!-- <div class="mt-2">
+                                    <div class="mt-2">
                                         <small class="text-muted d-block">Asset ID</small>
-                                        <strong class="fs-5">{{ $asset->barcode_number }}</strong>
-                                    </div> -->
-                                    <button onclick="printBarcode()" class="btn btn-outline-primary btn-sm mt-3">
-                                        <i class="bi bi-printer me-1"></i>Cetak Barcode
+                                        <strong class="fs-5">{{ $asset->qr_code_number }}</strong>
+                                    </div>
+                                    <button onclick="printQRCode()" class="btn btn-outline-primary btn-sm mt-3">
+                                        <i class="bi bi-printer me-1"></i>Cetak QR Code
                                     </button>
                                 </div>
                             </div>
@@ -362,17 +395,18 @@ function showToast(message, type) {
     }, 3000);
 }
 
-function printBarcode() {
-    const barcodeContent = document.querySelector('.card-body .bg-light').innerHTML;
-    const barcodeNumber = '{{ $asset->barcode_number }}';
+function printQRCode() {
+    const qrcodeContent = document.querySelector('.card-body .bg-light').innerHTML;
+    const qrcodeNumber = '{{ $asset->qr_code_number }}';
     const assetName = '{{ $asset->nama_aset }}';
+    const kodeBMD = '{{ $asset->kode_bmd }}';
     
-    const printWindow = window.open('', '', 'width=600,height=400');
+    const printWindow = window.open('', '', 'width=600,height=600');
     printWindow.document.write(`
         <!DOCTYPE html>
         <html>
         <head>
-            <title>Print Barcode - ${assetName}</title>
+            <title>Print QR Code - ${assetName}</title>
             <style>
                 body {
                     font-family: Arial, sans-serif;
@@ -383,24 +417,37 @@ function printBarcode() {
                     margin: 0;
                     padding: 20px;
                 }
-                .barcode-container {
+                .qrcode-container {
                     text-align: center;
                     padding: 20px;
                     border: 2px solid #000;
                     border-radius: 8px;
+                    max-width: 400px;
                 }
-                .barcode-svg {
-                    margin: 20px 0;
+                .qrcode-svg {
+                    margin: 20px auto;
+                    display: flex;
+                    justify-content: center;
                 }
-                .barcode-number {
+                .qrcode-svg svg {
+                    width: 200px !important;
+                    height: 200px !important;
+                }
+                .qrcode-number {
                     font-size: 20px;
                     font-weight: bold;
                     margin: 10px 0;
                 }
                 .asset-name {
                     font-size: 14px;
-                    color: #666;
+                    color: #333;
                     margin-top: 10px;
+                    font-weight: 600;
+                }
+                .kode-bmd {
+                    font-size: 12px;
+                    color: #666;
+                    margin-top: 5px;
                 }
                 @media print {
                     body {
@@ -410,10 +457,11 @@ function printBarcode() {
             </style>
         </head>
         <body>
-            <div class="barcode-container">
-                <div class="barcode-svg">${barcodeContent}</div>
-                <div class="barcode-number">${barcodeNumber}</div>
+            <div class="qrcode-container">
+                <div class="qrcode-svg">${qrcodeContent}</div>
+                <div class="qrcode-number">ID: ${qrcodeNumber}</div>
                 <div class="asset-name">${assetName}</div>
+                ${kodeBMD ? `<div class="kode-bmd">Kode BMD: ${kodeBMD}</div>` : ''}
             </div>
         </body>
         </html>

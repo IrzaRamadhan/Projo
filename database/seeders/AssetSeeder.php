@@ -42,10 +42,13 @@ class AssetSeeder extends Seeder
                 'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2023-01-15',
+                'tanggal_pemeliharaan' => '2023-07-15',
+                'periode_pemeliharaan' => '6',
                 'nilai_perolehan' => 15000000,
                 'kondisi' => 'baik',
                 'status' => 'aktif',
-                'lampiran_link' => 'https://www.arise.com/'
+                'lampiran_link' => 'https://www.arise.com/',
+                'keterangan' => 'Laptop untuk keperluan administrasi kantor'
             ],
             [
                 'kode_bmd' => 'BMD.02.001.001',
@@ -58,9 +61,12 @@ class AssetSeeder extends Seeder
                 'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2023-03-20',
+                'tanggal_pemeliharaan' => '2023-09-20',
+                'periode_pemeliharaan' => '6',
                 'nilai_perolehan' => 8500000,
                 'kondisi' => 'rusak-ringan',
                 'status' => 'maintenance',
+                'keterangan' => 'Printer sedang dalam perbaikan, toner perlu diganti'
             ],
             [
                 'kode_bmd' => 'BMD.01.001.002',
@@ -73,9 +79,12 @@ class AssetSeeder extends Seeder
                 'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2022-11-10',
+                'tanggal_pemeliharaan' => '2023-11-10',
+                'periode_pemeliharaan' => '12',
                 'nilai_perolehan' => 25000000,
                 'kondisi' => 'rusak-berat',
                 'status' => 'nonaktif',
+                'keterangan' => 'Motherboard rusak, perlu penggantian komponen utama'
             ],
             [
                 'kode_bmd' => 'BMD.01.002.001',
@@ -88,9 +97,12 @@ class AssetSeeder extends Seeder
                 'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2024-02-28',
+                'tanggal_pemeliharaan' => '2024-05-28',
+                'periode_pemeliharaan' => '3',
                 'nilai_perolehan' => 12000000,
                 'kondisi' => 'baik',
                 'status' => 'aktif',
+                'keterangan' => 'Laptop baru untuk kepala bagian'
             ],
             [
                 'kode_bmd' => 'BMD.03.001.001',
@@ -103,9 +115,12 @@ class AssetSeeder extends Seeder
                 'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2023-07-05',
+                'tanggal_pemeliharaan' => '2024-01-05',
+                'periode_pemeliharaan' => '6',
                 'nilai_perolehan' => 5500000,
                 'kondisi' => 'baik',
                 'status' => 'akan-dihapus',
+                'keterangan' => 'Asset lama akan diganti dengan yang baru'
             ],
             [
                 'kode_bmd' => 'BMD.01.003.001',
@@ -118,9 +133,12 @@ class AssetSeeder extends Seeder
                 'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2024-05-10',
+                'tanggal_pemeliharaan' => '2024-11-10',
+                'periode_pemeliharaan' => '6',
                 'nilai_perolehan' => 18000000,
                 'kondisi' => 'baik',
                 'status' => 'pending',
+                'keterangan' => 'Menunggu approval dari atasan'
             ],
             [
                 'kode_bmd' => 'BMD.02.002.001',
@@ -133,9 +151,12 @@ class AssetSeeder extends Seeder
                 'dinas_id' => $dinas->id,
                 'vendor_id' => $vendor->id,
                 'tanggal_perolehan' => '2024-06-15',
+                'tanggal_pemeliharaan' => '2024-09-15',
+                'periode_pemeliharaan' => '3',
                 'nilai_perolehan' => 3500000,
                 'kondisi' => 'baik',
                 'status' => 'ditolak',
+                'keterangan' => 'Pengajuan ditolak karena budget tidak mencukupi'
             ],
         ];
 

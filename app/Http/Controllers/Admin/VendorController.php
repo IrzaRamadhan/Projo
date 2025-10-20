@@ -87,7 +87,15 @@ class VendorController extends Controller
         ]);
 
         try {
-            Vendor::create($validated);
+            $vendor = Vendor::create($validated);
+            
+            // Check if there's a redirect_to parameter (from asset create page)
+            if ($request->has('redirect_to') && $request->redirect_to === 'asset_create') {
+                return redirect()->route('assets.create')
+                    ->with('new_vendor_id', $vendor->id)
+                    ->with('success', 'Vendor berhasil ditambahkan. Silakan pilih vendor yang baru ditambahkan.');
+            }
+            
             return redirect()->route('admin.vendor.index')
                 ->with('success', 'Vendor berhasil ditambahkan.');
         } catch (\Exception $e) {

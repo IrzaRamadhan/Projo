@@ -55,18 +55,17 @@
                                     </div>
                                     
                                     <div class="col-12 mt-8">
-                                        <button type="submit" class="btn btn-primary w-full mb-3">
+                                        <button type="submit" class="btn btn-primary w-full mb-4">
                                             Verifikasi Kode OTP
                                             <i class="bi bi-check-circle ms-1 fs-16"></i>
                                         </button>
                                         
-                                        <div class="text-center mb-3">
-                                            <span class="text-muted">Tidak menerima kode?</span>
+                                        <div class="text-center mb-4">
+                                            <span class="text-muted">Tidak menerima kode? </span>
+                                            <button type="button" id="resendBtn" class="btn btn-link p-0 text-primary" disabled>
+                                                <span id="resendText">Kirim Ulang (<span id="countdown">60</span>s)</span>
+                                            </button>
                                         </div>
-                                        
-                                        <button type="button" id="resendBtn" class="btn btn-outline-primary w-full mb-3" disabled>
-                                            <span id="resendText">Kirim Ulang (<span id="countdown">60</span>s)</span>
-                                        </button>
                                         
                                         <a href="{{ route('forgot-password') }}" class="btn btn-outline-secondary w-full">
                                             <i class="bi bi-arrow-left me-1"></i>

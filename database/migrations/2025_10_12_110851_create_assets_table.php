@@ -23,11 +23,14 @@ return new class extends Migration
             $table->foreignId('dinas_id')->constrained('dinas');
             $table->foreignId('vendor_id')->constrained('vendors');
             $table->date('tanggal_perolehan');
+            $table->date('tanggal_pemeliharaan')->comment('Tanggal pemeliharaan terakhir atau terjadwal');
+            $table->enum('periode_pemeliharaan', ['3', '6', '12'])->comment('Periode pemeliharaan dalam bulan');
             $table->bigInteger('nilai_perolehan');
             $table->enum('kondisi', ['baik', 'rusak-ringan', 'rusak-berat']);
             $table->enum('status', ['aktif', 'maintenance', 'nonaktif', 'akan-dihapus', 'pending', 'ditolak']);
             $table->string('lampiran_file')->nullable();
             $table->string('lampiran_link')->nullable();
+            $table->longText('keterangan')->nullable();
             $table->timestamps();
 
             // Add indexes for better performance
