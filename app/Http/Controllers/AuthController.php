@@ -6,7 +6,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Tymon\JWTAuth\Facades\JWTAuth;
+use Carbon\Carbon;
 
 class AuthController extends Controller
 {
@@ -152,5 +154,150 @@ class AuthController extends Controller
                 'user' => Auth::check() ? Auth::user() : null
             ], 500);
         }
+    }
+
+    public function forgotPassword(Request $request)
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user) {
+            return redirect()->back()->withErrors(['email' => 'Email tidak ditemukan'])->withInput();
+        }
+
+        // Check if OTP was sent less than 1 minute ago
+        if ($user->otp_last_sent_at && $user->otp_last_sent_at->gt(Carbon::now()->subMinute())) {
+            $remainingSeconds = $user->otp_last_sent_at->diffInSeconds(Carbon::now()->subMinute());
+            return redirect()->back()->withErrors(['email' => "Mohon tunggu {$remainingSeconds} detik sebelum mengirim ulang kode OTP"])->withInput();
+        }
+
+        // Generate 6-digit OTP
+        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        // Save OTP to user (expires in 5 minutes)
+        $user->otp_code = $otp;
+        $user->otp_expires_at = Carbon::now()->addMinutes(5);
+        $user->otp_last_sent_at = Carbon::now();
+        $user->save();
+
+        // Send OTP via email
+        try {
+            Mail::send('emails.otp', ['otp' => $otp, 'user' => $user], function ($message) use ($user) {
+                $message->to($user->email)
+                        ->subject('Kode OTP Reset Password');
+            });
+
+            return redirect()->route('verify-otp')->with([
+                'email' => $user->email,
+                'success' => 'Kode OTP telah dikirim ke email Anda'
+            ]);
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors(['email' => 'Gagal mengirim email. Silakan coba lagi.'])->withInput();
+        }
+    }
+
+    public function verifyOtpForm(Request $request)
+    {
+        $email = session('email');
+        if (!$email) {
+            return redirect()->route('forgot-password')->withErrors(['error' => 'Session expired. Silakan ulangi proses.']);
+        }
+
+        return view('auth.verify-otp', ['email' => $email]);
+    }
+
+    public function verifyOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'otp' => 'required|string|size:6',
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user) {
+            return redirect()->back()->withErrors(['otp' => 'Email tidak ditemukan'])->withInput();
+        }
+
+        if (!$user->otp_code || !$user->otp_expires_at) {
+            return redirect()->back()->withErrors(['otp' => 'Kode OTP tidak valid atau belum diminta'])->withInput();
+        }
+
+        // Check if OTP has expired
+        if ($user->otp_expires_at->lt(Carbon::now())) {
+            return redirect()->back()->withErrors(['otp' => 'Kode OTP telah kadaluarsa. Silakan minta kode baru.'])->withInput();
+        }
+
+        // Verify OTP
+        if ($user->otp_code !== $request->otp) {
+            return redirect()->back()->withErrors(['otp' => 'Kode OTP tidak sesuai'])->withInput();
+        }
+
+        // OTP verified, clear OTP data and redirect to reset password page
+        $user->otp_code = null;
+        $user->otp_expires_at = null;
+        $user->save();
+
+        return redirect()->route('reset-password-form')->with([
+            'email' => $user->email,
+            'otp_verified' => true,
+            'success' => 'Kode OTP berhasil diverifikasi'
+        ]);
+    }
+
+    public function resetPasswordForm(Request $request)
+    {
+        $email = session('email');
+        $otpVerified = session('otp_verified');
+
+        if (!$email || !$otpVerified) {
+            return redirect()->route('forgot-password')->withErrors(['error' => 'Session expired atau OTP belum diverifikasi. Silakan ulangi proses.']);
+        }
+
+        return view('auth.reset-password', ['email' => $email]);
+    }
+
+    public function resetPasswordPost(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        // Verify session
+        if (session('email') !== $request->email || !session('otp_verified')) {
+            return redirect()->route('forgot-password')->withErrors(['error' => 'Session invalid. Silakan ulangi proses.']);
+        }
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user) {
+            return redirect()->back()->withErrors(['email' => 'Email tidak ditemukan'])->withInput();
+        }
+
+        $user->password = Hash::make($request->password);
+        $user->save();
+
+        // Clear session data
+        session()->forget(['email', 'otp_verified']);
+
+        return redirect()->route('login')->with('success', 'Password berhasil direset. Silakan login dengan password baru Anda.');
+    }
+
+    public function resendOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        return $this->sendOtp($request);
     }
 }

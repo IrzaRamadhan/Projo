@@ -1,20 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<meta charset="utf-8" />
-<title>@yield('title', ' | Arise Digital App')</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<meta content="Admin & Dashboards Template" name="description" />
-<meta content="Arise" name="author" />
+<head>
+    <meta charset="utf-8" />
+    <title>@yield('title', ' | Arise Digital App')</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta content="Admin & Dashboards Template" name="description" />
+    <meta content="Arise" name="author" />
 
-<!-- App favicon -->
-<link rel="shortcut icon" href="{{ asset('assets/images/k_favicon_32x.png') }}">
+    <!-- App favicon -->
+    <link rel="shortcut icon" href="{{ asset('assets/images/k_favicon_32x.png') }}">
 
-<!-- Global Search CSS -->
-<link rel="stylesheet" href="{{ asset('css/global-search.css') }}">
+    <!-- Global Search CSS -->
+    <link rel="stylesheet" href="{{ asset('css/global-search.css') }}">
 
-@yield('css')
-@include('partials.head-css')
+    @yield('css')
+    @include('partials.head-css')
+</head>
 
 <body>
 

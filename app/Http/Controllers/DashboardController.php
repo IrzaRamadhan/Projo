@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use App\Models\Asset;
 
 class DashboardController extends Controller
@@ -38,5 +41,77 @@ class DashboardController extends Controller
             'totalAktif' => $totalAktif,
             'perKategori' => $perKategori,
         ]);
+    }
+
+    public function profileUser()
+    {
+        $user = Auth::user();
+        return view('dashboard.profile-user', compact('user'));
+    }
+
+    public function changePassword()
+    {
+        $user = Auth::user();
+        return view('dashboard.change-password', compact('user'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'dinas_id' => ['nullable', 'exists:dinas,id'],
+            'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+        ]);
+
+        // Handle avatar upload
+        if ($request->hasFile('avatar')) {
+            // Delete old avatar if exists
+            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+
+            // Store new avatar
+            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+            $validated['avatar'] = $avatarPath;
+        }
+
+        // Update user
+        $user->update($validated);
+
+        return redirect()->route('profile.user')->with('success', 'Profile updated successfully!');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'current_password.required' => 'Current password is required',
+            'current_password.current_password' => 'The current password is incorrect',
+            'password.required' => 'New password is required',
+            'password.min' => 'New password must be at least 8 characters',
+            'password.confirmed' => 'Password confirmation does not match',
+        ]);
+
+        // Update password
+        $user->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Password updated successfully!'
+            ]);
+        }
+
+        return redirect()->route('profile.user')->with('success', 'Password updated successfully!');
     }
 }

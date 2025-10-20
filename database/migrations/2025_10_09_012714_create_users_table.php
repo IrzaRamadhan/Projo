@@ -21,6 +21,9 @@ return new class extends Migration
             $table->foreignId('dinas_id')->nullable()->constrained('dinas')->onDelete('set null');
             $table->foreignId('role_id')->constrained('roles')->onDelete('cascade');
             $table->enum('status', ['Active', 'Inactive', 'Suspended'])->default('Active');
+            $table->string('otp_code', 6)->nullable();
+            $table->timestamp('otp_expires_at')->nullable();
+            $table->timestamp('otp_last_sent_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
