@@ -60,7 +60,7 @@
                                                 <label class="form-check-label" for="rememberMe">Remember me</label>
                                             </div>
                                             <div class="form-text">
-                                                <a href="auth-create-password"
+                                                <a href="{{ route('forgot-password') }}"
                                                     class="link link-primary text-muted text-decoration-underline">Forgot
                                                     password?</a>
                                             </div>

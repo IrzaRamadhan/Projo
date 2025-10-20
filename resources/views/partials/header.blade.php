@@ -455,8 +455,9 @@
                             </div>
                         </div>
                         <ul class="list-unstyled mb-1 border-bottom pb-1">
-                            <li><a class="dropdown-item" href="javascript:void(0)"><i class="bi bi-person me-1"></i> View Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ route('profile.user') }}"><i class="bi bi-person me-1"></i> View Profile</a></li>
                             <li><a class="dropdown-item" href="javascript:void(0)"><i class="bi bi-clock me-1"></i> ChangLog</a></li>
+                            <li><a class="dropdown-item" href="{{ route('change.password') }}"><i class="bi bi-key me-1"></i> Change Password</a></li>
                         </ul>
                         <ul class="list-unstyled mb-0">
                             <!-- Form logout menggunakan POST -->

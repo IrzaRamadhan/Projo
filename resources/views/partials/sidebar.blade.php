@@ -92,7 +92,7 @@
             </li>
 
             <li class="pe-menu-title">
-                <a href="javascript:void(0)">Master Data</a>
+                Master Data
             </li>
             <li class="pe-slide pe-has-sub">
                 <a href="#collapseIcons" class="pe-nav-link" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseIcons">
@@ -102,13 +102,13 @@
                 </a>
                 <ul class="pe-slide-menu collapse" id="collapseIcons">
                     <li class="pe-slide-item">
-                        <a href="{{  route('admin.vendor.index')}}" class="pe-nav-link">
-                            Vendor
+                        <a href="{{  route('admin.lokasi.index')}}" class="pe-nav-link">
+                            Lokasi
                         </a>
                     </li>
                     <li class="pe-slide-item">
-                        <a href="{{  route('admin.lokasi.index')}}" class="pe-nav-link">
-                            Lokasi
+                        <a href="{{  route('admin.vendor.index')}}" class="pe-nav-link">
+                            Vendor
                         </a>
                     </li>
                 </ul>
@@ -118,7 +118,7 @@
 
 
 
-            <!-- <li class="pe-menu-title">
+            <li class="pe-menu-title">
                 Applications
             </li>
             <li class="pe-slide pe-has-sub">
@@ -953,7 +953,7 @@
                         </ul>
                     </li>
                 </ul>
-            </li> -->
+            </li>
         </ul>
     </nav>
 </aside>

@@ -28,6 +28,9 @@ class User extends Authenticatable implements JWTSubject
         'dinas_id',
         'role_id',
         'status',
+        'otp_code',
+        'otp_expires_at',
+        'otp_last_sent_at',
     ];
 
     /**
@@ -38,6 +41,7 @@ class User extends Authenticatable implements JWTSubject
     protected $hidden = [
         'password',
         'remember_token',
+        'otp_code',
     ];
 
     /**
@@ -50,6 +54,8 @@ class User extends Authenticatable implements JWTSubject
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'otp_expires_at' => 'datetime',
+            'otp_last_sent_at' => 'datetime',
         ];
     }
 
