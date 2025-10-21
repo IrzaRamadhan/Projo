@@ -11,6 +11,39 @@
     <link rel="stylesheet" href="{{  asset('assets/libs/choices.js/public/assets/styles/choices.min.css') }}">
     <!-- Sweet Alert css-->
     <link href="{{  asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
+    <style>
+        /* Sortable column styles */
+        .sortable a {
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .sortable a:hover {
+            color: #0d6efd !important;
+        }
+
+        .sort-icon {
+            font-size: 0.875rem;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .sortable a:hover .sort-icon {
+            color: #0d6efd !important;
+        }
+
+        /* Smooth transition for AJAX updates */
+        #accounts-table-container {
+            transition: opacity 0.3s ease;
+        }
+
+        #accounts-table-container.opacity-50 {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
 @endsection
 
 @section('content')
@@ -57,76 +90,56 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card-body p-0">
-                        <div class="table-box table-responsive">
-                            <table class="table text-nowrap align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" id="selectAllCheckbox">
-                                            </div>
-                                        </th>
-                                        <th scope="col">Name</th>
-                                        <th scope="col">Email</th>
-                                        <th scope="col">Role</th>
-                                        <th scope="col">Status</th>
-                                        <th scope="col">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($data as $user)
-                                    <tr>
-                                        <th scope="row">
-                                            <div class="form-check">
-                                                <input class="form-check-input row-checkbox" type="checkbox" value="{{ $user->id }}" data-id="{{ $user->id }}">
-                                            </div>
-                                        </th>
-                                        <td>{{ $user->name }}</td>
-                                        <td><i class="bi bi-envelope me-2 text-muted"></i>{{ $user->email }}</td>
-                                        <td class="font-uppercase">{{ $user->role->name }}</td>
-                                        <td>
-                                            <span @class([
-                                                'badge', // Kelas dasar untuk semua badge
-                                                'rounded-pill', // Opsional: Untuk tampilan badge yang lebih bulat (pill style)
 
-                                                // Conditional Background Classes
-                                                'badge bg-success-subtle text-success' => $user->status === 'Active',
-                                                'badge bg-danger-subtle text-danger' => $user->status === 'Inactive',
-                                                'badge bg-warning-subtle text-warning' => $user->status === 'Suspended'
-                                            ])>
-                                                {{ $user->status }}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div class="hstack gap-2">
-                                                <a href="{{  route('admin.account-management.show', $user->id) }}">
-                                                    <button type="button" class="btn btn-light-primary icon-btn-sm"
-                                                        data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
-                                                        data-bs-placement="top" data-bs-title="Edit Contact">
-                                                        <i class="bi bi-pencil-square"></i>
-                                                    </button>
-                                                </a>
-                                                <button type="button" class="btn btn-light-danger icon-btn-sm delete-account-btn"
-                                                    data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
-                                                    data-bs-placement="top" data-bs-title="Delete Contact"
-                                                    data-user-id="{{ $user->id }}" data-user-name="{{ $user->name }}">
-                                                    <i class="ri-delete-bin-line"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>   
+                    <!-- Search & Filter -->
+                    <div class="card-body border-bottom">
+                        <form id="account-filter-form" method="GET" action="{{ route('admin.account-management.index') }}" class="row g-3">
+                            <input type="hidden" name="sort" value="{{ request('sort', '') }}">
+                            <input type="hidden" name="direction" value="{{ request('direction', '') }}">
+                            <div class="col-md-4">
+                                <div class="position-relative">
+                                    <input type="text" name="search" class="form-control pe-5" 
+                                           placeholder="Cari nama, email, atau username..." 
+                                           value="{{ request('search') }}">
+                                    <div class="position-absolute top-50 end-0 translate-middle-y me-3">
+                                        <i class="ri-search-2-line text-muted"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <select name="role" class="form-select">
+                                    <option value="">Semua Role</option>
+                                    @foreach ($roles as $role)
+                                        <option value="{{ $role->id }}" {{ request('role') == $role->id ? 'selected' : '' }}>
+                                            {{ ucfirst($role->name) }}
+                                        </option>
                                     @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="d-flex flex-wrap gap-3 align-items-center m-5">
-                            <div class="fw-medium"> 
-                                Showing {{ $data->firstItem() }} - {{ $data->lastItem() }} of {{ $data->total() }} Entries
+                                </select>
                             </div>
-                            <div class="ms-auto">
-                                {{ $data->links('custom-pagination') }}
+                            <div class="col-md-2">
+                                <select name="status" class="form-select">
+                                    <option value="">Semua Status</option>
+                                    <option value="Active" {{ request('status') == 'Active' ? 'selected' : '' }}>Active</option>
+                                    <option value="Inactive" {{ request('status') == 'Inactive' ? 'selected' : '' }}>Inactive</option>
+                                    <option value="Suspended" {{ request('status') == 'Suspended' ? 'selected' : '' }}>Suspended</option>
+                                </select>
                             </div>
+                            <div class="col-md-2">
+                                <div class="btn-group w-100">
+                                    <button type="submit" class="btn btn-outline-primary">
+                                        <i class="ri-search-2-line"></i>
+                                    </button>
+                                    <a href="{{ route('admin.account-management.index') }}" class="btn btn-outline-secondary">
+                                        <i class="ri-refresh-line"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card-body p-0">
+                        <div class="table-box table-responsive" id="accounts-table-container">
+                            @include('admin.account-management.partials.table', ['data' => $data])
                         </div>
                     </div>
                 </div>
@@ -365,6 +378,218 @@
             const errorMessage = flashEl.getAttribute('data-error');
             if (successMessage) ToastMixin.fire({ icon: 'success', title: successMessage });
             if (errorMessage) ToastMixin.fire({ icon: 'error', title: errorMessage });
+        }
+
+        // AJAX Search, Filter, Sorting and Pagination
+        const container = document.getElementById('accounts-table-container');
+        const form = document.getElementById('account-filter-form');
+        
+        function buildUrl(baseUrl, params) {
+            const url = new URL(baseUrl, window.location.origin);
+            Object.keys(params).forEach(k => {
+                if (params[k] !== null && params[k] !== undefined && params[k] !== '') {
+                    url.searchParams.set(k, params[k]);
+                } else {
+                    url.searchParams.delete(k);
+                }
+            });
+            return url;
+        }
+
+        async function fetchTable(params) {
+            // Add current form values to params
+            const formData = new FormData(form);
+            if (!params.search && formData.get('search')) {
+                params.search = formData.get('search');
+            }
+            if (!params.role && formData.get('role')) {
+                params.role = formData.get('role');
+            }
+            if (!params.status && formData.get('status')) {
+                params.status = formData.get('status');
+            }
+            
+            const url = buildUrl('{{ route("admin.account-management.index") }}', params);
+            // Update address bar without reload
+            window.history.replaceState({}, '', url.toString());
+            container.classList.add('opacity-50');
+            try {
+                const res = await fetch(url.toString(), { 
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' } 
+                });
+                const html = await res.text();
+                container.innerHTML = html;
+                
+                // Reinitialize tooltips after content update
+                const tooltipTriggerList = [].slice.call(container.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+                
+                // Reinitialize checkboxes after content update
+                initializeCheckboxes();
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+            } finally {
+                container.classList.remove('opacity-50');
+            }
+        }
+
+        // Function to initialize checkboxes (called after AJAX update)
+        function initializeCheckboxes() {
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+            const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+            const selectedCount = document.getElementById('selectedCount');
+
+            function updateBulkUI() {
+                const selected = Array.from(rowCheckboxes).filter(cb => cb.checked);
+                const count = selected.length;
+                if (bulkDeleteBtn) {
+                    bulkDeleteBtn.classList.toggle('d-none', count === 0);
+                    if (count > 0) { 
+                        bulkDeleteBtn.classList.add('btn-danger'); 
+                        bulkDeleteBtn.classList.remove('btn-light-danger'); 
+                    } else { 
+                        bulkDeleteBtn.classList.add('btn-light-danger'); 
+                        bulkDeleteBtn.classList.remove('btn-danger'); 
+                    }
+                }
+                if (selectedCount) { 
+                    selectedCount.textContent = count; 
+                    selectedCount.classList.toggle('d-none', count === 0); 
+                }
+                if (rowCheckboxes.length && selectAllCheckbox) {
+                    selectAllCheckbox.checked = count === rowCheckboxes.length;
+                    selectAllCheckbox.indeterminate = count > 0 && count < rowCheckboxes.length;
+                }
+            }
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    rowCheckboxes.forEach(cb => cb.checked = selectAllCheckbox.checked);
+                    updateBulkUI();
+                });
+            }
+            rowCheckboxes.forEach(cb => cb.addEventListener('change', updateBulkUI));
+            updateBulkUI();
+        }
+
+        // Handle sorting clicks
+        document.addEventListener('click', function(e) {
+            const sortLink = e.target.closest('.sort-link');
+            if (sortLink) {
+                e.preventDefault();
+                const sortField = sortLink.getAttribute('data-sort');
+                
+                // Get current sort and direction from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const currentSort = urlParams.get('sort');
+                const currentDirection = urlParams.get('direction') || 'desc';
+                
+                const params = {};
+                
+                // Toggle direction if clicking on the same column
+                if (currentSort === sortField) {
+                    params.direction = currentDirection === 'asc' ? 'desc' : 'asc';
+                } else {
+                    params.direction = 'asc';
+                }
+                
+                params.sort = sortField;
+                fetchTable(params);
+            }
+        });
+
+        // Handle pagination clicks
+        document.addEventListener('click', function(e) {
+            const paginationLink = e.target.closest('#accounts-table-container .pagination a');
+            if (paginationLink) {
+                e.preventDefault();
+                const url = new URL(paginationLink.href);
+                const params = {};
+                
+                // Get current sort parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                const sort = urlParams.get('sort');
+                const direction = urlParams.get('direction');
+                
+                if (sort) params.sort = sort;
+                if (direction) params.direction = direction;
+                
+                // Get page number
+                const page = url.searchParams.get('page');
+                if (page) params.page = page;
+                
+                fetchTable(params);
+            }
+        });
+
+        // Initialize checkboxes on page load
+        initializeCheckboxes();
+
+        // Search input with debounce
+        const searchInput = document.getElementById('searchInput');
+        let searchTimeout;
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    const params = { search: this.value };
+                    
+                    // Keep current sort
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const sort = urlParams.get('sort');
+                    const direction = urlParams.get('direction');
+                    if (sort) params.sort = sort;
+                    if (direction) params.direction = direction;
+                    
+                    fetchTable(params);
+                }, 400);
+            });
+        }
+
+        // Role filter change
+        const roleFilter = document.getElementById('roleFilter');
+        if (roleFilter) {
+            roleFilter.addEventListener('change', function() {
+                const params = { role: this.value };
+                
+                // Keep current sort
+                const urlParams = new URLSearchParams(window.location.search);
+                const sort = urlParams.get('sort');
+                const direction = urlParams.get('direction');
+                if (sort) params.sort = sort;
+                if (direction) params.direction = direction;
+                
+                fetchTable(params);
+            });
+        }
+
+        // Status filter change
+        const statusFilter = document.getElementById('statusFilter');
+        if (statusFilter) {
+            statusFilter.addEventListener('change', function() {
+                const params = { status: this.value };
+                
+                // Keep current sort
+                const urlParams = new URLSearchParams(window.location.search);
+                const sort = urlParams.get('sort');
+                const direction = urlParams.get('direction');
+                if (sort) params.sort = sort;
+                if (direction) params.direction = direction;
+                
+                fetchTable(params);
+            });
+        }
+
+        // Clear filters button
+        const clearBtn = document.getElementById('clearFilters');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function() {
+                form.reset();
+                fetchTable({});
+            });
         }
     </script>
 @endsection

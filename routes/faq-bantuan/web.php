@@ -2,7 +2,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\FaqBantuanController;
 
-Route::group(['prefix' => 'faq-bantuan', 'middleware' => 'auth'], function () {
+Route::group(['prefix' => 'faq-bantuan', 'middleware' => ['auth', 'log.action']], function () {
     Route::get('/', [FaqBantuanController::class, 'index'])->name('admin.faq-bantuan.index');
     Route::get('/create', [FaqBantuanController::class, 'create'])->name('admin.faq-bantuan.create');
     Route::get('/{id}', [FaqBantuanController::class, 'show'])->name('admin.faq-bantuan.show');

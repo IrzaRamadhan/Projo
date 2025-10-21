@@ -9,11 +9,35 @@ use Illuminate\Support\Facades\Validator;
 
 class VendorController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $vendors = Vendor::orderByDesc('created_at')
-            ->paginate(10)
-            ->withQueryString();
+        $query = Vendor::query();
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where('nama', 'like', "%{$search}%");
+        }
+
+        // Sorting functionality
+        $sortField = $request->get('sort', 'created_at');
+        $sortDirection = $request->get('direction', 'desc');
+
+        // Define allowed sort fields
+        $allowedSortFields = ['nama', 'created_at'];
+
+        if (in_array($sortField, $allowedSortFields)) {
+            $query->orderBy($sortField, $sortDirection);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $vendors = $query->paginate(10)->withQueryString();
+
+        // If the request is AJAX, return only the table partial
+        if ($request->ajax()) {
+            return view('admin.vendor.partials.table', compact('vendors'));
+        }
 
         return view('admin.vendor.index', compact('vendors'));
     }

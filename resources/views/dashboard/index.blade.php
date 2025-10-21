@@ -1,8 +1,6 @@
 @extends('partials.layouts.master')
 
 @section('title', 'Dashboard | Arise')
-@section('title-sub', 'Dashboard')
-@section('pagetitle', '')
 
 @section('content')
 
@@ -11,33 +9,50 @@
 
         <div class="row">
             <!-- First Card: Ringkasan Aset Aktif -->
-            <div class="col-xxl-5 col-xl-12">
+            <!-- <div class="col-xxl-4 col-xl-12">
                 <div class="row">
                     <div class="col-12">
                         <div class="card card-h-100" style="height: 100%!important;">
                             <div class="card-body d-flex flex-column">
                                 <div class="d-flex flex-md-row flex-column align-items-center">
                                     <div class="welcome-content text-md-start text-center">
-                                        <h4 class="mb-1 fw-normal">Halo, <span class="fw-semibold">{{ $user->name }}</span> 👋</h4>
+                                        <h4 class="mb-1 fw-normal">Halo, <span class="fw-semibold">{{ $user->name }}</span></h4>
                                         <p class="mb-5 fs-15 text-opacity-70">Ringkasan aset aktif saat ini.</p>
                                         <h3 class="fw-semibold mb-1">{{ number_format($totalAktif) }}</h3>
                                         <p class="text-opacity-70 mb-0">Total Aset Aktif</p>
-                                    </div>
-                                    <div class="vector-image ms-md-auto text-center">
-                                        <img src="assets/images/dashboard/welcome.png" alt="Ilustrasi" class="img-fluid welcome-img w-208px">
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
 
             <!-- Second Row of Cards -->
-            <div class="col-xxl-7 col-xl-12">
-                <div class="row" style="height: 100%!important;">
+            <div class="col-xxl-12 col-xl-12">
+                <div class="row">
+                    <div class="col-md-6 col-xl-3">
+                        <div class="card h-100 overflow-hidden">
+                            <div class="card-body position-relative z-1 d-flex flex-column">
+                                <div class="d-flex gap-2 justify-content-between">
+                                    <div>
+                                        <h4 class="mb-1 fw-semibold">Halo, <span class="fw-semibold">{{ $user->name }}</span></h4>
+                                        <p class="mb-0 fs-12 text-opacity-70">
+                                            @if($unreadNotifications > 0)
+                                                <span class="badge bg-danger">{{ $unreadNotifications }}</span> Notifikasi belum dibaca
+                                            @else
+                                                Tidak ada notifikasi baru
+                                            @endif
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <img src="assets/images/dashboard/academy-bg3.png" alt="Background" class="position-absolute bottom-0 right h-100 w-100 object-fit-cover opacity-5">
+                        </div>
+                    </div>
+
                     <!-- Card: Aset Aktif Kategori TI -->
-                    <div class="col-md-6 col-xl-4">
+                    <div class="col-md-6 col-xl-3">
                         <div class="card h-100 overflow-hidden">
                             <div class="card-body position-relative z-1 d-flex flex-column">
                                 <div class="d-flex gap-2 justify-content-between">
@@ -56,7 +71,7 @@
                     </div>
 
                     <!-- Card: Aset Aktif Kategori Non-TI -->
-                    <div class="col-md-6 col-xl-4">
+                    <div class="col-md-6 col-xl-3">
                         <div class="card h-100 overflow-hidden">
                             <div class="card-body position-relative z-1 d-flex flex-column">
                                 <div class="d-flex gap-2 justify-content-between">
@@ -75,7 +90,7 @@
                     </div>
 
                     <!-- Card: Persentase TI dari Total -->
-                    <div class="col-md-6 col-xl-4">
+                    <div class="col-md-6 col-xl-3">
                         <div class="card h-100 overflow-hidden">
                             <div class="card-body position-relative z-1 d-flex flex-column">
                                 @php

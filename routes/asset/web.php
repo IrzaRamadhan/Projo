@@ -4,8 +4,8 @@ use App\Http\Controllers\Admin\AssetController;
 use App\Http\Controllers\Admin\LokasiController;
 use App\Http\Controllers\Admin\UnitKerjaController;
 
-// Temporary: Assets routes without auth middleware for testing
-Route::group(['prefix' => 'asset', 'middleware' => 'auth'], function () {
+// Assets routes with auth and logging middleware
+Route::group(['prefix' => 'asset', 'middleware' => ['auth', 'log.action']], function () {
     Route::get('/', [AssetController::class, 'index'])->name('assets.index');
     Route::post('/', [AssetController::class, 'store'])->name('assets.store');
     Route::get('/create', [AssetController::class, 'create'])->name('assets.create');

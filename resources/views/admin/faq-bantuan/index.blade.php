@@ -11,6 +11,39 @@
     <link rel="stylesheet" href="{{  asset('assets/libs/choices.js/public/assets/styles/choices.min.css') }}">
     <!-- Sweet Alert css-->
     <link href="{{  asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
+    <style>
+        /* Sortable column styles */
+        .sortable a {
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .sortable a:hover {
+            color: #0d6efd !important;
+        }
+
+        .sort-icon {
+            font-size: 0.875rem;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .sortable a:hover .sort-icon {
+            color: #0d6efd !important;
+        }
+
+        /* Smooth transition for AJAX updates */
+        #faq-table-container {
+            transition: opacity 0.3s ease;
+        }
+
+        #faq-table-container.opacity-50 {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
 @endsection
 
 @section('content')
@@ -62,71 +95,51 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card-body p-0">
-                        <div class="table-box table-responsive">
-                            <table class="table text-nowrap align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox"
-                                                    id="selectAllCheckbox">
-                                            </div>
-                                        </th>
-                                        <th scope="col">Judul</th>
-                                        <th scope="col">Jawaban</th>
-                                        <th scope="col">Role</th>
-                                        <th scope="col">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($data as $item)
-                                    <tr>
-                                        <th scope="row">
-                                            <div class="form-check">
-                                                <input class="form-check-input row-checkbox" type="checkbox"
-                                                    value="{{ $item->id }}" data-id="{{ $item->id }}">
-                                            </div>
-                                        </th>
-                                        <td>{{ Str::limit($item->judul, 25, '...') }}</td>
-                                        <td>{!! Str::limit(strip_tags($item->jawaban), 75, '...') !!}</td>
-                                        <td class="font-uppercase">{{ $item->role->name }}</td>
-                                        <td>
-                                            <div class="hstack gap-2">
-                                                <a href="{{  route('admin.faq-bantuan.show', $item->id) }}">
-                                                    <button type="button" class="btn btn-light-primary icon-btn-sm"
-                                                        data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
-                                                        data-bs-placement="top" data-bs-title="Edit FAQ & Bantuan">
-                                                        <i class="bi bi-pencil-square"></i>
-                                                    </button>
-                                                </a>
-                                                <!-- <a href="{{  route('admin.faq-bantuan.show', $item->id) }}" class="me-2">
-                                                    <button type="button" class="btn btn-light-info icon-btn-sm"
-                                                        data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
-                                                        data-bs-placement="top" data-bs-title="View FAQ & Bantuan">
-                                                        <i class="bi bi-eye"></i>
-                                                    </button>
-                                                </a> -->
-                                                <button type="button" class="btn btn-light-danger icon-btn-sm delete-faq-btn"
-                                                    data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
-                                                    data-bs-placement="top" data-bs-title="Delete FAQ & Bantuan"
-                                                    data-faq-id="{{ $item->id }}" data-faq-title="{{ $item->judul }}">
-                                                    <i class="ri-delete-bin-line"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>   
+
+                    <!-- Search & Filter Form -->
+                    <div class="card-body border-bottom">
+                        <form id="faq-filter-form" method="GET" class="row g-3">
+                            <input type="hidden" name="sort" value="{{ request('sort') }}">
+                            <input type="hidden" name="direction" value="{{ request('direction') }}">
+                            
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="ri-search-2-line"></i>
+                                    </span>
+                                    <input type="text" 
+                                           id="searchInput" 
+                                           name="search" 
+                                           class="form-control" 
+                                           placeholder="Cari judul atau jawaban..." 
+                                           value="{{ request('search') }}">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <select id="roleFilter" name="role" class="form-select">
+                                    <option value="">Semua Role</option>
+                                    @foreach($roles as $role)
+                                        <option value="{{ $role->id }}" {{ request('role') == $role->id ? 'selected' : '' }}>
+                                            {{ $role->name }}
+                                        </option>
                                     @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="d-flex flex-wrap gap-3 align-items-center m-5">
-                            <div class="fw-medium"> 
-                                Showing {{ $data->firstItem() }} - {{ $data->lastItem() }} of {{ $data->total() }} Entries
+                                </select>
                             </div>
-                            <div class="ms-auto">
-                                {{ $data->links('custom-pagination') }}
+                            
+                            <div class="col-md-3">
+                                <div class="d-flex gap-2">
+                                    <button type="button" id="clearFilters" class="btn btn-light flex-fill">
+                                        <i class="ri-refresh-line me-1"></i>Reset
+                                    </button>
+                                </div>
                             </div>
+                        </form>
+                    </div>
+
+                    <div class="card-body p-0">
+                        <div class="table-box table-responsive" id="faq-table-container">
+                            @include('admin.faq-bantuan.partials.table', ['data' => $data])
                         </div>
                     </div>
                 </div>
@@ -401,6 +414,247 @@
             if (errorMsg) {
                 ToastMixin.fire({ icon: 'error', title: errorMsg });
             }
+        }
+
+        // AJAX Sorting and Pagination
+        const container = document.getElementById('faq-table-container');
+        
+        function buildUrl(baseUrl, params) {
+            const url = new URL(baseUrl, window.location.origin);
+            Object.keys(params).forEach(k => {
+                if (params[k] !== null && params[k] !== undefined && params[k] !== '') {
+                    url.searchParams.set(k, params[k]);
+                } else {
+                    url.searchParams.delete(k);
+                }
+            });
+            return url;
+        }
+
+        async function fetchTable(params) {
+            // Add current form values to params
+            const form = document.getElementById('faq-filter-form');
+            const formData = new FormData(form);
+            if (!params.search && formData.get('search')) {
+                params.search = formData.get('search');
+            }
+            if (!params.role && formData.get('role')) {
+                params.role = formData.get('role');
+            }
+            
+            const url = buildUrl('{{ route("admin.faq-bantuan.index") }}', params);
+            // Update address bar without reload
+            window.history.replaceState({}, '', url.toString());
+            container.classList.add('opacity-50');
+            try {
+                const res = await fetch(url.toString(), { 
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' } 
+                });
+                const html = await res.text();
+                container.innerHTML = html;
+                
+                // Reinitialize tooltips after content update
+                const tooltipTriggerList = [].slice.call(container.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+                
+                // Reinitialize checkboxes and delete buttons after content update
+                initializeTableHandlers();
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+            } finally {
+                container.classList.remove('opacity-50');
+            }
+        }
+
+        // Function to initialize checkboxes and delete buttons (called after AJAX update)
+        function initializeTableHandlers() {
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+            const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+            const selectedCount = document.getElementById('selectedCount');
+            const deleteButtons = document.querySelectorAll('.delete-faq-btn');
+
+            function updateBulkUI() {
+                const selected = Array.from(rowCheckboxes).filter(cb => cb.checked);
+                const count = selected.length;
+                if (bulkDeleteBtn) {
+                    bulkDeleteBtn.classList.toggle('d-none', count === 0);
+                    if (count > 0) {
+                        bulkDeleteBtn.classList.remove('btn-light-danger');
+                        bulkDeleteBtn.classList.add('btn-danger');
+                    } else {
+                        bulkDeleteBtn.classList.add('btn-light-danger');
+                        bulkDeleteBtn.classList.remove('btn-danger');
+                    }
+                }
+                if (selectedCount) {
+                    selectedCount.textContent = count;
+                    selectedCount.classList.toggle('d-none', count === 0);
+                }
+                if (rowCheckboxes.length && selectAllCheckbox) {
+                    selectAllCheckbox.checked = count === rowCheckboxes.length;
+                    selectAllCheckbox.indeterminate = count > 0 && count < rowCheckboxes.length;
+                }
+            }
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    rowCheckboxes.forEach(cb => cb.checked = selectAllCheckbox.checked);
+                    updateBulkUI();
+                });
+            }
+            rowCheckboxes.forEach(cb => cb.addEventListener('change', updateBulkUI));
+            
+            // Reinitialize delete buttons
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const faqId = this.getAttribute('data-faq-id');
+                    const faqTitle = this.getAttribute('data-faq-title');
+                    
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        html: `You want to delete FAQ: "<strong>${faqTitle}</strong>"?<br><small class="text-muted">This action cannot be undone!</small>`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: '<i class="ri-delete-bin-line me-1"></i>Yes, Delete!',
+                        cancelButtonText: '<i class="ri-close-line me-1"></i>Cancel',
+                        customClass: {
+                            confirmButton: 'btn btn-danger',
+                            cancelButton: 'btn btn-secondary'
+                        },
+                        focusCancel: true
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            const form = document.createElement('form');
+                            form.method = 'POST';
+                            form.action = `{{ route('admin.faq-bantuan.index') }}/${faqId}`;
+                            
+                            const csrfToken = document.createElement('input');
+                            csrfToken.type = 'hidden';
+                            csrfToken.name = '_token';
+                            csrfToken.value = '{{ csrf_token() }}';
+                            form.appendChild(csrfToken);
+                            
+                            const methodField = document.createElement('input');
+                            methodField.type = 'hidden';
+                            methodField.name = '_method';
+                            methodField.value = 'DELETE';
+                            form.appendChild(methodField);
+                            
+                            document.body.appendChild(form);
+                            form.submit();
+                        }
+                    });
+                });
+            });
+
+            updateBulkUI();
+        }
+
+        // Handle sorting clicks
+        document.addEventListener('click', function(e) {
+            const sortLink = e.target.closest('.sort-link');
+            if (sortLink) {
+                e.preventDefault();
+                const sortField = sortLink.getAttribute('data-sort');
+                
+                // Get current sort and direction from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const currentSort = urlParams.get('sort');
+                const currentDirection = urlParams.get('direction') || 'desc';
+                
+                const params = {};
+                
+                // Toggle direction if clicking on the same column
+                if (currentSort === sortField) {
+                    params.direction = currentDirection === 'asc' ? 'desc' : 'asc';
+                } else {
+                    params.direction = 'asc';
+                }
+                
+                params.sort = sortField;
+                fetchTable(params);
+            }
+        });
+
+        // Handle pagination clicks
+        document.addEventListener('click', function(e) {
+            const paginationLink = e.target.closest('#faq-table-container .pagination a');
+            if (paginationLink) {
+                e.preventDefault();
+                const url = new URL(paginationLink.href);
+                const params = {};
+                
+                // Get current sort parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                const sort = urlParams.get('sort');
+                const direction = urlParams.get('direction');
+                
+                if (sort) params.sort = sort;
+                if (direction) params.direction = direction;
+                
+                // Get page number
+                const page = url.searchParams.get('page');
+                if (page) params.page = page;
+                
+                fetchTable(params);
+            }
+        });
+
+        // Initialize on page load
+        initializeTableHandlers();
+
+        // Search input with debounce
+        const searchInput = document.getElementById('searchInput');
+        let searchTimeout;
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    const params = { search: this.value };
+                    
+                    // Keep current sort
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const sort = urlParams.get('sort');
+                    const direction = urlParams.get('direction');
+                    if (sort) params.sort = sort;
+                    if (direction) params.direction = direction;
+                    
+                    fetchTable(params);
+                }, 400);
+            });
+        }
+
+        // Role filter change
+        const roleFilter = document.getElementById('roleFilter');
+        if (roleFilter) {
+            roleFilter.addEventListener('change', function() {
+                const params = { role: this.value };
+                
+                // Keep current sort
+                const urlParams = new URLSearchParams(window.location.search);
+                const sort = urlParams.get('sort');
+                const direction = urlParams.get('direction');
+                if (sort) params.sort = sort;
+                if (direction) params.direction = direction;
+                
+                fetchTable(params);
+            });
+        }
+
+        // Clear filters button
+        const clearBtn = document.getElementById('clearFilters');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function() {
+                const form = document.getElementById('faq-filter-form');
+                form.reset();
+                fetchTable({});
+            });
         }
     </script>
 @endsection

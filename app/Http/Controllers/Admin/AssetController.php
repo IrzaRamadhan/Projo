@@ -76,7 +76,27 @@ class AssetController extends Controller
             $query->where('kondisi', $request->get('kondisi'));
         }
 
-        $assets = $query->orderBy('created_at', 'desc')->paginate(15);
+        // Sorting functionality
+        $sortField = $request->get('sort', 'created_at');
+        $sortDirection = $request->get('direction', 'desc');
+
+        // Define allowed sort fields to prevent SQL injection
+        $allowedSortFields = [
+            'kode_bmd',
+            'nomor_seri', 
+            'nama_aset',
+            'nilai_perolehan',
+            'tanggal_perolehan',
+            'created_at'
+        ];
+
+        if (in_array($sortField, $allowedSortFields)) {
+            $query->orderBy($sortField, $sortDirection);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $assets = $query->paginate(15);
 
         // If the request is AJAX, return only the table partial
         if ($request->ajax()) {
@@ -118,19 +138,33 @@ class AssetController extends Controller
      */
     public function store(AssetRequest $request): RedirectResponse
     {
+        Log::info('AssetController::store called', [
+            'has_file' => $request->hasFile('lampiran_file'),
+            'user_id' => Auth::id()
+        ]);
+
         $validated = $request->validated();
+        
+        Log::info('Validation passed', ['validated_keys' => array_keys($validated)]);
 
         try {
             DB::beginTransaction();
+            
+            Log::info('Transaction started');
 
             // Handle file upload
             if ($request->hasFile('lampiran_file')) {
+                Log::info('Uploading file...');
                 $validated['lampiran_file'] = $this->fileService->uploadFile($request->file('lampiran_file'));
+                Log::info('File uploaded', ['path' => $validated['lampiran_file']]);
             }
 
-            Asset::create($validated);
+            Log::info('Creating asset...', ['data' => $validated]);
+            $asset = Asset::create($validated);
+            Log::info('Asset created', ['id' => $asset->id]);
 
             DB::commit();
+            Log::info('Transaction committed');
 
             return redirect()->route('assets.index')
                 ->with('success', 'Asset berhasil dibuat.');
@@ -138,19 +172,25 @@ class AssetController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             
+            Log::error('Transaction rolled back');
+            
             // Delete uploaded file if exists
             if (isset($validated['lampiran_file'])) {
                 $this->fileService->deleteFile($validated['lampiran_file']);
             }
             
             Log::error('Error creating asset: ' . $e->getMessage(), [
+                'exception_class' => get_class($e),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
                 'request_data' => $request->except(['lampiran_file']),
                 'user_id' => Auth::id()
             ]);
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan saat membuat asset. Silakan coba lagi.');
+                ->with('error', 'Terjadi kesalahan saat membuat asset: ' . $e->getMessage());
         }
     }
 

@@ -103,7 +103,6 @@
                             <div class="mb-3">
                                 <label for="kategori" class="form-label">Kategori <span class="text-danger">*</span></label>
                                 <select class="form-select @error('kategori') is-invalid @enderror" id="kategori" name="kategori" required>
-                                    <option value="">Pilih Kategori</option>
                                     <option value="ti" {{ old('kategori') == 'ti' ? 'selected' : '' }}>TI</option>
                                     <option value="non-ti" {{ old('kategori') == 'non-ti' ? 'selected' : '' }}>Non-TI</option>
                                 </select>
@@ -116,7 +115,6 @@
                             <div class="mb-3">
                                 <label for="sub_kategori_id" class="form-label">Sub Kategori <span class="text-danger">*</span></label>
                                 <select class="form-select @error('sub_kategori_id') is-invalid @enderror" id="sub_kategori_id" name="sub_kategori_id" required>
-                                    <option value="">Pilih Sub Kategori</option>
                                     @foreach($subKategoris as $subKategori)
                                         <option value="{{ $subKategori->id }}" {{ old('sub_kategori_id') == $subKategori->id ? 'selected' : '' }}>
                                             {{ $subKategori->nama }}
@@ -161,7 +159,6 @@
                             <div class="mb-3">
                                 <label for="vendor_id" class="form-label">Vendor <span class="text-danger">*</span></label>
                                 <select class="form-select @error('vendor_id') is-invalid @enderror" id="vendor_id" name="vendor_id" required>
-                                    <option value="">Pilih Vendor</option>
                                     @foreach($vendors as $vendor)
                                         <option value="{{ $vendor->id }}" {{ (old('vendor_id') == $vendor->id || session('new_vendor_id') == $vendor->id) ? 'selected' : '' }}>
                                             {{ $vendor->nama }}
@@ -198,7 +195,6 @@
                             <div class="mb-3">
                                 <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
                                 <select class="form-select @error('dinas_id') is-invalid @enderror" id="dinas_id" name="dinas_id" required>
-                                    <option value="">Pilih Dinas</option>
                                     @foreach($dinas as $dinasItem)
                                         <option value="{{ $dinasItem->id }}" {{ old('dinas_id') == $dinasItem->id ? 'selected' : '' }}>
                                             {{ $dinasItem->name }}
@@ -214,7 +210,6 @@
                             <div class="mb-3">
                                 <label for="penanggungjawab" class="form-label">Penanggung Jawab <span class="text-danger">*</span></label>
                                 <select class="form-select @error('penanggungjawab') is-invalid @enderror" id="penanggungjawab" name="penanggungjawab" required>
-                                    <option value="">Pilih Penanggung Jawab</option>
                                     @foreach($users as $user)
                                         <option value="{{ $user->id }}" {{ old('penanggungjawab') == $user->id ? 'selected' : '' }}>
                                             {{ $user->name }}
@@ -279,7 +274,6 @@
                             <div class="mb-3">
                                 <label for="periode_pemeliharaan" class="form-label">Periode Pemeliharaan <span class="text-danger">*</span></label>
                                 <select class="form-select @error('periode_pemeliharaan') is-invalid @enderror" id="periode_pemeliharaan" name="periode_pemeliharaan" required>
-                                    <option value="">Pilih Periode</option>
                                     <option value="3" {{ old('periode_pemeliharaan') == '3' ? 'selected' : '' }}>3 Bulan</option>
                                     <option value="6" {{ old('periode_pemeliharaan') == '6' ? 'selected' : '' }}>6 Bulan</option>
                                     <option value="12" {{ old('periode_pemeliharaan') == '12' ? 'selected' : '' }}>12 Bulan</option>
@@ -297,7 +291,6 @@
                             <div class="mb-3">
                                 <label for="kondisi" class="form-label">Kondisi <span class="text-danger">*</span></label>
                                 <select class="form-select @error('kondisi') is-invalid @enderror" id="kondisi" name="kondisi" required>
-                                    <option value="">Pilih Kondisi</option>
                                     <option value="baik" {{ old('kondisi') == 'baik' ? 'selected' : '' }}>Baik</option>
                                     <option value="rusak-ringan" {{ old('kondisi') == 'rusak-ringan' ? 'selected' : '' }}>Rusak Ringan</option>
                                     <option value="rusak-berat" {{ old('kondisi') == 'rusak-berat' ? 'selected' : '' }}>Rusak Berat</option>
@@ -311,7 +304,6 @@
                             <div class="mb-3">
                                 <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
                                 <select class="form-select @error('status') is-invalid @enderror" id="status" name="status" required>
-                                    <option value="">Pilih Status</option>
                                     <option value="aktif" {{ old('status') == 'aktif' ? 'selected' : '' }}>Aktif</option>
                                     <option value="maintenance" {{ old('status') == 'maintenance' ? 'selected' : '' }}>Maintenance</option>
                                     <option value="end-of-life" {{ old('status') == 'end-of-life' ? 'selected' : '' }}>End of Life</option>

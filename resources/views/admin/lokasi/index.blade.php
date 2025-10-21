@@ -11,6 +11,14 @@
     <link rel="stylesheet" href="{{  asset('assets/libs/choices.js/public/assets/styles/choices.min.css') }}">
     <!-- Sweet Alert css-->
     <link href="{{  asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
+    <style>
+        .sortable a { cursor: pointer; user-select: none; white-space: nowrap; }
+        .sortable a:hover { color: #0d6efd !important; }
+        .sort-icon { font-size: 0.875rem; transition: color 0.2s; display: inline-flex; align-items: center; }
+        .sortable a:hover .sort-icon { color: #0d6efd !important; }
+        #lokasi-table-container { transition: opacity 0.3s ease; }
+        #lokasi-table-container.opacity-50 { opacity: 0.5; pointer-events: none; }
+    </style>
 @endsection
 
 @section('content')
@@ -36,16 +44,9 @@
                     <div class="card-header">
                         <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center">
                             <h6 class="card-title mb-0 fw-semibold">
-                                Lokasi <span class="badge bg-secondary-subtle text-secondary ms-1">{{ $lokasis->total() }}</span>
+                                Lokasi <span class="badge bg-secondary-subtle text-secondary ms-1" id="total-lokasi">{{ $lokasis->total() }}</span>
                             </h6>
                             <div class="d-flex flex-wrap gap-3 align-items-center">
-                                <div class="dropdown">
-                                    <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" href="javascript:void(0)">Newest</a></li>
-                                        <li><a class="dropdown-item" href="javascript:void(0)">Date Added</a></li>
-                                        <li><a class="dropdown-item" href="javascript:void(0)">A - Z</a></li>
-                                    </ul>
-                                </div>
                                 <a href="{{ route('lokasi.create') }}" class="btn btn-light-primary">
                                     <i class="bi bi-plus-lg me-1"></i>Tambah Lokasi
                                 </a>
@@ -56,74 +57,38 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Search & Filter -->
+                    <div class="card-body border-bottom">
+                        <form id="lokasi-filter-form" method="GET" action="{{ route('admin.lokasi.index') }}" class="row g-3">
+                            <input type="hidden" name="sort" value="{{ request('sort', '') }}">
+                            <input type="hidden" name="direction" value="{{ request('direction', '') }}">
+                            <div class="col-md-6">
+                                <div class="position-relative">
+                                    <input type="text" name="search" class="form-control pe-5" 
+                                           placeholder="Cari nama atau alamat lokasi..." 
+                                           value="{{ request('search') }}">
+                                    <div class="position-absolute top-50 end-0 translate-middle-y me-3">
+                                        <i class="ri-search-2-line text-muted"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="btn-group w-100">
+                                    <button type="submit" class="btn btn-outline-primary">
+                                        <i class="ri-search-2-line"></i> Cari
+                                    </button>
+                                    <a href="{{ route('admin.lokasi.index') }}" class="btn btn-outline-secondary">
+                                        <i class="ri-refresh-line"></i> Reset
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
                     <div class="card-body p-0">
-                        <div class="table-box table-responsive">
-                            <table class="table text-nowrap align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" id="selectAllCheckbox">
-                                            </div>
-                                        </th>
-                                        <th scope="col">Nama</th>
-                                        <th scope="col">Alamat</th>
-                                        <th scope="col">Koordinat</th>
-                                        <th scope="col">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($lokasis as $lokasi)
-                                    <tr>
-                                        <th scope="row">
-                                            <div class="form-check">
-                                                <input class="form-check-input row-checkbox" type="checkbox" value="{{ $lokasi->id }}" data-id="{{ $lokasi->id }}">
-                                            </div>
-                                        </th>
-                                        <td>{{ $lokasi->nama }}</td>
-                                        <td>{{ $lokasi->alamat }}</td>
-                                        <td>
-                                            <i class="bi bi-geo-alt me-2 text-muted"></i>
-                                            {{ $lokasi->latitude }}, {{ $lokasi->longitude }}
-                                        </td>
-                                        <td>
-                                            <div class="hstack gap-2">
-                                                <!-- <a href="{{ route('lokasi.show', $lokasi) }}" class="btn btn-light-secondary icon-btn-sm"
-                                                    data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
-                                                    data-bs-placement="top" data-bs-title="Detail Lokasi">
-                                                    <i class="bi bi-eye"></i>
-                                                </a> -->
-                                                <a href="{{ route('lokasi.edit', $lokasi) }}">
-                                                    <button type="button" class="btn btn-light-primary icon-btn-sm"
-                                                        data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
-                                                        data-bs-placement="top" data-bs-title="Edit Lokasi">
-                                                        <i class="bi bi-pencil-square"></i>
-                                                    </button>
-                                                </a>
-                                                <form id="delete-form-{{ $lokasi->id }}" action="{{ route('lokasi.destroy', $lokasi) }}" method="POST" style="display:none;">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                </form>
-                                                <button type="button" class="btn btn-light-danger icon-btn-sm delete-lokasi-btn"
-                                                    data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
-                                                    data-bs-placement="top" data-bs-title="Hapus Lokasi"
-                                                    data-form-id="delete-form-{{ $lokasi->id }}" data-lokasi-name="{{ $lokasi->nama }}">
-                                                    <i class="ri-delete-bin-line"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>   
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="d-flex flex-wrap gap-3 align-items-center m-5">
-                            <div class="fw-medium"> 
-                                Showing {{ $lokasis->firstItem() }} - {{ $lokasis->lastItem() }} of {{ $lokasis->total() }} Entries
-                            </div>
-                            <div class="ms-auto">
-                                {{ $lokasis->links('custom-pagination') }}
-                            </div>
+                        <div class="table-box table-responsive" id="lokasi-table-container">
+                            @include('admin.lokasi.partials.table', ['lokasis' => $lokasis])
                         </div>
                     </div>
                 </div>
@@ -280,5 +245,158 @@
             if (successMessage) ToastMixin.fire({ icon: 'success', title: successMessage });
             if (errorMessage) ToastMixin.fire({ icon: 'error', title: errorMessage });
         }
+
+        // AJAX Search, Sort, and Pagination
+        const container = document.getElementById('lokasi-table-container');
+        const form = document.getElementById('lokasi-filter-form');
+
+        function buildUrl(baseUrl, params) {
+            const url = new URL(baseUrl, window.location.origin);
+            Object.keys(params).forEach(k => {
+                if (params[k] !== null && params[k] !== undefined && params[k] !== '') {
+                    url.searchParams.set(k, params[k]);
+                } else {
+                    url.searchParams.delete(k);
+                }
+            });
+            return url;
+        }
+
+        async function fetchTable(params) {
+            const url = buildUrl('{{ route("admin.lokasi.index") }}', params);
+            window.history.replaceState({}, '', url.toString());
+            container.classList.add('opacity-50');
+            try {
+                const res = await fetch(url.toString(), { 
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' } 
+                });
+                const html = await res.text();
+                container.innerHTML = html;
+                
+                const tooltipTriggerList = [].slice.call(container.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+                
+                initializeTableHandlers();
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+            } finally {
+                container.classList.remove('opacity-50');
+            }
+        }
+
+        function initializeTableHandlers() {
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+            const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+            const selectedCount = document.getElementById('selectedCount');
+            const deleteButtons = document.querySelectorAll('.delete-lokasi-btn');
+
+            function updateBulkUI() {
+                const selected = Array.from(rowCheckboxes).filter(cb => cb.checked);
+                const count = selected.length;
+                if (bulkDeleteBtn) {
+                    bulkDeleteBtn.classList.toggle('d-none', count === 0);
+                    if (count > 0) { bulkDeleteBtn.classList.add('btn-danger'); bulkDeleteBtn.classList.remove('btn-light-danger'); }
+                    else { bulkDeleteBtn.classList.add('btn-light-danger'); bulkDeleteBtn.classList.remove('btn-danger'); }
+                }
+                if (selectedCount) { selectedCount.textContent = count; selectedCount.classList.toggle('d-none', count === 0); }
+                if (rowCheckboxes.length && selectAllCheckbox) {
+                    selectAllCheckbox.checked = count === rowCheckboxes.length;
+                    selectAllCheckbox.indeterminate = count > 0 && count < rowCheckboxes.length;
+                }
+            }
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    rowCheckboxes.forEach(cb => cb.checked = selectAllCheckbox.checked);
+                    updateBulkUI();
+                });
+            }
+            rowCheckboxes.forEach(cb => cb.addEventListener('change', updateBulkUI));
+
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const formId = this.getAttribute('data-form-id');
+                    const name = this.getAttribute('data-lokasi-name');
+                    Swal.fire({
+                        title: 'Yakin hapus?',
+                        html: `Anda akan menghapus lokasi <strong>"${name}"</strong>?<br><small class="text-muted">Tindakan ini tidak dapat dibatalkan.</small>`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: '<i class="ri-delete-bin-line me-1"></i>Ya, Hapus!',
+                        cancelButtonText: '<i class="ri-close-line me-1"></i>Batal',
+                        customClass: { confirmButton: 'btn btn-danger', cancelButton: 'btn btn-secondary' },
+                        focusCancel: true
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            const form = document.getElementById(formId);
+                            if (form) form.submit();
+                        }
+                    });
+                });
+            });
+            updateBulkUI();
+        }
+
+        if (form && container) {
+            let debounce;
+            form.addEventListener('input', function(e) {
+                const target = e.target;
+                if (target.name === 'search') {
+                    clearTimeout(debounce);
+                    debounce = setTimeout(() => {
+                        const params = Object.fromEntries(new FormData(form).entries());
+                        const searchVal = (params.search || '').toString();
+                        if (searchVal.length >= 2 || searchVal.length === 0) {
+                            delete params.page;
+                            fetchTable(params);
+                        }
+                    }, 400);
+                }
+            });
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const params = Object.fromEntries(new FormData(form).entries());
+                fetchTable(params);
+            });
+        }
+
+        document.addEventListener('click', function(e) {
+            const sortLink = e.target.closest('.sort-link');
+            if (sortLink) {
+                e.preventDefault();
+                const sortField = sortLink.getAttribute('data-sort');
+                const urlParams = new URLSearchParams(window.location.search);
+                const currentSort = urlParams.get('sort');
+                const currentDirection = urlParams.get('direction') || 'desc';
+                const params = Object.fromEntries(new FormData(form).entries());
+                
+                if (currentSort === sortField) {
+                    params.direction = currentDirection === 'asc' ? 'desc' : 'asc';
+                } else {
+                    params.direction = 'asc';
+                }
+                params.sort = sortField;
+                fetchTable(params);
+            }
+
+            const paginationLink = e.target.closest('#lokasi-table-container .pagination a');
+            if (paginationLink) {
+                e.preventDefault();
+                const url = new URL(paginationLink.href);
+                const params = Object.fromEntries(new FormData(form).entries());
+                const page = url.searchParams.get('page');
+                if (page) params.page = page;
+                fetchTable(params);
+            }
+        });
+
+        initializeTableHandlers();
     </script>
 @endsection
