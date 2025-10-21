@@ -171,14 +171,46 @@
                             <div class="mb-3">
                                 <label for="tanggal_perolehan" class="form-label">Tanggal Perolehan <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control" id="tanggal_perolehan" name="tanggal_perolehan" 
-                                       value="{{ $asset->tanggal_perolehan->format('Y-m-d') }}" required>
+                                       value="{{ $asset->tanggal_perolehan->format('Y-m-d') }}" 
+                                       max="{{ date('Y-m-d') }}" required>
+                                <small class="text-muted">Tidak boleh lebih dari hari ini</small>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="nilai_perolehan" class="form-label">Nilai Perolehan (Rp) <span class="text-danger">*</span></label>
-                                <input type="number" class="form-control" id="nilai_perolehan" name="nilai_perolehan" 
-                                       value="{{ $asset->nilai_perolehan }}" min="0" required>
+                                <div class="input-group">
+                                    <span class="input-group-text">Rp</span>
+                                    <input type="text" class="form-control" 
+                                           id="nilai_perolehan_display" 
+                                           placeholder="0" 
+                                           autocomplete="off">
+                                    <input type="hidden" id="nilai_perolehan" name="nilai_perolehan" value="{{ $asset->nilai_perolehan }}" required>
+                                </div>
+                                <small class="text-muted">Masukkan nilai dalam Rupiah (format otomatis)</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="tanggal_pemeliharaan" class="form-label">Tanggal Pemeliharaan <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="tanggal_pemeliharaan" name="tanggal_pemeliharaan" 
+                                       value="{{ $asset->tanggal_pemeliharaan->format('Y-m-d') }}" 
+                                       max="{{ date('Y-m-d') }}" required>
+                                <small class="text-muted">Tidak boleh lebih dari hari ini</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="periode_pemeliharaan" class="form-label">Periode Pemeliharaan <span class="text-danger">*</span></label>
+                                <select class="form-select" id="periode_pemeliharaan" name="periode_pemeliharaan" required>
+                                    <option value="">Pilih Periode</option>
+                                    <option value="3" {{ $asset->periode_pemeliharaan === '3' ? 'selected' : '' }}>3 Bulan</option>
+                                    <option value="6" {{ $asset->periode_pemeliharaan === '6' ? 'selected' : '' }}>6 Bulan</option>
+                                    <option value="12" {{ $asset->periode_pemeliharaan === '12' ? 'selected' : '' }}>12 Bulan</option>
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -261,6 +293,56 @@
                     itemSelectText: '',
                 });
             });
+
+            // Format number input for nilai_perolehan
+            const nilaiInput = document.getElementById('nilai_perolehan');
+            const nilaiInputDisplay = document.getElementById('nilai_perolehan_display');
+            
+            if (nilaiInputDisplay) {
+                // Set initial value from asset data
+                if (nilaiInput.value) {
+                    nilaiInputDisplay.value = formatRupiah(nilaiInput.value);
+                }
+                
+                nilaiInputDisplay.addEventListener('keyup', function(e) {
+                    // Format displayed value
+                    let value = this.value.replace(/[^0-9]/g, '');
+                    this.value = formatRupiah(value);
+                    
+                    // Store raw value in hidden input
+                    nilaiInput.value = value;
+                });
+                
+                nilaiInputDisplay.addEventListener('focus', function() {
+                    if (this.value === '0') {
+                        this.value = '';
+                    }
+                });
+                
+                nilaiInputDisplay.addEventListener('blur', function() {
+                    if (this.value === '') {
+                        this.value = '0';
+                        nilaiInput.value = '0';
+                    }
+                });
+            }
+            
+            // Function to format number with thousand separator
+            function formatRupiah(angka) {
+                if (!angka) return '0';
+                let number_string = angka.toString().replace(/[^,\d]/g, '');
+                let split = number_string.split(',');
+                let sisa = split[0].length % 3;
+                let rupiah = split[0].substr(0, sisa);
+                let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+                
+                if (ribuan) {
+                    let separator = sisa ? '.' : '';
+                    rupiah += separator + ribuan.join('.');
+                }
+                
+                return split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
+            }
 
             // Handle form submission
             document.getElementById('editAssetForm').addEventListener('submit', function(e) {

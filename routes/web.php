@@ -58,6 +58,7 @@ Route::get('/test-email', function () {
     }
 })->name('test-email');
 
+
 // Preview OTP Email Template (Remove in production)
 Route::get('/preview-otp-email', function () {
     $user = (object) [
@@ -131,6 +132,16 @@ require __DIR__.'/asset/web.php';
 require __DIR__.'/lokasi/web.php';
 
 require __DIR__.'/vendor/web.php';
+
+// User Logs routes (protected)
+Route::group(['middleware' => 'auth', 'prefix' => 'user-logs'], function () {
+    Route::get('/', [App\Http\Controllers\UserLogController::class, 'index'])->name('user-logs.index');
+    Route::get('/pending', [App\Http\Controllers\UserLogController::class, 'pending'])->name('user-logs.pending');
+    Route::get('/export', [App\Http\Controllers\UserLogController::class, 'export'])->name('user-logs.export');
+    Route::get('/{userLog}', [App\Http\Controllers\UserLogController::class, 'show'])->name('user-logs.show');
+    Route::post('/{userLog}/approve', [App\Http\Controllers\UserLogController::class, 'approve'])->name('user-logs.approve');
+    Route::post('/{userLog}/reject', [App\Http\Controllers\UserLogController::class, 'reject'])->name('user-logs.reject');
+});
 
 // API Documentation routes
 Route::get('/api-docs', function () {

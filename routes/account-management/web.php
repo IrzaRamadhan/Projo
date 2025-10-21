@@ -2,7 +2,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\AccountManagement;
 
-Route::group(['prefix' => 'account-management', 'middleware' => 'auth'], function () {
+Route::group(['prefix' => 'account-management', 'middleware' => ['auth', 'log.action']], function () {
     Route::get('/', [AccountManagement::class, 'index'])->name('admin.account-management.index');
     // Bulk delete must be placed before dynamic {id} route
     Route::delete('/bulk-destroy', [AccountManagement::class, 'bulkDestroy'])->name('admin.account-management.bulk-destroy');

@@ -10,11 +10,38 @@ use Illuminate\Support\Facades\Validator;
 class LokasiController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
-        $lokasis = Lokasi::orderByDesc('created_at')
-            ->paginate(10)
-            ->withQueryString();
+        $query = Lokasi::query();
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                  ->orWhere('alamat', 'like', "%{$search}%");
+            });
+        }
+
+        // Sorting functionality
+        $sortField = $request->get('sort', 'created_at');
+        $sortDirection = $request->get('direction', 'desc');
+
+        $allowedSortFields = ['nama', 'created_at'];
+
+        if (in_array($sortField, $allowedSortFields)) {
+            $query->orderBy($sortField, $sortDirection);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $lokasis = $query->paginate(10)->withQueryString();
+
+        // AJAX response
+        if ($request->ajax()) {
+            return view('admin.lokasi.partials.table', compact('lokasis'));
+        }
+
         return view('admin.lokasi.index', compact('lokasis'));
     }
 

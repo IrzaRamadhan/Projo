@@ -31,6 +31,7 @@ class User extends Authenticatable implements JWTSubject
         'otp_code',
         'otp_expires_at',
         'otp_last_sent_at',
+        'otp_attempts',
     ];
 
     /**

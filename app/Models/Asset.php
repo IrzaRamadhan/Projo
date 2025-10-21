@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Milon\Barcode\Facades\DNS1DFacade;
+use Milon\Barcode\Facades\DNS2DFacade;
 
 class Asset extends Model
 {
@@ -19,37 +19,40 @@ class Asset extends Model
         'dinas_id',
         'vendor_id',
         'tanggal_perolehan',
+        'tanggal_pemeliharaan',
+        'periode_pemeliharaan',
         'nilai_perolehan',
         'kondisi',
         'status',
         'lampiran_file',
         'lampiran_link',
+        'keterangan',
     ];
 
     protected $casts = [
         'tanggal_perolehan' => 'date',
+        'tanggal_pemeliharaan' => 'date',
         'nilai_perolehan' => 'integer',
     ];
 
     /**
-     * Generate barcode from asset ID
+     * Generate QR Code from asset data
      * 
-     * @param string $type Barcode type (C128, C39, EAN13, etc.)
-     * @param int $width Width of barcode (default 2)
-     * @param int $height Height of barcode (default 50)
-     * @return string HTML barcode image
+     * @param int $size Size of QR code (default 5)
+     * @return string SVG QR code image
      */
-    public function generateBarcode($type = 'C128', $width = 2, $height = 50)
+    public function generateQRCode($size = 5)
     {
-        return DNS1DFacade::getBarcodeSVG((string) $this->id, $type, $width, $height);
+        // QR code contains only asset ID for simplicity
+        return DNS2DFacade::getBarcodeSVG((string) $this->id, 'QRCODE', $size, $size);
     }
 
     /**
-     * Get barcode number (formatted ID)
+     * Get QR code number (formatted ID)
      * 
      * @return string
      */
-    public function getBarcodeNumberAttribute()
+    public function getQRCodeNumberAttribute()
     {
         return str_pad($this->id, 8, '0', STR_PAD_LEFT);
     }

@@ -7,12 +7,166 @@
             <thead class="">
                 <tr>
                     <th class="text-center" width="4%">#</th>
-                    <th width="12%">Kode BMD & No. Seri</th>
-                    <th width="20%">Nama Asset</th>
+                    <th width="12%" class="sortable">
+                        <div class="dropdown">
+                            <a href="#" class="text-decoration-none text-dark d-flex align-items-center justify-content-between" 
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <span>
+                                    Kode BMD & No. Seri
+                                    @if(request('sort') === 'kode_bmd')
+                                        <small class="text-primary d-block" style="font-size: 0.7rem; font-weight: normal;">
+                                            ({{ request('direction') === 'asc' ? 'A → Z' : 'Z → A' }})
+                                        </small>
+                                    @elseif(request('sort') === 'nomor_seri')
+                                        <small class="text-primary d-block" style="font-size: 0.7rem; font-weight: normal;">
+                                            ({{ request('direction') === 'asc' ? 'A → Z' : 'Z → A' }})
+                                        </small>
+                                    @endif
+                                </span>
+                                <span class="sort-icon ms-1">
+                                    @if(request('sort') === 'kode_bmd' || request('sort') === 'nomor_seri')
+                                        @if(request('direction') === 'asc')
+                                            <i class="ri-arrow-up-line"></i>
+                                        @else
+                                            <i class="ri-arrow-down-line"></i>
+                                        @endif
+                                    @else
+                                        <i class="ri-arrow-up-down-line text-muted"></i>
+                                    @endif
+                                </span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center gap-4" 
+                                       href="#" 
+                                       data-sort="kode_bmd"
+                                       title="Klik untuk sort berdasarkan Kode BMD">
+                                        <span>
+                                            <i class="ri-barcode-line me-2"></i>Sort by Kode BMD
+                                        </span>
+                                        @if(request('sort') === 'kode_bmd')
+                                            <span class="badge bg-primary">
+                                                {{ request('direction') === 'asc' ? '↑ A → Z' : '↓ Z → A' }}
+                                            </span>
+                                        @endif
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center gap-4" 
+                                       href="#" 
+                                       data-sort="nomor_seri"
+                                       title="Klik untuk sort berdasarkan Nomor Seri">
+                                        <span>
+                                            <i class="ri-hashtag me-2"></i>Sort by No. Seri
+                                        </span>
+                                        @if(request('sort') === 'nomor_seri')
+                                            <span class="badge bg-primary">
+                                                {{ request('direction') === 'asc' ? '↑ A → Z' : '↓ Z → A' }}
+                                            </span>
+                                        @endif
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li class="px-3 py-2">
+                                    <small class="text-muted d-block">
+                                        <i class="ri-information-line"></i> Klik sekali lagi untuk balik urutan
+                                    </small>
+                                </li>
+                            </ul>
+                        </div>
+                    </th>
+                    <th width="20%" class="sortable">
+                        <a href="#" class="text-decoration-none text-dark d-flex align-items-center justify-content-between" 
+                           data-sort="nama_aset">
+                            Nama Asset
+                            <span class="sort-icon ms-1">
+                                @if(request('sort') === 'nama_aset')
+                                    @if(request('direction') === 'asc')
+                                        <i class="ri-arrow-up-line"></i>
+                                    @else
+                                        <i class="ri-arrow-down-line"></i>
+                                    @endif
+                                @else
+                                    <i class="ri-arrow-up-down-line text-muted"></i>
+                                @endif
+                            </span>
+                        </a>
+                    </th>
                     <th width="8%">Kategori</th>
                     <th width="8%">Kondisi</th>
                     <th width="8%">Status</th>
-                    <th width="12%">Nilai & Tgl. Perolehan</th>
+                    <th width="12%" class="sortable">
+                        <div class="dropdown">
+                            <a href="#" class="text-decoration-none text-dark d-flex align-items-center justify-content-between" 
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <span>
+                                    <p class="mb-1">Nilai & Tgl. Perolehan</p>
+                                    @if(request('sort') === 'nilai_perolehan')
+                                        <small class="text-primary d-block" style="font-size: 0.7rem; font-weight: normal;">
+                                            ({{ request('direction') === 'asc' ? 'Kecil → Besar' : 'Besar → Kecil' }})
+                                        </small>
+                                    @elseif(request('sort') === 'tanggal_perolehan')
+                                        <small class="text-primary d-block" style="font-size: 0.7rem; font-weight: normal;">
+                                            ({{ request('direction') === 'asc' ? 'Lama → Baru' : 'Baru → Lama' }})
+                                        </small>
+                                    @endif
+                                </span>
+                                <span class="sort-icon ms-1">
+                                    @if(request('sort') === 'nilai_perolehan' || request('sort') === 'tanggal_perolehan')
+                                        @if(request('direction') === 'asc')
+                                            <i class="ri-arrow-up-line"></i>
+                                        @else
+                                            <i class="ri-arrow-down-line"></i>
+                                        @endif
+                                    @else
+                                        <i class="ri-arrow-up-down-line text-muted"></i>
+                                    @endif
+                                </span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center gap-4" 
+                                       href="#" 
+                                       data-sort="nilai_perolehan"
+                                       title="Klik untuk sort berdasarkan nilai perolehan">
+                                        <span>
+                                            <i class="ri-money-dollar-circle-line me-2"></i>Sort by Nilai
+                                        </span>
+                                        @if(request('sort') === 'nilai_perolehan')
+                                            <span class="badge bg-primary ml-4">
+                                                {{ request('direction') === 'asc' ? '↑ Kecil → Besar' : '↓ Besar → Kecil' }}
+                                            </span>
+                                        @else
+                                            <!-- <small class="text-muted">Klik untuk sort</small> -->
+                                        @endif
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center gap-4" 
+                                       href="#" 
+                                       data-sort="tanggal_perolehan"
+                                       title="Klik untuk sort berdasarkan tanggal perolehan">
+                                        <span>
+                                            <i class="ri-calendar-line me-2"></i>Sort by Tanggal
+                                        </span>
+                                        @if(request('sort') === 'tanggal_perolehan')
+                                            <span class="badge bg-primary ml-4">
+                                                {{ request('direction') === 'asc' ? '↑ Lama → Baru' : '↓ Baru → Lama' }}
+                                            </span>
+                                        @else
+                                            <!-- <small class="text-muted">Klik untuk sort</small> -->
+                                        @endif
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li class="px-3 py-2">
+                                    <small class="text-muted d-block">
+                                        <i class="ri-information-line"></i> Klik sekali lagi untuk balik urutan
+                                    </small>
+                                </li>
+                            </ul>
+                        </div>
+                    </th>
                     <th class="text-center" width="10%">Aksi</th>
                 </tr>
             </thead>

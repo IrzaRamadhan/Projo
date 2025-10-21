@@ -9,11 +9,35 @@ use Illuminate\Support\Facades\Validator;
 
 class VendorController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $vendors = Vendor::orderByDesc('created_at')
-            ->paginate(10)
-            ->withQueryString();
+        $query = Vendor::query();
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where('nama', 'like', "%{$search}%");
+        }
+
+        // Sorting functionality
+        $sortField = $request->get('sort', 'created_at');
+        $sortDirection = $request->get('direction', 'desc');
+
+        // Define allowed sort fields
+        $allowedSortFields = ['nama', 'created_at'];
+
+        if (in_array($sortField, $allowedSortFields)) {
+            $query->orderBy($sortField, $sortDirection);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $vendors = $query->paginate(10)->withQueryString();
+
+        // If the request is AJAX, return only the table partial
+        if ($request->ajax()) {
+            return view('admin.vendor.partials.table', compact('vendors'));
+        }
 
         return view('admin.vendor.index', compact('vendors'));
     }
@@ -87,7 +111,15 @@ class VendorController extends Controller
         ]);
 
         try {
-            Vendor::create($validated);
+            $vendor = Vendor::create($validated);
+            
+            // Check if there's a redirect_to parameter (from asset create page)
+            if ($request->has('redirect_to') && $request->redirect_to === 'asset_create') {
+                return redirect()->route('assets.create')
+                    ->with('new_vendor_id', $vendor->id)
+                    ->with('success', 'Vendor berhasil ditambahkan. Silakan pilih vendor yang baru ditambahkan.');
+            }
+            
             return redirect()->route('admin.vendor.index')
                 ->with('success', 'Vendor berhasil ditambahkan.');
         } catch (\Exception $e) {

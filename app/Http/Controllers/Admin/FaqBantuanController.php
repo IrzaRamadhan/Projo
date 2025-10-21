@@ -10,10 +10,52 @@ use Illuminate\Support\Facades\Log;
 
 class FaqBantuanController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $data = FaqBantuan::paginate(10);
+        $query = FaqBantuan::with('role');
+
+        // Search functionality
+        if ($search = $request->get('search')) {
+            $query->where(function($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                  ->orWhere('jawaban', 'like', "%{$search}%");
+            });
+        }
+
+        // Role filter
+        if ($roleId = $request->get('role')) {
+            $query->where('role_id', $roleId);
+        }
+
+        // Sorting functionality
+        $sortField = $request->get('sort', 'created_at');
+        $sortDirection = $request->get('direction', 'desc');
+
+        // Define allowed sort fields to prevent SQL injection
+        $allowedSortFields = [
+            'judul',
+            'created_at'
+        ];
+
+        if (in_array($sortField, $allowedSortFields)) {
+            $query->orderBy($sortField, $sortDirection);
+        } elseif ($sortField === 'role') {
+            // Special handling for role sorting (join with roles table)
+            $query->join('roles', 'faq_bantuans.role_id', '=', 'roles.id')
+                  ->select('faq_bantuans.*')
+                  ->orderBy('roles.name', $sortDirection);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $data = $query->paginate(10);
         $roles = Role::all();
+        
+        // If the request is AJAX, return only the table partial
+        if ($request->ajax()) {
+            return view('admin.faq-bantuan.partials.table', compact('data'));
+        }
+        
         return view('admin.faq-bantuan.index', compact('data', 'roles'));
     }
 

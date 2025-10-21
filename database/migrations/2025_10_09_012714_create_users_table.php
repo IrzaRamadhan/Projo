@@ -24,6 +24,7 @@ return new class extends Migration
             $table->string('otp_code', 6)->nullable();
             $table->timestamp('otp_expires_at')->nullable();
             $table->timestamp('otp_last_sent_at')->nullable();
+            $table->integer('otp_attempts')->default(0);
             $table->rememberToken();
             $table->timestamps();
         });

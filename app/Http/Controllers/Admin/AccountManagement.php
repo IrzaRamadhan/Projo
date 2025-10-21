@@ -10,10 +10,60 @@ use Illuminate\Support\Facades\Auth;
 
 class AccountManagement extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $data = User::paginate(10);
+        $query = User::with('role');
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('username', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by role
+        if ($request->filled('role')) {
+            $query->where('role_id', $request->get('role'));
+        }
+
+        // Filter by status
+        if ($request->filled('status')) {
+            $query->where('status', $request->get('status'));
+        }
+
+        // Sorting functionality
+        $sortField = $request->get('sort', 'created_at');
+        $sortDirection = $request->get('direction', 'desc');
+
+        // Define allowed sort fields to prevent SQL injection
+        $allowedSortFields = [
+            'name',
+            'email',
+            'created_at'
+        ];
+
+        if (in_array($sortField, $allowedSortFields)) {
+            $query->orderBy($sortField, $sortDirection);
+        } elseif ($sortField === 'role') {
+            // Special handling for role sorting (join with roles table)
+            $query->join('roles', 'users.role_id', '=', 'roles.id')
+                  ->select('users.*')
+                  ->orderBy('roles.name', $sortDirection);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $data = $query->paginate(10);
         $roles = Role::all();
+        
+        // If the request is AJAX, return only the table partial
+        if ($request->ajax()) {
+            return view('admin.account-management.partials.table', compact('data'));
+        }
+        
         return view('admin.account-management.index', compact('data', 'roles'));
     }
 

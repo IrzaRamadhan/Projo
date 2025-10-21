@@ -3,7 +3,7 @@
 use App\Http\Controllers\Admin\VendorController;
 use Illuminate\Support\Facades\Route;
 
-Route::group(['prefix' => 'vendor', 'middleware' => 'auth'], function () {
+Route::group(['prefix' => 'vendor', 'middleware' => ['auth', 'log.action']], function () {
     Route::get('/', [VendorController::class, 'index'])->name('admin.vendor.index');
     Route::delete('/bulk-destroy', [VendorController::class, 'bulkDestroy'])->name('admin.vendor.bulk-destroy');
     Route::get('/create', [VendorController::class, 'create'])->name('vendor.create');

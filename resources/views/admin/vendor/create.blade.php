@@ -31,6 +31,11 @@
         <div class="card-body">
             <form id="formTambahVendor" method="POST" action="{{ route('vendor.store') }}">
                 @csrf
+                
+                @if(request('redirect_to'))
+                    <input type="hidden" name="redirect_to" value="{{ request('redirect_to') }}">
+                @endif
+                
                 <div class="row">
                     <div class="col-md-8">
                         <div class="mb-3">

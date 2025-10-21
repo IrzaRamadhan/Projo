@@ -36,10 +36,14 @@ class DashboardController extends Controller
             ->groupBy('kategori')
             ->pluck('total', 'kategori');
 
+        // Get unread notifications count
+        $unreadNotifications = $user->unreadNotifications()->count();
+
         return view('dashboard.index', [
             'user' => $user,
             'totalAktif' => $totalAktif,
             'perKategori' => $perKategori,
+            'unreadNotifications' => $unreadNotifications,
         ]);
     }
 

@@ -2,8 +2,8 @@
     <div class="pe-app-sidebar-logo px-6 d-flex align-items-center position-relative">
         <!--begin::Brand Image-->
         <a href="{{  route('dashboard')}}" class="fs-18 fw-semibold">
-            <img height="30" class="pe-app-sidebar-logo-default d-none" alt="Logo" src="{{  asset('assets/images/logo.png')  }}">
-            <img height="30" class="pe-app-sidebar-logo-light d-none" alt="Logo" src="{{  asset('assets/images/logo-light.png')  }}">
+            <img height="90" class="pe-app-sidebar-logo-default d-none" alt="Logo" src="{{  asset('assets/images/logo.png')  }}">
+            <img height="90" class="pe-app-sidebar-logo-light d-none" alt="Logo" src="{{  asset('assets/images/logo-light.png')  }}">
             <img height="30" class="pe-app-sidebar-logo-minimize d-none" alt="Logo" src="{{  asset('assets/images/logo-md.png')  }}">
             <img height="30" class="pe-app-sidebar-logo-minimize-light d-none" alt="Logo" src="{{  asset('assets/images/logo-md-light.png')  }}">
             <!-- Arise -->
@@ -16,9 +16,9 @@
                 Main
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('dashboard') }}" class="pe-nav-link">
+                <a href="{{ route('dashboard') }}" class="pe-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                     <i class="bi bi-speedometer2 pe-nav-icon"></i>
-                    <span class="pe-nav-content">Dashboards</span>
+                    <span class="pe-nav-content">Dashboard</span>
                     <!-- <i class="ri-arrow-down-s-line pe-nav-arrow"></i> -->
                 </a>
                 <!-- <ul class="pe-slide-menu collapse" id="collapseDashboards">
@@ -65,7 +65,7 @@
                 Asset Management
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{  route('assets.index')}}" class="pe-nav-link">
+                <a href="{{  route('assets.index')}}" class="pe-nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}">
                     <i class="bi bi-box-seam pe-nav-icon"></i>
                     <span class="pe-nav-content">Asset</span>
                 </a>
@@ -75,7 +75,7 @@
                     Account Management
                 </li>
                 <li class="pe-slide pe-has-sub">
-                    <a href="{{ route('admin.account-management.index') }}" class="pe-nav-link">
+                    <a href="{{ route('admin.account-management.index') }}" class="pe-nav-link {{ request()->routeIs('admin.account-management.*') ? 'active' : '' }}">
                         <i class="bi bi-person pe-nav-icon"></i>
                         <span class="pe-nav-content">Akun</span>
                     </a>
@@ -85,7 +85,7 @@
                 FAQ & Bantuan Management
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{  route('admin.faq-bantuan.index')}}" class="pe-nav-link">
+                <a href="{{  route('admin.faq-bantuan.index')}}" class="pe-nav-link {{ request()->routeIs('admin.faq-bantuan.*') ? 'active' : '' }}">
                     <i class="bi bi-question-circle pe-nav-icon"></i>
                     <span class="pe-nav-content">FAQ & Bantuan</span>
                 </a>
@@ -95,19 +95,19 @@
                 Master Data
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="#collapseIcons" class="pe-nav-link" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseIcons">
+                <a href="#collapseIcons" class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseIcons">
                     <i class="bi bi-diagram-3 pe-nav-icon"></i>
                     <span class="pe-nav-content">Master Data</span>
                     <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
                 </a>
-                <ul class="pe-slide-menu collapse" id="collapseIcons">
+                <ul class="pe-slide-menu collapse {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') ? 'show' : '' }}" id="collapseIcons">
                     <li class="pe-slide-item">
-                        <a href="{{  route('admin.lokasi.index')}}" class="pe-nav-link">
+                        <a href="{{  route('admin.lokasi.index')}}" class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') ? 'active' : '' }}">
                             Lokasi
                         </a>
                     </li>
                     <li class="pe-slide-item">
-                        <a href="{{  route('admin.vendor.index')}}" class="pe-nav-link">
+                        <a href="{{  route('admin.vendor.index')}}" class="pe-nav-link {{ request()->routeIs('admin.vendor.*') ? 'active' : '' }}">
                             Vendor
                         </a>
                     </li>

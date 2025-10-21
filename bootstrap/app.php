@@ -15,6 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'c' => \App\Http\Middleware\JWTAuthWeb::class,
+            'log.action' => \App\Http\Middleware\LogUserAction::class,
+        ]);
+        
+        // Apply logging middleware to web routes
+        $middleware->appendToGroup('web', [
+            \App\Http\Middleware\LogUserAction::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

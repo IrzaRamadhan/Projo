@@ -36,6 +36,56 @@
     .bg-soft-primary {
         background-color: rgba(13, 110, 253, 0.1);
     }
+
+    /* Sortable column styles */
+    .sortable a {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .sortable a:hover {
+        color: #0d6efd !important;
+    }
+
+    .sort-icon {
+        font-size: 0.875rem;
+        transition: color 0.2s;
+    }
+
+    .sortable a:hover .sort-icon {
+        color: #0d6efd !important;
+    }
+
+    /* Dropdown sorting styles */
+    .sortable .dropdown-menu {
+        min-width: 220px;
+    }
+
+    .sortable .dropdown-item {
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+    }
+
+    .sortable .dropdown-item:hover {
+        background-color: #f8f9fa;
+        color: #0d6efd;
+    }
+
+    .sortable .dropdown-item .badge {
+        font-size: 0.7rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .sortable .dropdown-toggle::after {
+        display: none;
+    }
+
+    /* Sort direction label in header */
+    .sortable th small {
+        line-height: 1.2;
+        margin-top: 2px;
+    }
 </style>
 @endpush
 
@@ -65,6 +115,9 @@
         <!-- Filter & Search Form -->
         <div class="card-body">
             <form id="assets-filter-form" method="GET" action="{{ route('assets.index') }}" class="row g-3">
+                <!-- Hidden inputs for sorting -->
+                <input type="hidden" name="sort" value="{{ request('sort', '') }}">
+                <input type="hidden" name="direction" value="{{ request('direction', '') }}">
                 <div class="col-md-4">
                     <div class="position-relative">
                         <input type="text" name="search" class="form-control pe-5" 
@@ -306,6 +359,58 @@ document.addEventListener('DOMContentLoaded', function() {
                 const params = Object.fromEntries(new FormData(form).entries());
                 const page = url.searchParams.get('page');
                 if (page) params.page = page;
+                fetchTable(params);
+            }
+        });
+
+        // Handle sorting clicks (both direct links and dropdown items)
+        document.addEventListener('click', function(e) {
+            // Check if click is on a dropdown item with data-sort
+            const dropdownItem = e.target.closest('.dropdown-menu a[data-sort]');
+            if (dropdownItem) {
+                e.preventDefault();
+                const sortField = dropdownItem.getAttribute('data-sort');
+                const params = Object.fromEntries(new FormData(form).entries());
+                
+                // Get current sort and direction from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const currentSort = urlParams.get('sort');
+                const currentDirection = urlParams.get('direction') || 'desc';
+                
+                // Toggle direction if clicking on the same column
+                if (currentSort === sortField) {
+                    params.direction = currentDirection === 'asc' ? 'desc' : 'asc';
+                } else {
+                    params.direction = 'asc';
+                }
+                
+                params.sort = sortField;
+                delete params.page; // Reset to first page when sorting
+                fetchTable(params);
+                return;
+            }
+
+            // Check if click is on a direct sortable link (not dropdown)
+            const sortLink = e.target.closest('.sortable > a[data-sort]');
+            if (sortLink) {
+                e.preventDefault();
+                const sortField = sortLink.getAttribute('data-sort');
+                const params = Object.fromEntries(new FormData(form).entries());
+                
+                // Get current sort and direction from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const currentSort = urlParams.get('sort');
+                const currentDirection = urlParams.get('direction') || 'desc';
+                
+                // Toggle direction if clicking on the same column
+                if (currentSort === sortField) {
+                    params.direction = currentDirection === 'asc' ? 'desc' : 'asc';
+                } else {
+                    params.direction = 'asc';
+                }
+                
+                params.sort = sortField;
+                delete params.page; // Reset to first page when sorting
                 fetchTable(params);
             }
         });

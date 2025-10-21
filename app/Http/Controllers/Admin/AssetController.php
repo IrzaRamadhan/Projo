@@ -76,7 +76,27 @@ class AssetController extends Controller
             $query->where('kondisi', $request->get('kondisi'));
         }
 
-        $assets = $query->orderBy('created_at', 'desc')->paginate(15);
+        // Sorting functionality
+        $sortField = $request->get('sort', 'created_at');
+        $sortDirection = $request->get('direction', 'desc');
+
+        // Define allowed sort fields to prevent SQL injection
+        $allowedSortFields = [
+            'kode_bmd',
+            'nomor_seri', 
+            'nama_aset',
+            'nilai_perolehan',
+            'tanggal_perolehan',
+            'created_at'
+        ];
+
+        if (in_array($sortField, $allowedSortFields)) {
+            $query->orderBy($sortField, $sortDirection);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $assets = $query->paginate(15);
 
         // If the request is AJAX, return only the table partial
         if ($request->ajax()) {
@@ -96,7 +116,14 @@ class AssetController extends Controller
             $lokasis = Lokasi::orderBy('nama')->get();
             $dinas = Dinas::orderBy('name')->get();
             $vendors = Vendor::orderBy('nama')->get();
-            $users = User::orderBy('name')->get();
+            
+            // Get all users except those with 'diskominfo' and 'auditor' roles
+            $users = User::with('role')
+                ->whereHas('role', function($query) {
+                    $query->whereNotIn('name', ['diskominfo', 'auditor']);
+                })
+                ->orderBy('name')
+                ->get();
 
             return view('admin.assets.create', compact('subKategoris', 'lokasis', 'dinas', 'vendors', 'users'));
         } catch (Exception $e) {
@@ -111,19 +138,33 @@ class AssetController extends Controller
      */
     public function store(AssetRequest $request): RedirectResponse
     {
+        Log::info('AssetController::store called', [
+            'has_file' => $request->hasFile('lampiran_file'),
+            'user_id' => Auth::id()
+        ]);
+
         $validated = $request->validated();
+        
+        Log::info('Validation passed', ['validated_keys' => array_keys($validated)]);
 
         try {
             DB::beginTransaction();
+            
+            Log::info('Transaction started');
 
             // Handle file upload
             if ($request->hasFile('lampiran_file')) {
+                Log::info('Uploading file...');
                 $validated['lampiran_file'] = $this->fileService->uploadFile($request->file('lampiran_file'));
+                Log::info('File uploaded', ['path' => $validated['lampiran_file']]);
             }
 
-            Asset::create($validated);
+            Log::info('Creating asset...', ['data' => $validated]);
+            $asset = Asset::create($validated);
+            Log::info('Asset created', ['id' => $asset->id]);
 
             DB::commit();
+            Log::info('Transaction committed');
 
             return redirect()->route('assets.index')
                 ->with('success', 'Asset berhasil dibuat.');
@@ -131,19 +172,25 @@ class AssetController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             
+            Log::error('Transaction rolled back');
+            
             // Delete uploaded file if exists
             if (isset($validated['lampiran_file'])) {
                 $this->fileService->deleteFile($validated['lampiran_file']);
             }
             
             Log::error('Error creating asset: ' . $e->getMessage(), [
+                'exception_class' => get_class($e),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
                 'request_data' => $request->except(['lampiran_file']),
                 'user_id' => Auth::id()
             ]);
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan saat membuat asset. Silakan coba lagi.');
+                ->with('error', 'Terjadi kesalahan saat membuat asset: ' . $e->getMessage());
         }
     }
 
@@ -161,7 +208,7 @@ class AssetController extends Controller
                 'vendor'
             ])->findOrFail($id);
 
-            return view('assets.show', compact('asset'));
+            return view('admin.assets.show', compact('asset'));
 
         } catch (Exception $e) {
             Log::error('Error loading asset details: ' . $e->getMessage(), ['asset_id' => $id]);
@@ -182,7 +229,14 @@ class AssetController extends Controller
             $lokasis = Lokasi::orderBy('nama')->get();
             $dinas = Dinas::orderBy('name')->get();
             $vendors = Vendor::orderBy('nama')->get();
-            $users = User::orderBy('name')->get();
+            
+            // Get all users except those with 'diskominfo' and 'auditor' roles
+            $users = User::with('role')
+                ->whereHas('role', function($query) {
+                    $query->whereNotIn('name', ['diskominfo', 'auditor']);
+                })
+                ->orderBy('name')
+                ->get();
 
             return view('admin.assets.edit', compact('asset', 'subKategoris', 'lokasis', 'dinas', 'vendors', 'users'));
 
@@ -250,9 +304,42 @@ class AssetController extends Controller
     }
 
     /**
-     * Remove the specified asset from storage
+     * Soft delete - Change status to 'akan-dihapus' instead of permanent deletion
      */
     public function destroy(string $id): RedirectResponse
+    {
+        try {
+            $asset = Asset::findOrFail($id);
+            
+            DB::beginTransaction();
+            
+            // Soft delete: Change status to 'akan-dihapus' instead of deleting
+            $asset->status = 'akan-dihapus';
+            $asset->save();
+
+            DB::commit();
+
+            return redirect()->route('assets.index')
+                ->with('success', 'Asset berhasil ditandai untuk dihapus. Status diubah menjadi "Akan Dihapus".');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            
+            Log::error('Error soft deleting asset: ' . $e->getMessage(), [
+                'asset_id' => $id,
+                'user_id' => Auth::id()
+            ]);
+
+            return redirect()->route('assets.index')
+                ->with('error', 'Terjadi kesalahan saat menghapus asset. Silakan coba lagi.');
+        }
+    }
+
+    /**
+     * Permanently delete asset from database (hard delete)
+     * This should be used with caution, only for admin purposes
+     */
+    public function forceDelete(string $id): RedirectResponse
     {
         try {
             $asset = Asset::findOrFail($id);
@@ -260,7 +347,7 @@ class AssetController extends Controller
             
             DB::beginTransaction();
             
-            // Delete the asset first
+            // Permanently delete the asset
             $asset->delete();
             
             // Then delete file if exists
@@ -271,18 +358,18 @@ class AssetController extends Controller
             DB::commit();
 
             return redirect()->route('assets.index')
-                ->with('success', 'Asset berhasil dihapus.');
+                ->with('success', 'Asset berhasil dihapus permanen dari database.');
 
         } catch (Exception $e) {
             DB::rollBack();
             
-            Log::error('Error deleting asset: ' . $e->getMessage(), [
+            Log::error('Error permanently deleting asset: ' . $e->getMessage(), [
                 'asset_id' => $id,
                 'user_id' => Auth::id()
             ]);
 
             return redirect()->route('assets.index')
-                ->with('error', 'Terjadi kesalahan saat menghapus asset. Silakan coba lagi.');
+                ->with('error', 'Terjadi kesalahan saat menghapus asset permanen. Silakan coba lagi.');
         }
     }
 }
