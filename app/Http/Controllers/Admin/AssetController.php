@@ -160,6 +160,7 @@ class AssetController extends Controller
             }
 
             Log::info('Creating asset...', ['data' => $validated]);
+            $validated['tanggal_pemeliharaan'] = now()->addMonths($validated['periode_pemeliharaan']);
             $asset = Asset::create($validated);
             Log::info('Asset created', ['id' => $asset->id]);
 

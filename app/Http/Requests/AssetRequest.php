@@ -33,7 +33,7 @@ class AssetRequest extends FormRequest
             'dinas_id' => 'required|exists:dinas,id',
             'vendor_id' => 'required|exists:vendors,id',
             'tanggal_perolehan' => 'required|date|before_or_equal:today',
-            'tanggal_pemeliharaan' => 'required|date|before_or_equal:today',
+            // 'tanggal_pemeliharaan' => 'required|date|before_or_equal:today',
             'periode_pemeliharaan' => ['required', Rule::in(['3', '6', '12'])],
             'nilai_perolehan' => 'required|numeric|min:0',
             'kondisi' => ['required', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],

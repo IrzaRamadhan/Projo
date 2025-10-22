@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Dinas;
 
 class AccountManagement extends Controller
 {
@@ -57,14 +58,15 @@ class AccountManagement extends Controller
         }
 
         $data = $query->paginate(10);
-        $roles = Role::all();
+    $roles = Role::all();
+    $dinas = Dinas::all();
         
         // If the request is AJAX, return only the table partial
         if ($request->ajax()) {
             return view('admin.account-management.partials.table', compact('data'));
         }
         
-        return view('admin.account-management.index', compact('data', 'roles'));
+        return view('admin.account-management.index', compact('data', 'roles', 'dinas'));
     }
 
     public function create()
@@ -83,13 +85,28 @@ class AccountManagement extends Controller
     {
         // return $request;
         try {
+            // Basic validation
             $request->validate([
                 'name' => 'required|string|max:255',
                 'username' => 'required|string|max:255|unique:users',
                 'email' => 'required|string|email|max:255|unique:users',
                 'password' => 'required|string|min:8',
-                'role' => 'required|in:1,2,3,4',
+                'role' => 'required|integer',
             ]);
+
+            // Determine if selected role requires a dinas
+            $selectedRole = Role::find($request->role);
+            $dinasId = null;
+            if ($selectedRole) {
+                $roleName = strtolower($selectedRole->name);
+                if (!in_array($roleName, ['diskominfo', 'auditor'])) {
+                    // require dinas_id for non-diskominfo and non-auditor roles
+                    $request->validate([
+                        'dinas_id' => 'required|exists:dinas,id',
+                    ]);
+                    $dinasId = $request->dinas_id;
+                }
+            }
 
             User::create([
                 'name' => $request->name,
@@ -97,6 +114,7 @@ class AccountManagement extends Controller
                 'email' => $request->email,
                 'password' => bcrypt($request->password),
                 'role_id' => $request->role,
+                'dinas_id' => $dinasId,
                 'status' => 'Active',
             ]);
 

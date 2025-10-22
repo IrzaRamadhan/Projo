@@ -191,7 +191,16 @@
                                     <label for="contactStatus" class="form-label">Role</label>
                                     <select name="role" class="form-select" id="contactStatus" required>
                                         @foreach ($roles as $role)
-                                            <option value="{{ $role->id }}" style="text-transform: capitalize!important;">{{ $role->name }}</option>
+                                            <option value="{{ $role->id }}" style="text-transform: capitalize!important;" data-role-name="{{ strtolower($role->name) }}">{{ $role->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-12" id="dinasSelectWrapper" style="display: none;">
+                                    <label for="dinas_id" class="form-label">Dinas</label>
+                                    <select name="dinas_id" class="form-select" id="dinas_id">
+                                        <option value="">Pilih Dinas</option>
+                                        @foreach($dinas as $d)
+                                            <option value="{{ $d->id }}">{{ $d->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -527,6 +536,32 @@
 
         // Initialize checkboxes on page load
         initializeCheckboxes();
+
+        // Show/hide Dinas select in Create Account modal based on selected role
+        document.addEventListener('DOMContentLoaded', function() {
+            const roleSelect = document.getElementById('contactStatus');
+            const dinasWrapper = document.getElementById('dinasSelectWrapper');
+            if (roleSelect && dinasWrapper) {
+                function updateDinasVisibility() {
+                    const selectedOption = roleSelect.options[roleSelect.selectedIndex];
+                    const roleName = selectedOption?.getAttribute('data-role-name') || '';
+                    // hide for diskominfo and auditor
+                    if (['diskominfo', 'auditor'].includes(roleName.toLowerCase())) {
+                        dinasWrapper.style.display = 'none';
+                        // clear selection
+                        const dinasSelect = dinasWrapper.querySelector('select');
+                        if (dinasSelect) dinasSelect.value = '';
+                    } else {
+                        dinasWrapper.style.display = 'block';
+                    }
+                }
+
+                // initialize visibility
+                updateDinasVisibility();
+
+                roleSelect.addEventListener('change', updateDinasVisibility);
+            }
+        });
 
         // Search input with debounce
         const searchInput = document.getElementById('searchInput');
