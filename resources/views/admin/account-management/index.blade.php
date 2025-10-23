@@ -79,6 +79,7 @@
                                         <li><a class="dropdown-item" href="javascript:void(0)">A - Z</a></li>
                                     </ul>
                                 </div>
+                                @if(auth()->user()->role->name === 'diskominfo')
                                 <button type="button" class="btn btn-light-primary" data-bs-toggle="modal"
                                     data-bs-target="#createContactModal">
                                     <i class="bi bi-plus-lg me-1"></i>Create Acccount
@@ -87,6 +88,7 @@
                                     <i class="ri-delete-bin-line me-1"></i>Delete Selected
                                     <span class="badge bg-white text-danger rounded-pill ms-2 d-none" id="selectedCount">0</span>
                                 </button>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -626,5 +628,76 @@
                 fetchTable({});
             });
         }
+
+        // Handle approve account button
+        document.addEventListener('click', function(e) {
+            const approveBtn = e.target.closest('.approve-account-btn');
+            if (approveBtn) {
+                const userId = approveBtn.dataset.userId;
+                const userName = approveBtn.dataset.userName;
+                
+                Swal.fire({
+                    title: 'Setujui Permintaan?',
+                    html: `Apakah Anda yakin ingin menyetujui permintaan akun untuk <strong>${userName}</strong>?`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Ya, Setujui',
+                    cancelButtonText: 'Batal'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = `{{ route('admin.account-management.index') }}/${userId}/approve`;
+                        form.innerHTML = `@csrf`;
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
+            }
+        });
+
+        // Handle reject account button
+        document.addEventListener('click', function(e) {
+            const rejectBtn = e.target.closest('.reject-account-btn');
+            if (rejectBtn) {
+                const userId = rejectBtn.dataset.userId;
+                const userName = rejectBtn.dataset.userName;
+                
+                Swal.fire({
+                    title: 'Tolak Permintaan?',
+                    html: `<p>Masukkan alasan penolakan untuk akun <strong>${userName}</strong>:</p>`,
+                    input: 'textarea',
+                    inputPlaceholder: 'Masukkan catatan penolakan...',
+                    inputAttributes: {
+                        'aria-label': 'Masukkan catatan penolakan',
+                        'style': 'min-height: 100px;'
+                    },
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Tolak',
+                    cancelButtonText: 'Batal',
+                    inputValidator: (value) => {
+                        if (!value) {
+                            return 'Catatan penolakan wajib diisi!';
+                        }
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = `{{ route('admin.account-management.index') }}/${userId}/reject`;
+                        form.innerHTML = `
+                            @csrf
+                            <input type="hidden" name="catatan_verifikasi" value="${result.value}">
+                        `;
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
+            }
+        });
     </script>
 @endsection

@@ -55,6 +55,7 @@
                 </a>
             </th>
             <th scope="col">Status</th>
+            <th scope="col">Status Verifikasi</th>
             <th scope="col">Actions</th>
         </tr>
     </thead>
@@ -81,7 +82,28 @@
                 </span>
             </td>
             <td>
+                @if($user->status_verifikasi === 'menunggu_verifikasi')
+                    <span class="badge rounded-pill bg-warning-subtle text-warning">
+                        <i class="ri-time-line me-1"></i>Menunggu Verifikasi
+                    </span>
+                @elseif($user->status_verifikasi === 'disetujui')
+                    <span class="badge rounded-pill bg-success-subtle text-success">
+                        <i class="ri-checkbox-circle-line me-1"></i>Disetujui
+                    </span>
+                @elseif($user->status_verifikasi === 'ditolak')
+                    <span class="badge rounded-pill bg-danger-subtle text-danger">
+                        <i class="ri-close-circle-line me-1"></i>Ditolak
+                    </span>
+                @endif
+                
+                @if($user->aksi_type)
+                    <small class="d-block text-muted mt-1">{{ ucfirst($user->aksi_type) }}</small>
+                @endif
+            </td>
+            <td>
                 <div class="hstack gap-2">
+                    <!-- View/Edit button - only for diskominfo -->
+                    @if(auth()->user()->role->name === 'diskominfo')
                     <a href="{{  route('admin.account-management.show', $user->id) }}">
                         <button type="button" class="btn btn-light-primary icon-btn-sm"
                             data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
@@ -89,12 +111,29 @@
                             <i class="bi bi-pencil-square"></i>
                         </button>
                     </a>
+                    
+                    <!-- Approve/Reject buttons - only for diskominfo with pending status -->
+                    @if($user->status_verifikasi === 'menunggu_verifikasi')
+                        <button type="button" class="btn btn-sm btn-success approve-account-btn"
+                            data-user-id="{{ $user->id }}" data-user-name="{{ $user->name }}"
+                            data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Setujui">
+                            <i class="ri-checkbox-line"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger reject-account-btn"
+                            data-user-id="{{ $user->id }}" data-user-name="{{ $user->name }}"
+                            data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Tolak">
+                            <i class="ri-close-line"></i>
+                        </button>
+                    @endif
+                    
+                    <!-- Delete button - only for diskominfo -->
                     <button type="button" class="btn btn-light-danger icon-btn-sm delete-account-btn"
                         data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
                         data-bs-placement="top" data-bs-title="Delete Contact"
                         data-user-id="{{ $user->id }}" data-user-name="{{ $user->name }}">
                         <i class="ri-delete-bin-line"></i>
                     </button>
+                    @endif
                 </div>
             </td>
         </tr>   

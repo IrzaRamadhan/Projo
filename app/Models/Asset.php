@@ -27,12 +27,17 @@ class Asset extends Model
         'lampiran_file',
         'lampiran_link',
         'keterangan',
+        'status_verifikasi',
+        'verifikator_id',
+        'tanggal_verifikasi',
+        'catatan_verifikasi',
     ];
 
     protected $casts = [
         'tanggal_perolehan' => 'date',
         'tanggal_pemeliharaan' => 'date',
         'nilai_perolehan' => 'integer',
+        'tanggal_verifikasi' => 'datetime',
     ];
 
     /**
@@ -80,5 +85,10 @@ class Asset extends Model
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
+    }
+
+    public function verifikator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verifikator_id');
     }
 }

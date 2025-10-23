@@ -191,7 +191,10 @@
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
-                                <div id="dinas_static_display" class="form-control" style="background-color: #e9ecef; color: #6c757d;">{{ optional($dinas->firstWhere('id', old('dinas_id')))->name ?? 'Pilih Penanggung Jawab terlebih dahulu' }}</div>
+                                {{-- Dinas otomatis terisi dari Penanggung Jawab yang dipilih --}}
+                                <div id="dinas_static_display" class="form-control" style="background-color: #e9ecef; color: #6c757d;">
+                                    {{ optional($dinas->firstWhere('id', old('dinas_id')))->name ?? 'Pilih Penanggung Jawab terlebih dahulu' }}
+                                </div>
                                 <input type="hidden" id="dinas_id" name="dinas_id" value="{{ old('dinas_id') }}">
                                 @error('dinas_id')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -538,9 +541,11 @@
                 if (dinasId && dinasMap[dinasId]) {
                     dinasStaticDisplay.textContent = dinasMap[dinasId];
                     dinasStaticDisplay.style.color = '#212529';
+                    dinasStaticDisplay.style.backgroundColor = '#e9ecef';
                 } else {
                     dinasStaticDisplay.textContent = 'Pilih Penanggung Jawab terlebih dahulu';
                     dinasStaticDisplay.style.color = '#6c757d';
+                    dinasStaticDisplay.style.backgroundColor = '#e9ecef';
                 }
             }
 

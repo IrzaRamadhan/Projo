@@ -118,7 +118,7 @@
                                 <select class="form-select @error('penanggungjawab') is-invalid @enderror" id="penanggungjawab" name="penanggungjawab" required>
                                     <option value="">Pilih Penanggung Jawab</option>
                                     @foreach($users as $user)
-                                        <option value="{{ $user->id }}" {{ old('penanggungjawab', $asset->penanggungjawab) == $user->id ? 'selected' : '' }}>
+                                        <option value="{{ $user->id }}" data-dinas-id="{{ $user->dinas_id ?? '' }}" {{ old('penanggungjawab', $asset->penanggungjawab) == $user->id ? 'selected' : '' }}>
                                             {{ $user->name }}
                                         </option>
                                     @endforeach
@@ -135,16 +135,13 @@
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
-                                <select class="form-select @error('dinas_id') is-invalid @enderror" id="dinas_id" name="dinas_id" required>
-                                    <option value="">Pilih Dinas</option>
-                                    @foreach($dinas as $dinasItem)
-                                        <option value="{{ $dinasItem->id }}" {{ old('dinas_id', $asset->dinas_id) == $dinasItem->id ? 'selected' : '' }}>
-                                            {{ $dinasItem->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                {{-- Dinas otomatis terisi dari Penanggung Jawab --}}
+                                <div id="dinas_static_display" class="form-control" style="background-color: #e9ecef; color: #212529;">
+                                    {{ $asset->dinas->name ?? 'Tidak ada dinas' }}
+                                </div>
+                                <input type="hidden" id="dinas_id" name="dinas_id" value="{{ old('dinas_id', $asset->dinas_id) }}">
                                 @error('dinas_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -293,6 +290,58 @@
                     itemSelectText: '',
                 });
             });
+
+            // Auto-fill dinas from penanggung jawab selection
+            const penanggungSelect = document.getElementById('penanggungjawab');
+            const dinasHidden = document.getElementById('dinas_id');
+            const dinasStaticDisplay = document.getElementById('dinas_static_display');
+            
+            // Build map of user_id => dinas_id from select options
+            const userDinasMap = {};
+            if (penanggungSelect) {
+                const options = penanggungSelect.querySelectorAll('option');
+                options.forEach(option => {
+                    const userId = option.value;
+                    const dinasId = option.getAttribute('data-dinas-id');
+                    if (userId && dinasId) {
+                        userDinasMap[userId] = dinasId;
+                    }
+                });
+            }
+            
+            // Build dinas map from PHP
+            const dinasMap = {
+                @foreach($dinases as $dinas)
+                    '{{ $dinas->id }}': '{{ $dinas->nama_dinas }}',
+                @endforeach
+            };
+            
+            function updateDinasFromPenanggung() {
+                const selectedValue = penanggungSelect.value;
+                let dinasId = userDinasMap[selectedValue] ?? '';
+                
+                // Update hidden input
+                dinasHidden.value = dinasId || '';
+                
+                // Update static display
+                if (dinasId && dinasMap[dinasId]) {
+                    dinasStaticDisplay.textContent = dinasMap[dinasId];
+                    dinasStaticDisplay.style.color = '#212529';
+                } else {
+                    dinasStaticDisplay.textContent = 'Pilih Penanggung Jawab terlebih dahulu';
+                    dinasStaticDisplay.style.color = '#6c757d';
+                }
+            }
+            
+            // Add event listener
+            if (penanggungSelect) {
+                penanggungSelect.addEventListener('change', updateDinasFromPenanggung);
+                
+                // Trigger once on load to set initial value
+                if (penanggungSelect.value) {
+                    updateDinasFromPenanggung();
+                }
+            }
 
             // Format number input for nilai_perolehan
             const nilaiInput = document.getElementById('nilai_perolehan');

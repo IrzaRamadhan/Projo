@@ -105,9 +105,11 @@
                     <small class="text-muted">Total: <span id="total-assets">{{ $assets->total() }}</span> asset</small>
                 </div>
                 <div class="col-md-6 text-end">
+                    @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
                     <a href="{{ route('assets.create') }}" class="btn btn-primary">
                         <i class="ri-add-line me-1"></i>Tambah Asset
                     </a>
+                    @endif
                 </div>
             </div>
         </div>
@@ -446,6 +448,77 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 100);
         }
     }
+
+    // Handle approve asset button
+    document.addEventListener('click', function(e) {
+        const approveBtn = e.target.closest('.approve-asset-btn');
+        if (approveBtn) {
+            const assetId = approveBtn.dataset.assetId;
+            const assetName = approveBtn.dataset.assetName;
+            
+            Swal.fire({
+                title: 'Setujui Asset?',
+                html: `Apakah Anda yakin ingin menyetujui asset <strong>${assetName}</strong>?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Setujui',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = `{{ route('assets.index') }}/${assetId}/approve`;
+                    form.innerHTML = `@csrf`;
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+            });
+        }
+    });
+
+    // Handle reject asset button
+    document.addEventListener('click', function(e) {
+        const rejectBtn = e.target.closest('.reject-asset-btn');
+        if (rejectBtn) {
+            const assetId = rejectBtn.dataset.assetId;
+            const assetName = rejectBtn.dataset.assetName;
+            
+            Swal.fire({
+                title: 'Tolak Asset?',
+                html: `<p>Masukkan alasan penolakan untuk asset <strong>${assetName}</strong>:</p>`,
+                input: 'textarea',
+                inputPlaceholder: 'Masukkan catatan penolakan...',
+                inputAttributes: {
+                    'aria-label': 'Masukkan catatan penolakan',
+                    'style': 'min-height: 100px;'
+                },
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Tolak',
+                cancelButtonText: 'Batal',
+                inputValidator: (value) => {
+                    if (!value) {
+                        return 'Catatan penolakan wajib diisi!';
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = `{{ route('assets.index') }}/${assetId}/reject`;
+                    form.innerHTML = `
+                        @csrf
+                        <input type="hidden" name="catatan_verifikasi" value="${result.value}">
+                    `;
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+            });
+        }
+    });
 });
 </script>
 @endsection
