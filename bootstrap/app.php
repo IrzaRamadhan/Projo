@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'check.role' => \App\Http\Middleware\CheckRolePermission::class,
             'c' => \App\Http\Middleware\JWTAuthWeb::class,
             'log.action' => \App\Http\Middleware\LogUserAction::class,
         ]);

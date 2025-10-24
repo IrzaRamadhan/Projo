@@ -32,6 +32,11 @@ class User extends Authenticatable implements JWTSubject
         'otp_expires_at',
         'otp_last_sent_at',
         'otp_attempts',
+        'status_verifikasi',
+        'aksi_type',
+        'verifikator_id',
+        'tanggal_verifikasi',
+        'catatan_verifikasi',
     ];
 
     /**
@@ -57,6 +62,7 @@ class User extends Authenticatable implements JWTSubject
             'password' => 'hashed',
             'otp_expires_at' => 'datetime',
             'otp_last_sent_at' => 'datetime',
+            'tanggal_verifikasi' => 'datetime',
         ];
     }
 
@@ -88,5 +94,15 @@ class User extends Authenticatable implements JWTSubject
     public function dinas()
     {
         return $this->belongsTo(Dinas::class);
+    }
+
+    public function verifikator()
+    {
+        return $this->belongsTo(User::class, 'verifikator_id');
+    }
+
+    public function verifikasiUsers()
+    {
+        return $this->hasMany(User::class, 'verifikator_id');
     }
 }

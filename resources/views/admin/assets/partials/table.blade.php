@@ -95,6 +95,7 @@
                     <th width="8%">Kategori</th>
                     <th width="8%">Kondisi</th>
                     <th width="8%">Status</th>
+                    <th width="12%">Status Verifikasi</th>
                     <th width="12%" class="sortable">
                         <div class="dropdown">
                             <a href="#" class="text-decoration-none text-dark d-flex align-items-center justify-content-between" 
@@ -201,6 +202,25 @@
                         <x-asset-status-badge type="status" :value="$asset->status" />
                     </td>
                     <td>
+                        @if($asset->status_verifikasi === 'draft')
+                            <span class="badge rounded-pill bg-secondary-subtle text-secondary">
+                                <i class="ri-draft-line me-1"></i>Draft
+                            </span>
+                        @elseif($asset->status_verifikasi === 'menunggu_verifikasi')
+                            <span class="badge rounded-pill bg-warning-subtle text-warning">
+                                <i class="ri-time-line me-1"></i>Menunggu Verifikasi
+                            </span>
+                        @elseif($asset->status_verifikasi === 'disetujui')
+                            <span class="badge rounded-pill bg-success-subtle text-success">
+                                <i class="ri-checkbox-circle-line me-1"></i>Disetujui
+                            </span>
+                        @elseif($asset->status_verifikasi === 'ditolak')
+                            <span class="badge rounded-pill bg-danger-subtle text-danger">
+                                <i class="ri-close-circle-line me-1"></i>Ditolak
+                            </span>
+                        @endif
+                    </td>
+                    <td>
                         <div class="d-flex flex-column">
                             <span class="fw-semibold">{{ format_currency($asset->nilai_perolehan) }}</span>
                             <small class="text-muted">{{ format_date_id($asset->tanggal_perolehan) }}</small>
@@ -218,11 +238,36 @@
                                         <i class="ri-eye-line me-2"></i>Lihat Detail
                                     </a>
                                 </li>
+                                
+                                @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
                                 <li>
                                     <a class="dropdown-item" href="{{ route('assets.edit', $asset->id) }}">
                                         <i class="ri-edit-line me-2"></i>Edit
                                     </a>
                                 </li>
+                                @endif
+                                
+                                @if(auth()->user()->role->name === 'verifikator' && $asset->status_verifikasi === 'menunggu_verifikasi')
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <button type="button" 
+                                                class="dropdown-item text-success approve-asset-btn"
+                                                data-asset-id="{{ $asset->id }}"
+                                                data-asset-name="{{ $asset->nama_aset }}">
+                                            <i class="ri-checkbox-line me-2"></i>Setujui
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" 
+                                                class="dropdown-item text-warning reject-asset-btn"
+                                                data-asset-id="{{ $asset->id }}"
+                                                data-asset-name="{{ $asset->nama_aset }}">
+                                            <i class="ri-close-line me-2"></i>Tolak
+                                        </button>
+                                    </li>
+                                @endif
+                                
+                                @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <button type="button" 
@@ -232,6 +277,7 @@
                                         <i class="ri-delete-bin-line me-2"></i>Hapus
                                     </button>
                                 </li>
+                                @endif
                             </ul>
                         </div>
                     </td>

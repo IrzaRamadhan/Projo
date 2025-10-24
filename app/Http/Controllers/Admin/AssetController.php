@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Exception;
+use App\Events\ActionVerified;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\ActionVerificationRequested;
 
 class AssetController extends Controller
 {
@@ -117,8 +120,8 @@ class AssetController extends Controller
             $dinas = Dinas::orderBy('name')->get();
             $vendors = Vendor::orderBy('nama')->get();
             
-            // Get all users except those with 'diskominfo' and 'auditor' roles
-            $users = User::with('role')
+            // Get users (exclude diskominfo and auditor from penanggung jawab options)
+            $users = User::with(['role', 'dinas'])
                 ->whereHas('role', function($query) {
                     $query->whereNotIn('name', ['diskominfo', 'auditor']);
                 })
@@ -160,14 +163,19 @@ class AssetController extends Controller
             }
 
             Log::info('Creating asset...', ['data' => $validated]);
+            $validated['tanggal_pemeliharaan'] = now()->addMonths($validated['periode_pemeliharaan']);
+            $validated['status_verifikasi'] = 'menunggu_verifikasi'; // Set menunggu verifikasi
             $asset = Asset::create($validated);
             Log::info('Asset created', ['id' => $asset->id]);
+
+            // Kirim notifikasi ke verifikator dinas
+            $this->sendAssetVerificationNotification($asset);
 
             DB::commit();
             Log::info('Transaction committed');
 
             return redirect()->route('assets.index')
-                ->with('success', 'Asset berhasil dibuat.');
+                ->with('success', 'Asset berhasil dibuat. Menunggu verifikasi dari Verifikator Dinas.');
 
         } catch (Exception $e) {
             DB::rollBack();
@@ -230,8 +238,8 @@ class AssetController extends Controller
             $dinas = Dinas::orderBy('name')->get();
             $vendors = Vendor::orderBy('nama')->get();
             
-            // Get all users except those with 'diskominfo' and 'auditor' roles
-            $users = User::with('role')
+            // Get users (exclude diskominfo and auditor from penanggung jawab options)
+            $users = User::with(['role', 'dinas'])
                 ->whereHas('role', function($query) {
                     $query->whereNotIn('name', ['diskominfo', 'auditor']);
                 })
@@ -370,6 +378,99 @@ class AssetController extends Controller
 
             return redirect()->route('assets.index')
                 ->with('error', 'Terjadi kesalahan saat menghapus asset permanen. Silakan coba lagi.');
+        }
+    }
+
+    /**
+     * Approve (Setujui) asset
+     */
+    public function approve($id): RedirectResponse
+    {
+        try {
+            $asset = Asset::findOrFail($id);
+            
+            DB::beginTransaction();
+
+            $asset->status_verifikasi = 'disetujui';
+            $asset->verifikator_id = Auth::id();
+            $asset->tanggal_verifikasi = now();
+            $asset->save();
+
+            DB::commit();
+
+            // Kirim notifikasi ke OPD Dinas
+            event(new ActionVerified($asset, 'disetujui'));
+
+            return redirect()->back()
+                ->with('success', 'Asset berhasil disetujui.');
+                
+        } catch (Exception $e) {
+            DB::rollBack();
+            
+            Log::error('Error approving asset: ' . $e->getMessage(), [
+                'asset_id' => $id,
+                'user_id' => Auth::id()
+            ]);
+
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat menyetujui asset. Silakan coba lagi.');
+        }
+    }
+
+    /**
+     * Reject (Tolak) asset
+     */
+    public function reject(Request $request, $id): RedirectResponse
+    {
+        try {
+            $request->validate([
+                'catatan_verifikasi' => 'required|string|max:1000',
+            ]);
+
+            $asset = Asset::findOrFail($id);
+            
+            DB::beginTransaction();
+
+            $asset->status_verifikasi = 'ditolak';
+            $asset->verifikator_id = Auth::id();
+            $asset->tanggal_verifikasi = now();
+            $asset->catatan_verifikasi = $request->catatan_verifikasi;
+            $asset->save();
+
+            DB::commit();
+
+            // Kirim notifikasi ke OPD Dinas
+            event(new ActionVerified($asset, 'ditolak'));
+
+            return redirect()->back()
+                ->with('success', 'Asset telah ditolak.');
+                
+        } catch (Exception $e) {
+            DB::rollBack();
+            
+            Log::error('Error rejecting asset: ' . $e->getMessage(), [
+                'asset_id' => $id,
+                'user_id' => Auth::id()
+            ]);
+
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat menolak asset. Silakan coba lagi.');
+        }
+    }
+
+    /**
+     * Kirim notifikasi verifikasi ke Verifikator Dinas
+     */
+    private function sendAssetVerificationNotification(Asset $asset)
+    {
+        // Cari user dengan role Verifikator dari dinas yang sama
+        $verifikators = User::where('dinas_id', $asset->dinas_id)
+            ->whereHas('role', function($query) {
+                $query->where('name', 'verifikator');
+            })->get();
+
+        if ($verifikators->count() > 0) {
+            Notification::send($verifikators, new ActionVerificationRequested($asset, 'asset_baru'));
         }
     }
 }

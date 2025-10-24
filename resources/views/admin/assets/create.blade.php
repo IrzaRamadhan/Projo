@@ -128,9 +128,9 @@
                         </div>
                     </div>
 
-                    <!-- Location & Responsibility -->
+                    <!-- Location -->
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             <div class="mb-3">
                                 <label for="lokasi_id" class="form-label">Lokasi <span class="text-danger">*</span></label>
                                 <select class="form-select @error('lokasi_id') is-invalid @enderror" id="lokasi_id" name="lokasi_id" required>  
@@ -155,7 +155,99 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                    </div>
+
+                    <!-- Map Container (Full Width) -->
+                    <div class="row" id="mapContainer" style="display: none;">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <div id="map"></div>
+                                <div class="mt-2">
+                                    <small class="text-muted" id="mapInfo"></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dinas & Vendor -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="penanggungjawab" class="form-label">Penanggung Jawab <span class="text-danger">*</span></label>
+                                <select class="form-select @error('penanggungjawab') is-invalid @enderror" id="penanggungjawab" name="penanggungjawab">
+                                    <option value="">Pilih...</option>
+                                    @foreach($users as $user)
+                                        {{-- assume $user->dinas_id exists on user model --}}
+                                        <option value="{{ $user->id }}" data-dinas-id="{{ $user->dinas_id ?? '' }}" {{ old('penanggungjawab') == $user->id ? 'selected' : '' }}>
+                                            {{ $user->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('penanggungjawab')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
+                                {{-- Dinas otomatis terisi dari Penanggung Jawab yang dipilih --}}
+                                <div id="dinas_static_display" class="form-control" style="background-color: #e9ecef; color: #6c757d;">
+                                    {{ optional($dinas->firstWhere('id', old('dinas_id')))->name ?? 'Pilih Penanggung Jawab terlebih dahulu' }}
+                                </div>
+                                <input type="hidden" id="dinas_id" name="dinas_id" value="{{ old('dinas_id') }}">
+                                @error('dinas_id')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="periode_pemeliharaan" class="form-label">Periode Pemeliharaan <span class="text-danger">*</span></label>
+                                <select class="form-select @error('periode_pemeliharaan') is-invalid @enderror" id="periode_pemeliharaan" name="periode_pemeliharaan" required>
+                                    <option value="3" {{ old('periode_pemeliharaan') == '3' ? 'selected' : '' }}>3 Bulan</option>
+                                    <option value="6" {{ old('periode_pemeliharaan') == '6' ? 'selected' : '' }}>6 Bulan</option>
+                                    <option value="12" {{ old('periode_pemeliharaan') == '12' ? 'selected' : '' }}>12 Bulan</option>
+                                </select>
+                                @error('periode_pemeliharaan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Acquisition Details -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="tanggal_perolehan" class="form-label">Tanggal Perolehan <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control @error('tanggal_perolehan') is-invalid @enderror" 
+                                       id="tanggal_perolehan" name="tanggal_perolehan" value="{{ old('tanggal_perolehan') }}" 
+                                       max="{{ date('Y-m-d') }}" required>
+                                @error('tanggal_perolehan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <small class="text-muted">Tidak boleh lebih dari hari ini</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="nilai_perolehan" class="form-label">Nilai Perolehan (Rp) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">Rp</span>
+                                    <input type="text" class="form-control @error('nilai_perolehan') is-invalid @enderror" 
+                                           id="nilai_perolehan_display" 
+                                           placeholder="0" 
+                                           autocomplete="off">
+                                    <input type="hidden" id="nilai_perolehan" name="nilai_perolehan" value="{{ old('nilai_perolehan') }}" required>
+                                </div>
+                                @error('nilai_perolehan')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                                <small class="text-muted">Masukkan nilai dalam Rupiah (format otomatis)</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
                             <div class="mb-3">
                                 <label for="vendor_id" class="form-label">Vendor <span class="text-danger">*</span></label>
                                 <select class="form-select @error('vendor_id') is-invalid @enderror" id="vendor_id" name="vendor_id" required>
@@ -177,87 +269,8 @@
                         </div>
                     </div>
 
-                    <!-- Map Container (Full Width) -->
-                    <div class="row" id="mapContainer" style="display: none;">
-                        <div class="col-12">
-                            <div class="mb-3">
-                                <div id="map"></div>
-                                <div class="mt-2">
-                                    <small class="text-muted" id="mapInfo"></small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Dinas & Vendor -->
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
-                                <select class="form-select @error('dinas_id') is-invalid @enderror" id="dinas_id" name="dinas_id" required>
-                                    @foreach($dinas as $dinasItem)
-                                        <option value="{{ $dinasItem->id }}" {{ old('dinas_id') == $dinasItem->id ? 'selected' : '' }}>
-                                            {{ $dinasItem->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('dinas_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="penanggungjawab" class="form-label">Penanggung Jawab <span class="text-danger">*</span></label>
-                                <select class="form-select @error('penanggungjawab') is-invalid @enderror" id="penanggungjawab" name="penanggungjawab" required>
-                                    @foreach($users as $user)
-                                        <option value="{{ $user->id }}" {{ old('penanggungjawab') == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('penanggungjawab')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Acquisition Details -->
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="tanggal_perolehan" class="form-label">Tanggal Perolehan <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control @error('tanggal_perolehan') is-invalid @enderror" 
-                                       id="tanggal_perolehan" name="tanggal_perolehan" value="{{ old('tanggal_perolehan') }}" 
-                                       max="{{ date('Y-m-d') }}" required>
-                                @error('tanggal_perolehan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                                <small class="text-muted">Tidak boleh lebih dari hari ini</small>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="nilai_perolehan" class="form-label">Nilai Perolehan (Rp) <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <span class="input-group-text">Rp</span>
-                                    <input type="text" class="form-control @error('nilai_perolehan') is-invalid @enderror" 
-                                           id="nilai_perolehan_display" 
-                                           placeholder="0" 
-                                           autocomplete="off">
-                                    <input type="hidden" id="nilai_perolehan" name="nilai_perolehan" value="{{ old('nilai_perolehan') }}" required>
-                                </div>
-                                @error('nilai_perolehan')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                                <small class="text-muted">Masukkan nilai dalam Rupiah (format otomatis)</small>
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Maintenance Details -->
-                    <div class="row">
+                    <!-- <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="tanggal_pemeliharaan" class="form-label">Tanggal Pemeliharaan <span class="text-danger">*</span></label>
@@ -283,7 +296,7 @@
                                 @enderror
                             </div>
                         </div>
-                    </div>
+                    </div> -->
 
                     <!-- Condition & Status -->
                     <div class="row">
@@ -368,21 +381,30 @@
         let lokasiChoices = null;
 
         document.addEventListener('DOMContentLoaded', function() {
-            // Initialize Choices.js for select elements
+            // Initialize Choices.js for select elements and keep references
             const selects = document.querySelectorAll('select');
+            const choicesMap = {}; // id -> Choices instance
+            const choicesOptions = {
+                searchEnabled: true,
+                itemSelectText: '',
+                placeholder: true,
+                placeholderValue: 'Pilih...',
+            };
+
             selects.forEach(select => {
-                const choices = new Choices(select, {
-                    searchEnabled: true,
-                    itemSelectText: '',
-                    placeholder: true,
-                    placeholderValue: select.querySelector('option[value=""]')?.textContent || 'Pilih...',
-                });
-                
-                // Store lokasi choices instance
+                const placeholder = select.querySelector('option[value=""]')?.textContent || 'Pilih...';
+                const opts = Object.assign({}, choicesOptions, { placeholderValue: placeholder });
+                const choices = new Choices(select, opts);
+                choicesMap[select.id] = choices;
+
+                // Store lokasi choices instance separately if needed
                 if (select.id === 'lokasi_id') {
                     lokasiChoices = choices;
                 }
             });
+
+            // Map of userId => dinas_id generated server-side to ensure reliable lookup
+            const userDinasMap = @json($users->pluck('dinas_id', 'id')) || {};
 
             // Initialize map (hidden by default)
             map = L.map('map').setView([-6.9175, 107.6191], 13); // Default to Bandung
@@ -491,6 +513,47 @@
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Menyimpan...';
             });
+
+            // Auto-fill dinas based on selected penanggungjawab
+            const penanggungSelect = document.getElementById('penanggungjawab');
+            const dinasHidden = document.getElementById('dinas_id');
+            const dinasStaticDisplay = document.getElementById('dinas_static_display');
+
+            // Map dinasId to name for display
+            const dinasMap = @json($dinas->pluck('name', 'id')) || {};
+
+            function updateDinasFromPenanggung() {
+                if (!penanggungSelect || !dinasHidden || !dinasStaticDisplay) return;
+                
+                const selectedValue = penanggungSelect.value;
+                
+                // Get dinas_id from server-side map or fallback to option attribute
+                let dinasId = userDinasMap[selectedValue] ?? '';
+                if (!dinasId) {
+                    const selectedOption = penanggungSelect.querySelector(`option[value="${selectedValue}"]`);
+                    dinasId = selectedOption ? (selectedOption.getAttribute('data-dinas-id') || '') : '';
+                }
+
+                // Set hidden input value for form submission
+                dinasHidden.value = dinasId || '';
+
+                // Update display text
+                if (dinasId && dinasMap[dinasId]) {
+                    dinasStaticDisplay.textContent = dinasMap[dinasId];
+                    dinasStaticDisplay.style.color = '#212529';
+                    dinasStaticDisplay.style.backgroundColor = '#e9ecef';
+                } else {
+                    dinasStaticDisplay.textContent = 'Pilih Penanggung Jawab terlebih dahulu';
+                    dinasStaticDisplay.style.color = '#6c757d';
+                    dinasStaticDisplay.style.backgroundColor = '#e9ecef';
+                }
+            }
+
+            if (penanggungSelect) {
+                penanggungSelect.addEventListener('change', updateDinasFromPenanggung);
+                // Initialize on page load
+                updateDinasFromPenanggung();
+            }
 
             // Auto reload page after new lokasi or vendor added (from another tab)
             @if(session('new_lokasi_id') || session('new_vendor_id'))

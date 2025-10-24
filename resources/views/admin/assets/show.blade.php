@@ -18,9 +18,11 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <h6 class="mb-0">Asset Details</h6>
                     <div class="d-flex gap-2">
+                        @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
                         <a href="{{ route('assets.edit', $asset->id) }}" class="btn btn-outline-primary">
                             <i class="bi bi-pencil me-1"></i>Edit
                         </a>
+                        @endif
                         <a href="{{ route('assets.index') }}" class="btn btn-outline-secondary">
                             <i class="bi bi-arrow-left me-1"></i>Back to Assets
                         </a>
@@ -151,6 +153,78 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Informasi Verifikasi Section -->
+                        @if($asset->status_verifikasi)
+                        <div class="mb-8">
+                            <div class="card border-{{ $asset->status_verifikasi === 'disetujui' ? 'success' : ($asset->status_verifikasi === 'ditolak' ? 'danger' : ($asset->status_verifikasi === 'menunggu_verifikasi' ? 'warning' : 'secondary')) }}">
+                                <div class="card-header bg-{{ $asset->status_verifikasi === 'disetujui' ? 'success' : ($asset->status_verifikasi === 'ditolak' ? 'danger' : ($asset->status_verifikasi === 'menunggu_verifikasi' ? 'warning' : 'secondary')) }}-subtle">
+                                    <h5 class="mb-0">
+                                        <i class="ri-shield-check-line me-2"></i>Informasi Verifikasi
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6 class="text-muted fw-semibold">Status Verifikasi</h6>
+                                            @if($asset->status_verifikasi === 'draft')
+                                                <span class="badge bg-secondary-subtle text-secondary">
+                                                    <i class="ri-draft-line me-1"></i>Draft
+                                                </span>
+                                            @elseif($asset->status_verifikasi === 'menunggu_verifikasi')
+                                                <span class="badge bg-warning-subtle text-warning">
+                                                    <i class="ri-time-line me-1"></i>Menunggu Verifikasi
+                                                </span>
+                                            @elseif($asset->status_verifikasi === 'disetujui')
+                                                <span class="badge bg-success-subtle text-success">
+                                                    <i class="ri-checkbox-circle-line me-1"></i>Disetujui
+                                                </span>
+                                            @elseif($asset->status_verifikasi === 'ditolak')
+                                                <span class="badge bg-danger-subtle text-danger">
+                                                    <i class="ri-close-circle-line me-1"></i>Ditolak
+                                                </span>
+                                            @endif
+                                        </div>
+                                        @if($asset->verifikator)
+                                        <div class="col-md-6">
+                                            <h6 class="text-muted fw-semibold">Diverifikasi Oleh</h6>
+                                            <p class="mb-0">{{ $asset->verifikator->name }}</p>
+                                        </div>
+                                        @endif
+                                        @if($asset->tanggal_verifikasi)
+                                        <div class="col-md-6 mt-3">
+                                            <h6 class="text-muted fw-semibold">Tanggal Verifikasi</h6>
+                                            <p class="mb-0">{{ $asset->tanggal_verifikasi->format('d M Y H:i') }}</p>
+                                        </div>
+                                        @endif
+                                        @if($asset->catatan_verifikasi)
+                                        <div class="col-12 mt-3">
+                                            <h6 class="text-muted fw-semibold">Catatan Verifikasi</h6>
+                                            <div class="alert alert-{{ $asset->status_verifikasi === 'ditolak' ? 'danger' : 'info' }} mb-0">
+                                                {{ $asset->catatan_verifikasi }}
+                                            </div>
+                                        </div>
+                                        @endif
+                                    </div>
+                                    
+                                    @if(auth()->user()->role->name === 'verifikator' && $asset->status_verifikasi === 'menunggu_verifikasi')
+                                    <div class="row mt-4">
+                                        <div class="col-12">
+                                            <div class="d-flex gap-2">
+                                                <button type="button" class="btn btn-success" id="approveAssetBtn" data-asset-id="{{ $asset->id }}">
+                                                    <i class="ri-checkbox-line me-1"></i>Setujui Asset
+                                                </button>
+                                                <button type="button" class="btn btn-danger" id="rejectAssetBtn" data-asset-id="{{ $asset->id }}">
+                                                    <i class="ri-close-line me-1"></i>Tolak Asset
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                        @endif
 
                         <!-- Maintenance Information Section -->
                         <div class="mb-8">
@@ -512,6 +586,42 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 });
+
+// Handle approve asset button
+const approveAssetBtn = document.getElementById('approveAssetBtn');
+if (approveAssetBtn) {
+    approveAssetBtn.addEventListener('click', function() {
+        const assetId = this.dataset.assetId;
+        if (confirm('Apakah Anda yakin ingin menyetujui asset ini?')) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/asset/${assetId}/approve`;
+            form.innerHTML = `@csrf`;
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
+// Handle reject asset button
+const rejectAssetBtn = document.getElementById('rejectAssetBtn');
+if (rejectAssetBtn) {
+    rejectAssetBtn.addEventListener('click', function() {
+        const assetId = this.dataset.assetId;
+        const catatan = prompt('Masukkan catatan penolakan:');
+        if (catatan) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/asset/${assetId}/reject`;
+            form.innerHTML = `
+                @csrf
+                <input type="hidden" name="catatan_verifikasi" value="${catatan}">
+            `;
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
 </script>
 
 <!-- Leaflet JS -->

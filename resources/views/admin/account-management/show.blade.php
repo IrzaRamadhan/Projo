@@ -18,6 +18,7 @@
                         </a>
                     </div>
                     <div class="card-body">
+                        @if(auth()->user()->role->name === 'diskominfo')
                         <form action="{{ route('admin.account-management.update', $user->id) }}" method="POST" id="editUserForm">
                             @csrf
                             @method('PUT')
@@ -91,16 +92,123 @@
                                     </div>
                                 </div>
                             </div>
+                        @else
+                        <!-- Read-only view for non-authorized users -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Name</label>
+                                    <p class="form-control-plaintext">{{ $user->name }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Email</label>
+                                    <p class="form-control-plaintext">{{ $user->email }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Role</label>
+                                    <p class="form-control-plaintext">{{ ucfirst($user->role->name) }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Status</label>
+                                    <p class="form-control-plaintext">{{ $user->status }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        @endif
+                            
+                            <!-- Informasi Verifikasi -->
+                            @if($user->status_verifikasi)
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <div class="card border-{{ $user->status_verifikasi === 'disetujui' ? 'success' : ($user->status_verifikasi === 'ditolak' ? 'danger' : 'warning') }}">
+                                        <div class="card-header bg-{{ $user->status_verifikasi === 'disetujui' ? 'success' : ($user->status_verifikasi === 'ditolak' ? 'danger' : 'warning') }}-subtle">
+                                            <h6 class="mb-0">
+                                                <i class="ri-shield-check-line me-2"></i>Informasi Verifikasi
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <p class="text-muted mb-1">Status Verifikasi</p>
+                                                    @if($user->status_verifikasi === 'menunggu_verifikasi')
+                                                        <span class="badge bg-warning-subtle text-warning">
+                                                            <i class="ri-time-line me-1"></i>Menunggu Verifikasi
+                                                        </span>
+                                                    @elseif($user->status_verifikasi === 'disetujui')
+                                                        <span class="badge bg-success-subtle text-success">
+                                                            <i class="ri-checkbox-circle-line me-1"></i>Disetujui
+                                                        </span>
+                                                    @elseif($user->status_verifikasi === 'ditolak')
+                                                        <span class="badge bg-danger-subtle text-danger">
+                                                            <i class="ri-close-circle-line me-1"></i>Ditolak
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <p class="text-muted mb-1">Jenis Aksi</p>
+                                                    <p class="fw-semibold mb-0">{{ $user->aksi_type ? ucfirst(str_replace('_', ' ', $user->aksi_type)) : '-' }}</p>
+                                                </div>
+                                                @if($user->verifikator)
+                                                <div class="col-md-4">
+                                                    <p class="text-muted mb-1">Diverifikasi Oleh</p>
+                                                    <p class="fw-semibold mb-0">{{ $user->verifikator->name }}</p>
+                                                </div>
+                                                @endif
+                                                @if($user->tanggal_verifikasi)
+                                                <div class="col-md-4 mt-3">
+                                                    <p class="text-muted mb-1">Tanggal Verifikasi</p>
+                                                    <p class="fw-semibold mb-0">{{ $user->tanggal_verifikasi->format('d M Y H:i') }}</p>
+                                                </div>
+                                                @endif
+                                                @if($user->catatan_verifikasi)
+                                                <div class="col-12 mt-3">
+                                                    <p class="text-muted mb-1">Catatan Verifikasi</p>
+                                                    <div class="alert alert-{{ $user->status_verifikasi === 'ditolak' ? 'danger' : 'info' }} mb-0">
+                                                        {{ $user->catatan_verifikasi }}
+                                                    </div>
+                                                </div>
+                                                @endif
+                                            </div>
+                                            
+                                            @if(auth()->user()->role->name === 'diskominfo' && $user->status_verifikasi === 'menunggu_verifikasi')
+                                            <div class="row mt-4">
+                                                <div class="col-12">
+                                                    <div class="d-flex gap-2">
+                                                        <button type="button" class="btn btn-success" id="approveBtn" data-user-id="{{ $user->id }}">
+                                                            <i class="ri-checkbox-line me-1"></i>Setujui
+                                                        </button>
+                                                        <button type="button" class="btn btn-danger" id="rejectBtn" data-user-id="{{ $user->id }}">
+                                                            <i class="ri-close-line me-1"></i>Tolak
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @endif
                             
                             <div class="mt-4 d-flex justify-content-end gap-2">
                                 <a href="{{ route('admin.account-management.index') }}" class="btn btn-secondary">
                                     <i class="bi bi-x-circle me-1"></i>Cancel
                                 </a>
+                                @if(auth()->user()->role->name === 'diskominfo')
                                 <button type="submit" class="btn btn-primary" id="submitBtn">
                                     <i class="bi bi-check-circle me-1"></i>Update User
                                 </button>
+                                @endif
                             </div>
+                        @if(auth()->user()->role->name === 'diskominfo')
                         </form>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -206,6 +314,42 @@ document.addEventListener('DOMContentLoaded', function() {
             confirmPasswordField.setAttribute('required', 'required');
         }
     });
+
+    // Handle approve button
+    const approveBtn = document.getElementById('approveBtn');
+    if (approveBtn) {
+        approveBtn.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            if (confirm('Apakah Anda yakin ingin menyetujui permintaan akun ini?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `{{ route('admin.account-management.index') }}/${userId}/approve`;
+                form.innerHTML = `@csrf`;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+
+    // Handle reject button
+    const rejectBtn = document.getElementById('rejectBtn');
+    if (rejectBtn) {
+        rejectBtn.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            const catatan = prompt('Masukkan catatan penolakan:');
+            if (catatan) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `{{ route('admin.account-management.index') }}/${userId}/reject`;
+                form.innerHTML = `
+                    @csrf
+                    <input type="hidden" name="catatan_verifikasi" value="${catatan}">
+                `;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
 });
 </script>
 @endsection

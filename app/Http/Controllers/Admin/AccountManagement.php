@@ -7,6 +7,10 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Dinas;
+use App\Events\ActionVerified;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\ActionVerificationRequested;
 
 class AccountManagement extends Controller
 {
@@ -57,14 +61,15 @@ class AccountManagement extends Controller
         }
 
         $data = $query->paginate(10);
-        $roles = Role::all();
+    $roles = Role::all();
+    $dinas = Dinas::all();
         
         // If the request is AJAX, return only the table partial
         if ($request->ajax()) {
             return view('admin.account-management.partials.table', compact('data'));
         }
         
-        return view('admin.account-management.index', compact('data', 'roles'));
+        return view('admin.account-management.index', compact('data', 'roles', 'dinas'));
     }
 
     public function create()
@@ -83,13 +88,28 @@ class AccountManagement extends Controller
     {
         // return $request;
         try {
+            // Basic validation
             $request->validate([
                 'name' => 'required|string|max:255',
                 'username' => 'required|string|max:255|unique:users',
                 'email' => 'required|string|email|max:255|unique:users',
                 'password' => 'required|string|min:8',
-                'role' => 'required|in:1,2,3,4',
+                'role' => 'required|integer',
             ]);
+
+            // Determine if selected role requires a dinas
+            $selectedRole = Role::find($request->role);
+            $dinasId = null;
+            if ($selectedRole) {
+                $roleName = strtolower($selectedRole->name);
+                if (!in_array($roleName, ['diskominfo', 'auditor'])) {
+                    // require dinas_id for non-diskominfo and non-auditor roles
+                    $request->validate([
+                        'dinas_id' => 'required|exists:dinas,id',
+                    ]);
+                    $dinasId = $request->dinas_id;
+                }
+            }
 
             User::create([
                 'name' => $request->name,
@@ -97,10 +117,16 @@ class AccountManagement extends Controller
                 'email' => $request->email,
                 'password' => bcrypt($request->password),
                 'role_id' => $request->role,
-                'status' => 'Active',
+                'dinas_id' => $dinasId,
+                'status' => 'Inactive', // Set inactive until verified
+                'status_verifikasi' => 'menunggu_verifikasi',
+                'aksi_type' => 'tambah',
             ]);
 
-            return redirect()->back()->with('success', 'Account created successfully.');
+            // Kirim notifikasi ke admin untuk verifikasi
+            $this->sendVerificationNotification('tambah');
+
+            return redirect()->back()->with('success', 'Permintaan pembuatan akun berhasil dikirim. Menunggu verifikasi dari Admin.');
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'An error occurred while creating the account. Please try again.']);
         }
@@ -179,5 +205,110 @@ class AccountManagement extends Controller
 
         return redirect()->route('admin.account-management.index')
             ->with('success', $count . ' akun berhasil dihapus.');
+    }
+
+    /**
+     * Approve (Setujui) permintaan akun
+     */
+    public function approve($id)
+    {
+        try {
+            $user = User::findOrFail($id);
+            
+            $user->status_verifikasi = 'disetujui';
+            $user->verifikator_id = Auth::id();
+            $user->tanggal_verifikasi = now();
+            
+            // Ubah status sesuai dengan jenis aksi
+            if ($user->aksi_type === 'tambah' || $user->aksi_type === 'ubah') {
+                $user->status = 'Active';
+            } elseif ($user->aksi_type === 'hapus') {
+                // Jika aksi hapus disetujui, hapus user
+                $user->delete();
+                return redirect()->route('admin.account-management.index')
+                    ->with('success', 'Permintaan penghapusan akun telah disetujui dan akun berhasil dihapus.');
+            }
+            
+            $user->save();
+
+            // Kirim notifikasi ke pemohon
+            event(new ActionVerified($user, 'disetujui'));
+
+            return redirect()->back()
+                ->with('success', 'Permintaan akun berhasil disetujui.');
+                
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat menyetujui permintaan. Silakan coba lagi.');
+        }
+    }
+
+    /**
+     * Reject (Tolak) permintaan akun
+     */
+    public function reject(Request $request, $id)
+    {
+        try {
+            $request->validate([
+                'catatan_verifikasi' => 'required|string|max:1000',
+            ]);
+
+            $user = User::findOrFail($id);
+            
+            $user->status_verifikasi = 'ditolak';
+            $user->verifikator_id = Auth::id();
+            $user->tanggal_verifikasi = now();
+            $user->catatan_verifikasi = $request->catatan_verifikasi;
+            $user->save();
+
+            // Kirim notifikasi ke pemohon
+            event(new ActionVerified($user, 'ditolak'));
+
+            return redirect()->back()
+                ->with('success', 'Permintaan akun telah ditolak.');
+                
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat menolak permintaan. Silakan coba lagi.');
+        }
+    }
+
+    /**
+     * Request reset akses (reset password/permissions)
+     */
+    public function requestResetAkses(Request $request, $id)
+    {
+        try {
+            $user = User::findOrFail($id);
+            
+            $user->status_verifikasi = 'menunggu_verifikasi';
+            $user->aksi_type = 'reset_akses';
+            $user->save();
+
+            // Kirim notifikasi ke admin
+            $this->sendVerificationNotification('reset_akses', $user);
+
+            return redirect()->back()
+                ->with('success', 'Permintaan reset akses berhasil dikirim. Menunggu verifikasi dari Admin.');
+                
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat mengirim permintaan reset akses.');
+        }
+    }
+
+    /**
+     * Kirim notifikasi verifikasi ke Admin Kota/Diskominfo
+     */
+    private function sendVerificationNotification($aksiType, $user = null)
+    {
+        // Cari user dengan role Admin Kota/Diskominfo
+        $admins = User::whereHas('role', function($query) {
+            $query->where('name', 'diskominfo');
+        })->get();
+
+        if ($admins->count() > 0) {
+            Notification::send($admins, new ActionVerificationRequested($user ?? Auth::user(), $aksiType));
+        }
     }
 }
