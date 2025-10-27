@@ -21,7 +21,8 @@ use Illuminate\View\View;
 use Exception;
 use App\Events\ActionVerified;
 use Illuminate\Support\Facades\Notification;
-use App\Notifications\ActionVerificationRequested;
+use App\Notifications\AssetVerificationRequested;
+use App\Notifications\AssetVerificationResult;
 
 class AssetController extends Controller
 {
@@ -41,6 +42,12 @@ class AssetController extends Controller
             'dinas',
             'vendor'
         ]);
+
+        // Untuk verifikator, jika tidak ada filter status_verifikasi, default ke terverifikasi (disetujui/ditolak)
+        $user = Auth::user();
+        if ($user && $user->role && $user->role->name === 'verifikator' && !$request->filled('status_verifikasi')) {
+            $query->whereIn('status_verifikasi', ['disetujui', 'ditolak']);
+        }
 
         // Search functionality
         if ($request->filled('search')) {
@@ -77,6 +84,11 @@ class AssetController extends Controller
         // Filter by kondisi
         if ($request->filled('kondisi')) {
             $query->where('kondisi', $request->get('kondisi'));
+        }
+
+        // Filter by status_verifikasi
+        if ($request->filled('status_verifikasi')) {
+            $query->where('status_verifikasi', $request->get('status_verifikasi'));
         }
 
         // Sorting functionality
@@ -163,19 +175,41 @@ class AssetController extends Controller
             }
 
             Log::info('Creating asset...', ['data' => $validated]);
-            $validated['tanggal_pemeliharaan'] = now()->addMonths($validated['periode_pemeliharaan']);
-            $validated['status_verifikasi'] = 'menunggu_verifikasi'; // Set menunggu verifikasi
+            $validated['tanggal_pemeliharaan'] = now()->addMonths((int)$validated['periode_pemeliharaan']);
+            
+            // Check if user is diskominfo or OPD - auto set status and verification
+            $user = Auth::user();
+            if ($user->role && $user->role->name === 'diskominfo') {
+                // Diskominfo: auto aktif dan terverifikasi
+                $validated['status'] = 'aktif';
+                $validated['status_verifikasi'] = 'disetujui';
+                $validated['verifikator_id'] = $user->id; // Self-verified
+                $validated['tanggal_verifikasi'] = now();
+                Log::info('Asset auto-verified by diskominfo', ['user_id' => $user->id]);
+            } else {
+                // OPD dan role lain: pending dan menunggu verifikasi
+                $validated['status'] = 'pending';
+                $validated['status_verifikasi'] = 'menunggu_verifikasi';
+            }
+            
             $asset = Asset::create($validated);
             Log::info('Asset created', ['id' => $asset->id]);
 
-            // Kirim notifikasi ke verifikator dinas
-            $this->sendAssetVerificationNotification($asset);
+            // Kirim notifikasi ke verifikator dinas hanya jika bukan diskominfo
+            if ($user->role && $user->role->name !== 'diskominfo') {
+                $this->sendAssetVerificationNotification($asset);
+            }
 
             DB::commit();
             Log::info('Transaction committed');
 
+            // Set success message based on verification status
+            $message = ($user->role && $user->role->name === 'diskominfo') 
+                ? 'Asset berhasil dibuat dan terverifikasi otomatis.'
+                : 'Asset berhasil dibuat. Menunggu verifikasi dari Verifikator Dinas.';
+
             return redirect()->route('assets.index')
-                ->with('success', 'Asset berhasil dibuat. Menunggu verifikasi dari Verifikator Dinas.');
+                ->with('success', $message);
 
         } catch (Exception $e) {
             DB::rollBack();
@@ -396,10 +430,12 @@ class AssetController extends Controller
             $asset->tanggal_verifikasi = now();
             $asset->save();
 
-            DB::commit();
+            // Kirim notifikasi ke penanggung jawab asset
+            if ($asset->penanggungJawab) {
+                $asset->penanggungJawab->notify(new AssetVerificationResult($asset, 'disetujui'));
+            }
 
-            // Kirim notifikasi ke OPD Dinas
-            event(new ActionVerified($asset, 'disetujui'));
+            DB::commit();
 
             return redirect()->back()
                 ->with('success', 'Asset berhasil disetujui.');
@@ -432,15 +468,18 @@ class AssetController extends Controller
             DB::beginTransaction();
 
             $asset->status_verifikasi = 'ditolak';
+            $asset->status = 'ditolak'; // Ubah status asset juga menjadi ditolak
             $asset->verifikator_id = Auth::id();
             $asset->tanggal_verifikasi = now();
             $asset->catatan_verifikasi = $request->catatan_verifikasi;
             $asset->save();
 
-            DB::commit();
+            // Kirim notifikasi ke penanggung jawab asset
+            if ($asset->penanggungJawab) {
+                $asset->penanggungJawab->notify(new AssetVerificationResult($asset, 'ditolak'));
+            }
 
-            // Kirim notifikasi ke OPD Dinas
-            event(new ActionVerified($asset, 'ditolak'));
+            DB::commit();
 
             return redirect()->back()
                 ->with('success', 'Asset telah ditolak.');
@@ -470,7 +509,20 @@ class AssetController extends Controller
             })->get();
 
         if ($verifikators->count() > 0) {
-            Notification::send($verifikators, new ActionVerificationRequested($asset, 'asset_baru'));
+            // Kirim notifikasi ke semua verifikator di dinas tersebut
+            Notification::send($verifikators, new AssetVerificationRequested($asset, 'asset_baru'));
+            
+            Log::info('Asset verification notification sent', [
+                'asset_id' => $asset->id,
+                'dinas_id' => $asset->dinas_id,
+                'verifikator_count' => $verifikators->count(),
+                'status_verifikasi' => $asset->status_verifikasi
+            ]);
+        } else {
+            Log::warning('No verifikator found for asset', [
+                'asset_id' => $asset->id,
+                'dinas_id' => $asset->dinas_id,
+            ]);
         }
     }
 }

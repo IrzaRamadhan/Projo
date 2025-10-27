@@ -40,9 +40,9 @@ class UserSeeder extends Seeder
 
         // Create user for Verificator role (Verifikator Dinas - punya dinas)
         User::create([
-            'name' => 'Verificator User',
-            'username' => 'verificator',
-            'email' => 'verificator@example.com',
+            'name' => 'Verifikator User',
+            'username' => 'verifikator',
+            'email' => 'verifikator@example.com',
             'role_id' => 3, // verifikator
             'dinas_id' => 7, // Dinas Kominfo sebagai contoh
             'status' => 'Active',

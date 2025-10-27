@@ -180,6 +180,10 @@ class AssetController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->has('status_verifikasi')) {
+            $query->where('status_verifikasi', $request->status_verifikasi);
+        }
+
         $assets = $query->get();
 
         return response()->json([
@@ -285,7 +289,7 @@ class AssetController extends Controller
             'periode_pemeliharaan' => ['required', Rule::in(['3', '6', '12'])],
             'nilai_perolehan' => 'required|integer|min:0',
             'kondisi' => ['required', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
-            'status' => ['required', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'reject'])],
+            'status' => ['nullable', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'ditolak'])], // Made nullable, auto-set by system
             'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
             'lampiran_link' => 'nullable|url',
             'keterangan' => 'nullable|string',
@@ -299,11 +303,30 @@ class AssetController extends Controller
             $validated['lampiran_file'] = $path;
         }
 
+        // Check if user is diskominfo or OPD - auto set status and verification
+        $user = $request->user();
+        if ($user && $user->role && $user->role->name === 'diskominfo') {
+            // Diskominfo: auto aktif dan terverifikasi
+            $validated['status'] = 'aktif';
+            $validated['status_verifikasi'] = 'disetujui';
+            $validated['verifikator_id'] = $user->id; // Self-verified
+            $validated['tanggal_verifikasi'] = now();
+        } else {
+            // OPD dan role lain: pending dan menunggu verifikasi
+            $validated['status'] = 'pending';
+            $validated['status_verifikasi'] = 'menunggu_verifikasi';
+        }
+
         $asset = Asset::create($validated);
+
+        // Determine success message
+        $message = ($user && $user->role && $user->role->name === 'diskominfo')
+            ? 'Asset berhasil dibuat dan terverifikasi otomatis'
+            : 'Asset berhasil dibuat';
 
         return response()->json([
             'success' => true,
-            'message' => 'Asset berhasil dibuat',
+            'message' => $message,
             'data' => $asset->load([
                 'subKategori',
                 'lokasi',

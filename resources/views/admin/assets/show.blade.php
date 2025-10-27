@@ -305,9 +305,9 @@
 
                     <!-- Attachment Section -->
                     <div class="col-md-4">
-                        <div class="sticky-top" style="top: 20px;">
+                        <div class="sticky-top" style="top: 20px; z-index: 1;">
                             <!-- QR Code Section -->
-                            <div class="card shadow-sm border-0 mb-3">
+                            <div class="card shadow-sm border-0 mb-3" style="position: relative; z-index: 1;">
                                 <div class="card-header">
                                     <h6 class="mb-0">
                                         <i class="bi bi-qr-code me-2"></i>QR Code Asset
@@ -328,7 +328,7 @@
                             </div>
 
                             @if($asset->lampiran_file)
-                            <div class="card shadow-sm border-0">
+                            <div class="card shadow-sm border-0" style="position: relative; z-index: 1;">
                                 <div class="card-header">
                                     <h6 class="mb-0">
                                         <i class="ri-attachment-line"></i> Lampiran File
@@ -413,7 +413,7 @@
                                 </div>
                             </div>
                             @else
-                            <div class="card shadow-sm border-0">
+                            <div class="card shadow-sm border-0" style="position: relative; z-index: 1;">
                                 <div class="card-header">
                                     <h6 class="mb-0">
                                         <i class="ri-attachment-line"></i> Lampiran File
@@ -662,9 +662,20 @@ if (rejectAssetBtn) {
     }
 }
 
+/* Sticky sidebar with proper z-index */
 .sticky-top {
     position: -webkit-sticky;
     position: sticky;
+    z-index: 1; /* Same as parent, below header */
 }
+
+/* Card z-index to prevent overlapping with header */
+.sticky-top .card {
+    position: relative;
+    z-index: 1; /* Same as sticky-top, maintains stacking context */
+}
+
+/* Ensure header has higher z-index (usually in main layout) */
+/* Header typically has z-index: 1000 or higher */
 </style>
 @endsection

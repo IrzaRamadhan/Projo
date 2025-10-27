@@ -2,7 +2,7 @@
 <div id="assets-meta" data-total="{{ $assets->total() }}"></div>
 
 @if($assets->count() > 0)
-    <div class="table-responsive">
+    <div class="table-responsive" style="overflow-x: clip!important;">
         <table class="table table-hover align-middle">
             <thead class="">
                 <tr>
@@ -232,7 +232,7 @@
                                     data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="ri-more-2-fill"></i>
                             </button>
-                            <ul class="dropdown-menu">
+                            <ul class="dropdown-menu dropdown-menu-end">
                                 <li>
                                     <a class="dropdown-item" href="{{ route('assets.show', $asset->id) }}">
                                         <i class="ri-eye-line me-2"></i>Lihat Detail
@@ -314,9 +314,17 @@
             <i class="ri-database-line display-4 text-muted"></i>
         </div>
         <h5 class="text-muted">Belum ada asset</h5>
-        <p class="text-muted mb-4">Mulai dengan menambahkan asset pertama Anda</p>
+        <p class="text-muted mb-4">
+            @if(auth()->user()->role->name === 'verifikator')
+                Belum ada asset yang perlu diverifikasi
+            @else
+                Mulai dengan menambahkan asset pertama Anda
+            @endif
+        </p>
+        @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
         <a href="{{ route('assets.create') }}" class="btn btn-primary">
             <i class="ri-add-line me-1"></i>Tambah Asset Pertama
         </a>
+        @endif
     </div>
 @endif
