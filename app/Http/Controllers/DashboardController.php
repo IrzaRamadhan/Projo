@@ -24,14 +24,25 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
+        $userRole = $user->role->name ?? null;
+
+        // Build query based on user role
+        $assetQuery = Asset::query();
+        
+        // Auditor dan Diskominfo bisa lihat semua aset
+        // OPD dan Verifikator hanya bisa lihat aset dari dinas mereka
+        if (in_array($userRole, ['opd', 'verifikator']) && $user->dinas_id) {
+            $assetQuery->where('dinas_id', $user->dinas_id);
+        }
 
         // Define what counts as "aktif" (active) based on the enum in migration
         // assets.status in ['aktif', 'maintenance', 'nonaktif', 'akan-dihapus', 'pending', 'ditolak']
         // The requirement is "Aset Aktif" -> we interpret as status = 'aktif'
-        $totalAktif = Asset::where('status', 'aktif')->count();
+        $totalAktif = (clone $assetQuery)->where('status', 'aktif')->count();
 
         // Count per kategori (the enum is ['ti','non-ti']) for active assets
-        $perKategori = Asset::selectRaw('kategori, COUNT(*) as total')
+        $perKategori = (clone $assetQuery)
+            ->selectRaw('kategori, COUNT(*) as total')
             ->where('status', 'aktif')
             ->groupBy('kategori')
             ->pluck('total', 'kategori');

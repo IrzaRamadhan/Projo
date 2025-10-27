@@ -43,11 +43,24 @@ class AssetController extends Controller
             'vendor'
         ]);
 
-        // Untuk verifikator, jika tidak ada filter status_verifikasi, default ke terverifikasi (disetujui/ditolak)
         $user = Auth::user();
-        if ($user && $user->role && $user->role->name === 'verifikator' && !$request->filled('status_verifikasi')) {
-            $query->whereIn('status_verifikasi', ['disetujui', 'ditolak']);
+        $userRole = $user->role->name ?? null;
+
+        // Filter berdasarkan role
+        if ($userRole === 'opd' && $user->dinas_id) {
+            // OPD hanya bisa lihat asset dari dinas mereka sendiri
+            $query->where('dinas_id', $user->dinas_id);
+        } elseif ($userRole === 'verifikator') {
+            // Verifikator bisa lihat semua, tapi defaultnya menampilkan yang sudah diverifikasi
+            if (!$request->filled('status_verifikasi')) {
+                $query->whereIn('status_verifikasi', ['disetujui', 'ditolak']);
+            }
+            // Jika verifikator punya dinas, bisa tambahkan filter dinas (optional)
+            // if ($user->dinas_id) {
+            //     $query->where('dinas_id', $user->dinas_id);
+            // }
         }
+        // Auditor dan Diskominfo bisa lihat SEMUA asset dari SEMUA dinas tanpa filter
 
         // Search functionality
         if ($request->filled('search')) {
