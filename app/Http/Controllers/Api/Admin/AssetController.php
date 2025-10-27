@@ -713,26 +713,30 @@ class AssetController extends Controller
     public function approve(Asset $asset): JsonResponse
     {
         try {
-            // Validate if asset can be approved (e.g. if it's in pending status)
-            if ($asset->status !== 'pending') {
+            // Validate if asset can be approved (e.g. if it's in menunggu_verifikasi status)
+            if ($asset->status_verifikasi !== 'menunggu_verifikasi') {
                 throw new ValidationException(validator([], []), [
-                    'status' => ['Hanya aset dengan status pending yang dapat disetujui']
+                    'status_verifikasi' => ['Hanya aset yang menunggu verifikasi yang dapat disetujui']
                 ]);
             }
 
-            // Update asset status to 'aktif'
+            // Update asset status_verifikasi to 'disetujui' and status to 'aktif'
+            $asset->status_verifikasi = 'disetujui';
             $asset->status = 'aktif';
+            $asset->verifikator_id = auth('api')->id();
+            $asset->tanggal_verifikasi = now();
             $asset->save();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Asset berhasil disetujui',
+                'message' => 'Asset berhasil disetujui dan status diubah menjadi aktif',
                 'data' => $asset->load([
                     'subKategori',
                     'lokasi',
                     'penanggungJawab',
-                    'unitKerja',
-                    'vendor'
+                    'dinas',
+                    'vendor',
+                    'verifikator'
                 ])
             ]);
         } catch (ValidationException $e) {
@@ -798,15 +802,18 @@ class AssetController extends Controller
     public function reject(Asset $asset): JsonResponse
     {
         try {
-            // Validate if asset can be rejected (e.g. if it's in pending status)
-            if ($asset->status !== 'pending') {
+            // Validate if asset can be rejected (e.g. if it's in menunggu_verifikasi status)
+            if ($asset->status_verifikasi !== 'menunggu_verifikasi') {
                 throw new ValidationException(validator([], []), [
-                    'status' => ['Hanya aset dengan status pending yang dapat ditolak']
+                    'status_verifikasi' => ['Hanya aset yang menunggu verifikasi yang dapat ditolak']
                 ]);
             }
 
-            // Update asset status to 'reject'
-            $asset->status = 'reject';
+            // Update asset status_verifikasi to 'ditolak' and status to 'ditolak'
+            $asset->status_verifikasi = 'ditolak';
+            $asset->status = 'ditolak';
+            $asset->verifikator_id = auth('api')->id();
+            $asset->tanggal_verifikasi = now();
             $asset->save();
 
             return response()->json([
@@ -816,8 +823,9 @@ class AssetController extends Controller
                     'subKategori',
                     'lokasi',
                     'penanggungJawab',
-                    'unitKerja',
-                    'vendor'
+                    'dinas',
+                    'vendor',
+                    'verifikator'
                 ])
             ]);
         } catch (ValidationException $e) {

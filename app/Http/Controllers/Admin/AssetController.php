@@ -439,6 +439,7 @@ class AssetController extends Controller
             DB::beginTransaction();
 
             $asset->status_verifikasi = 'disetujui';
+            $asset->status = 'aktif'; // Ubah status asset menjadi aktif setelah disetujui
             $asset->verifikator_id = Auth::id();
             $asset->tanggal_verifikasi = now();
             $asset->save();
@@ -451,7 +452,7 @@ class AssetController extends Controller
             DB::commit();
 
             return redirect()->back()
-                ->with('success', 'Asset berhasil disetujui.');
+                ->with('success', 'Asset berhasil disetujui dan status diubah menjadi aktif.');
                 
         } catch (Exception $e) {
             DB::rollBack();
