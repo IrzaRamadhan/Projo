@@ -141,6 +141,24 @@
                 </ul>
             </li>
             @endif
+
+            @if(Auth::check() && in_array(Auth::user()->role->name, ['auditor', 'opd']))
+            <li class="pe-menu-title">
+                Asset Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('assets.index')}}" class="pe-nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}">
+                    <i class="bi bi-box-seam pe-nav-icon"></i>
+                    <span class="pe-nav-content">
+                        @if(Auth::user()->role->name === 'auditor')
+                            Audit Asset
+                        @else
+                            Kelola Asset
+                        @endif
+                    </span>
+                </a>
+            </li>
+            @endif
             
 
 
