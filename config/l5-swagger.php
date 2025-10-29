@@ -44,6 +44,12 @@ return [
                  * Absolute paths to directory containing the swagger annotations are stored.
                  */
                 'annotations' => [
+                    // Scan controller annotations specifically so swagger follows the
+                    // current controller structure. Add additional folders if your
+                    // controllers or DTOs with annotations live elsewhere.
+                    base_path('app/Http/Controllers'),
+                    // Keep app root scanning as fallback for any other annotations
+                    // (models, actions) that may contain OpenAPI docs.
                     base_path('app'),
                 ],
             ],
@@ -310,7 +316,9 @@ return [
          * Constants which can be used in annotations
          */
         'constants' => [
-            'L5_SWAGGER_CONST_HOST' => env('L5_SWAGGER_CONST_HOST', 'http://localhost:8000'),
+            // Change default host used in annotations to production domain.
+            // You can also override this via .env by setting L5_SWAGGER_CONST_HOST.
+            'L5_SWAGGER_CONST_HOST' => env('L5_SWAGGER_CONST_HOST', 'https://arise-app.my.id'),
         ],
     ],
 ];
