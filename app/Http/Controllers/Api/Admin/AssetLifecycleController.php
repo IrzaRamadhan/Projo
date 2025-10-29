@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Services\AssetLifecycleService;
+use App\Services\AssetDecommissionService;
+use App\Services\AssetDisposalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Exception;
@@ -135,7 +137,6 @@ class AssetLifecycleController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'reason' => 'required|string',
-            'is_useable' => 'required|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -146,22 +147,25 @@ class AssetLifecycleController extends Controller
         }
 
         try {
-            $user = auth('api')->user();
-
-            $asset = $this->lifecycleService->proposeDecommission(
+            $result = AssetDecommissionService::proposeDecommission(
                 $asset,
-                $user,
-                $request->reason,
-                $request->is_useable
+                $request->reason
             );
 
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Decommission berhasil diajukan, menunggu verifikasi',
-                'data' => $asset->load(['decommissionProposer', 'lifecycleLogs' => function($query) {
-                    $query->latest()->limit(5);
-                }])
-            ]);
+            if ($result['success']) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => $result['message'],
+                    'data' => $result['asset']->load(['pengusulPenghentian', 'lifecycleLogs' => function($query) {
+                        $query->latest()->limit(5);
+                    }])
+                ]);
+            } else {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $result['message']
+                ], 400);
+            }
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -209,34 +213,26 @@ class AssetLifecycleController extends Controller
         }
 
         try {
-            $user = auth('api')->user();
-
-            // Check if user is verificator
-            if (!$user->hasRole('verificator')) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Hanya verificator yang dapat memverifikasi decommission'
-                ], 403);
-            }
-
-            $asset = $this->lifecycleService->verifyDecommission(
+            $result = AssetDecommissionService::verifyDecommission(
                 $asset,
-                $user,
                 $request->approved,
                 $request->notes
             );
 
-            $message = $request->approved 
-                ? 'Decommission disetujui' 
-                : 'Decommission ditolak';
-
-            return response()->json([
-                'status' => 'success',
-                'message' => $message,
-                'data' => $asset->load(['lifecycleLogs' => function($query) {
-                    $query->latest()->limit(5);
-                }])
-            ]);
+            if ($result['success']) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => $result['message'],
+                    'data' => $result['asset']->load(['lifecycleLogs' => function($query) {
+                        $query->latest()->limit(5);
+                    }])
+                ]);
+            } else {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $result['message']
+                ], 400);
+            }
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -273,7 +269,7 @@ class AssetLifecycleController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'reason' => 'required|string',
-            'method' => 'required|string|in:dijual,dihibah,dimusnahkan,lainnya',
+            'method' => 'required|string|in:dijual,dihibahkan,dimusnahkan,lainnya',
         ]);
 
         if ($validator->fails()) {
@@ -284,22 +280,26 @@ class AssetLifecycleController extends Controller
         }
 
         try {
-            $user = auth('api')->user();
-
-            $asset = $this->lifecycleService->proposeDisposal(
+            $result = AssetDisposalService::proposeDisposal(
                 $asset,
-                $user,
                 $request->reason,
                 $request->method
             );
 
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Disposal berhasil diajukan, menunggu verifikasi',
-                'data' => $asset->load(['disposalProposer', 'lifecycleLogs' => function($query) {
-                    $query->latest()->limit(5);
-                }])
-            ]);
+            if ($result['success']) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => $result['message'],
+                    'data' => $result['asset']->load(['pengusulPembuangan', 'lifecycleLogs' => function($query) {
+                        $query->latest()->limit(5);
+                    }])
+                ]);
+            } else {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $result['message']
+                ], 400);
+            }
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -347,34 +347,26 @@ class AssetLifecycleController extends Controller
         }
 
         try {
-            $user = auth('api')->user();
-
-            // Check if user is verificator
-            if (!$user->hasRole('verificator')) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Hanya verificator yang dapat memverifikasi disposal'
-                ], 403);
-            }
-
-            $asset = $this->lifecycleService->verifyDisposal(
+            $result = AssetDisposalService::verifyDisposal(
                 $asset,
-                $user,
                 $request->approved,
                 $request->notes
             );
 
-            $message = $request->approved 
-                ? 'Disposal disetujui' 
-                : 'Disposal ditolak';
-
-            return response()->json([
-                'status' => 'success',
-                'message' => $message,
-                'data' => $asset->load(['lifecycleLogs' => function($query) {
-                    $query->latest()->limit(5);
-                }])
-            ]);
+            if ($result['success']) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => $result['message'],
+                    'data' => $result['asset']->load(['lifecycleLogs' => function($query) {
+                        $query->latest()->limit(5);
+                    }])
+                ]);
+            } else {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $result['message']
+                ], 400);
+            }
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -510,20 +502,20 @@ class AssetLifecycleController extends Controller
     {
         $user = auth('api')->user();
 
-        // Check if user is verificator
-        if (!$user->hasRole('verificator')) {
+        // Check if user is verificator or admin
+        if (!$user->role || !in_array(strtolower($user->role->nama), ['verifikator', 'admin', 'diskominfo'])) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Hanya verificator yang dapat mengakses endpoint ini'
+                'message' => 'Hanya Verifikator, Admin, atau Diskominfo yang dapat mengakses endpoint ini'
             ], 403);
         }
 
-        $pendingDecommissions = Asset::where('decommission_status', 'pending')
-            ->with(['decommissionProposer', 'dinas'])
+        $pendingDecommissions = Asset::where('status_penghentian', 'diusulkan')
+            ->with(['pengusulPenghentian', 'dinas'])
             ->get();
 
-        $pendingDisposals = Asset::where('disposal_status', 'pending')
-            ->with(['disposalProposer', 'dinas'])
+        $pendingDisposals = Asset::where('status_pembuangan', 'diusulkan')
+            ->with(['pengusulPembuangan', 'dinas'])
             ->get();
 
         return response()->json([

@@ -121,6 +121,8 @@ class AccountManagement extends Controller
                 'status' => 'Inactive', // Set inactive until verified
                 'status_verifikasi' => 'menunggu_verifikasi',
                 'aksi_type' => 'tambah',
+                'created_by' => Auth::id(),
+                'updated_by' => Auth::id(),
             ]);
 
             // Kirim notifikasi ke admin untuk verifikasi
@@ -147,6 +149,7 @@ class AccountManagement extends Controller
         $user->email = $request->email ?? $user->email;
         $user->role_id = $request->role_id ?? $user->role_id;
         $user->status = $request->status ?? $user->status;
+        $user->updated_by = Auth::id();
 
         if($request->filled('password')){
             $request->validate([

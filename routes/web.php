@@ -115,6 +115,10 @@ Route::group(['middleware' => 'auth'], function () {
     Route::put('/profile/update', [DashboardController::class, 'updateProfile'])->name('profile.update');
     Route::put('/profile/password/update', [DashboardController::class, 'updatePassword'])->name('profile.password.update');
 
+    // Notification routes
+    Route::post('/notifications/{id}/read', [App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/mark-all-read', [App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
+
     Route::get('/', function () {
         return redirect()->route('dashboard');
     });

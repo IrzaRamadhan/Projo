@@ -58,7 +58,15 @@ Route::group(['prefix' => 'dinas'], function () {
 });
 
 // Protected routes
-Route::middleware('auth:api')->group(function () {
+    
+    // Notification Routes (Session-based for web access)
+    Route::group(['prefix' => 'notifications', 'middleware' => ['web', 'auth']], function () {
+        Route::get('/', 'App\Http\Controllers\NotificationController@getNotifications');
+        Route::post('/{id}/read', 'App\Http\Controllers\NotificationController@markAsRead');
+        Route::post('/mark-all-read', 'App\Http\Controllers\NotificationController@markAllAsRead');
+    });
+
+    Route::middleware('auth:api')->group(function () {
     // Auth routes
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/refresh', [AuthController::class, 'refresh']);
@@ -67,6 +75,13 @@ Route::middleware('auth:api')->group(function () {
     // Dashboard routes
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('api.dashboard');
     Route::get('/dashboard/stats', [DashboardController::class, 'getStats'])->name('api.dashboard.stats');
+
+    // Notification routes
+    Route::group(['prefix' => 'notifications'], function () {
+        Route::get('/', 'App\Http\Controllers\NotificationController@getNotifications');
+        Route::post('/{id}/read', 'App\Http\Controllers\NotificationController@markAsRead');
+        Route::post('/mark-all-read', 'App\Http\Controllers\NotificationController@markAllAsRead');
+    });
 
     // Admin routes (Account Management)
     Route::group(['prefix' => 'account-management'], function () {

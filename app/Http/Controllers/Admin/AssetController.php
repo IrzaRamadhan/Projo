@@ -189,6 +189,8 @@ class AssetController extends Controller
 
             Log::info('Creating asset...', ['data' => $validated]);
             $validated['tanggal_pemeliharaan'] = now()->addMonths((int)$validated['periode_pemeliharaan']);
+            $validated['created_by'] = Auth::id();
+            $validated['updated_by'] = Auth::id();
             
             // Check if user is diskominfo or OPD - auto set status and verification
             $user = Auth::user();
@@ -329,6 +331,8 @@ class AssetController extends Controller
 
             // Remove the remove_file flag from validated data
             unset($validated['remove_file']);
+
+            $validated['updated_by'] = Auth::id();
 
             $asset->update($validated);
 

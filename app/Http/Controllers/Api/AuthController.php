@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use App\Models\User;
+use App\Services\UserActivityService;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Tymon\JWTAuth\Exceptions\JWTException;
 
@@ -111,6 +112,10 @@ class AuthController extends Controller
                 'message' => 'Invalid credentials'
             ], 401);
         }
+
+        // Log aktivitas login
+        $user = Auth::guard('api')->user();
+        UserActivityService::logLogin($user);
 
         return $this->respondWithToken($token);
     }
@@ -233,6 +238,13 @@ class AuthController extends Controller
      */
     public function logout()
     {
+        $user = Auth::guard('api')->user();
+        
+        // Log aktivitas logout
+        if ($user) {
+            UserActivityService::logLogout($user);
+        }
+        
         Auth::guard('api')->logout();
 
         return response()->json([

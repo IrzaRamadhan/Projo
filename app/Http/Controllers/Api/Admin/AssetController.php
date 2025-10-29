@@ -9,9 +9,11 @@ use App\Models\Lokasi;
 use App\Models\Dinas;
 use App\Models\Vendor;
 use App\Models\User;
+use App\Services\UserActivityService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -317,7 +319,13 @@ class AssetController extends Controller
             $validated['status_verifikasi'] = 'menunggu_verifikasi';
         }
 
+        $validated['created_by'] = Auth::id();
+        $validated['updated_by'] = Auth::id();
+
         $asset = Asset::create($validated);
+
+        // Log aktivitas create asset
+        UserActivityService::logCreateAsset($asset, Auth::user());
 
         // Determine success message
         $message = ($user && $user->role && $user->role->name === 'diskominfo')
@@ -549,7 +557,15 @@ class AssetController extends Controller
             $validated['lampiran_file'] = $path;
         }
 
+        // Simpan perubahan untuk logging
+        $changes = $asset->getDirty();
+        
+        $validated['updated_by'] = Auth::id();
+        
         $asset->update($validated);
+
+        // Log aktivitas update asset
+        UserActivityService::logUpdateAsset($asset, Auth::user(), $changes);
 
         return response()->json([
             'success' => true,
@@ -603,6 +619,9 @@ class AssetController extends Controller
      */
     public function destroy(Asset $asset): JsonResponse
     {
+        // Log aktivitas delete asset
+        UserActivityService::logDeleteAsset($asset, Auth::user());
+        
         // Soft delete: Change status to 'akan-dihapus'
         $asset->status = 'akan-dihapus';
         $asset->save();
