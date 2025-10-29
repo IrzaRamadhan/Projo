@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['middleware' => ['auth', 'log.action']], function () {
     Route::get('lokasi', [LokasiController::class, 'index'])->name('admin.lokasi.index');
+    Route::get('lokasi/export', [LokasiController::class, 'export'])->name('admin.lokasi.export');
     Route::delete('lokasi/bulk-destroy', [LokasiController::class, 'bulkDestroy'])->name('admin.lokasi.bulk-destroy');
     Route::get('lokasi/create', [LokasiController::class, 'create'])->name('lokasi.create');
     Route::post('lokasi', [LokasiController::class, 'store'])->name('lokasi.store');

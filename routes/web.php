@@ -119,6 +119,10 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('/notifications/{id}/read', [App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/mark-all-read', [App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
 
+    // Change Log routes
+    Route::get('/changelog', [App\Http\Controllers\ChangeLogController::class, 'index'])->name('changelog.index');
+    Route::get('/changelog/{id}', [App\Http\Controllers\ChangeLogController::class, 'show'])->name('changelog.show');
+
     Route::get('/', function () {
         return redirect()->route('dashboard');
     });

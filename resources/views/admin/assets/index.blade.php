@@ -136,6 +136,9 @@
                     <small class="text-muted">Total: <span id="total-assets">{{ $assets->total() }}</span> asset</small>
                 </div>
                 <div class="col-md-6 text-end">
+                    <a href="{{ route('assets.export', request()->all()) }}" class="btn btn-success me-2">
+                        <i class="ri-file-excel-2-line me-1"></i>Export Excel
+                    </a>
                     @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
                     <a href="{{ route('assets.create') }}" class="btn btn-primary">
                         <i class="ri-add-line me-1"></i>Tambah Asset

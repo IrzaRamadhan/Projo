@@ -72,6 +72,9 @@
                                 Account <span class="badge bg-secondary-subtle text-secondary ms-1">{{ $data->total() }}</span>
                             </h6>
                             <div class="d-flex flex-wrap gap-3 align-items-center">
+                                <a href="{{ route('admin.account-management.export', request()->all()) }}" class="btn btn-success">
+                                    <i class="ri-file-excel-2-line me-1"></i>Export Excel
+                                </a>
                                 <div class="dropdown">
                                     <ul class="dropdown-menu">
                                         <li><a class="dropdown-item" href="javascript:void(0)">Newest</a></li>

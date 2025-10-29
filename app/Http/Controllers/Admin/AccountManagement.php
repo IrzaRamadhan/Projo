@@ -11,6 +11,8 @@ use App\Models\Dinas;
 use App\Events\ActionVerified;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\ActionVerificationRequested;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\UsersExport;
 
 class AccountManagement extends Controller
 {
@@ -313,5 +315,14 @@ class AccountManagement extends Controller
         if ($admins->count() > 0) {
             Notification::send($admins, new ActionVerificationRequested($user ?? Auth::user(), $aksiType));
         }
+    }
+
+    /**
+     * Export users to Excel
+     */
+    public function export(Request $request)
+    {
+        $fileName = 'users_' . date('Y-m-d_His') . '.xlsx';
+        return Excel::download(new UsersExport($request), $fileName);
     }
 }
