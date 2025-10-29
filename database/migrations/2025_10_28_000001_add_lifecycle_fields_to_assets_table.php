@@ -12,28 +12,34 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('assets', function (Blueprint $table) {
-            // Lifecycle phase tracking
-            $table->enum('lifecycle_phase', [
-                'operation',        // Asset aktif dan operasional
-                'maintenance',      // Asset dalam pemeliharaan
-                'decommission',     // Asset dalam proses deaktivasi
-                'disposed'          // Asset sudah di-disposal
-            ])->default('operation')->after('status');
+            // Fase siklus hidup aset
+            $table->enum('fase_siklus_hidup', [
+                'operasional',      // Asset aktif dan operasional
+                'pemeliharaan',     // Asset dalam pemeliharaan
+                'penghentian',      // Asset dalam proses penghentian
+                'dibuang'           // Asset sudah dibuang
+            ])->default('operasional')->after('status')->comment('Fase siklus hidup aset');
             
-            // Decommission tracking
-            $table->boolean('is_useable')->default(true)->comment('Asset masih bisa digunakan?')->after('lifecycle_phase');
-            $table->foreignId('decommission_proposer_id')->nullable()->constrained('users')->after('is_useable');
-            $table->timestamp('decommission_proposed_at')->nullable()->after('decommission_proposer_id');
-            $table->text('decommission_reason')->nullable()->after('decommission_proposed_at');
-            $table->enum('decommission_status', ['pending', 'verified', 'rejected'])->nullable()->after('decommission_reason');
+            // Tracking penghentian (decommission)
+            $table->boolean('dapat_digunakan')->default(true)->comment('Asset masih bisa digunakan?')->after('fase_siklus_hidup');
+            $table->foreignId('pengusul_penghentian_id')->nullable()->constrained('users')->after('dapat_digunakan')->comment('ID user yang mengusulkan penghentian');
+            $table->timestamp('tanggal_usulan_penghentian')->nullable()->after('pengusul_penghentian_id')->comment('Tanggal pengajuan penghentian');
+            $table->text('alasan_penghentian')->nullable()->after('tanggal_usulan_penghentian')->comment('Alasan penghentian');
+            $table->enum('status_penghentian', ['diusulkan', 'diverifikasi', 'ditolak', 'otomatis_diverifikasi'])->nullable()->after('alasan_penghentian')->comment('Status penghentian');
+            $table->foreignId('verifikator_penghentian_id')->nullable()->constrained('users')->after('status_penghentian')->comment('ID verifikator penghentian');
+            $table->timestamp('tanggal_verifikasi_penghentian')->nullable()->after('verifikator_penghentian_id')->comment('Tanggal verifikasi penghentian');
+            $table->text('catatan_verifikasi_penghentian')->nullable()->after('tanggal_verifikasi_penghentian')->comment('Catatan verifikasi penghentian');
             
-            // Disposal tracking
-            $table->foreignId('disposal_proposer_id')->nullable()->constrained('users')->after('decommission_status');
-            $table->timestamp('disposal_proposed_at')->nullable()->after('disposal_proposer_id');
-            $table->text('disposal_reason')->nullable()->after('disposal_proposed_at');
-            $table->text('disposal_method')->nullable()->comment('Metode disposal: dijual, dihibah, dimusnahkan, dll')->after('disposal_reason');
-            $table->enum('disposal_status', ['pending', 'verified', 'rejected', 'completed'])->nullable()->after('disposal_method');
-            $table->timestamp('disposed_at')->nullable()->comment('Tanggal asset benar-benar di-dispose')->after('disposal_status');
+            // Tracking pembuangan (disposal)
+            $table->foreignId('pengusul_pembuangan_id')->nullable()->constrained('users')->after('catatan_verifikasi_penghentian')->comment('ID user yang mengusulkan pembuangan');
+            $table->timestamp('tanggal_usulan_pembuangan')->nullable()->after('pengusul_pembuangan_id')->comment('Tanggal pengajuan pembuangan');
+            $table->text('alasan_pembuangan')->nullable()->after('tanggal_usulan_pembuangan')->comment('Alasan pembuangan');
+            $table->enum('metode_pembuangan', ['dijual', 'dihibahkan', 'dimusnahkan', 'lainnya'])->nullable()->comment('Metode pembuangan aset')->after('alasan_pembuangan');
+            $table->enum('status_pembuangan', ['diusulkan', 'diverifikasi', 'ditolak', 'otomatis_diverifikasi'])->nullable()->after('metode_pembuangan')->comment('Status pembuangan');
+            $table->foreignId('verifikator_pembuangan_id')->nullable()->constrained('users')->after('status_pembuangan')->comment('ID verifikator pembuangan');
+            $table->timestamp('tanggal_verifikasi_pembuangan')->nullable()->after('verifikator_pembuangan_id')->comment('Tanggal verifikasi pembuangan');
+            $table->text('catatan_verifikasi_pembuangan')->nullable()->after('tanggal_verifikasi_pembuangan')->comment('Catatan verifikasi pembuangan');
+            $table->timestamp('tanggal_pembuangan')->nullable()->comment('Tanggal asset benar-benar dibuang')->after('catatan_verifikasi_pembuangan');
         });
     }
 
@@ -43,19 +49,30 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('assets', function (Blueprint $table) {
+            $table->dropForeign(['pengusul_penghentian_id']);
+            $table->dropForeign(['verifikator_penghentian_id']);
+            $table->dropForeign(['pengusul_pembuangan_id']);
+            $table->dropForeign(['verifikator_pembuangan_id']);
+            
             $table->dropColumn([
-                'lifecycle_phase',
-                'is_useable',
-                'decommission_proposer_id',
-                'decommission_proposed_at',
-                'decommission_reason',
-                'decommission_status',
-                'disposal_proposer_id',
-                'disposal_proposed_at',
-                'disposal_reason',
-                'disposal_method',
-                'disposal_status',
-                'disposed_at',
+                'fase_siklus_hidup',
+                'dapat_digunakan',
+                'pengusul_penghentian_id',
+                'tanggal_usulan_penghentian',
+                'alasan_penghentian',
+                'status_penghentian',
+                'verifikator_penghentian_id',
+                'tanggal_verifikasi_penghentian',
+                'catatan_verifikasi_penghentian',
+                'pengusul_pembuangan_id',
+                'tanggal_usulan_pembuangan',
+                'alasan_pembuangan',
+                'metode_pembuangan',
+                'status_pembuangan',
+                'verifikator_pembuangan_id',
+                'tanggal_verifikasi_pembuangan',
+                'catatan_verifikasi_pembuangan',
+                'tanggal_pembuangan',
             ]);
         });
     }

@@ -90,8 +90,13 @@ class LogUserAction
         try {
             $actionType = $this->determineActionType($request);
             $description = $this->generateDescription($request, $actionType);
+            
+            // Tentukan target_type dan target_id dari route
+            [$targetType, $targetId] = $this->extractTarget($request);
 
             $this->userLogService->log($actionType, $description, [
+                'target_type' => $targetType,
+                'target_id' => $targetId,
                 'meta' => [
                     'request_data' => $this->sanitizeData($request->all()),
                     'route' => $request->route()?->getName(),
@@ -106,6 +111,49 @@ class LogUserAction
                 'line' => $e->getLine(),
             ]);
         }
+    }
+    
+    /**
+     * Extract target type and ID from request
+     */
+    protected function extractTarget(Request $request): array
+    {
+        $routeName = $request->route()?->getName() ?? '';
+        $routeParams = $request->route()?->parameters() ?? [];
+        
+        // Mapping route ke target_type
+        $targetMap = [
+            'assets' => 'asset',
+            'lokasi' => 'lokasi',
+            'vendor' => 'vendor',
+            'dinas' => 'dinas',
+            'sub-kategori' => 'sub_kategori',
+            'faq-bantuan' => 'faq',
+            'users' => 'user',
+            'roles' => 'role',
+        ];
+        
+        // Extract dari route name (contoh: "assets.store" -> "assets")
+        $resource = explode('.', $routeName)[0] ?? '';
+        $targetType = $targetMap[$resource] ?? $resource;
+        
+        // Handle special cases for lifecycle
+        if (str_contains($routeName, 'decommission') || str_contains($routeName, 'penghentian')) {
+            $targetType = 'penghentian_asset';
+        } elseif (str_contains($routeName, 'disposal') || str_contains($routeName, 'pembuangan')) {
+            $targetType = 'pembuangan_asset';
+        }
+        
+        // Get ID dari route parameter (biasanya {asset}, {lokasi}, etc)
+        $targetId = null;
+        foreach ($routeParams as $param) {
+            if (is_numeric($param) || (is_object($param) && method_exists($param, 'getKey'))) {
+                $targetId = is_object($param) ? $param->getKey() : $param;
+                break;
+            }
+        }
+        
+        return [$targetType, $targetId];
     }
 
     /**

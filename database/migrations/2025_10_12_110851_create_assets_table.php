@@ -31,6 +31,8 @@ return new class extends Migration
             $table->string('lampiran_file')->nullable();
             $table->string('lampiran_link')->nullable();
             $table->longText('keterangan')->nullable();
+            $table->foreignId('created_by')->nullable()->constrained('users')->onDelete('set null');
+            $table->foreignId('updated_by')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamps();
 
             // Add indexes for better performance

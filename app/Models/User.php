@@ -37,6 +37,8 @@ class User extends Authenticatable implements JWTSubject
         'verifikator_id',
         'tanggal_verifikasi',
         'catatan_verifikasi',
+        'created_by',
+        'updated_by',
     ];
 
     /**
@@ -104,6 +106,26 @@ class User extends Authenticatable implements JWTSubject
     public function verifikasiUsers()
     {
         return $this->hasMany(User::class, 'verifikator_id');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function createdUsers()
+    {
+        return $this->hasMany(User::class, 'created_by');
+    }
+
+    public function updatedUsers()
+    {
+        return $this->hasMany(User::class, 'updated_by');
     }
 
     /**

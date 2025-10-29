@@ -27,23 +27,34 @@ class Asset extends Model
         'lampiran_file',
         'lampiran_link',
         'keterangan',
+        // Verifikasi aset
         'status_verifikasi',
         'verifikator_id',
         'tanggal_verifikasi',
         'catatan_verifikasi',
-        // Lifecycle fields
-        'lifecycle_phase',
-        'is_useable',
-        'decommission_proposer_id',
-        'decommission_proposed_at',
-        'decommission_reason',
-        'decommission_status',
-        'disposal_proposer_id',
-        'disposal_proposed_at',
-        'disposal_reason',
-        'disposal_method',
-        'disposal_status',
-        'disposed_at',
+        // Kolom siklus hidup
+        'fase_siklus_hidup',
+        'dapat_digunakan',
+        // Kolom penghentian
+        'pengusul_penghentian_id',
+        'tanggal_usulan_penghentian',
+        'alasan_penghentian',
+        'status_penghentian',
+        'verifikator_penghentian_id',
+        'tanggal_verifikasi_penghentian',
+        'catatan_verifikasi_penghentian',
+        // Kolom pembuangan
+        'pengusul_pembuangan_id',
+        'tanggal_usulan_pembuangan',
+        'alasan_pembuangan',
+        'metode_pembuangan',
+        'status_pembuangan',
+        'verifikator_pembuangan_id',
+        'tanggal_verifikasi_pembuangan',
+        'catatan_verifikasi_pembuangan',
+        'tanggal_pembuangan',
+        'created_by',
+        'updated_by',
     ];
 
     protected $casts = [
@@ -51,10 +62,12 @@ class Asset extends Model
         'tanggal_pemeliharaan' => 'date',
         'nilai_perolehan' => 'integer',
         'tanggal_verifikasi' => 'datetime',
-        'is_useable' => 'boolean',
-        'decommission_proposed_at' => 'datetime',
-        'disposal_proposed_at' => 'datetime',
-        'disposed_at' => 'datetime',
+        'dapat_digunakan' => 'boolean',
+        'tanggal_usulan_penghentian' => 'datetime',
+        'tanggal_verifikasi_penghentian' => 'datetime',
+        'tanggal_usulan_pembuangan' => 'datetime',
+        'tanggal_verifikasi_pembuangan' => 'datetime',
+        'tanggal_pembuangan' => 'datetime',
     ];
 
     /**
@@ -109,14 +122,34 @@ class Asset extends Model
         return $this->belongsTo(User::class, 'verifikator_id');
     }
 
-    public function decommissionProposer(): BelongsTo
+    public function pengusulPenghentian(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'decommission_proposer_id');
+        return $this->belongsTo(User::class, 'pengusul_penghentian_id');
     }
 
-    public function disposalProposer(): BelongsTo
+    public function verifikatorPenghentian(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'disposal_proposer_id');
+        return $this->belongsTo(User::class, 'verifikator_penghentian_id');
+    }
+
+    public function pengusulPembuangan(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'pengusul_pembuangan_id');
+    }
+
+    public function verifikatorPembuangan(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verifikator_pembuangan_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     public function lifecycleLogs()
@@ -129,7 +162,7 @@ class Asset extends Model
      */
     public function isInOperation(): bool
     {
-        return $this->lifecycle_phase === 'operation';
+        return $this->fase_siklus_hidup === 'operasional';
     }
 
     /**
@@ -137,7 +170,7 @@ class Asset extends Model
      */
     public function isInMaintenance(): bool
     {
-        return $this->lifecycle_phase === 'maintenance';
+        return $this->fase_siklus_hidup === 'pemeliharaan';
     }
 
     /**
@@ -145,7 +178,7 @@ class Asset extends Model
      */
     public function isDecommissioned(): bool
     {
-        return $this->lifecycle_phase === 'decommission';
+        return $this->fase_siklus_hidup === 'penghentian';
     }
 
     /**
@@ -153,7 +186,7 @@ class Asset extends Model
      */
     public function isDisposed(): bool
     {
-        return $this->lifecycle_phase === 'disposed';
+        return $this->fase_siklus_hidup === 'dibuang';
     }
 
     /**
@@ -161,7 +194,7 @@ class Asset extends Model
      */
     public function canMoveToMaintenance(): bool
     {
-        return $this->lifecycle_phase === 'operation';
+        return $this->fase_siklus_hidup === 'operasional';
     }
 
     /**
@@ -169,7 +202,8 @@ class Asset extends Model
      */
     public function canProposeDecommission(): bool
     {
-        return in_array($this->lifecycle_phase, ['operation', 'maintenance']);
+        return in_array($this->fase_siklus_hidup, ['operasional', 'pemeliharaan']) &&
+               is_null($this->status_penghentian);
     }
 
     /**
@@ -177,7 +211,33 @@ class Asset extends Model
      */
     public function canProposeDisposal(): bool
     {
-        return $this->lifecycle_phase === 'decommission' && 
-               $this->decommission_status === 'verified';
+        return $this->fase_siklus_hidup === 'penghentian' && 
+               in_array($this->status_penghentian, ['diverifikasi', 'otomatis_diverifikasi']) &&
+               is_null($this->status_pembuangan);
     }
+
+    /**
+     * Check if user is from Diskominfo
+     */
+    public function isUserFromDiskominfo(User $user): bool
+    {
+        return $user->dinas && strtolower($user->dinas->nama) === 'diskominfo';
+    }
+
+    /**
+     * Check if decommission needs verification
+     */
+    public function decommissionNeedsVerification(): bool
+    {
+        return $this->status_penghentian === 'diusulkan';
+    }
+
+    /**
+     * Check if disposal needs verification
+     */
+    public function disposalNeedsVerification(): bool
+    {
+        return $this->status_pembuangan === 'diusulkan';
+    }
+
 }
