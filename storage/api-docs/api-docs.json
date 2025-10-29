@@ -14,7 +14,7 @@
     },
     "servers": [
         {
-            "url": "http://localhost:8000",
+            "url": "https://arise-app.my.id",
             "description": "API Server"
         }
     ],
@@ -1934,6 +1934,461 @@
                     },
                     "422": {
                         "description": "Asset cannot be rejected"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/lifecycle/maintenance/start": {
+            "post": {
+                "tags": [
+                    "Asset Lifecycle"
+                ],
+                "summary": "Start maintenance for an asset",
+                "operationId": "9f354b5b7e41efe976fd41c6b96e8560",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "notes": {
+                                        "type": "string",
+                                        "example": "Pemeliharaan rutin"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Maintenance started"
+                    },
+                    "400": {
+                        "description": "Cannot start maintenance"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/lifecycle/maintenance/complete": {
+            "post": {
+                "tags": [
+                    "Asset Lifecycle"
+                ],
+                "summary": "Complete maintenance and return asset to operation",
+                "operationId": "f190e22e666edac10eaed3ba617e19f8",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "notes": {
+                                        "type": "string",
+                                        "example": "Maintenance selesai, asset normal"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Maintenance completed"
+                    },
+                    "400": {
+                        "description": "Cannot complete maintenance"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/lifecycle/decommission/propose": {
+            "post": {
+                "tags": [
+                    "Asset Lifecycle"
+                ],
+                "summary": "Propose asset for decommission",
+                "operationId": "1e2cc17a9e07b5f4b379a30cea46333f",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "reason",
+                                    "is_useable"
+                                ],
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "example": "Asset sudah terlalu tua"
+                                    },
+                                    "is_useable": {
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Decommission proposed"
+                    },
+                    "400": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/lifecycle/decommission/verify": {
+            "post": {
+                "tags": [
+                    "Asset Lifecycle"
+                ],
+                "summary": "Verify decommission request (Verificator only)",
+                "operationId": "641c8ae86a124f248178ed2106ae2c28",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "approved"
+                                ],
+                                "properties": {
+                                    "approved": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "notes": {
+                                        "type": "string",
+                                        "example": "Disetujui untuk decommission"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Decommission verified"
+                    },
+                    "403": {
+                        "description": "Unauthorized - Verificator only"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/lifecycle/disposal/propose": {
+            "post": {
+                "tags": [
+                    "Asset Lifecycle"
+                ],
+                "summary": "Propose asset for disposal",
+                "operationId": "9ca46634baebd48eb9f06dd2a82d860a",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "reason",
+                                    "method"
+                                ],
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "example": "Asset tidak dapat diperbaiki"
+                                    },
+                                    "method": {
+                                        "type": "string",
+                                        "example": "dijual/dihibah/dimusnahkan"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Disposal proposed"
+                    },
+                    "400": {
+                        "description": "Cannot propose disposal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/lifecycle/disposal/verify": {
+            "post": {
+                "tags": [
+                    "Asset Lifecycle"
+                ],
+                "summary": "Verify disposal request (Verificator only)",
+                "operationId": "2b4ce3c137f2f7f2b40bd4fa66f3eeb6",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "approved"
+                                ],
+                                "properties": {
+                                    "approved": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "notes": {
+                                        "type": "string",
+                                        "example": "Disetujui untuk disposal"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Disposal verified"
+                    },
+                    "403": {
+                        "description": "Verificator only"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/lifecycle/disposal/complete": {
+            "post": {
+                "tags": [
+                    "Asset Lifecycle"
+                ],
+                "summary": "Complete disposal process",
+                "operationId": "0b6cfc0e4cbd304a049eb3c1431bd072",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "notes": {
+                                        "type": "string",
+                                        "example": "Asset telah di-dispose"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Disposal completed"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/lifecycle/reactivate": {
+            "post": {
+                "tags": [
+                    "Asset Lifecycle"
+                ],
+                "summary": "Reactivate decommissioned asset",
+                "operationId": "7b853a82b9ab11b8a5ec3dd034ce94ad",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "notes": {
+                                        "type": "string",
+                                        "example": "Asset diperbaiki dan siap digunakan"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Asset reactivated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/lifecycle/history": {
+            "get": {
+                "tags": [
+                    "Asset Lifecycle"
+                ],
+                "summary": "Get lifecycle history for an asset",
+                "operationId": "e7dabb458badc81676887dd7de227ee4",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lifecycle history retrieved"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/lifecycle/pending-verifications": {
+            "get": {
+                "tags": [
+                    "Asset Lifecycle"
+                ],
+                "summary": "Get all assets pending verification (for Verificator)",
+                "operationId": "9058877470debfbc8cab0f1f0c91ba24",
+                "responses": {
+                    "200": {
+                        "description": "Pending verifications retrieved"
                     }
                 },
                 "security": [
@@ -4693,6 +5148,10 @@
         {
             "name": "Unit Kerja",
             "description": "API Endpoints for Work Unit Information - Organizational Work Units"
+        },
+        {
+            "name": "Asset Lifecycle",
+            "description": "Asset Lifecycle"
         }
     ]
 }
