@@ -396,6 +396,36 @@ class FaqBantuanController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *      path="/api/faq-bantuan/roles",
+     *      operationId="getFaqRoles",
+     *      tags={"FAQ Bantuan"},
+     *      summary="Get all roles for FAQ assignment",
+     *      description="Get list of all available roles that FAQ can be assigned to",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Response(
+     *          response=200,
+     *          description="Roles retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Roles retrieved successfully"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="array",
+     *                  @OA\Items(
+     *                      @OA\Property(property="id", type="integer", example=1),
+     *                      @OA\Property(property="name", type="string", example="diskominfo"),
+     *                      @OA\Property(property="description", type="string", example="Administrator role", nullable=true)
+     *                  )
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized"
+     *      )
+     * )
+     *
      * Get all roles for FAQ creation/editing
      */
     public function getRoles()

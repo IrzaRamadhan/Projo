@@ -27,6 +27,6 @@ class DatabaseSeeder extends Seeder
         $this->call(SubKategoriSeeder::class);
         $this->call(LokasiSeeder::class);
         $this->call(VendorSeeder::class);
-        $this->call(AssetSeeder::class);
+        // $this->call(AssetSeeder::class);
     }
 }

@@ -37,7 +37,7 @@ class AssetRequest extends FormRequest
             'periode_pemeliharaan' => ['required', Rule::in(['3', '6', '12'])],
             'nilai_perolehan' => 'required|numeric|min:0',
             'kondisi' => ['required', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
-            'status' => ['required', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus'])],
+            'status' => ['nullable', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'ditolak'])], // Made nullable, auto-set by system
             'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
             'lampiran_link' => 'nullable|url|max:255',
             'keterangan' => 'nullable|string',

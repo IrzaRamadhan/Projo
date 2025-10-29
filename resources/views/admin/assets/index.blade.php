@@ -9,10 +9,41 @@
 <!-- SweetAlert2 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
 <style>
+    /* Prevent all horizontal scrollbars */
+    body, html {
+        overflow-x: hidden !important;
+    }
+    
     /* Custom styles for asset table */
     .table-responsive {
         border-radius: 0.375rem;
-        overflow: hidden;
+        overflow: visible !important;
+    }
+    
+    /* Prevent table from causing horizontal scroll */
+    .table-responsive table {
+        margin-bottom: 0;
+        table-layout: auto;
+    }
+    
+    /* Parent containers should also allow overflow */
+    .card, .card-body {
+        overflow: visible !important;
+    }
+    
+    .container-fluid {
+        overflow-x: hidden !important;
+    }
+    
+    /* Fix dropdown positioning to prevent overflow */
+    .table-responsive .dropdown-menu {
+        position: absolute !important;
+        z-index: 1050;
+    }
+    
+    /* Ensure dropdown toggle doesn't cause scroll */
+    .table-responsive .dropdown {
+        position: relative !important;
     }
     
     .badge {

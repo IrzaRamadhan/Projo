@@ -60,75 +60,104 @@
                 </ul> -->
             </li>
 
-            @if(Auth::check())
-                @php
-                    $userRole = Auth::user()->role->name;
-                @endphp
-                
-                {{-- Asset Management - Semua role kecuali diskominfo --}}
-                @if(in_array($userRole, ['opd', 'verifikator', 'auditor', 'diskominfo']))
-                <li class="pe-menu-title">
-                    Asset Management
-                </li>
-                <li class="pe-slide pe-has-sub">
-                    <a href="{{  route('assets.index')}}" class="pe-nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}">
-                        <i class="bi bi-box-seam pe-nav-icon"></i>
-                        <span class="pe-nav-content">Inventaris Asset</span>
-                    </a>
-                </li>
-                @endif
+            @if(Auth::check() && Auth::user()->role->name === 'diskominfo')
+            <li class="pe-menu-title">
+                Asset Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('assets.index')}}" class="pe-nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}">
+                    <i class="bi bi-box-seam pe-nav-icon"></i>
+                    <span class="pe-nav-content">Asset</span>
+                </a>
+            </li>
 
-                {{-- Account Management - Hanya untuk Diskominfo (Admin Kota) --}}
-                @if($userRole === 'diskominfo')
                 <li class="pe-menu-title">
                     Account Management
                 </li>
                 <li class="pe-slide pe-has-sub">
                     <a href="{{ route('admin.account-management.index') }}" class="pe-nav-link {{ request()->routeIs('admin.account-management.*') ? 'active' : '' }}">
                         <i class="bi bi-person pe-nav-icon"></i>
-                        <span class="pe-nav-content">Manajemen Akun</span>
+                        <span class="pe-nav-content">Akun</span>
                     </a>
                 </li>
-                @endif
 
-                {{-- FAQ & Bantuan - Hanya untuk Diskominfo --}}
-                @if($userRole === 'diskominfo')
-                <li class="pe-menu-title">
-                    FAQ & Bantuan Management
-                </li>
-                <li class="pe-slide pe-has-sub">
-                    <a href="{{  route('admin.faq-bantuan.index')}}" class="pe-nav-link {{ request()->routeIs('admin.faq-bantuan.*') ? 'active' : '' }}">
-                        <i class="bi bi-question-circle pe-nav-icon"></i>
-                        <span class="pe-nav-content">FAQ & Bantuan</span>
-                    </a>
-                </li>
-                @endif
+            <li class="pe-menu-title">
+                FAQ & Bantuan Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('admin.faq-bantuan.index')}}" class="pe-nav-link {{ request()->routeIs('admin.faq-bantuan.*') ? 'active' : '' }}">
+                    <i class="bi bi-question-circle pe-nav-icon"></i>
+                    <span class="pe-nav-content">FAQ & Bantuan</span>
+                </a>
+            </li>
 
-                {{-- Master Data - Hanya untuk Diskominfo --}}
-                @if($userRole === 'diskominfo')
-                <li class="pe-menu-title">
-                    Master Data
-                </li>
-                <li class="pe-slide pe-has-sub">
-                    <a href="#collapseMasterData" class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseMasterData">
-                        <i class="bi bi-diagram-3 pe-nav-icon"></i>
-                        <span class="pe-nav-content">Master Data</span>
-                        <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
-                    </a>
-                    <ul class="pe-slide-menu collapse {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') ? 'show' : '' }}" id="collapseMasterData">
-                        <li class="pe-slide-item">
-                            <a href="{{  route('admin.lokasi.index')}}" class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') ? 'active' : '' }}">
-                                Lokasi
-                            </a>
-                        </li>
-                        <li class="pe-slide-item">
-                            <a href="{{  route('admin.vendor.index')}}" class="pe-nav-link {{ request()->routeIs('admin.vendor.*') ? 'active' : '' }}">
-                                Vendor
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-                @endif
+            <li class="pe-menu-title">
+                Master Data
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="#collapseIcons" class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseIcons">
+                    <i class="bi bi-diagram-3 pe-nav-icon"></i>
+                    <span class="pe-nav-content">Master Data</span>
+                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                </a>
+                <ul class="pe-slide-menu collapse {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') ? 'show' : '' }}" id="collapseIcons">
+                    <li class="pe-slide-item">
+                        <a href="{{  route('admin.lokasi.index')}}" class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') ? 'active' : '' }}">
+                            Lokasi
+                        </a>
+                    </li>
+                    <li class="pe-slide-item">
+                        <a href="{{  route('admin.vendor.index')}}" class="pe-nav-link {{ request()->routeIs('admin.vendor.*') ? 'active' : '' }}">
+                            Vendor
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            @endif
+
+            @if(Auth::check() && Auth::user()->role->name === 'verifikator')
+            <li class="pe-menu-title">
+                Asset Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="#collapseInventarisAsset" class="pe-nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseInventarisAsset">
+                    <i class="bi bi-box-seam pe-nav-icon"></i>
+                    <span class="pe-nav-content">Inventaris Asset</span>
+                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                </a>
+                <ul class="pe-slide-menu collapse {{ request()->routeIs('assets.*') ? 'show' : '' }}" id="collapseInventarisAsset">
+                    <li class="pe-slide-item">
+                        <a href="{{  route('assets.index', ['status_verifikasi' => 'menunggu_verifikasi'])}}" class="pe-nav-link {{ request()->get('status_verifikasi') === 'menunggu_verifikasi' ? 'active' : '' }}">
+                            <i class="bi bi-clock-history me-2"></i>
+                            Butuh Verifikasi
+                        </a>
+                    </li>
+                    <li class="pe-slide-item">
+                        <a href="{{  route('assets.index')}}" class="pe-nav-link {{ !request()->filled('status_verifikasi') || in_array(request()->get('status_verifikasi'), ['disetujui', 'ditolak']) ? 'active' : '' }}">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Asset Terverifikasi
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            @endif
+
+            @if(Auth::check() && in_array(Auth::user()->role->name, ['auditor', 'opd']))
+            <li class="pe-menu-title">
+                Asset Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('assets.index')}}" class="pe-nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}">
+                    <i class="bi bi-box-seam pe-nav-icon"></i>
+                    <span class="pe-nav-content">
+                        @if(Auth::user()->role->name === 'auditor')
+                            Audit Asset
+                        @else
+                            Kelola Asset
+                        @endif
+                    </span>
+                </a>
+            </li>
             @endif
             
 
