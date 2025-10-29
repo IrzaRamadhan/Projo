@@ -31,6 +31,19 @@ class Asset extends Model
         'verifikator_id',
         'tanggal_verifikasi',
         'catatan_verifikasi',
+        // Lifecycle fields
+        'lifecycle_phase',
+        'is_useable',
+        'decommission_proposer_id',
+        'decommission_proposed_at',
+        'decommission_reason',
+        'decommission_status',
+        'disposal_proposer_id',
+        'disposal_proposed_at',
+        'disposal_reason',
+        'disposal_method',
+        'disposal_status',
+        'disposed_at',
     ];
 
     protected $casts = [
@@ -38,6 +51,10 @@ class Asset extends Model
         'tanggal_pemeliharaan' => 'date',
         'nilai_perolehan' => 'integer',
         'tanggal_verifikasi' => 'datetime',
+        'is_useable' => 'boolean',
+        'decommission_proposed_at' => 'datetime',
+        'disposal_proposed_at' => 'datetime',
+        'disposed_at' => 'datetime',
     ];
 
     /**
@@ -90,5 +107,77 @@ class Asset extends Model
     public function verifikator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verifikator_id');
+    }
+
+    public function decommissionProposer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decommission_proposer_id');
+    }
+
+    public function disposalProposer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'disposal_proposer_id');
+    }
+
+    public function lifecycleLogs()
+    {
+        return $this->hasMany(AssetLifecycleLog::class);
+    }
+
+    /**
+     * Check if asset is in operation phase
+     */
+    public function isInOperation(): bool
+    {
+        return $this->lifecycle_phase === 'operation';
+    }
+
+    /**
+     * Check if asset is in maintenance
+     */
+    public function isInMaintenance(): bool
+    {
+        return $this->lifecycle_phase === 'maintenance';
+    }
+
+    /**
+     * Check if asset is decommissioned
+     */
+    public function isDecommissioned(): bool
+    {
+        return $this->lifecycle_phase === 'decommission';
+    }
+
+    /**
+     * Check if asset is disposed
+     */
+    public function isDisposed(): bool
+    {
+        return $this->lifecycle_phase === 'disposed';
+    }
+
+    /**
+     * Check if asset can be moved to maintenance
+     */
+    public function canMoveToMaintenance(): bool
+    {
+        return $this->lifecycle_phase === 'operation';
+    }
+
+    /**
+     * Check if asset can be proposed for decommission
+     */
+    public function canProposeDecommission(): bool
+    {
+        return in_array($this->lifecycle_phase, ['operation', 'maintenance']);
+    }
+
+    /**
+     * Check if asset can be proposed for disposal
+     */
+    public function canProposeDisposal(): bool
+    {
+        return $this->lifecycle_phase === 'decommission' && 
+               $this->decommission_status === 'verified';
     }
 }

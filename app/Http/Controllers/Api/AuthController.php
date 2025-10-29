@@ -116,6 +116,60 @@ class AuthController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *      path="/api/register",
+     *      operationId="register",
+     *      tags={"Authentication"},
+     *      summary="User registration",
+     *      description="Register a new user account",
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              required={"name","email","password","password_confirmation","role"},
+     *              @OA\Property(property="name", type="string", example="John Doe", description="User full name"),
+     *              @OA\Property(property="email", type="string", format="email", example="john@example.com", description="Unique email address"),
+     *              @OA\Property(property="password", type="string", format="password", example="password123", description="Password (min 6 characters)"),
+     *              @OA\Property(property="password_confirmation", type="string", format="password", example="password123", description="Password confirmation"),
+     *              @OA\Property(property="role", type="string", enum={"opd", "verificator", "diskominfo", "auditor"}, example="opd", description="User role")
+     *          ),
+     *      ),
+     *      @OA\Response(
+     *          response=201,
+     *          description="User created successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="User created successfully"),
+     *              @OA\Property(
+     *                  property="user",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=5),
+     *                  @OA\Property(property="name", type="string", example="John Doe"),
+     *                  @OA\Property(property="email", type="string", example="john@example.com"),
+     *                  @OA\Property(property="role", type="string", example="opd"),
+     *                  @OA\Property(property="created_at", type="string", format="date-time"),
+     *                  @OA\Property(property="updated_at", type="string", format="date-time")
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Validation failed",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="error"),
+     *              @OA\Property(property="message", type="string", example="Validation failed"),
+     *              @OA\Property(
+     *                  property="errors",
+     *                  type="object",
+     *                  @OA\Property(
+     *                      property="email",
+     *                      type="array",
+     *                      @OA\Items(type="string", example="The email has already been taken.")
+     *                  )
+     *              )
+     *          )
+     *      )
+     * )
+     *
      * Register a User.
      */
     public function register(Request $request)

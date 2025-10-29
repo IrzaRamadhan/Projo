@@ -2,7 +2,7 @@
     "openapi": "3.0.0",
     "info": {
         "title": "Arise Digital App API",
-        "description": "API documentation for Arise Digital App - Account Management and FAQ System",
+        "description": "API documentation for Arise Digital App - Comprehensive Asset Management System with Account Management and FAQ",
         "contact": {
             "email": "admin@arisedigital.com"
         },
@@ -25,7 +25,7 @@
                     "Account Management"
                 ],
                 "summary": "Get all users",
-                "description": "Get paginated list of all users with their roles",
+                "description": "Get paginated list of all users with their roles and search functionality",
                 "operationId": "getUsers",
                 "parameters": [
                     {
@@ -39,13 +39,38 @@
                         }
                     },
                     {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by name, email, or username",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "john"
+                        }
+                    },
+                    {
                         "name": "role_id",
                         "in": "query",
-                        "description": "Filter users by role ID",
+                        "description": "Filter by role ID (1=diskominfo, 2=opd, 3=verificator, 4=auditor)",
                         "required": false,
                         "schema": {
                             "type": "integer",
                             "example": 1
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "Active",
+                                "Inactive",
+                                "Suspended"
+                            ],
+                            "example": "Active"
                         }
                     }
                 ],
@@ -569,6 +594,67 @@
                     },
                     "404": {
                         "description": "User not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/account-management/roles": {
+            "get": {
+                "tags": [
+                    "Account Management"
+                ],
+                "summary": "Get all roles for account management",
+                "description": "Get list of all available roles that can be assigned to users",
+                "operationId": "getAccountRoles",
+                "responses": {
+                    "200": {
+                        "description": "Roles retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Roles retrieved successfully"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "diskominfo"
+                                                    },
+                                                    "description": {
+                                                        "type": "string",
+                                                        "example": "Administrator role",
+                                                        "nullable": true
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
                     }
                 },
                 "security": [
@@ -1599,8 +1685,8 @@
                 "tags": [
                     "Assets"
                 ],
-                "summary": "Delete asset",
-                "description": "Delete an existing asset and its attachments",
+                "summary": "Soft delete asset",
+                "description": "Soft delete asset by changing status to 'akan-dihapus' instead of permanent deletion",
                 "operationId": "deleteAsset",
                 "parameters": [
                     {
@@ -1616,7 +1702,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Asset deleted successfully",
+                        "description": "Asset soft deleted successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1627,7 +1713,72 @@
                                         },
                                         "message": {
                                             "type": "string",
-                                            "example": "Asset berhasil dihapus"
+                                            "example": "Asset berhasil ditandai untuk dihapus"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "akan-dihapus"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/assets/{asset}/force": {
+            "delete": {
+                "tags": [
+                    "Assets"
+                ],
+                "summary": "Permanently delete asset",
+                "description": "Permanently delete an asset and its attachments from database",
+                "operationId": "forceDeleteAsset",
+                "parameters": [
+                    {
+                        "name": "asset",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset permanently deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset berhasil dihapus permanen"
                                         }
                                     },
                                     "type": "object"
@@ -1914,7 +2065,7 @@
                     "FAQ Bantuan"
                 ],
                 "summary": "Get all FAQ entries",
-                "description": "Get paginated list of all FAQ entries with their roles",
+                "description": "Get paginated list of all FAQ entries with their roles and search functionality",
                 "operationId": "getFaqs",
                 "parameters": [
                     {
@@ -1928,9 +2079,19 @@
                         }
                     },
                     {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by title (judul) or content (jawaban)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "login"
+                        }
+                    },
+                    {
                         "name": "role_id",
                         "in": "query",
-                        "description": "Filter FAQs by role ID",
+                        "description": "Filter by role ID (1=diskominfo, 2=opd, 3=verificator, 4=auditor)",
                         "required": false,
                         "schema": {
                             "type": "integer",
@@ -2291,24 +2452,28 @@
                 ]
             }
         },
-        "/api/lokasi": {
+        "/api/faq-bantuan/roles": {
             "get": {
                 "tags": [
-                    "Lokasi"
+                    "FAQ Bantuan"
                 ],
-                "summary": "Get list of all locations",
-                "description": "Returns list of all registered asset locations",
-                "operationId": "getLokasiList",
+                "summary": "Get all roles for FAQ assignment",
+                "description": "Get list of all available roles that FAQ can be assigned to",
+                "operationId": "getFaqRoles",
                 "responses": {
                     "200": {
-                        "description": "Locations retrieved successfully",
+                        "description": "Roles retrieved successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Roles retrieved successfully"
                                         },
                                         "data": {
                                             "type": "array",
@@ -2318,22 +2483,14 @@
                                                         "type": "integer",
                                                         "example": 1
                                                     },
-                                                    "nama": {
+                                                    "name": {
                                                         "type": "string",
-                                                        "example": "Gedung Utama Lt.3"
+                                                        "example": "diskominfo"
                                                     },
-                                                    "alamat": {
+                                                    "description": {
                                                         "type": "string",
-                                                        "example": "Jl. Raya Pemerintahan No. 1",
+                                                        "example": "Administrator role",
                                                         "nullable": true
-                                                    },
-                                                    "created_at": {
-                                                        "type": "string",
-                                                        "format": "date-time"
-                                                    },
-                                                    "updated_at": {
-                                                        "type": "string",
-                                                        "format": "date-time"
                                                     }
                                                 },
                                                 "type": "object"
@@ -2348,62 +2505,110 @@
                     "401": {
                         "description": "Unauthorized"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
-        "/api/lokasi/{id}": {
+        "/api/lokasi": {
             "get": {
                 "tags": [
                     "Lokasi"
                 ],
-                "summary": "Get specific location details",
-                "description": "Returns detailed information for a specific location",
-                "operationId": "getLokasiDetail",
+                "summary": "Get all lokasi",
+                "description": "Get paginated list of all lokasi with search functionality",
+                "operationId": "getLokasi",
                 "parameters": [
                     {
-                        "name": "id",
-                        "in": "path",
-                        "description": "Location ID",
-                        "required": true,
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of lokasi per page",
+                        "required": false,
                         "schema": {
                             "type": "integer",
-                            "example": 1
+                            "example": 10
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by nama or alamat",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Gedung"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Location retrieved successfully",
+                        "description": "Lokasi retrieved successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Lokasi retrieved successfully"
                                         },
                                         "data": {
                                             "properties": {
-                                                "id": {
+                                                "current_page": {
                                                     "type": "integer",
                                                     "example": 1
                                                 },
-                                                "nama": {
-                                                    "type": "string",
-                                                    "example": "Gedung Utama Lt.3"
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "example": 10
                                                 },
-                                                "alamat": {
-                                                    "type": "string",
-                                                    "example": "Jl. Raya Pemerintahan No. 1",
-                                                    "nullable": true
+                                                "total": {
+                                                    "type": "integer",
+                                                    "example": 50
                                                 },
-                                                "created_at": {
-                                                    "type": "string",
-                                                    "format": "date-time"
-                                                },
-                                                "updated_at": {
-                                                    "type": "string",
-                                                    "format": "date-time"
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "Gedung Sate"
+                                                            },
+                                                            "alamat": {
+                                                                "type": "string",
+                                                                "example": "Jl. Diponegoro No. 22"
+                                                            },
+                                                            "latitude": {
+                                                                "type": "number",
+                                                                "format": "float",
+                                                                "example": -6.900691
+                                                            },
+                                                            "longitude": {
+                                                                "type": "number",
+                                                                "format": "float",
+                                                                "example": 107.618763
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string",
+                                                                "format": "date-time"
+                                                            },
+                                                            "updated_at": {
+                                                                "type": "string",
+                                                                "format": "date-time"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
                                                 }
                                             },
                                             "type": "object"
@@ -2414,8 +2619,203 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Lokasi"
+                ],
+                "summary": "Create new lokasi",
+                "description": "Create a new lokasi",
+                "operationId": "createLokasi",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama",
+                                    "alamat",
+                                    "latitude",
+                                    "longitude"
+                                ],
+                                "properties": {
+                                    "nama": {
+                                        "description": "Location name",
+                                        "type": "string",
+                                        "example": "Gedung Sate"
+                                    },
+                                    "alamat": {
+                                        "description": "Address",
+                                        "type": "string",
+                                        "example": "Jl. Diponegoro No. 22"
+                                    },
+                                    "latitude": {
+                                        "description": "Latitude (-90 to 90)",
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": -6.900691
+                                    },
+                                    "longitude": {
+                                        "description": "Longitude (-180 to 180)",
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 107.618763
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Lokasi created successfully"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/lokasi/{id}": {
+            "get": {
+                "tags": [
+                    "Lokasi"
+                ],
+                "summary": "Get lokasi by ID",
+                "description": "Get a specific lokasi by ID",
+                "operationId": "getLokasiById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Lokasi ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lokasi retrieved successfully"
+                    },
                     "404": {
-                        "description": "Location not found"
+                        "description": "Lokasi not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Lokasi"
+                ],
+                "summary": "Update lokasi",
+                "description": "Update an existing lokasi",
+                "operationId": "updateLokasi",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Lokasi ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama",
+                                    "alamat",
+                                    "latitude",
+                                    "longitude"
+                                ],
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Gedung Sate Updated"
+                                    },
+                                    "alamat": {
+                                        "type": "string",
+                                        "example": "Jl. Diponegoro No. 22 Updated"
+                                    },
+                                    "latitude": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": -6.900691
+                                    },
+                                    "longitude": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 107.618763
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Lokasi updated successfully"
+                    },
+                    "404": {
+                        "description": "Lokasi not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Lokasi"
+                ],
+                "summary": "Delete lokasi",
+                "description": "Delete a lokasi",
+                "operationId": "deleteLokasi",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Lokasi ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lokasi deleted successfully"
+                    },
+                    "404": {
+                        "description": "Lokasi not found"
                     }
                 },
                 "security": [
@@ -2925,9 +3325,31 @@
                 "tags": [
                     "Vendors"
                 ],
-                "summary": "Get list of all vendors",
-                "description": "Returns list of all registered vendors",
-                "operationId": "getVendorsList",
+                "summary": "Get all vendors",
+                "description": "Get paginated list of all vendors with search functionality",
+                "operationId": "getVendors",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of vendors per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by vendor name",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "PT"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Vendors retrieved successfully",
@@ -2935,110 +3357,51 @@
                             "application/json": {
                                 "schema": {
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
                                         },
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "example": 1
-                                                    },
-                                                    "nama": {
-                                                        "type": "string",
-                                                        "example": "PT Maju Teknologi"
-                                                    },
-                                                    "alamat": {
-                                                        "type": "string",
-                                                        "example": "Jl. Raya Teknologi No. 123, Jakarta"
-                                                    },
-                                                    "kontak": {
-                                                        "type": "string",
-                                                        "example": "021-5551234"
-                                                    },
-                                                    "created_at": {
-                                                        "type": "string",
-                                                        "format": "date-time"
-                                                    },
-                                                    "updated_at": {
-                                                        "type": "string",
-                                                        "format": "date-time"
-                                                    }
-                                                },
-                                                "type": "object"
-                                            }
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized"
-                    }
-                }
-            }
-        },
-        "/api/vendors/{id}": {
-            "get": {
-                "tags": [
-                    "Vendors"
-                ],
-                "summary": "Get specific vendor details",
-                "description": "Returns detailed information for a specific vendor",
-                "operationId": "getVendorDetail",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "Vendor ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Vendor retrieved successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Vendors retrieved successfully"
                                         },
                                         "data": {
                                             "properties": {
-                                                "id": {
+                                                "current_page": {
                                                     "type": "integer",
                                                     "example": 1
                                                 },
-                                                "nama": {
-                                                    "type": "string",
-                                                    "example": "PT Maju Teknologi"
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "example": 10
                                                 },
-                                                "alamat": {
-                                                    "type": "string",
-                                                    "example": "Jl. Raya Teknologi No. 123, Jakarta"
+                                                "total": {
+                                                    "type": "integer",
+                                                    "example": 50
                                                 },
-                                                "kontak": {
-                                                    "type": "string",
-                                                    "example": "021-5551234"
-                                                },
-                                                "created_at": {
-                                                    "type": "string",
-                                                    "format": "date-time"
-                                                },
-                                                "updated_at": {
-                                                    "type": "string",
-                                                    "format": "date-time"
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "PT Tech Solutions"
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string",
+                                                                "format": "date-time"
+                                                            },
+                                                            "updated_at": {
+                                                                "type": "string",
+                                                                "format": "date-time"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
                                                 }
                                             },
                                             "type": "object"
@@ -3049,10 +3412,173 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Vendors"
+                ],
+                "summary": "Create new vendor",
+                "description": "Create a new vendor",
+                "operationId": "createVendor",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama"
+                                ],
+                                "properties": {
+                                    "nama": {
+                                        "description": "Vendor name",
+                                        "type": "string",
+                                        "example": "PT Tech Solutions"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Vendor created successfully"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/vendors/{id}": {
+            "get": {
+                "tags": [
+                    "Vendors"
+                ],
+                "summary": "Get vendor by ID",
+                "description": "Get a specific vendor by ID",
+                "operationId": "getVendorById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Vendor ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Vendor retrieved successfully"
+                    },
                     "404": {
                         "description": "Vendor not found"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Vendors"
+                ],
+                "summary": "Update vendor",
+                "description": "Update an existing vendor",
+                "operationId": "updateVendor",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Vendor ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama"
+                                ],
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "PT Tech Solutions Updated"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Vendor updated successfully"
+                    },
+                    "404": {
+                        "description": "Vendor not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Vendors"
+                ],
+                "summary": "Delete vendor",
+                "description": "Delete a vendor",
+                "operationId": "deleteVendor",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Vendor ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Vendor deleted successfully"
+                    },
+                    "404": {
+                        "description": "Vendor not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/api/login": {
@@ -3191,6 +3717,152 @@
                                                     "items": {
                                                         "type": "string",
                                                         "example": "The email field is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/register": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "User registration",
+                "description": "Register a new user account",
+                "operationId": "register",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation",
+                                    "role"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "description": "User full name",
+                                        "type": "string",
+                                        "example": "John Doe"
+                                    },
+                                    "email": {
+                                        "description": "Unique email address",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "password": {
+                                        "description": "Password (min 6 characters)",
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "password_confirmation": {
+                                        "description": "Password confirmation",
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "role": {
+                                        "description": "User role",
+                                        "type": "string",
+                                        "enum": [
+                                            "opd",
+                                            "verificator",
+                                            "diskominfo",
+                                            "auditor"
+                                        ],
+                                        "example": "opd"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "User created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "User created successfully"
+                                        },
+                                        "user": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 5
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "John Doe"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "john@example.com"
+                                                },
+                                                "role": {
+                                                    "type": "string",
+                                                    "example": "opd"
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Validation failed"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "email": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The email has already been taken."
                                                     }
                                                 }
                                             },
@@ -3632,6 +4304,117 @@
                     }
                 ]
             }
+        },
+        "/google/redirect": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Redirect to Google OAuth",
+                "description": "Redirect user to Google OAuth consent screen",
+                "operationId": "googleRedirect",
+                "responses": {
+                    "302": {
+                        "description": "Redirect to Google"
+                    }
+                }
+            }
+        },
+        "/google/callback": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Handle Google OAuth callback",
+                "description": "Handle the callback from Google OAuth and authenticate user",
+                "operationId": "googleCallback",
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "query",
+                        "description": "Authorization code from Google",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Login successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "access_token": {
+                                            "type": "string",
+                                            "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "example": "bearer"
+                                        },
+                                        "expires_in": {
+                                            "type": "integer",
+                                            "example": 3600
+                                        },
+                                        "user": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "John Doe"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "john@example.com"
+                                                },
+                                                "google_id": {
+                                                    "type": "string",
+                                                    "example": "1234567890"
+                                                },
+                                                "avatar": {
+                                                    "type": "string",
+                                                    "example": "https://lh3.googleusercontent.com/..."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Failed to authenticate with Google"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -3869,47 +4652,47 @@
     "tags": [
         {
             "name": "Authentication",
-            "description": "API Endpoints for Authentication"
+            "description": "API Endpoints for Authentication - Login, Logout, Refresh Token, and User Profile"
         },
         {
             "name": "Dashboard",
-            "description": "API Endpoints for Dashboard"
+            "description": "API Endpoints for Dashboard - Statistics and User Information"
         },
         {
             "name": "Account Management",
-            "description": "API Endpoints for User Account Management"
+            "description": "API Endpoints for User Account Management - CRUD Operations for Users"
         },
         {
             "name": "FAQ Bantuan",
-            "description": "API Endpoints for FAQ Management"
+            "description": "API Endpoints for FAQ Management - Help and Support Information"
         },
         {
             "name": "Assets",
-            "description": "API Endpoints for Asset Management"
-        },
-        {
-            "name": "Dinas",
-            "description": "Dinas"
-        },
-        {
-            "name": "Lokasi",
-            "description": "Lokasi"
+            "description": "API Endpoints for Asset Management - Complete CRUD Operations for IT and Non-IT Assets with Approval Workflow"
         },
         {
             "name": "Roles",
-            "description": "Roles"
-        },
-        {
-            "name": "Sub Kategori",
-            "description": "Sub Kategori"
-        },
-        {
-            "name": "Unit Kerja",
-            "description": "Unit Kerja"
+            "description": "API Endpoints for Role Information - Get Available User Roles"
         },
         {
             "name": "Vendors",
-            "description": "Vendors"
+            "description": "API Endpoints for Vendor Management - CRUD Operations for Asset Vendors"
+        },
+        {
+            "name": "Lokasi",
+            "description": "API Endpoints for Location Management - CRUD Operations for Asset Locations"
+        },
+        {
+            "name": "Sub Kategori",
+            "description": "API Endpoints for Sub Category Management - Asset Subcategories (TI/Non-TI)"
+        },
+        {
+            "name": "Dinas",
+            "description": "API Endpoints for Department Information - Government Departments/Agencies"
+        },
+        {
+            "name": "Unit Kerja",
+            "description": "API Endpoints for Work Unit Information - Organizational Work Units"
         }
     ]
 }

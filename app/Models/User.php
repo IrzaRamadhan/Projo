@@ -105,4 +105,30 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->hasMany(User::class, 'verifikator_id');
     }
+
+    /**
+     * Check if user has a specific role
+     */
+    public function hasRole(string $roleName): bool
+    {
+        return $this->role && strtolower($this->role->nama) === strtolower($roleName);
+    }
+
+    /**
+     * Check if user has any of the given roles
+     */
+    public function hasAnyRole(array $roleNames): bool
+    {
+        if (!$this->role) {
+            return false;
+        }
+
+        foreach ($roleNames as $roleName) {
+            if (strtolower($this->role->nama) === strtolower($roleName)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

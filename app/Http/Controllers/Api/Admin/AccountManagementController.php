@@ -480,6 +480,36 @@ class AccountManagementController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *      path="/api/account-management/roles",
+     *      operationId="getAccountRoles",
+     *      tags={"Account Management"},
+     *      summary="Get all roles for account management",
+     *      description="Get list of all available roles that can be assigned to users",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\Response(
+     *          response=200,
+     *          description="Roles retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Roles retrieved successfully"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="array",
+     *                  @OA\Items(
+     *                      @OA\Property(property="id", type="integer", example=1),
+     *                      @OA\Property(property="name", type="string", example="diskominfo"),
+     *                      @OA\Property(property="description", type="string", example="Administrator role", nullable=true)
+     *                  )
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized"
+     *      )
+     * )
+     *
      * Get all roles
      */
     public function getRoles()
