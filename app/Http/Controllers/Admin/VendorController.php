@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\VendorExport;
 
 class VendorController extends Controller
 {
@@ -183,5 +185,14 @@ class VendorController extends Controller
 
         return redirect()->route('admin.vendor.index')
             ->with('success', $count . ' vendor berhasil dihapus.');
+    }
+
+    /**
+     * Export vendor to Excel
+     */
+    public function export(Request $request)
+    {
+        $fileName = 'vendor_' . date('Y-m-d_His') . '.xlsx';
+        return Excel::download(new VendorExport($request), $fileName);
     }
 }

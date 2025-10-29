@@ -47,6 +47,9 @@
                                 Lokasi <span class="badge bg-secondary-subtle text-secondary ms-1" id="total-lokasi">{{ $lokasis->total() }}</span>
                             </h6>
                             <div class="d-flex flex-wrap gap-3 align-items-center">
+                                <a href="{{ route('admin.lokasi.export', request()->all()) }}" class="btn btn-success">
+                                    <i class="ri-file-excel-2-line me-1"></i>Export Excel
+                                </a>
                                 <a href="{{ route('lokasi.create') }}" class="btn btn-light-primary">
                                     <i class="bi bi-plus-lg me-1"></i>Tambah Lokasi
                                 </a>

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Lokasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\LokasiExport;
 
 class LokasiController extends Controller
 {
@@ -188,5 +190,14 @@ class LokasiController extends Controller
 
         return redirect()->route('admin.lokasi.index')
             ->with('success', $count . ' lokasi berhasil dihapus.');
+    }
+
+    /**
+     * Export lokasi to Excel
+     */
+    public function export(Request $request)
+    {
+        $fileName = 'lokasi_' . date('Y-m-d_His') . '.xlsx';
+        return Excel::download(new LokasiExport($request), $fileName);
     }
 }

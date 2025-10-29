@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\FaqBantuanController;
 
 Route::group(['prefix' => 'faq-bantuan', 'middleware' => ['auth', 'log.action']], function () {
     Route::get('/', [FaqBantuanController::class, 'index'])->name('admin.faq-bantuan.index');
+    Route::get('/export', [FaqBantuanController::class, 'export'])->name('admin.faq-bantuan.export');
     Route::get('/create', [FaqBantuanController::class, 'create'])->name('admin.faq-bantuan.create');
     Route::get('/{id}', [FaqBantuanController::class, 'show'])->name('admin.faq-bantuan.show');
     Route::get('/{id}/edit', [FaqBantuanController::class, 'edit'])->name('admin.faq-bantuan.edit');

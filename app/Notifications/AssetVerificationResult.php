@@ -8,7 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AssetVerificationResult extends Notification implements ShouldQueue
+class AssetVerificationResult extends Notification
 {
     use Queueable;
 
@@ -76,7 +76,14 @@ class AssetVerificationResult extends Notification implements ShouldQueue
      */
     public function toArray(object $notifiable): array
     {
+        $isApproved = $this->status === 'disetujui';
+        $title = $isApproved ? 'Asset Disetujui' : 'Asset Ditolak';
+        $message = "Asset {$this->asset->nama_aset} telah " . ($isApproved ? 'disetujui' : 'ditolak') . " oleh {$this->verifikator?->name}";
+        
         return [
+            'type' => 'asset_verification_result',
+            'title' => $title,
+            'message' => $message,
             'asset_id' => $this->asset->id,
             'asset_name' => $this->asset->nama_aset,
             'kode_bmd' => $this->asset->kode_bmd,
@@ -84,7 +91,8 @@ class AssetVerificationResult extends Notification implements ShouldQueue
             'verifikator_name' => $this->verifikator?->name,
             'tanggal_verifikasi' => $this->asset->tanggal_verifikasi?->toDateTimeString(),
             'catatan_verifikasi' => $this->asset->catatan_verifikasi,
-            'url' => route('assets.show', $this->asset->id),
+            'link' => route('assets.show', $this->asset->id),
+            'requires_action' => false,
         ];
     }
 }

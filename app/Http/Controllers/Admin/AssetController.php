@@ -23,6 +23,8 @@ use App\Events\ActionVerified;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\AssetVerificationRequested;
 use App\Notifications\AssetVerificationResult;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\AssetsExport;
 
 class AssetController extends Controller
 {
@@ -448,9 +450,9 @@ class AssetController extends Controller
             $asset->tanggal_verifikasi = now();
             $asset->save();
 
-            // Kirim notifikasi ke penanggung jawab asset
-            if ($asset->penanggungJawab) {
-                $asset->penanggungJawab->notify(new AssetVerificationResult($asset, 'disetujui'));
+            // Kirim notifikasi ke user yang membuat asset (created_by)
+            if ($asset->creator) {
+                $asset->creator->notify(new AssetVerificationResult($asset, 'disetujui'));
             }
 
             DB::commit();
@@ -492,9 +494,9 @@ class AssetController extends Controller
             $asset->catatan_verifikasi = $request->catatan_verifikasi;
             $asset->save();
 
-            // Kirim notifikasi ke penanggung jawab asset
-            if ($asset->penanggungJawab) {
-                $asset->penanggungJawab->notify(new AssetVerificationResult($asset, 'ditolak'));
+            // Kirim notifikasi ke user yang membuat asset (created_by)
+            if ($asset->creator) {
+                $asset->creator->notify(new AssetVerificationResult($asset, 'ditolak'));
             }
 
             DB::commit();
@@ -542,5 +544,14 @@ class AssetController extends Controller
                 'dinas_id' => $asset->dinas_id,
             ]);
         }
+    }
+
+    /**
+     * Export assets to Excel
+     */
+    public function export(Request $request)
+    {
+        $fileName = 'assets_' . date('Y-m-d_His') . '.xlsx';
+        return Excel::download(new AssetsExport($request), $fileName);
     }
 }

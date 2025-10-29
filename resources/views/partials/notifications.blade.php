@@ -12,6 +12,16 @@
         // Helper function untuk icon config
         $getIconConfig = function($notificationType) {
             $iconMap = [
+                'App\Notifications\AssetVerificationRequested' => [
+                    'icon' => 'bi-clipboard-check',
+                    'bg' => 'bg-primary',
+                    'color' => 'text-white'
+                ],
+                'App\Notifications\AssetVerificationResult' => [
+                    'icon' => 'bi-check2-circle',
+                    'bg' => 'bg-success',
+                    'color' => 'text-white'
+                ],
                 'App\Notifications\PenghentianAssetDiajukanNotification' => [
                     'icon' => 'bi-pause-circle',
                     'bg' => 'bg-warning',

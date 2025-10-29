@@ -7,6 +7,8 @@ use App\Models\FaqBantuan;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\FaqBantuanExport;
 
 class FaqBantuanController extends Controller
 {
@@ -185,5 +187,14 @@ class FaqBantuanController extends Controller
             return redirect()->route('admin.faq-bantuan.index')
                 ->with('error', 'Gagal menghapus beberapa FAQ: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Export FAQ Bantuan to Excel
+     */
+    public function export(Request $request)
+    {
+        $fileName = 'faq_bantuan_' . date('Y-m-d_His') . '.xlsx';
+        return Excel::download(new FaqBantuanExport($request), $fileName);
     }
 }

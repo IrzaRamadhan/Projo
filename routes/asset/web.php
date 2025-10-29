@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\UnitKerjaController;
 Route::group(['prefix' => 'asset', 'middleware' => ['auth', 'log.action', 'check.role:opd,verifikator,auditor,diskominfo']], function () {
     // Read access untuk semua role
     Route::get('/', [AssetController::class, 'index'])->name('assets.index');
+    Route::get('/export', [AssetController::class, 'export'])->name('assets.export');
     
     // CRUD untuk OPD dan Diskominfo - Route spesifik harus di ATAS route wildcard
     Route::get('/create', [AssetController::class, 'create'])->middleware('check.role:opd,diskominfo')->name('assets.create');
