@@ -17,7 +17,9 @@ class RoleSeeder extends Seeder
         Role::create(['name' => 'opd']);
         Role::create(['name' => 'verifikator']);
         Role::create(['name' => 'auditor']);
-        Role::create(['name' => 'admin dinas']);
-        Role::create(['name' => 'staff dinas']);
+        Role::create(['name' => 'admin opd']);
+        Role::create(['name' => 'bidang']);
+        Role::create(['name' => 'seksi']);
+        Role::create(['name' => 'teknisi']);
     }
 }

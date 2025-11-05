@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
             'created_by' => null, // First user, no creator
             'updated_by' => null,
         ]);
-        
+
         // Create user for OPD role (User Dinas - punya dinas)
         User::create([
             'name' => 'OPD User',
@@ -72,8 +72,8 @@ class UserSeeder extends Seeder
 
         // Create user for Admin Dinas role (Admin Dinas - punya dinas)
         User::create([
-            'name' => 'Admin Dinas',
-            'username' => 'admin_dinas',
+            'name' => 'Admin OPD',
+            'username' => 'admin_opd',
             'email' => 'admin_dinas@mail.com',
             'role_id' => 5, // admin dinas
             'dinas_id' => 7, // Dinas Kominfo sebagai contoh
@@ -84,11 +84,37 @@ class UserSeeder extends Seeder
             'updated_by' => $diskominfo->id,
         ]);
 
+        // Create user for Bidang role (Staff bidang - punya dinas)
+        User::create([
+            'name' => 'User Bidang',
+            'username' => 'bidang',
+            'email' => 'bidang@gmail.com',
+            'role_id' => 6, // staff dinas
+            'dinas_id' => 7, // Dinas Kominfo sebagai contoh
+            'status' => 'Active',
+            'password' => Hash::make('password'),
+            'email_verified_at' => now(),
+            'created_by' => $diskominfo->id,
+            'updated_by' => $diskominfo->id,
+        ]);
         // Create user for Staff Dinas role (Staff Dinas - punya dinas)
         User::create([
-            'name' => 'Staff Dinas',
-            'username' => 'staff_dinas',
-            'email' => 'staff_dinas@gmail.com',
+            'name' => 'User Seksi',
+            'username' => 'seksi',
+            'email' => 'seksi@gmail.com',
+            'role_id' => 6, // staff dinas
+            'dinas_id' => 7, // Dinas Kominfo sebagai contoh
+            'status' => 'Active',
+            'password' => Hash::make('password'),
+            'email_verified_at' => now(),
+            'created_by' => $diskominfo->id,
+            'updated_by' => $diskominfo->id,
+        ]);
+        // Create user for Staff Dinas role (Staff Dinas - punya dinas)
+        User::create([
+            'name' => 'User Teknisi',
+            'username' => 'teknisi',
+            'email' => 'teknisi@gmail.com',
             'role_id' => 6, // staff dinas
             'dinas_id' => 7, // Dinas Kominfo sebagai contoh
             'status' => 'Active',
