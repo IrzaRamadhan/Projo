@@ -1,0 +1,44 @@
+name: 🚀 Deploy Laravel ke CPanel via FTP
+
+on:
+  push:
+    branches:
+      - main  # Ganti 'main' jika kamu menggunakan branch lain (misal: 'master' atau 'production')
+
+jobs:
+  web-deploy:
+    name: Deploy Laravel via FTP
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 📥 Checkout Code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: ⚙️ Setup PHP Environment
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2' # Sesuaikan dengan versi PHP di cPanel kamu
+        tools: composer
+        
+
+    - name: 📦 Install Composer Dependencies
+      # Jalankan composer install di runner untuk membuat folder vendor/
+      run: composer install --no-dev --optimize-autoloader
+
+    - name: 📂 Sync Files to CPanel (FTP)
+      uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+      with:
+        server: ${{ secrets.FTP_SERVER }}
+        username: ${{ secrets.FTP_USERNAME }}
+        password: ${{ secrets.FTP_PASSWORD }}
+        server-dir: /public_html/arise-app.my.id/arise/
+        exclude: |
+          .git*
+          .github*
+          /vendor
+          /node_modules
+          /storage/*.key
+          .env
+          .env.*
