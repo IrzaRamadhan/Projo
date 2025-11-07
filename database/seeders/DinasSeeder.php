@@ -2,10 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\Dinas;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Support\Carbon;
 
 class DinasSeeder extends Seeder
 {
@@ -14,47 +13,34 @@ class DinasSeeder extends Seeder
      */
     public function run(): void
     {
-        // Data dinas yang Anda berikan
-        $dinasData = [
+        $now = Carbon::now();
+        $dinas = [
             'Dinas Kesehatan',
             'Dinas Perhubungan',
-            'Dinas Pendidikan / Pendidikan & Kebudayaan',
-            'Dinas Pekerjaan Umum & Penataan Ruang (PUPR)',
+            'Dinas Pendidikan',
+            'Dinas Pekerjaan Umum & Penataan Ruang',
             'Dinas Sosial',
-            'Dinas Lingkungan Hidup (DLH)',
-            'Dinas Komunikasi dan Informatika (Kominfo)',
-            'Dinas Pariwisata / Pariwisata & Ekonomi Kreatif',
-            'Dinas Penanaman Modal & Pelayanan Terpadu Satu Pintu (DPMPTSP)',
-            'Dinas Tenaga Kerja (Disnaker)',
-            'Dinas Pertanian',
-            'Dinas Perindustrian & Perdagangan (Disperindag)',
-            'Dinas Kependudukan dan Pencatatan Sipil (Disdukcapil)',
+            'Dinas Lingkungan Hidup',
+            'Dinas Komunikasi dan Informatika',
+            'Dinas Pariwisata & Ekonomi Kreatif',
+            'Dinas Penanaman Modal & Pelayanan Terpadu Satu Pintu',
+            'Dinas Tenaga Kerja',
+            'Dinas Perindustrian',
+            'Dinas Koperasi, UKM & Perdagangan',
+            'Dinas Kependudukan dan Pencatatan Sipil',
             'Dinas Ketahanan Pangan',
-            'Dinas Pemuda dan Olahraga (Dispora)',
-            'Dinas Perumahan dan Kawasan Permukiman (Perkim)',
-            'Dinas Perpustakaan dan Kearsipan (Dispusip)',
-            'Dinas Pemberdayaan Perempuan & Perlindungan Anak (DP3A)',
-            'Dinas Pertanahan / Tata Ruang',
-            'Dinas Kepemudaan, Olahraga, dan Pariwisata (Gabungan)',
+            'Dinas Pemuda dan Olahraga',
+            'Dinas Perumahan dan Kawasan Permukiman',
+            'Dinas Perpustakaan dan Kearsipan',
+            'Dinas Pemberdayaan Perempuan & Perlindungan Anak',
+            'Dinas Pertanahan & Tata Ruang',
+            'Dinas Koperasi, UKM, Olahraga, dan Pariwisata (Gabungan)',
         ];
 
-        // Hapus data yang sudah ada untuk menghindari duplikasi saat seeding berulang
-        // Disable foreign key checks temporarily
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('dinas')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        $rows = array_map(function ($name) use ($now) {
+            return ['name' => $name, 'created_at' => $now, 'updated_at' => $now];
+        }, $dinas);
 
-        // Siapkan array data untuk dimasukkan
-        $insertData = [];
-        foreach ($dinasData as $name) {
-            $insertData[] = [
-                'name' => $name,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-        }
-
-        // Masukkan data ke database
-        Dinas::insert($insertData);
+        DB::table('dinas')->insertOrIgnore($rows);
     }
 }
