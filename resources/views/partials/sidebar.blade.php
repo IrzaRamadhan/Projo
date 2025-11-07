@@ -70,6 +70,12 @@
                     <span class="pe-nav-content">Asset</span>
                 </a>
             </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('sdm.index')}}" class="pe-nav-link {{ request()->routeIs('sdm.*') ? 'active' : '' }}">
+                    <i class="bi bi-people pe-nav-icon"></i>
+                    <span class="pe-nav-content">SDM</span>
+                </a>
+            </li>
 
                 <li class="pe-menu-title">
                     Account Management
@@ -140,6 +146,12 @@
                     </li>
                 </ul>
             </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('sdm.index')}}" class="pe-nav-link {{ request()->routeIs('sdm.*') ? 'active' : '' }}">
+                    <i class="bi bi-people pe-nav-icon"></i>
+                    <span class="pe-nav-content">SDM</span>
+                </a>
+            </li>
             @endif
 
             @if(Auth::check() && in_array(Auth::user()->role->name, ['auditor', 'opd']))
@@ -154,6 +166,18 @@
                             Audit Asset
                         @else
                             Kelola Asset
+                        @endif
+                    </span>
+                </a>
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('sdm.index')}}" class="pe-nav-link {{ request()->routeIs('sdm.*') ? 'active' : '' }}">
+                    <i class="bi bi-people pe-nav-icon"></i>
+                    <span class="pe-nav-content">
+                        @if(Auth::user()->role->name === 'auditor')
+                            Audit SDM
+                        @else
+                            Kelola SDM
                         @endif
                     </span>
                 </a>
