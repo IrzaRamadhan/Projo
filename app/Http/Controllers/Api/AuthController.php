@@ -11,6 +11,10 @@ use App\Models\User;
 use App\Services\UserActivityService;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Tymon\JWTAuth\Exceptions\JWTException;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cache;
+use Carbon\Carbon;
 
 class AuthController extends Controller
 {
@@ -28,14 +32,14 @@ class AuthController extends Controller
      *      operationId="login",
      *      tags={"Authentication"},
      *      summary="User login",
-     *      description="Login user with email and password",
+     *      description="Login user with username or email and password",
      *      @OA\RequestBody(
      *          required=true,
      *          @OA\JsonContent(
-     *              required={"email","password"},
-     *              @OA\Property(property="email", type="string", format="email", example="diskominfo@example.com", description="Available: diskominfo@example.com, opd@example.com, verificator@example.com, auditor@example.com"),
-     *              @OA\Property(property="password", type="string", format="password", example="password", description="Default password for all seeder users")
-     *          ),
+     *              required={"usernameOrEmail","password"},
+     *              @OA\Property(property="usernameOrEmail", type="string", example="diskominfo@example.com", description="Email or username"),
+     *              @OA\Property(property="password", type="string", format="password", example="password", description="User password")
+     *          )
      *      ),
      *      @OA\Response(
      *          response=200,
@@ -56,7 +60,7 @@ class AuthController extends Controller
      *                      @OA\Property(property="status", type="string", example="Active"),
      *                      @OA\Property(property="role_id", type="integer", example=1)
      *                  ),
-     *                  @OA\Property(property="token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...")
+     *                  @OA\Property(property="token", type="string", example="eyJ0eXAiOiJKV1QiJ9.eyJzdWIiOiIx" )
      *              )
      *          )
      *      ),
@@ -78,9 +82,9 @@ class AuthController extends Controller
      *                  property="errors",
      *                  type="object",
      *                  @OA\Property(
-     *                      property="email",
+     *                      property="usernameOrEmail",
      *                      type="array",
-     *                      @OA\Items(type="string", example="The email field is required.")
+     *                      @OA\Items(type="string", example="The usernameOrEmail field is required.")
      *                  )
      *              )
      *          )
@@ -92,7 +96,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
+            'usernameOrEmail' => 'required|string',
             'password' => 'required|string|min:6',
         ]);
 
@@ -104,7 +108,15 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $credentials = $request->only('email', 'password');
+        // Allow single field "login" to be either email or username
+        $loginField = $request->input('usernameOrEmail');
+        $password = $request->input('password');
+
+        if (filter_var($loginField, FILTER_VALIDATE_EMAIL)) {
+            $credentials = ['email' => $loginField, 'password' => $password];
+        } else {
+            $credentials = ['username' => $loginField, 'password' => $password];
+        }
 
         if (!$token = Auth::guard('api')->attempt($credentials)) {
             return response()->json([
@@ -210,6 +222,257 @@ class AuthController extends Controller
 
     /**
      * @OA\Post(
+     *      path="/api/forgot-password",
+     *      operationId="forgotPassword",
+     *      tags={"Authentication"},
+     *      summary="Request password reset OTP",
+     *      description="Send a one-time OTP to the user's email for password reset",
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              required={"email"},
+     *              @OA\Property(property="email", type="string", format="email", example="user@example.com")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="OTP sent",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="OTP sent to email if account exists")
+     *          )
+     *      ),
+     *      @OA\Response(response=422, description="Validation failed")
+     * )
+     */
+    public function forgotPassword(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        $email = $request->input('email');
+        $user = User::where('email', $email)->first();
+
+        // Always return success message to avoid revealing account existence
+        if (!$user) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'If the account exists, an OTP has been sent to the email.'
+            ], 200);
+        }
+
+        // Throttle: last sent less than 60 seconds
+        if ($user->otp_last_sent_at && Carbon::parse($user->otp_last_sent_at)->gt(Carbon::now()->subMinute())) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Please wait before requesting another OTP.'
+            ], 429);
+        }
+
+        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        $user->otp_code = $otp;
+        $user->otp_expires_at = Carbon::now()->addMinutes(5);
+        $user->otp_last_sent_at = Carbon::now();
+        $user->otp_attempts = 0;
+        $user->save();
+
+        try {
+            Mail::send([], [], function ($message) use ($user, $otp) {
+                $message->to($user->email)
+                    ->subject('Kode OTP reset password')
+                    ->setBody("Kode OTP Anda: {$otp}", 'text/plain');
+            });
+        } catch (\Exception $e) {
+            // Log and fall through — still return success to client
+            // \Log::error('Failed to send OTP email: ' . $e->getMessage());
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'If the account exists, an OTP has been sent to the email.'
+        ], 200);
+    }
+
+    /**
+     * @OA\Post(
+     *      path="/api/verify-otp",
+     *      operationId="verifyOtp",
+     *      tags={"Authentication"},
+     *      summary="Verify OTP and return a reset token",
+     *      description="Verify the OTP sent to email. Returns a short-lived reset token to change password.",
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              required={"email","otp"},
+     *              @OA\Property(property="email", type="string", format="email", example="user@example.com"),
+     *              @OA\Property(property="otp", type="string", example="123456")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="OTP verified",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="reset_token", type="string", example="randomtoken..."),
+     *              @OA\Property(property="expires_in", type="integer", example=900)
+     *          )
+     *      ),
+     *      @OA\Response(response=422, description="Validation failed"),
+     *      @OA\Response(response=400, description="Invalid or expired OTP")
+     * )
+     */
+    public function verifyOtp(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'otp' => 'required|string|size:6'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        $user = User::where('email', $request->input('email'))->first();
+        if (!$user) {
+            return response()->json(['status' => 'error', 'message' => 'Invalid OTP or email'], 400);
+        }
+
+        if (!$user->otp_code || !$user->otp_expires_at) {
+            return response()->json(['status' => 'error', 'message' => 'No OTP requested or OTP expired'], 400);
+        }
+
+        if (Carbon::parse($user->otp_expires_at)->lt(Carbon::now())) {
+            return response()->json(['status' => 'error', 'message' => 'OTP has expired'], 400);
+        }
+
+        if ($user->otp_attempts >= 5) {
+            $user->otp_code = null;
+            $user->otp_expires_at = null;
+            $user->otp_attempts = 0;
+            $user->save();
+            return response()->json(['status' => 'error', 'message' => 'Too many attempts, request a new OTP'], 400);
+        }
+
+        if ($user->otp_code !== $request->input('otp')) {
+            $user->otp_attempts = ($user->otp_attempts ?? 0) + 1;
+            $user->save();
+            return response()->json(['status' => 'error', 'message' => 'Invalid OTP'], 400);
+        }
+
+        // OTP verified: create a short-lived reset token and store email in cache keyed by token
+        $resetToken = Str::random(64);
+        Cache::put('password_reset_' . $resetToken, $user->email, now()->addMinutes(15));
+
+        // Clear OTP fields
+        $user->otp_code = null;
+        $user->otp_expires_at = null;
+        $user->otp_attempts = 0;
+        $user->save();
+
+        return response()->json([
+            'status' => 'success',
+            'reset_token' => $resetToken,
+            'expires_in' => 15 * 60
+        ], 200);
+    }
+
+    /**
+     * @OA\Post(
+     *      path="/api/reset-password",
+     *      operationId="resetPassword",
+     *      tags={"Authentication"},
+     *      summary="Reset password using reset token",
+     *      description="Reset password using the reset_token obtained from verifying OTP",
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              required={"reset_token","email","password","password_confirmation"},
+     *              @OA\Property(property="reset_token", type="string", example="randomtoken..."),
+     *              @OA\Property(property="email", type="string", format="email", example="user@example.com"),
+     *              @OA\Property(property="password", type="string", format="password", example="newpassword"),
+     *              @OA\Property(property="password_confirmation", type="string", format="password", example="newpassword")
+     *          )
+     *      ),
+     *      @OA\Response(response=200, description="Password reset successful"),
+     *      @OA\Response(response=422, description="Validation failed"),
+     *      @OA\Response(response=400, description="Invalid or expired reset token")
+     * )
+     */
+    public function resetPassword(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'reset_token' => 'required|string',
+            'email' => 'required|email',
+            'password' => 'required|string|confirmed|min:8',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        $resetToken = $request->input('reset_token');
+        $cachedEmail = Cache::get('password_reset_' . $resetToken);
+        if (!$cachedEmail || $cachedEmail !== $request->input('email')) {
+            return response()->json(['status' => 'error', 'message' => 'Invalid or expired reset token'], 400);
+        }
+
+        $user = User::where('email', $cachedEmail)->first();
+        if (!$user) {
+            return response()->json(['status' => 'error', 'message' => 'User not found'], 404);
+        }
+
+        $user->password = Hash::make($request->input('password'));
+        $user->save();
+
+        // Remove cache token
+        Cache::forget('password_reset_' . $resetToken);
+
+        return response()->json(['status' => 'success', 'message' => 'Password has been reset'], 200);
+    }
+
+    /**
+     * @OA\Post(
+     *      path="/api/resend-otp",
+     *      operationId="resendOtp",
+     *      tags={"Authentication"},
+     *      summary="Resend OTP to email",
+     *      description="Resend a previously requested OTP to the user's email",
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              required={"email"},
+     *              @OA\Property(property="email", type="string", format="email", example="user@example.com")
+     *          )
+     *      ),
+     *      @OA\Response(response=200, description="OTP resent if account exists"),
+     *      @OA\Response(response=422, description="Validation failed")
+     * )
+     */
+    public function resendOtp(Request $request)
+    {
+        return $this->forgotPassword($request);
+    }
+
+    /**
+     * @OA\Post(
      *      path="/api/logout",
      *      operationId="logout",
      *      tags={"Authentication"},
@@ -239,12 +502,12 @@ class AuthController extends Controller
     public function logout()
     {
         $user = Auth::guard('api')->user();
-        
+
         // Log aktivitas logout
         if ($user) {
             UserActivityService::logLogout($user);
         }
-        
+
         Auth::guard('api')->logout();
 
         return response()->json([

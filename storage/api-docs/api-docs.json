@@ -14,7 +14,7 @@
     },
     "servers": [
         {
-            "url": "https://arise-app.my.id",
+            "url": "http://localhost:8000",
             "description": "API Server"
         }
     ],
@@ -3626,8 +3626,19 @@
                     "Unit Kerja"
                 ],
                 "summary": "Get list of all work units",
-                "description": "Returns list of all registered work units",
+                "description": "Returns list of all registered work units. Optional filter by dinas_id.",
                 "operationId": "getUnitKerjaList",
+                "parameters": [
+                    {
+                        "name": "dinas_id",
+                        "in": "query",
+                        "description": "Filter by dinas_id",
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Work units retrieved successfully",
@@ -3647,7 +3658,7 @@
                                                         "type": "integer",
                                                         "example": 1
                                                     },
-                                                    "nama": {
+                                                    "name": {
                                                         "type": "string",
                                                         "example": "Bidang Infrastruktur"
                                                     },
@@ -3669,7 +3680,7 @@
                                                                 "type": "integer",
                                                                 "example": 1
                                                             },
-                                                            "nama": {
+                                                            "name": {
                                                                 "type": "string",
                                                                 "example": "Dinas Komunikasi dan Informatika"
                                                             }
@@ -3730,7 +3741,7 @@
                                                     "type": "integer",
                                                     "example": 1
                                                 },
-                                                "nama": {
+                                                "name": {
                                                     "type": "string",
                                                     "example": "Bidang Infrastruktur"
                                                 },
@@ -3752,7 +3763,7 @@
                                                             "type": "integer",
                                                             "example": 1
                                                         },
-                                                        "nama": {
+                                                        "name": {
                                                             "type": "string",
                                                             "example": "Dinas Komunikasi dan Informatika"
                                                         }
@@ -4042,7 +4053,7 @@
                     "Authentication"
                 ],
                 "summary": "User login",
-                "description": "Login user with email and password",
+                "description": "Login user with username or email and password",
                 "operationId": "login",
                 "requestBody": {
                     "required": true,
@@ -4050,18 +4061,17 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "email",
+                                    "usernameOrEmail",
                                     "password"
                                 ],
                                 "properties": {
-                                    "email": {
-                                        "description": "Available: diskominfo@example.com, opd@example.com, verificator@example.com, auditor@example.com",
+                                    "usernameOrEmail": {
+                                        "description": "Email or username",
                                         "type": "string",
-                                        "format": "email",
                                         "example": "diskominfo@example.com"
                                     },
                                     "password": {
-                                        "description": "Default password for all seeder users",
+                                        "description": "User password",
                                         "type": "string",
                                         "format": "password",
                                         "example": "password"
@@ -4120,7 +4130,7 @@
                                                 },
                                                 "token": {
                                                     "type": "string",
-                                                    "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+                                                    "example": "eyJ0eXAiOiJKV1QiJ9.eyJzdWIiOiIx"
                                                 }
                                             },
                                             "type": "object"
@@ -4167,11 +4177,11 @@
                                         },
                                         "errors": {
                                             "properties": {
-                                                "email": {
+                                                "usernameOrEmail": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "string",
-                                                        "example": "The email field is required."
+                                                        "example": "The usernameOrEmail field is required."
                                                     }
                                                 }
                                             },
@@ -4328,6 +4338,224 @@
                                 }
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/api/forgot-password": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Request password reset OTP",
+                "description": "Send a one-time OTP to the user's email for password reset",
+                "operationId": "forgotPassword",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@example.com"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OTP sent",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "OTP sent to email if account exists"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                }
+            }
+        },
+        "/api/verify-otp": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Verify OTP and return a reset token",
+                "description": "Verify the OTP sent to email. Returns a short-lived reset token to change password.",
+                "operationId": "verifyOtp",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "otp"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@example.com"
+                                    },
+                                    "otp": {
+                                        "type": "string",
+                                        "example": "123456"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OTP verified",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "reset_token": {
+                                            "type": "string",
+                                            "example": "randomtoken..."
+                                        },
+                                        "expires_in": {
+                                            "type": "integer",
+                                            "example": 900
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    },
+                    "400": {
+                        "description": "Invalid or expired OTP"
+                    }
+                }
+            }
+        },
+        "/api/reset-password": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Reset password using reset token",
+                "description": "Reset password using the reset_token obtained from verifying OTP",
+                "operationId": "resetPassword",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "reset_token",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "reset_token": {
+                                        "type": "string",
+                                        "example": "randomtoken..."
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "newpassword"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "newpassword"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password reset successful"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    },
+                    "400": {
+                        "description": "Invalid or expired reset token"
+                    }
+                }
+            }
+        },
+        "/api/resend-otp": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Resend OTP to email",
+                "description": "Resend a previously requested OTP to the user's email",
+                "operationId": "resendOtp",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@example.com"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OTP resent if account exists"
+                    },
+                    "422": {
+                        "description": "Validation failed"
                     }
                 }
             }
@@ -4684,7 +4912,7 @@
                     "Dashboard"
                 ],
                 "summary": "Get dashboard statistics",
-                "description": "Get user statistics based on role",
+                "description": "Get user statistics based on role, includes asset aggregates",
                 "operationId": "getDashboardStats",
                 "responses": {
                     "200": {
@@ -4704,24 +4932,49 @@
                                         "data": {
                                             "properties": {
                                                 "total_users": {
-                                                    "description": "Based on seeder: 4 users (diskominfo, opd, verificator, auditor)",
+                                                    "description": "Total users (global)",
                                                     "type": "integer",
                                                     "example": 4
                                                 },
                                                 "total_faqs": {
-                                                    "description": "Based on FaqBantuanSeeder: 10 FAQ entries",
+                                                    "description": "Total FAQ entries",
                                                     "type": "integer",
                                                     "example": 10
                                                 },
-                                                "active_users": {
-                                                    "description": "All seeder users are active by default",
+                                                "total_roles": {
+                                                    "description": "Total roles",
                                                     "type": "integer",
                                                     "example": 4
                                                 },
-                                                "total_roles": {
-                                                    "description": "Based on RoleSeeder: diskominfo, opd, verificator, auditor",
-                                                    "type": "integer",
-                                                    "example": 4
+                                                "assets": {
+                                                    "properties": {
+                                                        "grand_total": {
+                                                            "description": "Grand total of assets (scoped by role/dinas where applicable)",
+                                                            "type": "integer",
+                                                            "example": 123
+                                                        },
+                                                        "aktif": {
+                                                            "description": "Jumlah aset dengan status 'aktif'",
+                                                            "type": "integer",
+                                                            "example": 80
+                                                        },
+                                                        "maintenance": {
+                                                            "description": "Jumlah aset dengan status 'maintenance'",
+                                                            "type": "integer",
+                                                            "example": 10
+                                                        },
+                                                        "nonaktif": {
+                                                            "description": "Jumlah aset dengan status 'nonaktif'",
+                                                            "type": "integer",
+                                                            "example": 30
+                                                        },
+                                                        "akan_dihapus": {
+                                                            "description": "Jumlah aset dengan status 'akan-dihapus'",
+                                                            "type": "integer",
+                                                            "example": 3
+                                                        }
+                                                    },
+                                                    "type": "object"
                                                 }
                                             },
                                             "type": "object"
