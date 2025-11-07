@@ -3,7 +3,7 @@ name: 🚀 Deploy Laravel ke CPanel via FTP
 on:
   push:
     branches:
-      - main  # Ganti 'main' jika kamu menggunakan branch lain (misal: 'master' atau 'production')
+      - main 
 
 jobs:
   web-deploy:
@@ -19,25 +19,38 @@ jobs:
     - name: ⚙️ Setup PHP Environment
       uses: shivammathur/setup-php@v2
       with:
-        php-version: '8.2' # Sesuaikan dengan versi PHP di cPanel kamu
+        php-version: '8.2' # Sesuaikan
         tools: composer
         
-
     - name: 📦 Install Composer Dependencies
-      # Jalankan composer install di runner untuk membuat folder vendor/
+      # Vendor akan dibuat di sini, lalu diupload.
       run: composer install --no-dev --optimize-autoloader
 
+    - name: 🎨 Build Frontend Assets (Opsional)
+      # UNCOMMENT jika kamu pakai Vite/Mix. Sesuaikan versi Node.
+      # uses: actions/setup-node@v4
+      # with:
+      #   node-version: '20' 
+      # - run: npm install && npm run build
+      
     - name: 📂 Sync Files to CPanel (FTP)
       uses: SamKirkland/FTP-Deploy-Action@v4.3.4
       with:
-        server: ${{ secrets.FTP_SERVER }}
+        # PERBAIKAN 1: Ganti 'FTP_SERVER' menjadi 'FTP_HOST' (atau samakan dengan Secret Name kamu)
+        server: ${{ secrets.FTP_SERVER }} 
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
-        server-dir: /public_html/arise-app.my.id/arise/
+        
+        # PERBAIKAN 2: Gunakan path RELATIF
+        # Folder project kamu adalah: /home/ariy5348/public_html/arise-app.my.id/arise/
+        # Root FTP kamu adalah: /home/ariy5348/public_html/
+        # Maka path tujuan di action adalah:
+        server-dir: arise-app.my.id/arise/
+        
+        # Catatan: Kita tidak exclude /vendor lagi karena vendor sudah di-generate di step Composer.
         exclude: |
           .git*
           .github*
-          /vendor
           /node_modules
           /storage/*.key
           .env
