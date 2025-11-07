@@ -15,7 +15,13 @@ class UnitKerjaController extends Controller
      *      operationId="getUnitKerjaList",
      *      tags={"Unit Kerja"},
      *      summary="Get list of all work units",
-     *      description="Returns list of all registered work units",
+     *      description="Returns list of all registered work units. Optional filter by dinas_id.",
+     *      @OA\Parameter(
+     *          name="dinas_id",
+     *          in="query",
+     *          description="Filter by dinas_id",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
      *      @OA\Response(
      *          response=200,
      *          description="Work units retrieved successfully",
@@ -26,7 +32,7 @@ class UnitKerjaController extends Controller
      *                  type="array",
      *                  @OA\Items(
      *                      @OA\Property(property="id", type="integer", example=1),
-     *                      @OA\Property(property="nama", type="string", example="Bidang Infrastruktur"),
+     *                      @OA\Property(property="name", type="string", example="Bidang Infrastruktur"),
      *                      @OA\Property(property="dinas_id", type="integer", example=1),
      *                      @OA\Property(property="created_at", type="string", format="date-time"),
      *                      @OA\Property(property="updated_at", type="string", format="date-time"),
@@ -35,7 +41,7 @@ class UnitKerjaController extends Controller
      *                          type="object",
      *                          nullable=true,
      *                          @OA\Property(property="id", type="integer", example=1),
-     *                          @OA\Property(property="nama", type="string", example="Dinas Komunikasi dan Informatika")
+     *                          @OA\Property(property="name", type="string", example="Dinas Komunikasi dan Informatika")
      *                      )
      *                  )
      *              )
@@ -47,11 +53,17 @@ class UnitKerjaController extends Controller
      *      )
      * )
      *
-     * Display a listing of work units.
+     * Display a listing of work units. You may pass `dinas_id` as query param to filter.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $unitKerja = UnitKerja::with('dinas')->get();
+        $query = UnitKerja::with('dinas');
+
+        if ($request->has('dinas_id')) {
+            $query->where('dinas_id', $request->query('dinas_id'));
+        }
+
+        $unitKerja = $query->get();
 
         return response()->json([
             'success' => true,
@@ -82,7 +94,7 @@ class UnitKerjaController extends Controller
      *                  property="data",
      *                  type="object",
      *                  @OA\Property(property="id", type="integer", example=1),
-     *                  @OA\Property(property="nama", type="string", example="Bidang Infrastruktur"),
+     *                  @OA\Property(property="name", type="string", example="Bidang Infrastruktur"),
      *                  @OA\Property(property="dinas_id", type="integer", example=1),
      *                  @OA\Property(property="created_at", type="string", format="date-time"),
      *                  @OA\Property(property="updated_at", type="string", format="date-time"),
@@ -91,7 +103,7 @@ class UnitKerjaController extends Controller
      *                      type="object",
      *                      nullable=true,
      *                      @OA\Property(property="id", type="integer", example=1),
-     *                      @OA\Property(property="nama", type="string", example="Dinas Komunikasi dan Informatika")
+     *                      @OA\Property(property="name", type="string", example="Dinas Komunikasi dan Informatika")
      *                  )
      *              )
      *          )
@@ -104,11 +116,13 @@ class UnitKerjaController extends Controller
      *
      * Display the specified work unit.
      */
-    public function show(UnitKerja $unitKerja): JsonResponse
+    public function show($id): JsonResponse
     {
+        $unitKerja = UnitKerja::with('dinas')->findOrFail($id);
+
         return response()->json([
             'success' => true,
-            'data' => $unitKerja->load('dinas')
+            'data' => $unitKerja
         ]);
     }
 }

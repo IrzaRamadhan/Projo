@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(RoleSeeder::class);
         $this->call(DinasSeeder::class);
+        $this->call(UnitKerjaSeeder::class);
         $this->call(FaqBantuanSeeder::class);
         $this->call(UserSeeder::class);
         $this->call(SubKategoriSeeder::class);
