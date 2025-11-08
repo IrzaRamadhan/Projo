@@ -82,11 +82,14 @@
                                         <li><a class="dropdown-item" href="javascript:void(0)">A - Z</a></li>
                                     </ul>
                                 </div>
-                                @if(auth()->user()->role->name === 'diskominfo')
+                                @if(auth()->user()->role && in_array(strtolower(auth()->user()->role->name), ['diskominfo', 'admin dinas']))
                                 <button type="button" class="btn btn-light-primary" data-bs-toggle="modal"
                                     data-bs-target="#createContactModal">
                                     <i class="bi bi-plus-lg me-1"></i>Create Acccount
                                 </button>
+                                @endif
+                                
+                                @if(auth()->user()->role && strtolower(auth()->user()->role->name) === 'diskominfo')
                                 <button id="bulkDeleteBtn" type="button" class="btn btn-light-danger d-none">
                                     <i class="ri-delete-bin-line me-1"></i>Delete Selected
                                     <span class="badge bg-white text-danger rounded-pill ms-2 d-none" id="selectedCount">0</span>
@@ -112,22 +115,21 @@
                                 </div>
                             </div>
                             <div class="col-md-2">
-                                <select name="role" class="form-select">
-                                    <option value="">Semua Role</option>
-                                    @foreach ($roles as $role)
-                                        <option value="{{ $role->id }}" {{ request('role') == $role->id ? 'selected' : '' }}>
-                                            {{ ucfirst($role->name) }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                @php $roleFilterOptions = $roles->pluck('name','id')->toArray(); @endphp
+                                @include('partials.searchable-select', [
+                                    'name' => 'role',
+                                    'options' => array_merge(['' => 'Semua Role'], $roleFilterOptions),
+                                    'selected' => request('role'),
+                                    'id' => 'roleFilter'
+                                ])
                             </div>
                             <div class="col-md-2">
-                                <select name="status" class="form-select">
-                                    <option value="">Semua Status</option>
-                                    <option value="Active" {{ request('status') == 'Active' ? 'selected' : '' }}>Active</option>
-                                    <option value="Inactive" {{ request('status') == 'Inactive' ? 'selected' : '' }}>Inactive</option>
-                                    <option value="Suspended" {{ request('status') == 'Suspended' ? 'selected' : '' }}>Suspended</option>
-                                </select>
+                                @include('partials.searchable-select', [
+                                    'name' => 'status',
+                                    'options' => ['' => 'Semua Status', 'Active' => 'Active', 'Inactive' => 'Inactive', 'Suspended' => 'Suspended'],
+                                    'selected' => request('status'),
+                                    'id' => 'statusFilter'
+                                ])
                             </div>
                             <div class="col-md-2">
                                 <div class="btn-group w-100">
@@ -194,20 +196,33 @@
                                 </div>
                                 <div class="col-12">
                                     <label for="contactStatus" class="form-label">Role</label>
-                                    <select name="role" class="form-select" id="contactStatus" required>
-                                        @foreach ($roles as $role)
-                                            <option value="{{ $role->id }}" style="text-transform: capitalize!important;" data-role-name="{{ strtolower($role->name) }}">{{ $role->name }}</option>
-                                        @endforeach
-                                    </select>
+                                    @php $roleOptions = $roles->pluck('name','id')->toArray(); @endphp
+                                    @include('partials.searchable-select', [
+                                        'name' => 'role',
+                                        'options' => $roleOptions,
+                                        'id' => 'contactStatus',
+                                        'placeholder' => 'Select Role'
+                                    ])
                                 </div>
                                 <div class="col-12" id="dinasSelectWrapper" style="display: none;">
                                     <label for="dinas_id" class="form-label">Dinas</label>
-                                    <select name="dinas_id" class="form-select" id="dinas_id">
-                                        <option value="">Pilih Dinas</option>
-                                        @foreach($dinas as $d)
-                                            <option value="{{ $d->id }}">{{ $d->name }}</option>
-                                        @endforeach
-                                    </select>
+                                    @php 
+                                        $currentRole = strtolower(auth()->user()->role->name ?? '');
+                                        $dinasOptions = $dinas->pluck('name','id')->toArray();
+                                    @endphp
+                                    
+                                    @if($currentRole === 'admin dinas')
+                                        {{-- Admin Dinas can only create users for their own dinas --}}
+                                        <input type="hidden" name="dinas_id" value="{{ auth()->user()->dinas_id }}">
+                                        <p class="form-control-plaintext">{{ auth()->user()->dinas ? auth()->user()->dinas->name : '-' }}</p>
+                                    @else
+                                        {{-- Diskominfo can select any dinas --}}
+                                        @include('partials.searchable-select', [
+                                            'name' => 'dinas_id',
+                                            'options' => array_merge(['' => 'Pilih Dinas'], $dinasOptions),
+                                            'id' => 'dinas_id'
+                                        ])
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -234,6 +249,14 @@
     <script src="{{ asset('assets/libs/air-datepicker/air-datepicker.js') }}"></script>
     <!-- Selector Js -->
     <script src="{{ asset('assets/libs/choices.js/public/assets/scripts/choices.min.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Choices for all searchable selects
+            document.querySelectorAll('.choices-select').forEach(function(el) {
+                try { new Choices(el, { searchEnabled: true, shouldSort: false }); } catch(e) { console.error(e); }
+            });
+        });
+    </script>
     <!-- Sweet Alerts js -->
     <script src="{{ asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
     <!-- File Js -->
@@ -546,14 +569,24 @@
         document.addEventListener('DOMContentLoaded', function() {
             const roleSelect = document.getElementById('contactStatus');
             const dinasWrapper = document.getElementById('dinasSelectWrapper');
+            const currentUserRole = '{{ strtolower(auth()->user()->role->name ?? "") }}';
+            
             if (roleSelect && dinasWrapper) {
                 function updateDinasVisibility() {
+                    // For Admin Dinas, always show their dinas (read-only)
+                    if (currentUserRole === 'admin dinas') {
+                        dinasWrapper.style.display = 'block';
+                        return;
+                    }
+                    
+                    // For Diskominfo, show/hide based on selected role
                     const selectedOption = roleSelect.options[roleSelect.selectedIndex];
-                    const roleName = selectedOption?.getAttribute('data-role-name') || '';
-                    // hide for diskominfo and auditor
-                    if (['diskominfo', 'auditor'].includes(roleName.toLowerCase())) {
+                    const selectedText = selectedOption?.text.toLowerCase() || '';
+                    
+                    // Hide for diskominfo and auditor roles
+                    if (selectedText.includes('diskominfo') || selectedText.includes('auditor')) {
                         dinasWrapper.style.display = 'none';
-                        // clear selection
+                        // Clear selection
                         const dinasSelect = dinasWrapper.querySelector('select');
                         if (dinasSelect) dinasSelect.value = '';
                     } else {
@@ -561,9 +594,10 @@
                     }
                 }
 
-                // initialize visibility
+                // Initialize visibility
                 updateDinasVisibility();
 
+                // Update on role change
                 roleSelect.addEventListener('change', updateDinasVisibility);
             }
         });

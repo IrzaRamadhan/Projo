@@ -9,29 +9,22 @@ class UnitKerja extends Model
 {
     use HasFactory;
 
-    /**
-     * The table associated with the model.
-     * Using singular 'unit_kerja' per request.
-     *
-     * @var string
-     */
     protected $table = 'unit_kerja';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
     protected $fillable = [
         'name',
+        'code',
         'dinas_id',
+        'description',
     ];
 
-    /**
-     * Get the dinas that owns the unit kerja.
-     */
     public function dinas()
     {
         return $this->belongsTo(Dinas::class);
+    }
+
+    public function assetSdms()
+    {
+        return $this->hasMany(AssetSdm::class, 'unit_kerja_id');
     }
 }

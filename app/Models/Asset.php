@@ -11,22 +11,14 @@ class Asset extends Model
     protected $fillable = [
         'kode_bmd',
         'nomor_seri',
-        'nama_aset',
+        'nama_asset',
         'kategori',
-        'sub_kategori_id',
+        'jenis_asset',
         'lokasi_id',
-        'penanggungjawab',
         'dinas_id',
-        'vendor_id',
-        'tanggal_perolehan',
         'tanggal_pemeliharaan',
         'periode_pemeliharaan',
-        'nilai_perolehan',
-        'kondisi',
         'status',
-        'lampiran_file',
-        'lampiran_link',
-        'keterangan',
         // Verifikasi aset
         'status_verifikasi',
         'verifikator_id',
@@ -92,29 +84,14 @@ class Asset extends Model
         return str_pad($this->id, 8, '0', STR_PAD_LEFT);
     }
 
-    public function subKategori(): BelongsTo
-    {
-        return $this->belongsTo(SubKategori::class);
-    }
-
     public function lokasi(): BelongsTo
     {
         return $this->belongsTo(Lokasi::class);
     }
 
-    public function penanggungJawab(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'penanggungjawab');
-    }
-
     public function dinas(): BelongsTo
     {
         return $this->belongsTo(Dinas::class);
-    }
-
-    public function vendor(): BelongsTo
-    {
-        return $this->belongsTo(Vendor::class);
     }
 
     public function verifikator(): BelongsTo
@@ -155,6 +132,16 @@ class Asset extends Model
     public function lifecycleLogs()
     {
         return $this->hasMany(AssetLifecycleLog::class);
+    }
+
+    public function assetBarang()
+    {
+        return $this->hasOne(AssetBarang::class);
+    }
+
+    public function assetSdm()
+    {
+        return $this->hasOne(AssetSdm::class);
     }
 
     /**

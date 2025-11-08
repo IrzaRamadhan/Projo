@@ -17,9 +17,10 @@ class RoleSeeder extends Seeder
         Role::create(['name' => 'opd']);
         Role::create(['name' => 'verifikator']);
         Role::create(['name' => 'auditor']);
-        Role::create(['name' => 'admin opd']);
-        Role::create(['name' => 'bidang']);
-        Role::create(['name' => 'seksi']);
-        Role::create(['name' => 'teknisi']);
+        Role::create(['name' => 'admin dinas']);
+        // Staff Dinas removed as per SPRINT-2 requirements
+        Role::create(['name' => 'teknisi']); // Read-only: Asset & Dashboard
+        Role::create(['name' => 'bidang']); // Read-only: Asset & Dashboard
+        Role::create(['name' => 'seksi']); // Read-only: Asset & Dashboard
     }
 }

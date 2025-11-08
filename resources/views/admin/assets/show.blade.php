@@ -18,12 +18,104 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <h6 class="mb-0">Asset Details</h6>
                     <div class="d-flex gap-2">
-                        @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
+                        @php
+                            $userRole = auth()->user()->role->name ?? null;
+                            $userDinasId = auth()->user()->dinas_id;
+                            $canEdit = in_array($userRole, ['diskominfo', 'admin dinas', 'opd']) && 
+                                      ($userRole === 'diskominfo' || $asset->dinas_id === $userDinasId);
+                            $canApprove = in_array($userRole, ['diskominfo', 'admin dinas', 'verifikator']) && 
+                                         ($userRole === 'diskominfo' || $userRole === 'verifikator' || $asset->dinas_id === $userDinasId);
+                            $canMaintenance = in_array($userRole, ['diskominfo', 'admin dinas', 'opd']) && 
+                                             ($userRole === 'diskominfo' || $asset->dinas_id === $userDinasId);
+                        @endphp
+                        
+                        {{-- Workflow Action Buttons based on Status --}}
+                        @if($canApprove && $asset->status === 'pending')
+                            <form action="{{ route('assets.approve', $asset->id) }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-success" 
+                                        onclick="return confirm('Setujui asset {{ $asset->nama_asset }}?')">
+                                    <i class="ri-checkbox-line me-1"></i>Setujui
+                                </button>
+                            </form>
+                            <button type="button" class="btn btn-warning reject-asset-btn"
+                                    data-asset-id="{{ $asset->id }}"
+                                    data-asset-name="{{ $asset->nama_asset }}">
+                                <i class="ri-close-line me-1"></i>Tolak
+                            </button>
+                        @endif
+                        
+                        @if($canMaintenance && $asset->status === 'aktif')
+                            <form action="{{ route('assets.maintenance.start', $asset->id) }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-info" 
+                                        onclick="return confirm('Mulai pemeliharaan asset {{ $asset->nama_asset }}?')">
+                                    <i class="ri-tools-line me-1"></i>Mulai Maintenance
+                                </button>
+                            </form>
+                            <form action="{{ route('assets.decommission.propose', $asset->id) }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-warning" 
+                                        onclick="return confirm('Ajukan decommission asset {{ $asset->nama_asset }}?')">
+                                    <i class="ri-delete-bin-6-line me-1"></i>Decommission
+                                </button>
+                            </form>
+                        @endif
+                        
+                        @if($canMaintenance && $asset->status === 'pemeliharaan')
+                            <form action="{{ route('assets.maintenance.complete', $asset->id) }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-success" 
+                                        onclick="return confirm('Selesaikan pemeliharaan asset {{ $asset->nama_asset }}?')">
+                                    <i class="ri-checkbox-circle-line me-1"></i>Selesai Maintenance
+                                </button>
+                            </form>
+                        @endif
+                        
+                        @if($canApprove && $asset->status === 'non_aktif')
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                    <i class="ri-more-2-fill"></i> Workflow
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <form action="{{ route('assets.decommission.approve', $asset->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item text-success" 
+                                                    onclick="return confirm('Setujui decommission asset {{ $asset->nama_asset }}?')">
+                                                <i class="ri-checkbox-line me-2"></i>Setujui Decommission
+                                            </button>
+                                        </form>
+                                    </li>
+                                    <li>
+                                        <form action="{{ route('assets.decommission.reject', $asset->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item text-warning" 
+                                                    onclick="return confirm('Tolak decommission dan aktifkan kembali asset {{ $asset->nama_asset }}?')">
+                                                <i class="ri-close-line me-2"></i>Tolak Decommission
+                                            </button>
+                                        </form>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form action="{{ route('assets.disposal.propose', $asset->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item text-danger" 
+                                                    onclick="return confirm('Ajukan disposal (penghapusan permanen) asset {{ $asset->nama_asset }}?')">
+                                                <i class="ri-delete-bin-7-line me-2"></i>Ajukan Disposal
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        @endif
+                        
+                        @if($canEdit)
                         <a href="{{ route('assets.edit', $asset->id) }}" class="btn btn-outline-primary">
                             <i class="bi bi-pencil me-1"></i>Edit
                         </a>
                         @endif
-                        <a href="{{ route('assets.index') }}" class="btn btn-outline-secondary">
+                        <a href="{{ route('assets.index', ['jenis_asset' => $asset->jenis_asset]) }}" class="btn btn-outline-secondary">
                             <i class="bi bi-arrow-left me-1"></i>Back to Assets
                         </a>
                     </div>
@@ -65,7 +157,7 @@
                             <div class="row mb-3">
                                 <div class="col-md-6">
                                     <h6 class="text-muted fw-semibold">Nama Asset</h6>
-                                    <p class="mb-0">{{ $asset->nama_aset ?? '-' }}</p>
+                                    <p class="mb-0">{{ $asset->nama_asset ?? '-' }}</p>
                                 </div>
                             </div>
                         </div>
@@ -102,25 +194,27 @@
                                 </div>
                             </div>
 
+                            <!-- Penanggung Jawab & Vendor (Asset Barang only) -->
+                            @if($asset->jenis_asset === 'barang')
                             <div class="row mb-3">
                                 <div class="col-md-6">
                                     <h6 class="text-muted fw-semibold">Penanggung Jawab</h6>
                                     <p class="mb-0">
-                                        <!-- <i class="bi bi-person me-1 text-muted"></i> -->
-                                        {{ $asset->penanggungJawab->name ?? '-' }}
+                                        {{ $asset->assetBarang?->penanggungJawab->name ?? '-' }}
                                     </p>
                                 </div>
                                 <div class="col-md-6">
                                     <h6 class="text-muted fw-semibold">Vendor</h6>
                                     <p class="mb-0">
-                                        <!-- <i class="bi bi-shop me-1 text-muted"></i> -->
-                                        {{ $asset->vendor->nama ?? '-' }}
+                                        {{ $asset->assetBarang?->vendor->nama ?? '-' }}
                                     </p>
                                 </div>
                             </div>
+                            @endif
                         </div>
 
-                        <!-- Financial & Technical Section -->
+                        <!-- Financial & Technical Section (Asset Barang only) -->
+                        @if($asset->jenis_asset === 'barang')
                         <div class="mb-8">
                             <h5 class="mb-3">
                                     <i class="ri-settings-3-line"></i> Informasi Finansial & Teknis
@@ -129,15 +223,13 @@
                                 <div class="col-md-6">
                                     <h6 class="text-muted fw-semibold">Tanggal Perolehan</h6>
                                     <p class="mb-0">
-                                        <!-- <i class="bi bi-calendar3 me-1 text-muted"></i> -->
-                                        {{ $asset->tanggal_perolehan->format('d F Y') }}
+                                        {{ $asset->assetBarang?->tanggal_perolehan ? \Carbon\Carbon::parse($asset->assetBarang->tanggal_perolehan)->format('d F Y') : '-' }}
                                     </p>
                                 </div>
                                 <div class="col-md-6">
                                     <h6 class="text-muted fw-semibold">Nilai Perolehan</h6>
-                                    <p class="mb-0 fw-bold  ">
-                                        <!-- <i class="bi bi-cash me-1"></i> -->
-                                        Rp {{ number_format($asset->nilai_perolehan, 0, ',', '.') }}
+                                    <p class="mb-0">
+                                        {{ $asset->assetBarang?->nilai_perolehan ? 'Rp ' . number_format($asset->assetBarang->nilai_perolehan, 0, ',', '.') : '-' }}
                                     </p>
                                 </div>
                             </div>
@@ -145,7 +237,7 @@
                             <div class="row mb-3">
                                 <div class="col-md-6">
                                     <h6 class="text-muted fw-semibold">Kondisi</h6>
-                                    <x-asset-status-badge type="kondisi" :value="$asset->kondisi" />
+                                    <x-asset-status-badge type="kondisi" :value="$asset->assetBarang?->kondisi ?? 'N/A'" />
                                 </div>
                                 <div class="col-md-6">
                                     <h6 class="text-muted fw-semibold">Status</h6>
@@ -153,6 +245,54 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
+
+                        <!-- SDM Information Section (Asset SDM only) -->
+                        @if($asset->jenis_asset === 'sdm')
+                        <div class="mb-8">
+                            <h5 class="mb-3">
+                                <i class="bi bi-person-badge me-2"></i>Informasi SDM
+                            </h5>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">NIP</h6>
+                                    <p class="mb-0">
+                                        {{ $asset->assetSdm?->nip ?? '-' }}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Jabatan</h6>
+                                    <p class="mb-0">
+                                        {{ $asset->assetSdm?->jabatan ?? '-' }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Unit Kerja</h6>
+                                    <p class="mb-0">
+                                        {{ $asset->assetSdm?->unitKerja->nama ?? '-' }}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted fw-semibold">Status</h6>
+                                    <x-asset-status-badge type="status" :value="$asset->status" />
+                                </div>
+                            </div>
+
+                            @if($asset->assetSdm?->catatan)
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h6 class="text-muted fw-semibold">Catatan</h6>
+                                    <div class="p-3 bg-light rounded">
+                                        <p class="mb-0" style="white-space: pre-wrap;">{{ $asset->assetSdm->catatan }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            @endif
+                        </div>
+                        @endif
 
                         <!-- Informasi Verifikasi Section -->
                         @if($asset->status_verifikasi)
@@ -226,7 +366,8 @@
                         </div>
                         @endif
 
-                        <!-- Maintenance Information Section -->
+                        <!-- Maintenance Information Section (Only for Asset Barang) -->
+                        @if($asset->jenis_asset === 'barang')
                         <div class="mb-8">
                             <h5 class="mb-3">
                                 <i class="bi bi-tools me-2"></i>Informasi Pemeliharaan
@@ -235,29 +376,34 @@
                                 <div class="col-md-6">
                                     <h6 class="text-muted fw-semibold">Tanggal Pemeliharaan</h6>
                                     <p class="mb-0">
-                                        {{ $asset->tanggal_pemeliharaan->format('d F Y') }}
+                                        {{ $asset->tanggal_pemeliharaan?->format('d F Y') ?? '-' }}
                                     </p>
                                 </div>
                                 <div class="col-md-6">
                                     <h6 class="text-muted fw-semibold">Periode Pemeliharaan</h6>
                                     <p class="mb-0">
+                                        @if($asset->periode_pemeliharaan)
                                         <span class="badge bg-info-subtle text-info-emphasis fs-6">
                                             {{ $asset->periode_pemeliharaan }} Bulan
                                         </span>
+                                        @else
+                                        -
+                                        @endif
                                     </p>
                                 </div>
                             </div>
-                            @if($asset->keterangan)
+                            @if($asset->assetBarang?->keterangan)
                             <div class="row">
                                 <div class="col-md-12">
                                     <h6 class="text-muted fw-semibold">Catatan Pemeliharaan</h6>
                                     <div class="p-3 bg-light rounded">
-                                        <p class="mb-0" style="white-space: pre-wrap;">{{ $asset->keterangan }}</p>
+                                        <p class="mb-0" style="white-space: pre-wrap;">{{ $asset->assetBarang->keterangan }}</p>
                                     </div>
                                 </div>
                             </div>
                             @endif
                         </div>
+                        @endif
 
                         <!-- System Information Section -->
                         <div class="mb-3">
@@ -434,6 +580,35 @@
     </div>
     </main>
 
+<!-- Reject Asset Modal - SPRINT-2 -->
+<div class="modal fade" id="rejectAssetModal" tabindex="-1" aria-labelledby="rejectAssetModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectAssetModalLabel">Tolak Asset</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="rejectAssetForm" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <p>Anda akan menolak asset: <strong id="rejectAssetName"></strong></p>
+                    <div class="mb-3">
+                        <label for="catatan_verifikasi" class="form-label">Catatan Penolakan (Opsional)</label>
+                        <textarea class="form-control" id="catatan_verifikasi" name="catatan_verifikasi" 
+                                  rows="3" placeholder="Masukkan alasan penolakan..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="ri-close-line me-1"></i>Tolak Asset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @section('js')
@@ -472,7 +647,7 @@ function showToast(message, type) {
 function printQRCode() {
     const qrcodeContent = document.querySelector('.card-body .bg-light').innerHTML;
     const qrcodeNumber = '{{ $asset->qr_code_number }}';
-    const assetName = '{{ $asset->nama_aset }}';
+    const assetName = '{{ $asset->nama_asset }}';
     const kodeBMD = '{{ $asset->kode_bmd }}';
     
     const printWindow = window.open('', '', 'width=600,height=600');
@@ -622,6 +797,24 @@ if (rejectAssetBtn) {
         }
     });
 }
+
+// SPRINT-2: Handle reject asset buttons (in table and show page)
+document.addEventListener('click', function(e) {
+    if (e.target.closest('.reject-asset-btn')) {
+        e.preventDefault();
+        const btn = e.target.closest('.reject-asset-btn');
+        const assetId = btn.dataset.assetId;
+        const assetName = btn.dataset.assetName;
+        
+        // Set modal content
+        document.getElementById('rejectAssetName').textContent = assetName;
+        document.getElementById('rejectAssetForm').action = `/asset/${assetId}/reject`;
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('rejectAssetModal'));
+        modal.show();
+    }
+});
 </script>
 
 <!-- Leaflet JS -->

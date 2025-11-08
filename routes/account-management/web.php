@@ -2,8 +2,11 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\AccountManagement;
 
-// Account Management - Hanya untuk Diskominfo (Admin Kota) - CRUD penuh
-Route::group(['prefix' => 'account-management', 'middleware' => ['auth', 'log.action', 'check.role:diskominfo']], function () {
+// Account Management
+// - Diskominfo: full CRUD across all dinas
+// - Admin Dinas: CRUD but only within their own dinas
+// - Auditor: view-only across all dinas
+Route::group(['prefix' => 'account-management', 'middleware' => ['auth', 'log.action', 'check.role:diskominfo,admin dinas,auditor']], function () {
     Route::get('/', [AccountManagement::class, 'index'])->name('admin.account-management.index');
     Route::get('/export', [AccountManagement::class, 'export'])->name('admin.account-management.export');
     // Bulk delete must be placed before dynamic {id} route

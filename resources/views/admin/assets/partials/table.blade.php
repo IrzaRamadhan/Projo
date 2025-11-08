@@ -187,7 +187,7 @@
                     </td>
                     <td>
                         <div class="d-flex flex-column">
-                            <span class="fw-semibold text-dark">{{ $asset->nama_aset }}</span>
+                            <span class="fw-semibold text-dark">{{ $asset->nama_asset }}</span>
                             {{-- <small class="text-muted">{{ $asset->subKategori->nama ?? '-' }}</small> --}}
                         </div>
                     </td>
@@ -196,7 +196,7 @@
                     </td>
 
                     <td>
-                        <x-asset-status-badge type="kondisi" :value="$asset->kondisi" />
+                        <x-asset-status-badge type="kondisi" :value="$asset->assetBarang?->kondisi ?? 'N/A'" />
                     </td>
                     <td>
                         <x-asset-status-badge type="status" :value="$asset->status" />
@@ -227,6 +227,26 @@
                         </div>
                     </td>
                     <td class="text-center">
+                        @php
+                            $userRole = auth()->user()->role->name ?? null;
+                            $userDinasId = auth()->user()->dinas_id;
+                            $assetDinasId = $asset->dinas_id;
+                            
+                            // SPRINT-2 Permission checks
+                            $canEdit = in_array($userRole, ['diskominfo', 'admin dinas', 'opd']) && 
+                                      ($userRole === 'diskominfo' || $assetDinasId === $userDinasId);
+                            
+                            $canDelete = in_array($userRole, ['diskominfo', 'admin dinas', 'opd']) && 
+                                        ($userRole === 'diskominfo' || $assetDinasId === $userDinasId);
+                            
+                            $canApprove = in_array($userRole, ['diskominfo', 'admin dinas', 'verifikator']) && 
+                                         ($userRole === 'diskominfo' || $userRole === 'verifikator' || $assetDinasId === $userDinasId) &&
+                                         $asset->status === 'pending';
+                            
+                            $canMaintenance = in_array($userRole, ['diskominfo', 'admin dinas', 'opd']) && 
+                                             ($userRole === 'diskominfo' || $assetDinasId === $userDinasId);
+                        @endphp
+                        
                         <div class="dropdown">
                             <button class="btn btn-light btn-sm dropdown-toggle" type="button" 
                                     data-bs-toggle="dropdown" aria-expanded="false">
@@ -239,7 +259,7 @@
                                     </a>
                                 </li>
                                 
-                                @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
+                                @if($canEdit)
                                 <li>
                                     <a class="dropdown-item" href="{{ route('assets.edit', $asset->id) }}">
                                         <i class="ri-edit-line me-2"></i>Edit
@@ -247,33 +267,65 @@
                                 </li>
                                 @endif
                                 
-                                @if(auth()->user()->role->name === 'verifikator' && $asset->status_verifikasi === 'menunggu_verifikasi')
+                                {{-- Approval Actions --}}
+                                @if($canApprove)
                                     <li><hr class="dropdown-divider"></li>
+                                    <li class="dropdown-header">Verifikasi</li>
                                     <li>
-                                        <button type="button" 
-                                                class="dropdown-item text-success approve-asset-btn"
-                                                data-asset-id="{{ $asset->id }}"
-                                                data-asset-name="{{ $asset->nama_aset }}">
-                                            <i class="ri-checkbox-line me-2"></i>Setujui
-                                        </button>
+                                        <form action="{{ route('assets.approve', $asset->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item text-success" 
+                                                    onclick="return confirm('Setujui asset {{ $asset->nama_asset }}?')">
+                                                <i class="ri-checkbox-line me-2"></i>Setujui
+                                            </button>
+                                        </form>
                                     </li>
                                     <li>
                                         <button type="button" 
                                                 class="dropdown-item text-warning reject-asset-btn"
                                                 data-asset-id="{{ $asset->id }}"
-                                                data-asset-name="{{ $asset->nama_aset }}">
+                                                data-asset-name="{{ $asset->nama_asset }}">
                                             <i class="ri-close-line me-2"></i>Tolak
                                         </button>
                                     </li>
                                 @endif
                                 
-                                @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
+                                {{-- Maintenance Actions --}}
+                                @if($canMaintenance && $asset->status === 'aktif')
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li class="dropdown-header">Pemeliharaan</li>
+                                    <li>
+                                        <form action="{{ route('assets.maintenance.start', $asset->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item text-info" 
+                                                    onclick="return confirm('Mulai pemeliharaan asset {{ $asset->nama_asset }}?')">
+                                                <i class="ri-tools-line me-2"></i>Mulai Maintenance
+                                            </button>
+                                        </form>
+                                    </li>
+                                @endif
+                                
+                                @if($canMaintenance && $asset->status === 'pemeliharaan')
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li class="dropdown-header">Pemeliharaan</li>
+                                    <li>
+                                        <form action="{{ route('assets.maintenance.complete', $asset->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item text-success" 
+                                                    onclick="return confirm('Selesaikan pemeliharaan asset {{ $asset->nama_asset }}?')">
+                                                <i class="ri-checkbox-circle-line me-2"></i>Selesai Maintenance
+                                            </button>
+                                        </form>
+                                    </li>
+                                @endif
+                                
+                                @if($canDelete)
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <button type="button" 
                                             class="dropdown-item text-danger delete-btn"
                                             data-delete-url="{{ route('assets.destroy', $asset->id) }}"
-                                            data-asset-name="{{ $asset->nama_aset ?? 'Asset ID: '.$asset->id }}">
+                                            data-asset-name="{{ $asset->nama_asset ?? 'Asset ID: '.$asset->id }}">
                                         <i class="ri-delete-bin-line me-2"></i>Hapus
                                     </button>
                                 </li>
