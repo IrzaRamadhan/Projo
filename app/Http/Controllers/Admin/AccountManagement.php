@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Dinas;
+use App\Models\UserLog;
 use App\Events\ActionVerified;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\ActionVerificationRequested;
@@ -23,10 +24,10 @@ class AccountManagement extends Controller
         // Search functionality
         if ($request->filled('search')) {
             $search = $request->get('search');
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('username', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('username', 'like', "%{$search}%");
             });
         }
 
@@ -56,8 +57,8 @@ class AccountManagement extends Controller
         } elseif ($sortField === 'role') {
             // Special handling for role sorting (join with roles table)
             $query->join('roles', 'users.role_id', '=', 'roles.id')
-                  ->select('users.*')
-                  ->orderBy('roles.name', $sortDirection);
+                ->select('users.*')
+                ->orderBy('roles.name', $sortDirection);
         } else {
             $query->orderBy('created_at', 'desc');
         }
@@ -69,14 +70,14 @@ class AccountManagement extends Controller
         }
 
         $data = $query->paginate(10);
-    $roles = Role::all();
-    $dinas = Dinas::all();
-        
+        $roles = Role::all();
+        $dinas = Dinas::all();
+
         // If the request is AJAX, return only the table partial
         if ($request->ajax()) {
             return view('admin.account-management.partials.table', compact('data'));
         }
-        
+
         return view('admin.account-management.index', compact('data', 'roles', 'dinas'));
     }
 
@@ -84,7 +85,7 @@ class AccountManagement extends Controller
     {
         return view('admin.account-management.create');
     }
-    
+
     public function show($id)
     {
         $user = User::findOrFail($id);
@@ -158,17 +159,18 @@ class AccountManagement extends Controller
                 'password' => bcrypt($request->password),
                 'role_id' => $request->role,
                 'dinas_id' => $dinasId,
-                'status' => 'Inactive', // Set inactive until verified
-                'status_verifikasi' => 'menunggu_verifikasi',
+                'status' => 'Active', // Set inactive until verified
+                'status_verifikasi' => 'disetujui',
                 'aksi_type' => 'tambah',
                 'created_by' => Auth::id(),
                 'updated_by' => Auth::id(),
             ]);
 
             // Kirim notifikasi ke admin untuk verifikasi
-            $this->sendVerificationNotification('tambah');
+            // Pass the created user so we can create a UserLog and notify admins
+            $this->sendVerificationNotification('tambah', $newUser);
 
-            return redirect()->back()->with('success', 'Permintaan pembuatan akun berhasil dikirim. Menunggu verifikasi dari Admin.');
+            return redirect()->back()->with('success', 'Pembuatan akun baru berhasil .');
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'An error occurred while creating the account. Please try again.']);
         }
@@ -198,7 +200,7 @@ class AccountManagement extends Controller
         $user->status = $request->status ?? $user->status;
         $user->updated_by = Auth::id();
 
-        if($request->filled('password')){
+        if ($request->filled('password')) {
             $request->validate([
                 'password' => 'required|string|min:8|confirmed',
             ]);
@@ -220,7 +222,7 @@ class AccountManagement extends Controller
     {
         try {
             $user = User::findOrFail($id);
-            
+
             // Prevent users from deleting their own account
             if ($user->id === Auth::id()) {
                 return redirect()->route('admin.account-management.index')
@@ -239,7 +241,6 @@ class AccountManagement extends Controller
 
             return redirect()->route('admin.account-management.index')
                 ->with('success', "Account '{$userName}' has been deleted successfully.");
-                
         } catch (\Exception $e) {
             return redirect()->route('admin.account-management.index')
                 ->with('error', 'An error occurred while deleting the account. Please try again.');
@@ -277,11 +278,11 @@ class AccountManagement extends Controller
     {
         try {
             $user = User::findOrFail($id);
-            
+
             $user->status_verifikasi = 'disetujui';
             $user->verifikator_id = Auth::id();
             $user->tanggal_verifikasi = now();
-            
+
             // Ubah status sesuai dengan jenis aksi
             if ($user->aksi_type === 'tambah' || $user->aksi_type === 'ubah') {
                 $user->status = 'Active';
@@ -291,7 +292,7 @@ class AccountManagement extends Controller
                 return redirect()->route('admin.account-management.index')
                     ->with('success', 'Permintaan penghapusan akun telah disetujui dan akun berhasil dihapus.');
             }
-            
+
             $user->save();
 
             // Kirim notifikasi ke pemohon
@@ -299,7 +300,6 @@ class AccountManagement extends Controller
 
             return redirect()->back()
                 ->with('success', 'Permintaan akun berhasil disetujui.');
-                
         } catch (\Exception $e) {
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat menyetujui permintaan. Silakan coba lagi.');
@@ -317,7 +317,7 @@ class AccountManagement extends Controller
             ]);
 
             $user = User::findOrFail($id);
-            
+
             $user->status_verifikasi = 'ditolak';
             $user->verifikator_id = Auth::id();
             $user->tanggal_verifikasi = now();
@@ -329,7 +329,6 @@ class AccountManagement extends Controller
 
             return redirect()->back()
                 ->with('success', 'Permintaan akun telah ditolak.');
-                
         } catch (\Exception $e) {
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat menolak permintaan. Silakan coba lagi.');
@@ -343,7 +342,7 @@ class AccountManagement extends Controller
     {
         try {
             $user = User::findOrFail($id);
-            
+
             $user->status_verifikasi = 'menunggu_verifikasi';
             $user->aksi_type = 'reset_akses';
             $user->save();
@@ -353,7 +352,6 @@ class AccountManagement extends Controller
 
             return redirect()->back()
                 ->with('success', 'Permintaan reset akses berhasil dikirim. Menunggu verifikasi dari Admin.');
-                
         } catch (\Exception $e) {
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat mengirim permintaan reset akses.');
@@ -366,12 +364,26 @@ class AccountManagement extends Controller
     private function sendVerificationNotification($aksiType, $user = null)
     {
         // Cari user dengan role Admin Kota/Diskominfo
-        $admins = User::whereHas('role', function($query) {
+        $admins = User::whereHas('role', function ($query) {
             $query->where('name', 'diskominfo');
         })->get();
 
         if ($admins->count() > 0) {
-            Notification::send($admins, new ActionVerificationRequested($user ?? Auth::user(), $aksiType));
+            // Buat UserLog yang merepresentasikan aksi yang perlu diverifikasi
+            $initiator = Auth::user();
+            $target = $user ?? Auth::user();
+
+            $log = UserLog::create([
+                'user_id' => $initiator?->id,
+                'action_type' => $aksiType,
+                'target_type' => User::class,
+                'target_id' => $target?->id,
+                'description' => 'Permintaan ' . $aksiType . ' untuk user: ' . ($target?->name ?? 'N/A'),
+                'requires_verification' => false,
+                'status' => 'approved',
+            ]);
+
+            Notification::send($admins, new ActionVerificationRequested($log));
         }
     }
 

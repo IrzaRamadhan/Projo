@@ -19,6 +19,11 @@ use Illuminate\Support\Facades\Route;
 // Public routes
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
+// Forgot password / OTP (public)
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/verify-otp', [AuthController::class, 'verifyOtp']);
+Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+Route::post('/resend-otp', [AuthController::class, 'resendOtp']);
 
 // Role routes (public - read only)
 Route::group(['prefix' => 'roles'], function () {
@@ -26,16 +31,13 @@ Route::group(['prefix' => 'roles'], function () {
     Route::get('/{role}', 'App\Http\Controllers\Api\Admin\RoleController@show');
 });
 
-// Vendor routes (public - read only)
-Route::group(['prefix' => 'vendors'], function () {
-    Route::get('/', 'App\Http\Controllers\Api\Admin\VendorController@index');
-    Route::get('/{id}', 'App\Http\Controllers\Api\Admin\VendorController@show');
-});
+// Vendor routes: moved to protected section below (CRUD requires auth)
 
 // Unit Kerja routes (public - read only)
 Route::group(['prefix' => 'unit-kerja'], function () {
     Route::get('/', 'App\Http\Controllers\Api\Admin\UnitKerjaController@index');
-    Route::get('/{unitKerja}', 'App\Http\Controllers\Api\Admin\UnitKerjaController@show');
+    // use {id} for consistency with other show endpoints and controller implementation
+    Route::get('/{id}', 'App\Http\Controllers\Api\Admin\UnitKerjaController@show');
 });
 
 // Sub Kategori routes (public - read only)
@@ -45,11 +47,7 @@ Route::group(['prefix' => 'sub-kategori'], function () {
     Route::get('/{subKategori}', 'App\Http\Controllers\Api\Admin\SubKategoriController@show');
 });
 
-// Lokasi routes (public - read only)
-Route::group(['prefix' => 'lokasi'], function () {
-    Route::get('/', 'App\Http\Controllers\Api\Admin\LokasiController@index');
-    Route::get('/{id}', 'App\Http\Controllers\Api\Admin\LokasiController@show');
-});
+// Lokasi routes: moved to protected section below (CRUD requires auth)
 
 // Dinas routes (public - read only)
 Route::group(['prefix' => 'dinas'], function () {
@@ -58,15 +56,15 @@ Route::group(['prefix' => 'dinas'], function () {
 });
 
 // Protected routes
-    
-    // Notification Routes (Session-based for web access)
-    Route::group(['prefix' => 'notifications', 'middleware' => ['web', 'auth']], function () {
-        Route::get('/', 'App\Http\Controllers\NotificationController@getNotifications');
-        Route::post('/{id}/read', 'App\Http\Controllers\NotificationController@markAsRead');
-        Route::post('/mark-all-read', 'App\Http\Controllers\NotificationController@markAllAsRead');
-    });
 
-    Route::middleware('auth:api')->group(function () {
+// Notification Routes (Session-based for web access)
+Route::group(['prefix' => 'notifications', 'middleware' => ['web', 'auth']], function () {
+    Route::get('/', 'App\Http\Controllers\NotificationController@getNotifications');
+    Route::post('/{id}/read', 'App\Http\Controllers\NotificationController@markAsRead');
+    Route::post('/mark-all-read', 'App\Http\Controllers\NotificationController@markAllAsRead');
+});
+
+Route::middleware('auth:api')->group(function () {
     // Auth routes
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/refresh', [AuthController::class, 'refresh']);
@@ -75,6 +73,13 @@ Route::group(['prefix' => 'dinas'], function () {
     // Dashboard routes
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('api.dashboard');
     Route::get('/dashboard/stats', [DashboardController::class, 'getStats'])->name('api.dashboard.stats');
+
+    // Lokasi routes (Protected - CRUD)
+    Route::get('/lokasi', 'App\Http\Controllers\Api\Admin\LokasiController@index');
+    Route::get('/lokasi/{id}', 'App\Http\Controllers\Api\Admin\LokasiController@show');
+    Route::post('/lokasi', 'App\Http\Controllers\Api\Admin\LokasiController@store');
+    Route::put('/lokasi/{id}', 'App\Http\Controllers\Api\Admin\LokasiController@update');
+    Route::delete('/lokasi/{id}', 'App\Http\Controllers\Api\Admin\LokasiController@destroy');
 
     // Notification routes
     Route::group(['prefix' => 'notifications'], function () {
@@ -100,7 +105,7 @@ Route::group(['prefix' => 'dinas'], function () {
         Route::get('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@show');
         Route::put('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@update');
         Route::delete('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@destroy');
-        
+
         // Force delete (permanent deletion)
         Route::delete('/{asset}/force', 'App\Http\Controllers\Api\Admin\AssetController@forceDelete');
 
@@ -113,18 +118,13 @@ Route::group(['prefix' => 'dinas'], function () {
     });
 
     // Vendor routes (Protected - CRUD)
-    Route::group(['prefix' => 'vendors-admin'], function () {
-        Route::post('/', 'App\Http\Controllers\Api\Admin\VendorController@store');
-        Route::put('/{id}', 'App\Http\Controllers\Api\Admin\VendorController@update');
-        Route::delete('/{id}', 'App\Http\Controllers\Api\Admin\VendorController@destroy');
-    });
+    Route::get('/vendors', 'App\Http\Controllers\Api\Admin\VendorController@index');
+    Route::get('/vendors/{id}', 'App\Http\Controllers\Api\Admin\VendorController@show');
+    Route::post('/vendors', 'App\Http\Controllers\Api\Admin\VendorController@store');
+    Route::put('/vendors/{id}', 'App\Http\Controllers\Api\Admin\VendorController@update');
+    Route::delete('/vendors/{id}', 'App\Http\Controllers\Api\Admin\VendorController@destroy');
 
-    // Lokasi routes (Protected - CRUD)
-    Route::group(['prefix' => 'lokasi-admin'], function () {
-        Route::post('/', 'App\Http\Controllers\Api\Admin\LokasiController@store');
-        Route::put('/{id}', 'App\Http\Controllers\Api\Admin\LokasiController@update');
-        Route::delete('/{id}', 'App\Http\Controllers\Api\Admin\LokasiController@destroy');
-    });
+    // Note: removed separate /lokasi-admin routes to avoid duplication; CRUD now under /lokasi
 
     // Endpoint lain yang membutuhkan autentikasi dapat ditambahkan di sini    // Role-based routes
     Route::middleware(['role:opd'])->group(function () {

@@ -66,7 +66,7 @@ class DashboardController extends Controller
     {
         try {
             $user = Auth::guard('api')->user();
-            
+
             if (!$user) {
                 return response()->json([
                     'status' => 'error',
@@ -86,7 +86,6 @@ class DashboardController extends Controller
                     'permissions' => $this->getUserPermissions($user)
                 ]
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -102,7 +101,7 @@ class DashboardController extends Controller
      *      operationId="getDashboardStats",
      *      tags={"Dashboard"},
      *      summary="Get dashboard statistics",
-     *      description="Get user statistics based on role",
+     *      description="Get user statistics based on role, includes asset aggregates",
      *      security={{"bearerAuth":{}}},
      *      @OA\Response(
      *          response=200,
@@ -113,10 +112,18 @@ class DashboardController extends Controller
      *              @OA\Property(
      *                  property="data",
      *                  type="object",
-     *                  @OA\Property(property="total_users", type="integer", example=4, description="Based on seeder: 4 users (diskominfo, opd, verificator, auditor)"),
-     *                  @OA\Property(property="total_faqs", type="integer", example=10, description="Based on FaqBantuanSeeder: 10 FAQ entries"),
-     *                  @OA\Property(property="active_users", type="integer", example=4, description="All seeder users are active by default"),
-     *                  @OA\Property(property="total_roles", type="integer", example=4, description="Based on RoleSeeder: diskominfo, opd, verificator, auditor")
+     *                  @OA\Property(property="total_users", type="integer", example=4, description="Total users (global)") ,
+     *                  @OA\Property(property="total_faqs", type="integer", example=10, description="Total FAQ entries"),
+     *                  @OA\Property(property="total_roles", type="integer", example=4, description="Total roles"),
+     *                  @OA\Property(
+     *                      property="assets",
+     *                      type="object",
+     *                      @OA\Property(property="grand_total", type="integer", example=123, description="Grand total of assets (scoped by role/dinas where applicable)"),
+     *                      @OA\Property(property="aktif", type="integer", example=80, description="Jumlah aset dengan status 'aktif'"),
+     *                      @OA\Property(property="maintenance", type="integer", example=10, description="Jumlah aset dengan status 'maintenance'"),
+     *                      @OA\Property(property="nonaktif", type="integer", example=30, description="Jumlah aset dengan status 'nonaktif'"),
+     *                      @OA\Property(property="akan_dihapus", type="integer", example=3, description="Jumlah aset dengan status 'akan-dihapus'")
+     *                  )
      *              )
      *          )
      *      ),
@@ -136,7 +143,7 @@ class DashboardController extends Controller
     {
         try {
             $user = Auth::guard('api')->user();
-            
+
             if (!$user) {
                 return response()->json([
                     'status' => 'error',
@@ -145,39 +152,85 @@ class DashboardController extends Controller
             }
 
             $stats = [];
-            
-            // Get statistics based on user role
-            switch ($user->role->name) {
+
+            // Build base asset query scoped by user role (same logic as web DashboardController)
+            $assetQuery = \App\Models\Asset::query();
+            $userRole = $user->role->name ?? null;
+            if (in_array($userRole, ['opd', 'verificator']) && $user->dinas_id) {
+                $assetQuery->where('dinas_id', $user->dinas_id);
+            }
+
+            // Common stats (available to all roles but scoped where appropriate)
+            $totalUsers = \App\Models\User::count();
+            $totalFaqs = \App\Models\FaqBantuan::count();
+            $totalRoles = \App\Models\Role::count();
+
+            // Asset-specific stats requested: grand total and by status
+            $assetGrandTotal = (clone $assetQuery)->count();
+            $assetActive = (clone $assetQuery)->where('status', 'aktif')->count();
+            $assetMaintenance = (clone $assetQuery)->where('status', 'maintenance')->count();
+            $assetNonaktif = (clone $assetQuery)->where('status', 'nonaktif')->count();
+            $assetAkanDihapus = (clone $assetQuery)->where('status', 'akan-dihapus')->count();
+
+            // Get role-specific extras if needed
+            switch ($userRole) {
                 case 'diskominfo':
                 case 'auditor':
-                    // Admin stats - can see all data
+                    // Admin-level stats
                     $stats = [
-                        'total_users' => \App\Models\User::count(),
-                        'total_faqs' => \App\Models\FaqBantuan::count(),
-                        'active_users' => \App\Models\User::where('status', 'Active')->count(),
-                        'total_roles' => \App\Models\Role::count(),
+                        'total_users' => $totalUsers,
+                        'total_faqs' => $totalFaqs,
+                        'total_roles' => $totalRoles,
+                        // asset stats
+                        'assets' => [
+                            'grand_total' => $assetGrandTotal,
+                            'aktif' => $assetActive,
+                            'maintenance' => $assetMaintenance,
+                            'nonaktif' => $assetNonaktif,
+                            'akan_dihapus' => $assetAkanDihapus,
+                        ],
                     ];
                     break;
-                    
+
                 case 'opd':
-                    // OPD specific stats
+                    // OPD sees scoped asset numbers and their profile status
                     $stats = [
                         'my_faqs' => \App\Models\FaqBantuan::where('role_id', $user->role_id)->count(),
                         'profile_status' => $user->status,
+                        'assets' => [
+                            'grand_total' => $assetGrandTotal,
+                            'aktif' => $assetActive,
+                            'maintenance' => $assetMaintenance,
+                            'nonaktif' => $assetNonaktif,
+                            'akan_dihapus' => $assetAkanDihapus,
+                        ],
                     ];
                     break;
-                    
+
                 case 'verificator':
-                    // Verificator specific stats
                     $stats = [
                         'pending_verifications' => 0, // Placeholder for future implementation
                         'completed_verifications' => 0, // Placeholder
+                        'assets' => [
+                            'grand_total' => $assetGrandTotal,
+                            'aktif' => $assetActive,
+                            'maintenance' => $assetMaintenance,
+                            'nonaktif' => $assetNonaktif,
+                            'akan_dihapus' => $assetAkanDihapus,
+                        ],
                     ];
                     break;
-                    
+
                 default:
                     $stats = [
                         'profile_status' => $user->status,
+                        'assets' => [
+                            'grand_total' => $assetGrandTotal,
+                            'aktif' => $assetActive,
+                            'maintenance' => $assetMaintenance,
+                            'nonaktif' => $assetNonaktif,
+                            'akan_dihapus' => $assetAkanDihapus,
+                        ],
                     ];
             }
 
@@ -186,7 +239,6 @@ class DashboardController extends Controller
                 'message' => 'Dashboard statistics retrieved successfully',
                 'data' => $stats
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -202,7 +254,7 @@ class DashboardController extends Controller
     private function getUserPermissions($user)
     {
         $permissions = [];
-        
+
         switch ($user->role->name) {
             case 'diskominfo':
                 $permissions = [
@@ -212,7 +264,7 @@ class DashboardController extends Controller
                     'can_manage_roles' => true,
                 ];
                 break;
-                
+
             case 'auditor':
                 $permissions = [
                     'can_manage_users' => true,
@@ -221,7 +273,7 @@ class DashboardController extends Controller
                     'can_manage_roles' => false,
                 ];
                 break;
-                
+
             case 'opd':
                 $permissions = [
                     'can_manage_users' => false,
@@ -230,7 +282,7 @@ class DashboardController extends Controller
                     'can_manage_roles' => false,
                 ];
                 break;
-                
+
             case 'verificator':
                 $permissions = [
                     'can_manage_users' => false,
@@ -240,7 +292,7 @@ class DashboardController extends Controller
                     'can_verify' => true,
                 ];
                 break;
-                
+
             default:
                 $permissions = [
                     'can_manage_users' => false,
@@ -249,7 +301,7 @@ class DashboardController extends Controller
                     'can_manage_roles' => false,
                 ];
         }
-        
+
         return $permissions;
     }
 }

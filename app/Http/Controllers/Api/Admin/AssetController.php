@@ -24,8 +24,8 @@ class AssetController extends Controller
      *      path="/api/assets",
      *      operationId="getAssetsList",
      *      tags={"Assets"},
-     *      summary="Get list of all assets",
-     *      description="Returns list of assets with all related information",
+     *      summary="Ambil daftar semua aset",
+     *      description="Mengembalikan daftar aset beserta relasi terkait",
      *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="kategori",
@@ -56,8 +56,8 @@ class AssetController extends Controller
      *          @OA\Schema(type="integer")
      *      ),
      *      @OA\Parameter(
-     *          name="unit_kerja_id",
-     *          description="Filter assets by work unit ID",
+     *          name="dinas_id",
+     *          description="Filter assets by dinas ID",
      *          required=false,
      *          in="query",
      *          @OA\Schema(type="integer")
@@ -199,15 +199,15 @@ class AssetController extends Controller
      *      path="/api/assets",
      *      operationId="createAsset",
      *      tags={"Assets"},
-     *      summary="Create new asset",
-     *      description="Create a new asset with all related information",
+     *      summary="Buat aset baru",
+     *      description="Membuat aset baru beserta informasi relasi terkait",
      *      security={{"bearerAuth":{}}},
      *      @OA\RequestBody(
      *          required=true,
      *          @OA\MediaType(
      *              mediaType="multipart/form-data",
-     *              @OA\Schema(
-     *                  required={"nama_aset", "kategori", "sub_kategori_id", "lokasi_id", "penanggungjawab", "unit_kerja_id", "vendor_id", "tanggal_perolehan", "nilai_perolehan", "kondisi", "status"},
+     *              @OA\Schema(required={"nama_aset"},
+     *                  required={"nama_aset", "kategori", "sub_kategori_id", "lokasi_id", "penanggungjawab", "dinas_id", "vendor_id", "tanggal_perolehan", "periode_pemeliharaan", "nilai_perolehan", "kondisi"},
      *                  @OA\Property(property="kode_bmd", type="string", example="BMD001", description="Asset BMD code (optional)"),
      *                  @OA\Property(property="nomor_seri", type="string", example="SN12345", description="Asset serial number (optional)"),
      *                  @OA\Property(property="nama_aset", type="string", example="Laptop Dell XPS 13", description="Asset name"),
@@ -215,9 +215,10 @@ class AssetController extends Controller
      *                  @OA\Property(property="sub_kategori_id", type="integer", example=1, description="Asset sub-category ID reference"),
      *                  @OA\Property(property="lokasi_id", type="integer", example=1, description="Asset location ID reference"),
      *                  @OA\Property(property="penanggungjawab", type="integer", example=1, description="Person in charge (user ID)"),
-     *                  @OA\Property(property="unit_kerja_id", type="integer", example=1, description="Work unit ID reference"),
+     *                  @OA\Property(property="dinas_id", type="integer", example=1, description="Dinas ID reference"),
      *                  @OA\Property(property="vendor_id", type="integer", example=1, description="Vendor ID reference"),
      *                  @OA\Property(property="tanggal_perolehan", type="string", format="date", example="2025-01-15", description="Acquisition date"),
+     *                  @OA\Property(property="periode_pemeliharaan", type="string", example="6", description="Periode pemeliharaan dalam bulan (3,6,12)", enum={"3","6","12"}),
      *                  @OA\Property(property="nilai_perolehan", type="integer", example=15000000, description="Acquisition value in IDR"),
      *                  @OA\Property(property="kondisi", type="string", enum={"baik", "rusak-ringan", "rusak-berat"}, example="baik", description="Asset condition"),
      *                  @OA\Property(property="status", type="string", enum={"aktif", "maintenance", "end-of-life", "akan-dihapus", "pending", "reject"}, example="aktif", description="Asset status"),
@@ -245,7 +246,7 @@ class AssetController extends Controller
      *                          @OA\Property(property="sub_kategori_id", type="integer", example=1),
      *                          @OA\Property(property="lokasi_id", type="integer", example=1),
      *                          @OA\Property(property="penanggungjawab", type="integer", example=1),
-     *                          @OA\Property(property="unit_kerja_id", type="integer", example=1),
+     *                          @OA\Property(property="dinas_id", type="integer", example=1),
      *                          @OA\Property(property="vendor_id", type="integer", example=1),
      *                          @OA\Property(property="tanggal_perolehan", type="string", format="date", example="2025-01-15"),
      *                          @OA\Property(property="nilai_perolehan", type="integer", example=15000000),
@@ -287,7 +288,7 @@ class AssetController extends Controller
             'dinas_id' => 'required|exists:dinas,id',
             'vendor_id' => 'required|exists:vendors,id',
             'tanggal_perolehan' => 'required|date|before_or_equal:today',
-            'tanggal_pemeliharaan' => 'required|date|before_or_equal:today',
+            // tanggal_pemeliharaan akan dihitung otomatis berdasarkan periode_pemeliharaan
             'periode_pemeliharaan' => ['required', Rule::in(['3', '6', '12'])],
             'nilai_perolehan' => 'required|integer|min:0',
             'kondisi' => ['required', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
@@ -303,6 +304,11 @@ class AssetController extends Controller
             $filename = time() . '_' . $file->getClientOriginalName();
             $path = $file->storeAs('images/lampiran_aset', $filename, 'public');
             $validated['lampiran_file'] = $path;
+        }
+
+        // Tentukan tanggal_pemeliharaan otomatis berdasarkan periode jika tersedia
+        if (isset($validated['periode_pemeliharaan'])) {
+            $validated['tanggal_pemeliharaan'] = now()->addMonths((int)$validated['periode_pemeliharaan']);
         }
 
         // Check if user is diskominfo or OPD - auto set status and verification
@@ -350,8 +356,8 @@ class AssetController extends Controller
      *      path="/api/assets/{asset}",
      *      operationId="getAssetDetail",
      *      tags={"Assets"},
-     *      summary="Get specific asset details",
-     *      description="Returns detailed information for a specific asset",
+     *      summary="Ambil detail aset",
+     *      description="Mengembalikan informasi detail untuk aset tertentu",
      *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="asset",
@@ -419,23 +425,37 @@ class AssetController extends Controller
      *      ),
      *      @OA\Response(
      *          response=404,
-     *          description="Asset not found"
+     *          description="Aset tidak ditemukan",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=false),
+     *              @OA\Property(property="message", type="string", example="Aset dengan id {id} tidak ditemukan")
+     *          )
      *      )
      * )
      *
      * Display the specified resource.
      */
-    public function show(Asset $asset): JsonResponse
+    public function show($id): JsonResponse
     {
+        // Eager load the same relations as index to provide full detail
+        $asset = Asset::with([
+            'sub_kategori',
+            'lokasi',
+            'penanggung_jawab',
+            'unit_kerja',
+            'vendor'
+        ])->find($id);
+
+        if (!$asset) {
+            return response()->json([
+                'success' => false,
+                'message' => "Aset dengan id {$id} tidak ditemukan"
+            ], 404);
+        }
+
         return response()->json([
             'success' => true,
-            'data' => $asset->load([
-                'subKategori',
-                'lokasi',
-                'penanggungJawab',
-                'dinas',
-                'vendor'
-            ])
+            'data' => $asset
         ]);
     }
 
@@ -444,8 +464,8 @@ class AssetController extends Controller
      *      path="/api/assets/{asset}",
      *      operationId="updateAsset",
      *      tags={"Assets"},
-     *      summary="Update existing asset",
-     *      description="Update an asset's information including attachments",
+     *      summary="Perbarui aset",
+     *      description="Memperbarui informasi aset termasuk lampiran",
      *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="asset",
@@ -466,9 +486,10 @@ class AssetController extends Controller
      *                  @OA\Property(property="sub_kategori_id", type="integer", example=2, description="Updated asset sub-category ID reference"),
      *                  @OA\Property(property="lokasi_id", type="integer", example=2, description="Updated asset location ID reference"),
      *                  @OA\Property(property="penanggungjawab", type="integer", example=2, description="Updated person in charge (user ID)"),
-     *                  @OA\Property(property="unit_kerja_id", type="integer", example=2, description="Updated work unit ID reference"),
+     *                  @OA\Property(property="dinas_id", type="integer", example=2, description="Updated dinas ID reference"),
      *                  @OA\Property(property="vendor_id", type="integer", example=2, description="Updated vendor ID reference"),
      *                  @OA\Property(property="tanggal_perolehan", type="string", format="date", example="2025-02-20", description="Updated acquisition date"),
+     *                  @OA\Property(property="periode_pemeliharaan", type="string", example="6", description="Periode pemeliharaan dalam bulan (3,6,12)", enum={"3","6","12"}),
      *                  @OA\Property(property="nilai_perolehan", type="integer", example=18000000, description="Updated acquisition value in IDR"),
      *                  @OA\Property(property="kondisi", type="string", enum={"baik", "rusak-ringan", "rusak-berat"}, example="rusak-ringan", description="Updated asset condition"),
      *                  @OA\Property(property="status", type="string", enum={"aktif", "maintenance", "end-of-life", "akan-dihapus", "pending", "reject"}, example="maintenance", description="Updated asset status"),
@@ -496,7 +517,7 @@ class AssetController extends Controller
      *                          @OA\Property(property="sub_kategori_id", type="integer", example=2),
      *                          @OA\Property(property="lokasi_id", type="integer", example=2),
      *                          @OA\Property(property="penanggungjawab", type="integer", example=2),
-     *                          @OA\Property(property="unit_kerja_id", type="integer", example=2),
+     *                          @OA\Property(property="dinas_id", type="integer", example=2),
      *                          @OA\Property(property="vendor_id", type="integer", example=2),
      *                          @OA\Property(property="tanggal_perolehan", type="string", format="date", example="2025-02-20"),
      *                          @OA\Property(property="nilai_perolehan", type="integer", example=18000000),
@@ -534,8 +555,8 @@ class AssetController extends Controller
             'dinas_id' => 'sometimes|exists:dinas,id',
             'vendor_id' => 'sometimes|exists:vendors,id',
             'tanggal_perolehan' => 'sometimes|date|before_or_equal:today',
-            'tanggal_pemeliharaan' => 'sometimes|required|date|before_or_equal:today',
-            'periode_pemeliharaan' => ['sometimes', 'required', Rule::in(['3', '6', '12'])],
+            // jika periode_pemeliharaan diberikan, kita akan menghitung tanggal_pemeliharaan otomatis
+            'periode_pemeliharaan' => ['sometimes', Rule::in(['3', '6', '12'])],
             'nilai_perolehan' => 'sometimes|integer|min:0',
             'kondisi' => ['sometimes', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
             'status' => ['sometimes', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'reject'])],
@@ -559,9 +580,14 @@ class AssetController extends Controller
 
         // Simpan perubahan untuk logging
         $changes = $asset->getDirty();
-        
+
+        // Jika periode_pemeliharaan disertakan pada update, hitung ulang tanggal_pemeliharaan
+        if (isset($validated['periode_pemeliharaan'])) {
+            $validated['tanggal_pemeliharaan'] = now()->addMonths((int)$validated['periode_pemeliharaan']);
+        }
+
         $validated['updated_by'] = Auth::id();
-        
+
         $asset->update($validated);
 
         // Log aktivitas update asset
@@ -585,8 +611,8 @@ class AssetController extends Controller
      *      path="/api/assets/{asset}",
      *      operationId="deleteAsset",
      *      tags={"Assets"},
-     *      summary="Soft delete asset",
-     *      description="Soft delete asset by changing status to 'akan-dihapus' instead of permanent deletion",
+     *      summary="Tandai aset untuk dihapus (soft delete)",
+     *      description="Menandai aset untuk dihapus dengan mengubah status menjadi 'akan-dihapus' (bukan penghapusan permanen)",
      *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="asset",
@@ -621,7 +647,7 @@ class AssetController extends Controller
     {
         // Log aktivitas delete asset
         UserActivityService::logDeleteAsset($asset, Auth::user());
-        
+
         // Soft delete: Change status to 'akan-dihapus'
         $asset->status = 'akan-dihapus';
         $asset->save();
@@ -642,8 +668,8 @@ class AssetController extends Controller
      *      path="/api/assets/{asset}/force",
      *      operationId="forceDeleteAsset",
      *      tags={"Assets"},
-     *      summary="Permanently delete asset",
-     *      description="Permanently delete an asset and its attachments from database",
+     *      summary="Hapus aset permanen",
+     *      description="Menghapus aset secara permanen beserta lampirannya dari database",
      *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="asset",

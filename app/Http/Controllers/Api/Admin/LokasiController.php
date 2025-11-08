@@ -78,9 +78,9 @@ class LokasiController extends Controller
             // Search functionality
             if ($request->filled('search')) {
                 $search = $request->get('search');
-                $query->where(function($q) use ($search) {
+                $query->where(function ($q) use ($search) {
                     $q->where('nama', 'like', "%{$search}%")
-                      ->orWhere('alamat', 'like', "%{$search}%");
+                        ->orWhere('alamat', 'like', "%{$search}%");
                 });
             }
 
@@ -199,7 +199,6 @@ class LokasiController extends Controller
                 'message' => 'Lokasi berhasil ditambahkan',
                 'data' => $lokasi
             ], 201);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -272,7 +271,6 @@ class LokasiController extends Controller
                 'message' => 'Lokasi berhasil diperbarui',
                 'data' => $lokasi
             ], 200);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -320,14 +318,13 @@ class LokasiController extends Controller
         try {
             $lokasi = Lokasi::findOrFail($id);
             $lokasiName = $lokasi->nama;
-            
+
             $lokasi->delete();
 
             return response()->json([
                 'status' => 'success',
                 'message' => "Lokasi '{$lokasiName}' berhasil dihapus"
             ], 200);
-
         } catch (\Exception $e) {
             Log::error('Failed to delete lokasi: ' . $e->getMessage());
             return response()->json([
