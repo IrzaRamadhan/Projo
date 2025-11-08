@@ -65,21 +65,17 @@
                 Asset Management
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{  route('assets.index')}}" class="pe-nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}">
+                <a href="{{  route('assets.index', ['jenis_asset' => 'barang'])}}" class="pe-nav-link {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'barang' ? 'active' : '' }}">
                     <i class="bi bi-box-seam pe-nav-icon"></i>
-                    <span class="pe-nav-content">Asset</span>
+                    <span class="pe-nav-content">Asset Barang</span>
                 </a>
             </li>
-
-                <li class="pe-menu-title">
-                    Account Management
-                </li>
-                <li class="pe-slide pe-has-sub">
-                    <a href="{{ route('admin.account-management.index') }}" class="pe-nav-link {{ request()->routeIs('admin.account-management.*') ? 'active' : '' }}">
-                        <i class="bi bi-person pe-nav-icon"></i>
-                        <span class="pe-nav-content">Akun</span>
-                    </a>
-                </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('assets.index', ['jenis_asset' => 'sdm'])}}" class="pe-nav-link {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'sdm' ? 'active' : '' }}">
+                    <i class="bi bi-people pe-nav-icon"></i>
+                    <span class="pe-nav-content">Asset SDM</span>
+                </a>
+            </li>
 
             <li class="pe-menu-title">
                 FAQ & Bantuan Management
@@ -120,20 +116,41 @@
                 Asset Management
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="#collapseInventarisAsset" class="pe-nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseInventarisAsset">
+                <a href="#collapseAssetBarang" class="pe-nav-link {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'barang' ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseAssetBarang">
                     <i class="bi bi-box-seam pe-nav-icon"></i>
-                    <span class="pe-nav-content">Inventaris Asset</span>
+                    <span class="pe-nav-content">Asset Barang</span>
                     <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
                 </a>
-                <ul class="pe-slide-menu collapse {{ request()->routeIs('assets.*') ? 'show' : '' }}" id="collapseInventarisAsset">
+                <ul class="pe-slide-menu collapse {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'barang' ? 'show' : '' }}" id="collapseAssetBarang">
                     <li class="pe-slide-item">
-                        <a href="{{  route('assets.index', ['status_verifikasi' => 'menunggu_verifikasi'])}}" class="pe-nav-link {{ request()->get('status_verifikasi') === 'menunggu_verifikasi' ? 'active' : '' }}">
+                        <a href="{{  route('assets.index', ['jenis_asset' => 'barang', 'status_verifikasi' => 'menunggu_verifikasi'])}}" class="pe-nav-link {{ request()->get('jenis_asset') === 'barang' && request()->get('status_verifikasi') === 'menunggu_verifikasi' ? 'active' : '' }}">
                             <i class="bi bi-clock-history me-2"></i>
                             Butuh Verifikasi
                         </a>
                     </li>
                     <li class="pe-slide-item">
-                        <a href="{{  route('assets.index')}}" class="pe-nav-link {{ !request()->filled('status_verifikasi') || in_array(request()->get('status_verifikasi'), ['disetujui', 'ditolak']) ? 'active' : '' }}">
+                        <a href="{{  route('assets.index', ['jenis_asset' => 'barang'])}}" class="pe-nav-link {{ request()->get('jenis_asset') === 'barang' && !request()->filled('status_verifikasi') ? 'active' : '' }}">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Asset Terverifikasi
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="#collapseAssetSDM" class="pe-nav-link {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'sdm' ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseAssetSDM">
+                    <i class="bi bi-people pe-nav-icon"></i>
+                    <span class="pe-nav-content">Asset SDM</span>
+                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                </a>
+                <ul class="pe-slide-menu collapse {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'sdm' ? 'show' : '' }}" id="collapseAssetSDM">
+                    <li class="pe-slide-item">
+                        <a href="{{  route('assets.index', ['jenis_asset' => 'sdm', 'status_verifikasi' => 'menunggu_verifikasi'])}}" class="pe-nav-link {{ request()->get('jenis_asset') === 'sdm' && request()->get('status_verifikasi') === 'menunggu_verifikasi' ? 'active' : '' }}">
+                            <i class="bi bi-clock-history me-2"></i>
+                            Butuh Verifikasi
+                        </a>
+                    </li>
+                    <li class="pe-slide-item">
+                        <a href="{{  route('assets.index', ['jenis_asset' => 'sdm'])}}" class="pe-nav-link {{ request()->get('jenis_asset') === 'sdm' && !request()->filled('status_verifikasi') ? 'active' : '' }}">
                             <i class="bi bi-check-circle me-2"></i>
                             Asset Terverifikasi
                         </a>
@@ -147,15 +164,75 @@
                 Asset Management
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{  route('assets.index')}}" class="pe-nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}">
+                <a href="{{  route('assets.index', ['jenis_asset' => 'barang'])}}" class="pe-nav-link {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'barang' ? 'active' : '' }}">
                     <i class="bi bi-box-seam pe-nav-icon"></i>
                     <span class="pe-nav-content">
                         @if(Auth::user()->role->name === 'auditor')
-                            Audit Asset
+                            Audit Asset Barang
                         @else
-                            Kelola Asset
+                            Asset Barang
                         @endif
                     </span>
+                </a>
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('assets.index', ['jenis_asset' => 'sdm'])}}" class="pe-nav-link {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'sdm' ? 'active' : '' }}">
+                    <i class="bi bi-people pe-nav-icon"></i>
+                    <span class="pe-nav-content">
+                        @if(Auth::user()->role->name === 'auditor')
+                            Audit Asset SDM
+                        @else
+                            Asset SDM
+                        @endif
+                    </span>
+                </a>
+            </li>
+            @endif
+            
+            @if(Auth::check() && in_array(Auth::user()->role->name, ['teknisi', 'bidang', 'seksi']))
+            <li class="pe-menu-title">
+                Asset Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('assets.index', ['jenis_asset' => 'barang'])}}" class="pe-nav-link {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'barang' ? 'active' : '' }}">
+                    <i class="bi bi-box-seam pe-nav-icon"></i>
+                    <span class="pe-nav-content">Asset Barang</span>
+                </a>
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('assets.index', ['jenis_asset' => 'sdm'])}}" class="pe-nav-link {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'sdm' ? 'active' : '' }}">
+                    <i class="bi bi-people pe-nav-icon"></i>
+                    <span class="pe-nav-content">Asset SDM</span>
+                </a>
+            </li>
+            @endif
+            
+            @if(Auth::check() && Auth::user()->role->name === 'admin dinas')
+            <li class="pe-menu-title">
+                Asset Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('assets.index', ['jenis_asset' => 'barang'])}}" class="pe-nav-link {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'barang' ? 'active' : '' }}">
+                    <i class="bi bi-box-seam pe-nav-icon"></i>
+                    <span class="pe-nav-content">Asset Barang</span>
+                </a>
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{  route('assets.index', ['jenis_asset' => 'sdm'])}}" class="pe-nav-link {{ request()->routeIs('assets.*') && request()->get('jenis_asset') === 'sdm' ? 'active' : '' }}">
+                    <i class="bi bi-people pe-nav-icon"></i>
+                    <span class="pe-nav-content">Asset SDM</span>
+                </a>
+            </li>
+            @endif
+            
+            @if(Auth::check() && in_array(Auth::user()->role->name, ['diskominfo', 'admin dinas', 'auditor']))
+            <li class="pe-menu-title">
+                Account Management
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{ route('admin.account-management.index') }}" class="pe-nav-link {{ request()->routeIs('admin.account-management.*') ? 'active' : '' }}">
+                    <i class="bi bi-person pe-nav-icon"></i>
+                    <span class="pe-nav-content">Manajemen Akun</span>
                 </a>
             </li>
             @endif

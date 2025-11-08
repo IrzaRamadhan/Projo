@@ -55,6 +55,7 @@
                 </a>
             </th>
             <th scope="col">Status</th>
+            <th scope="col">Dinas</th>
             <th scope="col">Actions</th>
         </tr>
     </thead>
@@ -81,24 +82,51 @@
                 </span>
             </td>
             <td>
+                {{ $user->dinas ? $user->dinas->name : '-' }}
+            </td>
+            <td>
                 <div class="hstack gap-2">
-                    <!-- View/Edit button - only for diskominfo -->
-                    @if(auth()->user()->role->name === 'diskominfo')
-                    <a href="{{  route('admin.account-management.show', $user->id) }}">
-                        <button type="button" class="btn btn-light-primary icon-btn-sm"
-                            data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
-                            data-bs-placement="top" data-bs-title="Edit Contact">
-                            <i class="bi bi-pencil-square"></i>
-                        </button>
-                    </a>
+                    @php
+                        $currentRole = strtolower(auth()->user()->role->name ?? '');
+                        $canEdit = false;
+                        $canDelete = false;
+                        $canView = false;
+                        
+                        // Diskominfo can edit/delete all users
+                        if ($currentRole === 'diskominfo') {
+                            $canEdit = true;
+                            $canDelete = true;
+                            $canView = true;
+                        }
+                        // Admin Dinas can edit/delete users in their dinas
+                        elseif ($currentRole === 'admin dinas' && $user->dinas_id === auth()->user()->dinas_id) {
+                            $canEdit = true;
+                            $canDelete = true;
+                            $canView = true;
+                        }
+                        // Auditor can only view
+                        elseif ($currentRole === 'auditor') {
+                            $canView = true;
+                        }
+                    @endphp
                     
-                    <!-- Delete button - only for diskominfo -->
-                    <button type="button" class="btn btn-light-danger icon-btn-sm delete-account-btn"
-                        data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
-                        data-bs-placement="top" data-bs-title="Delete Contact"
-                        data-user-id="{{ $user->id }}" data-user-name="{{ $user->name }}">
-                        <i class="ri-delete-bin-line"></i>
-                    </button>
+                    @if($canView)
+                        <a href="{{  route('admin.account-management.show', $user->id) }}">
+                            <button type="button" class="btn btn-light-primary icon-btn-sm"
+                                data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
+                                data-bs-placement="top" data-bs-title="{{ $canEdit ? 'Edit' : 'View' }}">
+                                <i class="bi bi-{{ $canEdit ? 'pencil-square' : 'eye' }}"></i>
+                            </button>
+                        </a>
+                    @endif
+                    
+                    @if($canDelete)
+                        <button type="button" class="btn btn-light-danger icon-btn-sm delete-account-btn"
+                            data-bs-toggle="tooltip" data-bs-custom-class="tooltip-white"
+                            data-bs-placement="top" data-bs-title="Delete"
+                            data-user-id="{{ $user->id }}" data-user-name="{{ $user->name }}">
+                            <i class="ri-delete-bin-line"></i>
+                        </button>
                     @endif
                 </div>
             </td>

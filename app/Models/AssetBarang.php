@@ -17,14 +17,22 @@ class AssetBarang extends Model
         'penanggung_jawab',
         'vendor_id',
         'nilai_perolehan',
+        'tanggal_perolehan',
+        'kondisi',
         'lampiran_file',
         'lampiran_link',
+        'keterangan',
         'asset_parent_id',
     ];
 
     public function asset()
     {
         return $this->belongsTo(Asset::class);
+    }
+
+    public function subKategori()
+    {
+        return $this->belongsTo(SubKategori::class);
     }
 
     public function penanggungJawab()

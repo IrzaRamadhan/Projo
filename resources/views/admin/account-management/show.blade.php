@@ -18,7 +18,21 @@
                         </a>
                     </div>
                     <div class="card-body">
-                        @if(auth()->user()->role->name === 'diskominfo')
+                        @php
+                            $currentRole = strtolower(auth()->user()->role->name ?? '');
+                            $canEdit = false;
+                            
+                            // Diskominfo can edit all users
+                            if ($currentRole === 'diskominfo') {
+                                $canEdit = true;
+                            }
+                            // Admin Dinas can edit users in their dinas
+                            elseif ($currentRole === 'admin dinas' && $user->dinas_id === auth()->user()->dinas_id) {
+                                $canEdit = true;
+                            }
+                        @endphp
+                        
+                        @if($canEdit)
                         <form action="{{ route('admin.account-management.update', $user->id) }}" method="POST" id="editUserForm">
                             @csrf
                             @method('PUT')
@@ -47,12 +61,16 @@
                                 <div class="col-md-6">
                                     <div class="mb-3">
                                         <label for="role" class="form-label fw-bold">Role <span class="text-danger">*</span></label>
-                                        <select class="form-select @error('role') is-invalid @enderror" id="role" name="role" required>
-                                            <option value="">Select Role</option>
-                                            <option value="opd" {{ old('role', $user->role->name) == 'opd' ? 'selected' : '' }}>OPD</option>
-                                            <option value="verificator" {{ old('role', $user->role->name) == 'verificator' ? 'selected' : '' }}>Verificator</option>
-                                            <option value="auditor" {{ old('role', $user->role->name) == 'auditor' ? 'selected' : '' }}>Auditor</option>
-                                        </select>
+                                        @php
+                                            // Build role options from Role model
+                                            $roleOptions = \App\Models\Role::pluck('name', 'id')->toArray();
+                                        @endphp
+                                        @include('partials.searchable-select', [
+                                            'name' => 'role_id',
+                                            'id' => 'role',
+                                            'options' => $roleOptions,
+                                            'selected' => old('role_id', $user->role->id ?? ''),
+                                        ])
                                         @error('role')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -60,13 +78,32 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
+                                        <label for="dinas_id" class="form-label fw-bold">Dinas</label>
+                                        @if($currentRole === 'diskominfo')
+                                            @php $dinasList = \App\Models\Dinas::pluck('name', 'id')->toArray(); @endphp
+                                            @include('partials.searchable-select', [
+                                                'name' => 'dinas_id',
+                                                'id' => 'dinas_id',
+                                                'options' => $dinasList,
+                                                'selected' => old('dinas_id', $user->dinas_id ?? ''),
+                                            ])
+                                        @else
+                                            <p class="form-control-plaintext">{{ $user->dinas ? $user->dinas->name : '-' }}</p>
+                                        @endif
+                                        @error('dinas_id')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
                                         <label for="status" class="form-label fw-bold">Status <span class="text-danger">*</span></label>
-                                        <select class="form-select @error('status') is-invalid @enderror" id="status" name="status" required>
-                                            <option value="">Select Status</option>
-                                            <option value="Active" {{ old('status', $user->status) == 'Active' ? 'selected' : '' }}>Active</option>
-                                            <option value="Inactive" {{ old('status', $user->status) == 'Inactive' ? 'selected' : '' }}>Inactive</option>
-                                            <option value="Suspended" {{ old('status', $user->status) == 'Suspended' ? 'selected' : '' }}>Suspended</option>
-                                        </select>
+                                        @include('partials.searchable-select', [
+                                            'name' => 'status',
+                                            'id' => 'status',
+                                            'options' => ['Active' => 'Active', 'Inactive' => 'Inactive', 'Suspended' => 'Suspended'],
+                                            'selected' => old('status', $user->status)
+                                        ])
                                         @error('status')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -111,6 +148,12 @@
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Role</label>
                                     <p class="form-control-plaintext">{{ ucfirst($user->role->name) }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Dinas</label>
+                                    <p class="form-control-plaintext">{{ $user->dinas ? $user->dinas->name : '-' }}</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -200,13 +243,13 @@
                                 <a href="{{ route('admin.account-management.index') }}" class="btn btn-secondary">
                                     <i class="bi bi-x-circle me-1"></i>Cancel
                                 </a>
-                                @if(auth()->user()->role->name === 'diskominfo')
+                                @if($canEdit)
                                 <button type="submit" class="btn btn-primary" id="submitBtn">
                                     <i class="bi bi-check-circle me-1"></i>Update User
                                 </button>
                                 @endif
                             </div>
-                        @if(auth()->user()->role->name === 'diskominfo')
+                        @if($canEdit)
                         </form>
                         @endif
                     </div>
@@ -274,82 +317,96 @@
     border-bottom: 1px solid #dee2e6;
 }
 </style>
+    <!-- Selector Css -->
+    <link rel="stylesheet" href="{{  asset('assets/libs/choices.js/public/assets/styles/choices.min.css') }}">
 @endsection
 
 @section('js')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('editUserForm');
-    const submitBtn = document.getElementById('submitBtn');
-    const passwordField = document.getElementById('password');
-    const confirmPasswordField = document.getElementById('password_confirmation');
+    <!-- Selector Js -->
+    <script src="{{ asset('assets/libs/choices.js/public/assets/scripts/choices.min.js') }}"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('editUserForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const passwordField = document.getElementById('password');
+        const confirmPasswordField = document.getElementById('password_confirmation');
 
-    // Form validation
-    form.addEventListener('submit', function(e) {
-        // Validate password confirmation if password is provided
-        if (passwordField.value && passwordField.value !== confirmPasswordField.value) {
-            e.preventDefault();
-            alert('Password and confirm password do not match!');
-            return false;
+        // Form validation
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                // Validate password confirmation if password is provided
+                if (passwordField && passwordField.value && passwordField.value !== confirmPasswordField.value) {
+                    e.preventDefault();
+                    alert('Password and confirm password do not match!');
+                    return false;
+                }
+
+                // Show loading state
+                if (submitBtn) {
+                    submitBtn.innerHTML = '<i class="spinner-border spinner-border-sm me-1"></i>Updating...';
+                    submitBtn.disabled = true;
+                }
+            });
         }
 
-        // Show loading state
-        submitBtn.innerHTML = '<i class="spinner-border spinner-border-sm me-1"></i>Updating...';
-        submitBtn.disabled = true;
-    });
-
-    // Password confirmation validation
-    confirmPasswordField.addEventListener('input', function() {
-        if (passwordField.value && this.value !== passwordField.value) {
-            this.setCustomValidity('Passwords do not match');
-        } else {
-            this.setCustomValidity('');
+        // Password confirmation validation
+        if (confirmPasswordField) {
+            confirmPasswordField.addEventListener('input', function() {
+                if (passwordField && passwordField.value && this.value !== passwordField.value) {
+                    this.setCustomValidity('Passwords do not match');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
         }
-    });
 
-    passwordField.addEventListener('input', function() {
-        if (this.value === '') {
-            confirmPasswordField.removeAttribute('required');
-        } else {
-            confirmPasswordField.setAttribute('required', 'required');
+        if (passwordField) {
+            passwordField.addEventListener('input', function() {
+                if (this.value === '') {
+                    confirmPasswordField && confirmPasswordField.removeAttribute('required');
+                } else {
+                    confirmPasswordField && confirmPasswordField.setAttribute('required', 'required');
+                }
+            });
         }
-    });
 
-    // Handle approve button
-    const approveBtn = document.getElementById('approveBtn');
-    if (approveBtn) {
-        approveBtn.addEventListener('click', function() {
-            const userId = this.dataset.userId;
-            if (confirm('Apakah Anda yakin ingin menyetujui permintaan akun ini?')) {
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = `{{ route('admin.account-management.index') }}/${userId}/approve`;
-                form.innerHTML = `@csrf`;
-                document.body.appendChild(form);
-                form.submit();
-            }
+        // Handle approve button
+        const approveBtn = document.getElementById('approveBtn');
+        if (approveBtn) {
+            approveBtn.addEventListener('click', function() {
+                const userId = this.dataset.userId;
+                if (confirm('Apakah Anda yakin ingin menyetujui permintaan akun ini?')) {
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = `{{ route('admin.account-management.index') }}/${userId}/approve`;
+                    form.innerHTML = `@csrf`;
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+            });
+        }
+
+        // Handle reject button
+        const rejectBtn = document.getElementById('rejectBtn');
+        if (rejectBtn) {
+            rejectBtn.addEventListener('click', function() {
+                const userId = this.dataset.userId;
+                const catatan = prompt('Masukkan catatan penolakan:');
+                if (catatan) {
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = `{{ route('admin.account-management.index') }}/${userId}/reject`;
+                    form.innerHTML = `\n                        @csrf\n                        <input type="hidden" name="catatan_verifikasi" value="${catatan}">\n                    `;
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+            });
+        }
+
+        // Initialize Choices on selects
+        document.querySelectorAll('.choices-select').forEach(function(el) {
+            try { new Choices(el, { searchEnabled: true, shouldSort: false }); } catch(e) { console.error(e); }
         });
-    }
-
-    // Handle reject button
-    const rejectBtn = document.getElementById('rejectBtn');
-    if (rejectBtn) {
-        rejectBtn.addEventListener('click', function() {
-            const userId = this.dataset.userId;
-            const catatan = prompt('Masukkan catatan penolakan:');
-            if (catatan) {
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = `{{ route('admin.account-management.index') }}/${userId}/reject`;
-                form.innerHTML = `
-                    @csrf
-                    <input type="hidden" name="catatan_verifikasi" value="${catatan}">
-                `;
-                document.body.appendChild(form);
-                form.submit();
-            }
-        });
-    }
-});
-</script>
+    });
+    </script>
 @endsection

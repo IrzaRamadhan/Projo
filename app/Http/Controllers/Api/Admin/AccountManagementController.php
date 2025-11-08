@@ -118,6 +118,18 @@ class AccountManagementController extends Controller
                 $query->where('status', $request->get('status'));
             }
 
+            // Role-based access: allow diskoninfo and auditor to view all; admin dinas only their dinas
+            $current = Auth::user();
+            $currentRole = $current->role->name ?? '';
+            if (strtolower($currentRole) === 'admin dinas') {
+                $query->where('dinas_id', $current->dinas_id);
+            } elseif (!in_array(strtolower($currentRole), ['diskominfo', 'admin dinas', 'auditor'])) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Anda tidak memiliki akses untuk melihat daftar akun.'
+                ], 403);
+            }
+
             $users = $query->paginate($perPage);
             $roles = Role::all();
 
@@ -193,6 +205,19 @@ class AccountManagementController extends Controller
     {
         try {
             $user = User::with('role')->findOrFail($id);
+
+            $current = Auth::user();
+            $currentRole = $current->role->name ?? '';
+
+            // Admin Dinas can only view users in their dinas
+            if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== $current->dinas_id) {
+                return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
+            }
+
+            // OPD and verifikator cannot view other users
+            if (in_array(strtolower($currentRole), ['opd', 'verifikator']) && $user->id !== $current->id) {
+                return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
+            }
 
             return response()->json([
                 'status' => 'success',
@@ -270,12 +295,41 @@ class AccountManagementController extends Controller
                 'role_id' => 'required|in:1,2,3,4',
             ]);
 
+            // Only Diskominfo and Admin Dinas can create accounts via API
+            $current = Auth::user();
+            $currentRole = $current->role->name ?? '';
+            if (!in_array(strtolower($currentRole), ['diskominfo', 'admin dinas'])) {
+                return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
+            }
+
+            // If role requires dinas, validate and enforce admin dinas scope
+            $selectedRole = Role::find($request->role_id);
+            $dinasId = null;
+            if ($selectedRole) {
+                $roleName = strtolower($selectedRole->name);
+                if (!in_array($roleName, ['diskominfo', 'auditor'])) {
+                    $request->validate([
+                        'dinas_id' => 'required|exists:dinas,id'
+                    ]);
+                    $dinasId = $request->dinas_id;
+                }
+            }
+
+            if (strtolower($currentRole) === 'admin dinas') {
+                // Admin dinas can only create users for their own dinas
+                if ($dinasId && $dinasId != $current->dinas_id) {
+                    return response()->json(['status' => 'error', 'message' => 'Admin Dinas hanya dapat membuat akun untuk dinasnya sendiri.'], 422);
+                }
+                $dinasId = $current->dinas_id;
+            }
+
             $user = User::create([
                 'name' => $request->name,
                 'username' => $request->username,
                 'email' => $request->email,
                 'password' => bcrypt($request->password),
                 'role_id' => $request->role_id,
+                'dinas_id' => $dinasId,
                 'status' => 'Active',
             ]);
 
@@ -369,6 +423,12 @@ class AccountManagementController extends Controller
         try {
             $user = User::findOrFail($id);
 
+            $current = Auth::user();
+            $currentRole = $current->role->name ?? '';
+            if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== $current->dinas_id) {
+                return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
+            }
+
             $request->validate([
                 'name' => 'sometimes|required|string|max:255',
                 'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
@@ -461,6 +521,12 @@ class AccountManagementController extends Controller
                     'status' => 'error',
                     'message' => 'You cannot delete your own account'
                 ], 403);
+            }
+
+            $current = Auth::user();
+            $currentRole = $current->role->name ?? '';
+            if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== $current->dinas_id) {
+                return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
             }
 
             $userName = $user->name;

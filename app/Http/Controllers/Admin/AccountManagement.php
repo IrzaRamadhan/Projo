@@ -62,6 +62,12 @@ class AccountManagement extends Controller
             $query->orderBy('created_at', 'desc');
         }
 
+        // Apply role-based filtering: Admin Dinas should only see users within their dinas
+        $currentRole = Auth::user()->role->name ?? '';
+        if (strtolower($currentRole) === 'admin dinas') {
+            $query->where('dinas_id', Auth::user()->dinas_id);
+        }
+
         $data = $query->paginate(10);
     $roles = Role::all();
     $dinas = Dinas::all();
@@ -82,7 +88,19 @@ class AccountManagement extends Controller
     public function show($id)
     {
         $user = User::findOrFail($id);
-        // return $user->role;
+        $current = Auth::user();
+        $currentRole = $current->role->name ?? '';
+
+        // Admin Dinas can only view users in their dinas
+        if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== $current->dinas_id) {
+            abort(403, 'Anda tidak memiliki akses untuk melihat akun ini.');
+        }
+
+        // OPD and Verifikator should not access account-management show for other users
+        if (in_array(strtolower($currentRole), ['opd', 'verifikator']) && $user->id !== $current->id) {
+            abort(403, 'Anda tidak memiliki akses untuk melihat akun ini.');
+        }
+
         return view('admin.account-management.show', compact('user'));
     }
 
@@ -105,12 +123,32 @@ class AccountManagement extends Controller
             if ($selectedRole) {
                 $roleName = strtolower($selectedRole->name);
                 if (!in_array($roleName, ['diskominfo', 'auditor'])) {
-                    // require dinas_id for non-diskominfo and non-auditor roles
-                    $request->validate([
-                        'dinas_id' => 'required|exists:dinas,id',
-                    ]);
-                    $dinasId = $request->dinas_id;
+                    // Roles that require dinas
+                    $currentRole = Auth::user()->role->name ?? '';
+                    
+                    // Admin Dinas: force use their own dinas_id
+                    if (strtolower($currentRole) === 'admin dinas') {
+                        $dinasId = Auth::user()->dinas_id;
+                    } 
+                    // Diskominfo: validate dinas_id from request
+                    else {
+                        $request->validate([
+                            'dinas_id' => 'required|exists:dinas,id',
+                        ]);
+                        $dinasId = $request->dinas_id;
+                    }
                 }
+            }
+
+            // Authorization: only Diskominfo and Admin Dinas can create accounts
+            $currentRole = Auth::user()->role->name ?? '';
+            if (!in_array(strtolower($currentRole), ['diskominfo', 'admin dinas'])) {
+                abort(403, 'Anda tidak memiliki izin untuk membuat akun.');
+            }
+
+            // Double-check: Admin Dinas can only create for their dinas
+            if (strtolower($currentRole) === 'admin dinas' && $dinasId !== Auth::user()->dinas_id) {
+                return back()->withErrors(['dinas_id' => 'Admin Dinas hanya dapat membuat akun untuk dinasnya sendiri.']);
             }
 
             User::create([
@@ -143,9 +181,16 @@ class AccountManagement extends Controller
         $request->validate([
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
-            'role_id' => 'sometimes|required|in:1,2,3,4',
+            'role_id' => 'sometimes|required|in:1,2,3,4,5,6',
             'status' => 'required|in:Active,Inactive,Suspended',
+            'dinas_id' => 'nullable|exists:dinas,id',
         ]);
+
+        // Authorization: Admin Dinas can only update users within their dinas
+        $currentRole = Auth::user()->role->name ?? '';
+        if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== Auth::user()->dinas_id) {
+            abort(403, 'Anda tidak memiliki izin untuk mengubah akun ini.');
+        }
 
         $user->name = $request->name ?? $user->name;
         $user->email = $request->email ?? $user->email;
@@ -158,6 +203,12 @@ class AccountManagement extends Controller
                 'password' => 'required|string|min:8|confirmed',
             ]);
             $user->password = bcrypt($request->password);
+        }
+
+        // Allow setting dinas_id when editor is Diskominfo; Admin Dinas cannot change dinas via this form
+        $currentRole = Auth::user()->role->name ?? '';
+        if ($request->filled('dinas_id') && strtolower($currentRole) === 'diskominfo') {
+            $user->dinas_id = $request->dinas_id;
         }
 
         $user->save();
@@ -176,6 +227,13 @@ class AccountManagement extends Controller
                     ->with('error', 'You cannot delete your own account.');
             }
             
+            // Authorization: Admin Dinas can only delete users within their dinas
+            $currentRole = Auth::user()->role->name ?? '';
+            if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== Auth::user()->dinas_id) {
+                return redirect()->route('admin.account-management.index')
+                    ->with('error', 'Anda tidak memiliki izin untuk menghapus akun ini.');
+            }
+
             $userName = $user->name;
             $user->delete();
 

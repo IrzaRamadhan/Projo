@@ -29,12 +29,27 @@ class UserSeeder extends Seeder
         ]);
         
         // Create user for OPD role (User Dinas - punya dinas)
+        // Dinas Kominfo (id: 7)
         User::create([
-            'name' => 'OPD User',
-            'username' => 'opd',
-            'email' => 'opd@example.com',
+            'name' => 'OPD Dinas Kominfo',
+            'username' => 'opd_kominfo',
+            'email' => 'opd@dinkominfo.go.id',
             'role_id' => 2, // opd
-            'dinas_id' => 7, // Dinas Kominfo sebagai contoh
+            'dinas_id' => 7, // Dinas Komunikasi dan Informatika
+            'status' => 'Active',
+            'password' => Hash::make('password'),
+            'email_verified_at' => now(),
+            'created_by' => $diskominfo->id,
+            'updated_by' => $diskominfo->id,
+        ]);
+
+        // Create user for OPD role - Dinas Kesehatan (id: 1)
+        User::create([
+            'name' => 'OPD Dinas Kesehatan',
+            'username' => 'opd_kesehatan',
+            'email' => 'opd@dinkes.go.id',
+            'role_id' => 2, // opd
+            'dinas_id' => 1, // Dinas Kesehatan
             'status' => 'Active',
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
@@ -43,12 +58,27 @@ class UserSeeder extends Seeder
         ]);
 
         // Create user for Verificator role (Verifikator Dinas - punya dinas)
+        // Dinas Kominfo (id: 7)
         User::create([
-            'name' => 'Verifikator User',
-            'username' => 'verifikator',
-            'email' => 'verifikator@example.com',
+            'name' => 'Verifikator Dinas Kominfo',
+            'username' => 'verif_kominfo',
+            'email' => 'verifikator@dinkominfo.go.id',
             'role_id' => 3, // verifikator
-            'dinas_id' => 7, // Dinas Kominfo sebagai contoh
+            'dinas_id' => 7, // Dinas Komunikasi dan Informatika
+            'status' => 'Active',
+            'password' => Hash::make('password'),
+            'email_verified_at' => now(),
+            'created_by' => $diskominfo->id,
+            'updated_by' => $diskominfo->id,
+        ]);
+
+        // Create user for Verificator role - Dinas Kesehatan (id: 1)
+        User::create([
+            'name' => 'Verifikator Dinas Kesehatan',
+            'username' => 'verif_kesehatan',
+            'email' => 'verifikator@dinkes.go.id',
+            'role_id' => 3, // verifikator
+            'dinas_id' => 1, // Dinas Kesehatan
             'status' => 'Active',
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
@@ -71,12 +101,13 @@ class UserSeeder extends Seeder
         ]);
 
         // Create user for Admin Dinas role (Admin Dinas - punya dinas)
+        // Dinas Kominfo (id: 7)
         User::create([
-            'name' => 'Admin Dinas',
-            'username' => 'admin_dinas',
-            'email' => 'admin_dinas@mail.com',
+            'name' => 'Admin Dinas Kominfo',
+            'username' => 'admin_kominfo',
+            'email' => 'admin@dinkominfo.go.id',
             'role_id' => 5, // admin dinas
-            'dinas_id' => 7, // Dinas Kominfo sebagai contoh
+            'dinas_id' => 7, // Dinas Komunikasi dan Informatika
             'status' => 'Active',
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
@@ -84,13 +115,60 @@ class UserSeeder extends Seeder
             'updated_by' => $diskominfo->id,
         ]);
 
-        // Create user for Staff Dinas role (Staff Dinas - punya dinas)
+        // Create user for Admin Dinas role - Dinas Kesehatan (id: 1)
         User::create([
-            'name' => 'Staff Dinas',
-            'username' => 'staff_dinas',
-            'email' => 'staff_dinas@gmail.com',
-            'role_id' => 6, // staff dinas
-            'dinas_id' => 7, // Dinas Kominfo sebagai contoh
+            'name' => 'Admin Dinas Kesehatan',
+            'username' => 'admin_kesehatan',
+            'email' => 'admin@dinkes.go.id',
+            'role_id' => 5, // admin dinas
+            'dinas_id' => 1, // Dinas Kesehatan
+            'status' => 'Active',
+            'password' => Hash::make('password'),
+            'email_verified_at' => now(),
+            'created_by' => $diskominfo->id,
+            'updated_by' => $diskominfo->id,
+        ]);
+
+        // Staff Dinas role removed as per SPRINT-2 requirements
+
+        // Create user for Teknisi role (Read-only: Asset & Dashboard)
+        // Dinas Kominfo (id: 7)
+        User::create([
+            'name' => 'Teknisi Dinas Kominfo',
+            'username' => 'teknisi_kominfo',
+            'email' => 'teknisi@dinkominfo.go.id',
+            'role_id' => 6, // teknisi (staff dinas removed, teknisi now id 6)
+            'dinas_id' => 7, // Dinas Komunikasi dan Informatika
+            'status' => 'Active',
+            'password' => Hash::make('password'),
+            'email_verified_at' => now(),
+            'created_by' => $diskominfo->id,
+            'updated_by' => $diskominfo->id,
+        ]);
+
+        // Create user for Bidang role (Read-only: Asset & Dashboard)
+        // Dinas Kesehatan (id: 1)
+        User::create([
+            'name' => 'Bidang Dinas Kesehatan',
+            'username' => 'bidang_kesehatan',
+            'email' => 'bidang@dinkes.go.id',
+            'role_id' => 7, // bidang
+            'dinas_id' => 1, // Dinas Kesehatan
+            'status' => 'Active',
+            'password' => Hash::make('password'),
+            'email_verified_at' => now(),
+            'created_by' => $diskominfo->id,
+            'updated_by' => $diskominfo->id,
+        ]);
+
+        // Create user for Seksi role (Read-only: Asset & Dashboard)
+        // Dinas Kominfo (id: 7)
+        User::create([
+            'name' => 'Seksi Dinas Kominfo',
+            'username' => 'seksi_kominfo',
+            'email' => 'seksi@dinkominfo.go.id',
+            'role_id' => 8, // seksi
+            'dinas_id' => 7, // Dinas Komunikasi dan Informatika
             'status' => 'Active',
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
