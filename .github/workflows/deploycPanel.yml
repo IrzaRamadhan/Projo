@@ -1,65 +1,59 @@
-name: 🚀 Deploy Laravel ke CPanel via FTPS
+name: 🚀 Laravel Deploy via SSH (cPanel)
 
 on:
   push:
-    branches:
-      - main  # Dipicu setiap ada push ke branch 'main'
+    branches: [ "main" ]
 
 jobs:
-  web-deploy:
-    name: Deploy Laravel via FTPS
+  deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10 # Batasan waktu agar workflow tidak stuck lebih dari 10 menit
+    timeout-minutes: 10
 
     steps:
-    - name: 📥 Checkout Code
+    - name: 📥 Checkout Repository
       uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
 
-    - name: ⚙️ Setup PHP Environment
-      # Siapkan PHP dan Composer untuk menjalankan perintah Laravel
+    - name: ⚙️ Setup PHP
       uses: shivammathur/setup-php@v2
       with:
-        php-version: '8.2' # Sesuaikan dengan versi PHP di CPanel kamu
-        tools: composer
-        
-    - name: 📦 Install Composer Dependencies
-      # Menginstall vendor di GitHub Runner
-      run: composer install --no-dev --optimize-autoloader
+        php-version: '8.2'
+        extensions: mbstring, bcmath, intl, pdo_mysql, curl, zip
 
-    # --- START: Frontend Assets (Langkah ini WAJIB jika kamu pakai Vite/Mix) ---
-    - name: ⚙️ Setup Node Environment
-      uses: actions/setup-node@v4
+    - name: Deploy to cPanel via SSH (Git Pull & Artisan)
+      uses: appleboy/ssh-action@v1.0.3
       with:
-        node-version: '20' # Gunakan versi Node yang sesuai
-        
-    - name: 🎨 Build Frontend Assets
-      # Mengompilasi aset final (sesuaikan 'production' jika kamu pakai 'build' atau 'dev')
-      run: npm install && npm run production 
-    # --- END: Frontend Assets ---
-      
-    - name: 📂 Sync Files to CPanel (FTPS)
-      uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-      with:
-        # PENTING: Menggunakan SECRET NAME sesuai permintaan Anda
-        server: ${{ secrets.FTP_SERVER }}
-        username: ${{ secrets.FTP_USERNAME }}
-        password: ${{ secrets.FTP_PASSWORD }}
-        
-        # PROTOKOL FTPS (FTP over SSL)
-        protocol: ftps 
-        # Port 990 adalah port umum untuk FTPS
-        port: 990 
-        
-        # PATH TUJUAN: Relatif dari public_html cPanel kamu
-        server-dir: arise-app.my.id/arise/
-        
-        # Mengecualikan file-file yang tidak perlu diupload
-        exclude: |
-          .git*
-          .github*
-          /node_modules
-          /storage/*.key
-          .env
-          .env.*
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USERNAME }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        port: ${{ secrets.SSH_PORT }}
+        script: |
+          # 1. Navigasi ke Direktori Proyek (Koreksi Path Anda)
+          # Path Anda: /home/ariy5348/public_html/arise-app.my.id/arise
+          cd /home/ariy5348/public_html/arise-app.my.id/arise
+          
+          echo "🔄 Pulling latest code from GitHub..."
+          git pull origin main
+          
+          # PENTING: Gunakan path PHP absolut di cPanel
+          PHP_PATH="/usr/local/bin/php" 
+          
+          echo "📦 Installing dependencies..."
+          /usr/local/bin/composer install --no-interaction --prefer-dist --optimize-autoloader
+          
+          echo "💾 Clearing cache and running migrations..."
+          # Pastikan Anda menggunakan path PHP absolut
+          $PHP_PATH artisan up
+          $PHP_PATH artisan migrate --force
+          $PHP_PATH artisan optimize:clear
+          
+          # Re-link storage (penting jika public/storage hilang)
+          $PHP_PATH artisan storage:link
+          
+          # Hapus cache view dan config lama
+          rm -rf bootstrap/cache/*.php
+          
+          # Perbaikan izin folder
+          chmod -R 775 storage bootstrap/cache
+          chown -R ariy5348:nogroup storage bootstrap/cache # Sesuaikan user/group cPanel Anda
+          
+          echo "✅ Deployment success!"
