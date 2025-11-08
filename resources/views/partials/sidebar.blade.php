@@ -13,7 +13,7 @@
     <nav class="pe-app-sidebar-menu nav nav-pills" data-simplebar id="sidebar-simplebar">
         <ul class="pe-main-menu list-unstyled">
             <li class="pe-menu-title">
-                Main
+                Main Hehe
             </li>
             <li class="pe-slide pe-has-sub">
                 <a href="{{ route('dashboard') }}" class="pe-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
