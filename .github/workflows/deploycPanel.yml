@@ -1,4 +1,4 @@
-name: 🚀 Deploy Laravel ke CPanel via FTP
+name: 🚀 Deploy Laravel ke CPanel via SFTP
 
 on:
   push:
@@ -7,8 +7,9 @@ on:
 
 jobs:
   web-deploy:
-    name: Deploy Laravel via FTPS
+    name: Deploy Laravel via SFTP
     runs-on: ubuntu-latest
+    timeout-minutes: 10 # Tambahkan timeout agar tidak stuck berjam-jam
 
     steps:
     - name: 📥 Checkout Code
@@ -26,27 +27,37 @@ jobs:
       # Menginstall vendor di GitHub Runner sebelum diupload
       run: composer install --no-dev --optimize-autoloader
 
-    - name: 📂 Sync Files to CPanel (FTPS)
+    # --- START: Frontend Assets (Jika Menggunakan Vite/Mix/Node) ---
+    - name: ⚙️ Setup Node Environment
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20' # Gunakan versi Node yang sesuai
+        
+    - name: 🎨 Build Frontend Assets
+      # Menjalankan NPM install dan build/compile assets (public/build)
+      run: npm install && npm run build
+    # --- END: Frontend Assets ---
+      
+    - name: 📂 Sync Files to CPanel (SFTP)
       uses: SamKirkland/FTP-Deploy-Action@v4.3.4
       with:
-        # PENTING: Koreksi Secret Name ke FTP_HOST, seperti konvensi umum.
-        # Jika di Secret kamu namanya FTP_SERVER, ganti baris ini kembali.
-        server: ${{ secrets.FTP_SERVER }}
+        server: ${{ secrets.FTP_HOST }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
         
-        # PENTING: Tambahkan protokol aman untuk mengatasi Timeout
-        protocol: ftps 
+        # PROTOKOL PALING STABIL untuk Shared Hosting
+        protocol: sftp 
+        # Port 22 adalah default SFTP/SSH. Jika gagal, cek Port SFTP khusus di cPanel.
+        port: 22 
         
         # PATH KOREKSI: Relatif dari public_html. 
-        # Tujuan: /public_html/arise-app.my.id/arise/
         server-dir: arise-app.my.id/arise/
         
-        # Mengecualikan file-file yang tidak perlu
+        # Mengecualikan file-file yang tidak perlu diupload
         exclude: |
           .git*
           .github*
-          /node_modules
+          /node_modules # Karena sudah di-build, tidak perlu diupload
           /storage/*.key
           .env
           .env.*
