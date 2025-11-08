@@ -1,4 +1,4 @@
-name: 🚀 Deploy Laravel ke CPanel via SFTP
+name: 🚀 Deploy Laravel ke CPanel via FTPS
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   web-deploy:
-    name: Deploy Laravel via SFTP
+    name: Deploy Laravel via FTPS
     runs-on: ubuntu-latest
     timeout-minutes: 10 # Batasan waktu agar workflow tidak stuck lebih dari 10 menit
 
@@ -25,7 +25,7 @@ jobs:
         tools: composer
         
     - name: 📦 Install Composer Dependencies
-      # Menginstall vendor di GitHub Runner (penting karena vendor/ tidak di-commit)
+      # Menginstall vendor di GitHub Runner
       run: composer install --no-dev --optimize-autoloader
 
     # --- START: Frontend Assets (Langkah ini WAJIB jika kamu pakai Vite/Mix) ---
@@ -35,31 +35,31 @@ jobs:
         node-version: '20' # Gunakan versi Node yang sesuai
         
     - name: 🎨 Build Frontend Assets
-      # PERHATIAN: Perintah ini diubah menjadi 'production' untuk mengompilasi aset final
+      # Mengompilasi aset final (sesuaikan 'production' jika kamu pakai 'build' atau 'dev')
       run: npm install && npm run production 
     # --- END: Frontend Assets ---
       
-    - name: 📂 Sync Files to CPanel (SFTP)
+    - name: 📂 Sync Files to CPanel (FTPS)
       uses: SamKirkland/FTP-Deploy-Action@v4.3.4
       with:
-        # Gunakan secrets untuk kredensial kamu (sudah diatur di GitHub Settings)
+        # PENTING: Menggunakan SECRET NAME sesuai permintaan Anda
         server: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
         
-        # PROTOKOL PALING STABIL untuk koneksi aman ke Shared Hosting
-        protocol: sftp 
-        # Port 22 adalah default SFTP. Jika gagal, coba 21 atau port SFTP khusus.
-        port: 22 
+        # PROTOKOL FTPS (FTP over SSL)
+        protocol: ftps 
+        # Port 990 adalah port umum untuk FTPS
+        port: 990 
         
         # PATH TUJUAN: Relatif dari public_html cPanel kamu
         server-dir: arise-app.my.id/arise/
         
-        # Mengecualikan file-file yang tidak perlu diupload, menghemat waktu dan kuota
+        # Mengecualikan file-file yang tidak perlu diupload
         exclude: |
           .git*
           .github*
-          /node_modules # Karena sudah di-build, tidak perlu diupload
+          /node_modules
           /storage/*.key
           .env
           .env.*
