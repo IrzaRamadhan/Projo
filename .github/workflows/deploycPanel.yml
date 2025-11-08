@@ -3,13 +3,13 @@ name: 🚀 Deploy Laravel ke CPanel via SFTP
 on:
   push:
     branches:
-      - main  # Dipicu setiap ada push ke branch main
+      - main  # Dipicu setiap ada push ke branch 'main'
 
 jobs:
   web-deploy:
     name: Deploy Laravel via SFTP
     runs-on: ubuntu-latest
-    timeout-minutes: 10 # Tambahkan timeout agar tidak stuck berjam-jam
+    timeout-minutes: 10 # Batasan waktu agar workflow tidak stuck lebih dari 10 menit
 
     steps:
     - name: 📥 Checkout Code
@@ -18,42 +18,44 @@ jobs:
         fetch-depth: 0
 
     - name: ⚙️ Setup PHP Environment
+      # Siapkan PHP dan Composer untuk menjalankan perintah Laravel
       uses: shivammathur/setup-php@v2
       with:
         php-version: '8.2' # Sesuaikan dengan versi PHP di CPanel kamu
         tools: composer
         
     - name: 📦 Install Composer Dependencies
-      # Menginstall vendor di GitHub Runner sebelum diupload
+      # Menginstall vendor di GitHub Runner (penting karena vendor/ tidak di-commit)
       run: composer install --no-dev --optimize-autoloader
 
-    # --- START: Frontend Assets (Jika Menggunakan Vite/Mix/Node) ---
+    # --- START: Frontend Assets (Langkah ini WAJIB jika kamu pakai Vite/Mix) ---
     - name: ⚙️ Setup Node Environment
       uses: actions/setup-node@v4
       with:
         node-version: '20' # Gunakan versi Node yang sesuai
         
     - name: 🎨 Build Frontend Assets
-      # Menjalankan NPM install dan build/compile assets (public/build)
-      run: npm install && npm run build
+      # PERHATIAN: Perintah ini diubah menjadi 'production' untuk mengompilasi aset final
+      run: npm install && npm run production 
     # --- END: Frontend Assets ---
       
     - name: 📂 Sync Files to CPanel (SFTP)
       uses: SamKirkland/FTP-Deploy-Action@v4.3.4
       with:
+        # Gunakan secrets untuk kredensial kamu (sudah diatur di GitHub Settings)
         server: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
         
-        # PROTOKOL PALING STABIL untuk Shared Hosting
+        # PROTOKOL PALING STABIL untuk koneksi aman ke Shared Hosting
         protocol: sftp 
-        # Port 22 adalah default SFTP/SSH. Jika gagal, cek Port SFTP khusus di cPanel.
+        # Port 22 adalah default SFTP. Jika gagal, coba 21 atau port SFTP khusus.
         port: 22 
         
-        # PATH KOREKSI: Relatif dari public_html. 
+        # PATH TUJUAN: Relatif dari public_html cPanel kamu
         server-dir: arise-app.my.id/arise/
         
-        # Mengecualikan file-file yang tidak perlu diupload
+        # Mengecualikan file-file yang tidak perlu diupload, menghemat waktu dan kuota
         exclude: |
           .git*
           .github*
