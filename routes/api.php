@@ -56,6 +56,12 @@ Route::group(['prefix' => 'dinas'], function () {
 });
 
 // Protected routes
+// Notification Routes (Session-based for web access)
+Route::group(['prefix' => 'notifications', 'middleware' => ['web', 'auth']], function () {
+    Route::get('/', 'App\Http\Controllers\NotificationController@getNotifications');
+    Route::post('/{id}/read', 'App\Http\Controllers\NotificationController@markAsRead');
+    Route::post('/mark-all-read', 'App\Http\Controllers\NotificationController@markAllAsRead');
+});
 
 // Notification Routes (Session-based for web access)
 Route::group(['prefix' => 'notifications', 'middleware' => ['web', 'auth']], function () {
@@ -64,10 +70,13 @@ Route::group(['prefix' => 'notifications', 'middleware' => ['web', 'auth']], fun
     Route::post('/mark-all-read', 'App\Http\Controllers\NotificationController@markAllAsRead');
 });
 
+// Public refresh route: keep this outside the `auth:api` middleware so that an expired
+// token can still be submitted in the Authorization header for refreshing.
+Route::post('/refresh', [AuthController::class, 'refresh']);
+
 Route::middleware('auth:api')->group(function () {
     // Auth routes
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::get('/me', [AuthController::class, 'me']);
 
     // Dashboard routes

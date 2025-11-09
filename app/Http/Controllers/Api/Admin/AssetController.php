@@ -76,6 +76,13 @@ class AssetController extends Controller
      *          in="query",
      *          @OA\Schema(type="string", enum={"aktif", "maintenance", "end-of-life", "akan-dihapus", "pending", "reject"})
      *      ),
+     *      @OA\Parameter(
+     *          name="search",
+     *          description="Search assets by name, kode_bmd, or nomor_seri",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="string", example="Laptop")
+     *      ),
      *      @OA\Response(
      *          response=200,
      *          description="Assets retrieved successfully",
@@ -145,21 +152,35 @@ class AssetController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        // For 'barang' assets the details (subKategori, penanggungJawab, vendor)
+        // are stored on the related AssetBarang model. Eager-load those relations
+        // under assetBarang to avoid calling undefined relationships on Asset.
         $query = Asset::with([
-            'subKategori',
+            'assetBarang.subKategori',
             'lokasi',
-            'penanggungJawab',
+            'assetBarang.penanggungJawab',
             'dinas',
-            'vendor'
+            'assetBarang.vendor'
         ]);
 
         // Apply filters if provided
+        // Full-text-ish search across key fields
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_aset', 'like', "%{$search}%")
+                    ->orWhere('kode_bmd', 'like', "%{$search}%")
+                    ->orWhere('nomor_seri', 'like', "%{$search}%");
+            });
+        }
         if ($request->has('kategori')) {
             $query->where('kategori', $request->kategori);
         }
 
         if ($request->has('sub_kategori_id')) {
-            $query->where('sub_kategori_id', $request->sub_kategori_id);
+            $query->whereHas('assetBarang', function ($q) use ($request) {
+                $q->where('sub_kategori_id', $request->sub_kategori_id);
+            });
         }
 
         if ($request->has('lokasi_id')) {
@@ -167,15 +188,18 @@ class AssetController extends Controller
         }
 
         if ($request->has('penanggungjawab')) {
-            $query->where('penanggungjawab', $request->penanggungjawab);
+            $query->whereHas('assetBarang', function ($q) use ($request) {
+                // asset_barangs.penanggung_jawab column
+                $q->where('penanggung_jawab', $request->penanggungjawab);
+            });
         }
-
-        if ($request->has('unit_kerja_id')) {
-            $query->where('unit_kerja_id', $request->unit_kerja_id);
-        }
+        // Note: unit_kerja filtering is related to SDM assets (assetSdm).
+        // Per request, do not include SDM-related filters here (only barang).
 
         if ($request->has('vendor_id')) {
-            $query->where('vendor_id', $request->vendor_id);
+            $query->whereHas('assetBarang', function ($q) use ($request) {
+                $q->where('vendor_id', $request->vendor_id);
+            });
         }
 
         if ($request->has('status')) {
@@ -342,11 +366,11 @@ class AssetController extends Controller
             'success' => true,
             'message' => $message,
             'data' => $asset->load([
-                'subKategori',
+                'assetBarang.subKategori',
                 'lokasi',
-                'penanggungJawab',
+                'assetBarang.penanggungJawab',
                 'dinas',
-                'vendor'
+                'assetBarang.vendor'
             ])
         ], 201);
     }
@@ -437,13 +461,13 @@ class AssetController extends Controller
      */
     public function show($id): JsonResponse
     {
-        // Eager load the same relations as index to provide full detail
+        // Eager load assetBarang relations for barang assets and lokasi/dinas
         $asset = Asset::with([
-            'sub_kategori',
+            'assetBarang.subKategori',
             'lokasi',
-            'penanggung_jawab',
-            'unit_kerja',
-            'vendor'
+            'assetBarang.penanggungJawab',
+            'dinas',
+            'assetBarang.vendor'
         ])->find($id);
 
         if (!$asset) {
@@ -597,11 +621,12 @@ class AssetController extends Controller
             'success' => true,
             'message' => 'Asset berhasil diupdate',
             'data' => $asset->load([
-                'subKategori',
+                'assetBarang.subKategori',
                 'lokasi',
-                'penanggungJawab',
+                'assetBarang.penanggungJawab',
                 'dinas',
-                'vendor'
+                'assetBarang.vendor',
+                'verifikator'
             ])
         ]);
     }
@@ -776,11 +801,11 @@ class AssetController extends Controller
                 'success' => true,
                 'message' => 'Asset berhasil disetujui dan status diubah menjadi aktif',
                 'data' => $asset->load([
-                    'subKategori',
+                    'assetBarang.subKategori',
                     'lokasi',
-                    'penanggungJawab',
+                    'assetBarang.penanggungJawab',
                     'dinas',
-                    'vendor',
+                    'assetBarang.vendor',
                     'verifikator'
                 ])
             ]);
@@ -865,11 +890,11 @@ class AssetController extends Controller
                 'success' => true,
                 'message' => 'Asset berhasil ditolak',
                 'data' => $asset->load([
-                    'subKategori',
+                    'assetBarang.subKategori',
                     'lokasi',
-                    'penanggungJawab',
+                    'assetBarang.penanggungJawab',
                     'dinas',
-                    'vendor',
+                    'assetBarang.vendor',
                     'verifikator'
                 ])
             ]);
