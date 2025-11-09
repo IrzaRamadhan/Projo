@@ -96,15 +96,16 @@ class AccountManagementController extends Controller
     {
         try {
             $perPage = $request->get('per_page', 10);
-            $query = User::with('role');
+            // Eager load role and dinas so we can include dinas in the response when present
+            $query = User::with(['role', 'dinas']);
 
             // Search functionality
             if ($request->filled('search')) {
                 $search = $request->get('search');
-                $query->where(function($q) use ($search) {
+                $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%")
-                      ->orWhere('username', 'like', "%{$search}%");
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('username', 'like', "%{$search}%");
                 });
             }
 
@@ -131,14 +132,22 @@ class AccountManagementController extends Controller
             }
 
             $users = $query->paginate($perPage);
-            $roles = Role::all();
+
+            // Transform paginated collection to include `dinas` only when dinas_id is set
+            $users->getCollection()->transform(function ($user) {
+                $item = $user->toArray();
+                if (empty($user->dinas_id)) {
+                    // remove dinas key when user has no dinas
+                    unset($item['dinas']);
+                }
+                return $item;
+            });
 
             return response()->json([
                 'status' => 'success',
                 'message' => 'Users retrieved successfully',
                 'data' => [
                     'users' => $users,
-                    // 'roles' => $roles
                 ]
             ], 200);
         } catch (\Exception $e) {
@@ -204,7 +213,8 @@ class AccountManagementController extends Controller
     public function show($id)
     {
         try {
-            $user = User::with('role')->findOrFail($id);
+            // Load role and dinas relations so we can include dinas when available
+            $user = User::with(['role', 'dinas'])->findOrFail($id);
 
             $current = Auth::user();
             $currentRole = $current->role->name ?? '';
@@ -219,10 +229,15 @@ class AccountManagementController extends Controller
                 return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
             }
 
+            $data = $user->toArray();
+            if (empty($user->dinas_id)) {
+                unset($data['dinas']);
+            }
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'User retrieved successfully',
-                'data' => $user
+                'data' => $data
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
