@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Dinas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class DinasController extends Controller
 {
@@ -39,12 +40,22 @@ class DinasController extends Controller
      */
     public function index(): JsonResponse
     {
-        $dinas = Dinas::all();
+        try {
+            $dinas = Dinas::all();
 
-        return response()->json([
-            'success' => true,
-            'data' => $dinas
-        ]);
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Dinas retrieved successfully',
+                'data' => $dinas
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Failed to retrieve dinas: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to retrieve dinas',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -84,11 +95,22 @@ class DinasController extends Controller
      *
      * Display the specified department.
      */
-    public function show(Dinas $dinas): JsonResponse
+    public function show($id): JsonResponse
     {
-        return response()->json([
-            'success' => true,
-            'data' => $dinas
-        ]);
+        try {
+            $dinas = Dinas::findOrFail($id);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Dinas retrieved successfully',
+                'data' => $dinas
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Dinas not found',
+                'error' => $e->getMessage()
+            ], 404);
+        }
     }
 }

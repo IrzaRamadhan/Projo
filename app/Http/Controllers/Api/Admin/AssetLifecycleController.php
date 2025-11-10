@@ -534,7 +534,7 @@ class AssetLifecycleController extends Controller
         $user = auth('api')->user();
 
         // Check if user is verificator or admin
-        if (!$user->role || !in_array(strtolower($user->role->nama), ['verifikator', 'admin', 'diskominfo'])) {
+        if (!$user->role || !in_array(strtolower($user->role->name ?? ''), ['verifikator', 'verificator', 'admin', 'diskominfo'])) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Hanya Verifikator, Admin, atau Diskominfo yang dapat mengakses endpoint ini'

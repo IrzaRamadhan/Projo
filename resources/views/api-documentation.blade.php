@@ -131,12 +131,19 @@ Authorization: Bearer {jwt_token}
 
     <div class="info-section">
         <h2>📋 Quick Start</h2>
-        <h3>🔑 Available Test Accounts (from Seeder):</h3>
+        <h3>🔑 Available Test Accounts (from UserSeeder):</h3>
         <ul class="endpoint-list">
-            <li><strong>Diskominfo:</strong> diskominfo@example.com | password: <code>password</code></li>
-            <li><strong>OPD:</strong> opd@example.com | password: <code>password</code></li>
-            <li><strong>Verificator:</strong> verificator@example.com | password: <code>password</code></li>
-            <li><strong>Auditor:</strong> auditor@example.com | password: <code>password</code></li>
+            <li><strong>Diskominfo (Admin Kota):</strong> diskominfo@example.com | password: <code>password</code> | Role ID: 1 | Dinas: -</li>
+            <li><strong>OPD Dinas Kominfo:</strong> opd@dinkominfo.go.id | password: <code>password</code> | Role ID: 2 | Dinas ID: 7</li>
+            <li><strong>OPD Dinas Kesehatan:</strong> opd@dinkes.go.id | password: <code>password</code> | Role ID: 2 | Dinas ID: 1</li>
+            <li><strong>Verifikator Dinas Kominfo:</strong> verifikator@dinkominfo.go.id | password: <code>password</code> | Role ID: 3 | Dinas ID: 7</li>
+            <li><strong>Verifikator Dinas Kesehatan:</strong> verifikator@dinkes.go.id | password: <code>password</code> | Role ID: 3 | Dinas ID: 1</li>
+            <li><strong>Auditor:</strong> auditor@example.com | password: <code>password</code> | Role ID: 4 | Dinas: -</li>
+            <li><strong>Admin Dinas Kominfo:</strong> admin@dinkominfo.go.id | password: <code>password</code> | Role ID: 5 | Dinas ID: 7</li>
+            <li><strong>Admin Dinas Kesehatan:</strong> admin@dinkes.go.id | password: <code>password</code> | Role ID: 5 | Dinas ID: 1</li>
+            <li><strong>Teknisi Dinas Kominfo:</strong> teknisi@dinkominfo.go.id | password: <code>password</code> | Role ID: 6 | Dinas ID: 7</li>
+            <li><strong>Bidang Dinas Kesehatan:</strong> bidang@dinkes.go.id | password: <code>password</code> | Role ID: 7 | Dinas ID: 1</li>
+            <li><strong>Seksi Dinas Kominfo:</strong> seksi@dinkominfo.go.id | password: <code>password</code> | Role ID: 8 | Dinas ID: 7</li>
         </ul>
         
         <h3>1. Login to get JWT token:</h3>
@@ -145,7 +152,19 @@ POST {{ url('/api/login') }}
 Content-Type: application/json
 
 {
-    "email": "diskominfo@example.com",
+    "login": "diskominfo@example.com",
+    "password": "password"
+}
+
+// Or login with username:
+{
+    "login": "diskominfo",
+    "password": "password"
+}
+
+// Other test accounts:
+{
+    "login": "opd@dinkominfo.go.id",
     "password": "password"
 }
         </div>
@@ -158,20 +177,44 @@ Authorization: Bearer {your_jwt_token}
     </div>
 
     <div class="info-section">
-        <h2>� Seeder Data Reference</h2>
+        <h2>📊 Seeder Data Reference</h2>
         <h3>🔒 Available Roles (from RoleSeeder):</h3>
         <ul class="endpoint-list">
-            <li><strong>ID 1 - diskominfo:</strong> Full administrative access</li>
-            <li><strong>ID 2 - opd:</strong> Organisasi Perangkat Daerah access</li>
-            <li><strong>ID 3 - verificator:</strong> Verification permissions</li>
-            <li><strong>ID 4 - auditor:</strong> Audit and review access</li>
+            <li><strong>ID 1 - diskominfo:</strong> Admin Kota - Full administrative access (tidak terikat dinas)</li>
+            <li><strong>ID 2 - opd:</strong> User Dinas - Organisasi Perangkat Daerah access (terikat ke dinas tertentu)</li>
+            <li><strong>ID 3 - verifikator:</strong> Verifikator Dinas - Verification permissions (terikat ke dinas tertentu)</li>
+            <li><strong>ID 4 - auditor:</strong> Auditor - Audit and review access (bisa audit semua dinas)</li>
+            <li><strong>ID 5 - admin dinas:</strong> Admin Dinas - Administrative access untuk dinas tertentu</li>
+            <li><strong>ID 6 - teknisi:</strong> Teknisi - Read-only access untuk Asset & Dashboard</li>
+            <li><strong>ID 7 - bidang:</strong> Bidang - Read-only access untuk Asset & Dashboard</li>
+            <li><strong>ID 8 - seksi:</strong> Seksi - Read-only access untuk Asset & Dashboard</li>
+        </ul>
+        
+        <h3>👥 Users Created (from UserSeeder):</h3>
+        <ul>
+            <li><strong>Total Users:</strong> 11 test users</li>
+            <li><strong>Diskominfo:</strong> 1 user (admin kota)</li>
+            <li><strong>OPD:</strong> 2 users (Dinas Kominfo & Kesehatan)</li>
+            <li><strong>Verifikator:</strong> 2 users (Dinas Kominfo & Kesehatan)</li>
+            <li><strong>Auditor:</strong> 1 user (tidak terikat dinas)</li>
+            <li><strong>Admin Dinas:</strong> 2 users (Dinas Kominfo & Kesehatan)</li>
+            <li><strong>Teknisi:</strong> 1 user (Dinas Kominfo)</li>
+            <li><strong>Bidang:</strong> 1 user (Dinas Kesehatan)</li>
+            <li><strong>Seksi:</strong> 1 user (Dinas Kominfo)</li>
         </ul>
         
         <h3>📈 Database Content (from Seeders):</h3>
         <ul>
-            <li><strong>Users:</strong> 4 test users (one per role)</li>
-            <li><strong>FAQ Entries:</strong> 10 sample entries with faker data</li>
-            <li><strong>Roles:</strong> 4 predefined roles</li>
+            <li><strong>Roles:</strong> 8 predefined roles</li>
+            <li><strong>Users:</strong> 11 test users with different roles and dinas assignments</li>
+            <li><strong>FAQ Entries:</strong> 10 sample entries (faker generated data)</li>
+            <li><strong>FAQ Data Structure:</strong> Each FAQ has judul (title), jawaban (answer), and role_id (1-4)</li>
+        </ul>
+
+        <h3>🏢 Dinas Reference:</h3>
+        <ul>
+            <li><strong>Dinas ID 1:</strong> Dinas Kesehatan</li>
+            <li><strong>Dinas ID 7:</strong> Dinas Komunikasi dan Informatika</li>
         </ul>
     </div>
 
