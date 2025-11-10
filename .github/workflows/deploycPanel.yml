@@ -13,7 +13,6 @@ jobs:
     - name: 📥 Checkout Repository
       uses: actions/checkout@v4
 
-    # Langkah Setup PHP tidak diperlukan untuk deployment SSH, tapi tidak masalah
     - name: ⚙️ Setup PHP
       uses: shivammathur/setup-php@v2
       with:
@@ -24,21 +23,21 @@ jobs:
       uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.SSH_HOST }}
-        # PASTIKAN SECRET INI DIISI (Contoh: 'ariy5348')
         username: ${{ secrets.SSH_USERNAMEARIY5348 }} 
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         port: ${{ secrets.SSH_PORT }}
         
-        # AKTIFKAN PASSPHRASE KARENA DIBUTUHKAN OLEH KUNCI
-        passphrase: ${{ secrets.SSH_PASSPHRASE }} 
+        # Hapus passphrase dan agent-forwarding karena kita beralih ke PAT untuk Git Pull
+        # Kita hanya menggunakan SSH Key untuk masuk ke server, bukan untuk Git.
         
         script: |
           # 1. Navigasi ke Direktori Proyek (SESUAIKAN PATH INI!)
           cd /home/ariy5348/public_html
           
-          # PERBAIKAN KRITIS: Pastikan menggunakan protokol SSH untuk Git
-          # Ganti 'dawwasinha/arise-digital-app.git' dengan path repo Anda jika berbeda.
-          git remote set-url origin git@github.com:dawwasinha/arise-digital-app.git
+          # PERBAIKAN KRITIS: Menggunakan Protokol HTTPS dengan PAT (Personal Access Token)
+          # Format: https://<username>:${{ secrets.GH_TOKEN }}@github.com/repo/name.git
+          echo "Wajib: Menggunakan PAT untuk Git Pull..."
+          git remote set-url origin https://${{ secrets.SSH_USERNAMEARIY5348 }}:${{ secrets.GH_TOKEN }}@github.com/dawwasinha/arise-digital-app.git
           
           echo "🔄 Pulling latest code from GitHub..."
           git pull origin main
@@ -47,16 +46,15 @@ jobs:
           PHP_PATH="/usr/local/bin/php"  
           
           echo "📦 Installing dependencies..."
-          # Pastikan file composer.lock ada di direktori kerja setelah `cd`
-          /usr/local/bin/composer install --no-interaction --prefer-dist --optimize-autoloader
+          # PERBAIKAN: Menggunakan 'composer' saja (lebih umum di shared hosting)
+          composer install --no-interaction --prefer-dist --optimize-autoloader
           
           echo "💾 Clearing cache and running migrations..."
-          # Pastikan Anda menggunakan path PHP absolut
           $PHP_PATH artisan up
           $PHP_PATH artisan migrate --force
           $PHP_PATH artisan optimize:clear
           
-          # Re-link storage (penting jika public/storage hilang)
+          # Re-link storage (diizinkan, walau error ERROR link already exists)
           $PHP_PATH artisan storage:link
           
           # Hapus cache view dan config lama
@@ -64,6 +62,7 @@ jobs:
           
           # Perbaikan izin folder
           chmod -R 775 storage bootstrap/cache
-          chown -R ariy5348:nogroup storage bootstrap/cache # Sesuaikan user/group cPanel Anda
+          # PERBAIKAN: Menggunakan username sebagai group (asumsi grup cPanel = user)
+          chown -R ariy5348:ariy5348 storage bootstrap/cache 
           
           echo "✅ Deployment success!"
