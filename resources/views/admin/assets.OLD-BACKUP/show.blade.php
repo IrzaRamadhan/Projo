@@ -63,13 +63,9 @@
                         @endif
                         
                         @if($canMaintenance && $asset->status === 'pemeliharaan')
-                            <form action="{{ route('assets.maintenance.complete', $asset->id) }}" method="POST" class="d-inline">
-                                @csrf
-                                <button type="submit" class="btn btn-success" 
-                                        onclick="return confirm('Selesaikan pemeliharaan asset {{ $asset->nama_asset }}?')">
-                                    <i class="ri-checkbox-circle-line me-1"></i>Selesai Maintenance
-                                </button>
-                            </form>
+                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#maintenanceModal">
+                                <i class="ri-checkbox-circle-line me-1"></i>Selesai Maintenance
+                            </button>
                         @endif
                         
                         @if($canApprove && $asset->status === 'non_aktif')
@@ -871,4 +867,123 @@ document.addEventListener('click', function(e) {
 /* Ensure header has higher z-index (usually in main layout) */
 /* Header typically has z-index: 1000 or higher */
 </style>
+
+<!-- Modal Form Pemeliharaan - SPRINT-2 -->
+@if($canMaintenance && $asset->status === 'pemeliharaan')
+<div class="modal fade" id="maintenanceModal" tabindex="-1" aria-labelledby="maintenanceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="{{ route('assets.maintenance.complete', $asset->id) }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="maintenanceModalLabel">
+                        <i class="ri-checkbox-circle-line me-2"></i>Form Penyelesaian Pemeliharaan
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="ri-information-line me-2"></i>
+                        Sesuai requirement: <strong>Seluruh data sebelumnya dapat diupdate</strong>, kemudian tambahkan keterangan, harga pemeliharaan, dan bukti pemeliharaan.
+                        Jika belum klik submit, status tetap pemeliharaan.
+                    </div>
+
+                    <!-- Data Asset yang dapat diupdate -->
+                    <h6 class="border-bottom pb-2 mb-3">Data Asset (Opsional Update)</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="nama_asset" class="form-label">Nama Asset</label>
+                            <input type="text" class="form-control" id="nama_asset" name="nama_asset" 
+                                   value="{{ old('nama_asset', $asset->nama_asset) }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="kode_bmd" class="form-label">Kode BMD</label>
+                            <input type="text" class="form-control" id="kode_bmd" name="kode_bmd" 
+                                   value="{{ old('kode_bmd', $asset->kode_bmd) }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="nomor_seri" class="form-label">Nomor Seri</label>
+                            <input type="text" class="form-control" id="nomor_seri" name="nomor_seri" 
+                                   value="{{ old('nomor_seri', $asset->nomor_seri) }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="kategori" class="form-label">Kategori</label>
+                            <select class="form-select" id="kategori" name="kategori">
+                                <option value="ti" {{ $asset->kategori === 'ti' ? 'selected' : '' }}>TI</option>
+                                <option value="non-ti" {{ $asset->kategori === 'non-ti' ? 'selected' : '' }}>Non-TI</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="periode_pemeliharaan" class="form-label">Periode Pemeliharaan</label>
+                            <select class="form-select" id="periode_pemeliharaan" name="periode_pemeliharaan">
+                                <option value="3" {{ $asset->periode_pemeliharaan === '3' ? 'selected' : '' }}>3 Bulan</option>
+                                <option value="6" {{ $asset->periode_pemeliharaan === '6' ? 'selected' : '' }}>6 Bulan</option>
+                                <option value="12" {{ $asset->periode_pemeliharaan === '12' ? 'selected' : '' }}>12 Bulan</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Data Pemeliharaan (Wajib) -->
+                    <h6 class="border-bottom pb-2 mb-3 text-danger">Data Pemeliharaan (Wajib diisi) <span class="text-danger">*</span></h6>
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label for="keterangan_pemeliharaan" class="form-label">Keterangan Pemeliharaan <span class="text-danger">*</span></label>
+                            <textarea class="form-control @error('keterangan_pemeliharaan') is-invalid @enderror" 
+                                      id="keterangan_pemeliharaan" name="keterangan_pemeliharaan" rows="4" required>{{ old('keterangan_pemeliharaan', $asset->keterangan_pemeliharaan) }}</textarea>
+                            <div class="form-text">Jelaskan detail pemeliharaan yang dilakukan, kondisi asset setelah pemeliharaan, dll.</div>
+                            @error('keterangan_pemeliharaan')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label for="harga_pemeliharaan" class="form-label">Harga Pemeliharaan (Rp) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control @error('harga_pemeliharaan') is-invalid @enderror" 
+                                   id="harga_pemeliharaan" name="harga_pemeliharaan" min="0" step="0.01" 
+                                   value="{{ old('harga_pemeliharaan', $asset->harga_pemeliharaan) }}" required>
+                            @error('harga_pemeliharaan')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label for="bukti_pemeliharaan" class="form-label">Bukti Pemeliharaan (File)</label>
+                            <input type="file" class="form-control @error('bukti_pemeliharaan') is-invalid @enderror" 
+                                   id="bukti_pemeliharaan" name="bukti_pemeliharaan" accept=".jpg,.jpeg,.png,.pdf">
+                            <div class="form-text">Format: JPG, PNG, PDF. Maksimal 5MB.</div>
+                            @if($asset->bukti_pemeliharaan)
+                                <div class="mt-2">
+                                    <small class="text-muted">File saat ini: 
+                                        <a href="{{ Storage::url($asset->bukti_pemeliharaan) }}" target="_blank">
+                                            {{ basename($asset->bukti_pemeliharaan) }}
+                                        </a>
+                                    </small>
+                                </div>
+                            @endif
+                            @error('bukti_pemeliharaan')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    @if($asset->hasChildren())
+                        <div class="alert alert-warning mt-3">
+                            <i class="ri-alert-line me-2"></i>
+                            Asset ini memiliki <strong>{{ $asset->children()->count() }} child asset</strong>. 
+                            Ketika pemeliharaan selesai, semua child asset juga akan kembali aktif dan jadwal pemeliharaan mereka akan diperbarui.
+                        </div>
+                    @endif
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="ri-close-line me-1"></i>Batal
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="ri-checkbox-circle-line me-1"></i>Submit & Selesaikan Pemeliharaan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endif
+
 @endsection

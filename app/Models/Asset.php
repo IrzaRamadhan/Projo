@@ -9,6 +9,7 @@ use Milon\Barcode\Facades\DNS2DFacade;
 class Asset extends Model
 {
     protected $fillable = [
+        'parent_id',
         'kode_bmd',
         'nomor_seri',
         'nama_asset',
@@ -17,9 +18,15 @@ class Asset extends Model
         'lokasi_id',
         'dinas_id',
         'tanggal_pemeliharaan',
+        'tanggal_pemeliharaan_selesai',
         'periode_pemeliharaan',
+        'harga_pemeliharaan',
+        'keterangan_pemeliharaan',
+        'bukti_pemeliharaan',
+        'is_scheduled_maintenance',
+        'notifikasi_pemeliharaan_terkirim',
         'status',
-        // Verifikasi aset
+        // Verifikasi aset - untuk asset baru
         'status_verifikasi',
         'verifikator_id',
         'tanggal_verifikasi',
@@ -27,20 +34,20 @@ class Asset extends Model
         // Kolom siklus hidup
         'fase_siklus_hidup',
         'dapat_digunakan',
-        // Kolom penghentian
+        // Kolom penghentian (decommission)
         'pengusul_penghentian_id',
         'tanggal_usulan_penghentian',
         'alasan_penghentian',
-        'status_penghentian',
+        'status_penghentian', // diusulkan, ditolak, disetujui
         'verifikator_penghentian_id',
         'tanggal_verifikasi_penghentian',
         'catatan_verifikasi_penghentian',
-        // Kolom pembuangan
+        // Kolom pembuangan (disposal)
         'pengusul_pembuangan_id',
         'tanggal_usulan_pembuangan',
         'alasan_pembuangan',
         'metode_pembuangan',
-        'status_pembuangan',
+        'status_pembuangan', // diusulkan, ditolak, disetujui
         'verifikator_pembuangan_id',
         'tanggal_verifikasi_pembuangan',
         'catatan_verifikasi_pembuangan',
@@ -52,7 +59,11 @@ class Asset extends Model
     protected $casts = [
         'tanggal_perolehan' => 'date',
         'tanggal_pemeliharaan' => 'date',
+        'tanggal_pemeliharaan_selesai' => 'datetime',
         'nilai_perolehan' => 'integer',
+        'harga_pemeliharaan' => 'decimal:2',
+        'is_scheduled_maintenance' => 'boolean',
+        'notifikasi_pemeliharaan_terkirim' => 'datetime',
         'tanggal_verifikasi' => 'datetime',
         'dapat_digunakan' => 'boolean',
         'tanggal_usulan_penghentian' => 'datetime',
@@ -145,11 +156,35 @@ class Asset extends Model
     }
 
     /**
-     * Check if asset is in operation phase
+     * Parent asset relationship
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Asset::class, 'parent_id');
+    }
+
+    /**
+     * Children assets relationship
+     */
+    public function children()
+    {
+        return $this->hasMany(Asset::class, 'parent_id');
+    }
+
+    /**
+     * Get all descendants recursively
+     */
+    public function descendants()
+    {
+        return $this->children()->with('descendants');
+    }
+
+    /**
+     * Check if asset is in operation phase (aktif)
      */
     public function isInOperation(): bool
     {
-        return $this->fase_siklus_hidup === 'operasional';
+        return $this->status === 'aktif';
     }
 
     /**
@@ -157,49 +192,51 @@ class Asset extends Model
      */
     public function isInMaintenance(): bool
     {
-        return $this->fase_siklus_hidup === 'pemeliharaan';
+        return $this->status === 'pemeliharaan';
     }
 
     /**
-     * Check if asset is decommissioned
+     * Check if asset is decommissioned (non-aktif)
      */
     public function isDecommissioned(): bool
     {
-        return $this->fase_siklus_hidup === 'penghentian';
+        return $this->status === 'non-aktif';
     }
 
     /**
-     * Check if asset is disposed
+     * Check if asset is disposed (dihapus)
      */
     public function isDisposed(): bool
     {
-        return $this->fase_siklus_hidup === 'dibuang';
+        return $this->status === 'dihapus';
     }
 
     /**
      * Check if asset can be moved to maintenance
+     * Hanya asset dengan status aktif yang bisa maintenance
      */
     public function canMoveToMaintenance(): bool
     {
-        return $this->fase_siklus_hidup === 'operasional';
+        return $this->status === 'aktif';
     }
 
     /**
      * Check if asset can be proposed for decommission
+     * Bisa dari status aktif saja (tidak perlu dari maintenance)
      */
     public function canProposeDecommission(): bool
     {
-        return in_array($this->fase_siklus_hidup, ['operasional', 'pemeliharaan']) &&
-               is_null($this->status_penghentian);
+        return $this->status === 'aktif' && is_null($this->status_penghentian);
     }
 
     /**
      * Check if asset can be proposed for disposal
+     * Hanya bisa dari status non-aktif (setelah decommission disetujui)
      */
     public function canProposeDisposal(): bool
     {
-        return $this->fase_siklus_hidup === 'penghentian' && 
-               in_array($this->status_penghentian, ['diverifikasi', 'otomatis_diverifikasi']) &&
+        return $this->status === 'non-aktif' && 
+               $this->status_penghentian === 'disetujui' &&
                is_null($this->status_pembuangan);
     }
 
@@ -225,6 +262,47 @@ class Asset extends Model
     public function disposalNeedsVerification(): bool
     {
         return $this->status_pembuangan === 'diusulkan';
+    }
+
+    /**
+     * Check if asset has children
+     */
+    public function hasChildren(): bool
+    {
+        return $this->children()->exists();
+    }
+
+    /**
+     * Check if asset is a child of another asset
+     */
+    public function isChild(): bool
+    {
+        return !is_null($this->parent_id);
+    }
+
+    /**
+     * Check if maintenance is due (scheduled)
+     */
+    public function isMaintenanceDue(): bool
+    {
+        if (!$this->tanggal_pemeliharaan || !$this->periode_pemeliharaan) {
+            return false;
+        }
+
+        return now()->greaterThanOrEqualTo($this->tanggal_pemeliharaan);
+    }
+
+    /**
+     * Calculate next scheduled maintenance date
+     */
+    public function calculateNextMaintenanceDate(): ?\Carbon\Carbon
+    {
+        if (!$this->periode_pemeliharaan) {
+            return null;
+        }
+
+        $lastMaintenance = $this->tanggal_pemeliharaan_selesai ?? $this->tanggal_pemeliharaan ?? now();
+        return $lastMaintenance->copy()->addMonths((int)$this->periode_pemeliharaan);
     }
 
 }

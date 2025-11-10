@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\Auth;
 class AssetDecommissionService
 {
     /**
-     * Mengajukan penghentian aset
+     * Mengajukan penghentian aset (decommission)
+     * Asset harus dalam status aktif
+     * Setelah diajukan, status_penghentian menjadi 'diusulkan'
      * 
      * @param Asset $asset
      * @param string $reason
@@ -22,43 +24,33 @@ class AssetDecommissionService
         
         try {
             $user = Auth::user();
-            $isDiskominfo = $user->dinas && strtolower($user->dinas->nama) === 'diskominfo';
+            
+            // Validasi: hanya asset aktif yang bisa diajukan decommission
+            if ($asset->status !== 'aktif') {
+                throw new \Exception('Hanya asset dengan status aktif yang dapat diajukan decommission.');
+            }
             
             // Update asset dengan data penghentian
             $asset->update([
-                'fase_siklus_hidup' => 'penghentian',
                 'pengusul_penghentian_id' => $user->id,
                 'tanggal_usulan_penghentian' => now(),
                 'alasan_penghentian' => $reason,
-                'status_penghentian' => $isDiskominfo ? 'otomatis_diverifikasi' : 'diusulkan',
+                'status_penghentian' => 'diusulkan', // Menunggu verifikasi
             ]);
-            
-            // Jika Diskominfo, langsung set verifikasi
-            if ($isDiskominfo) {
-                $asset->update([
-                    'verifikator_penghentian_id' => $user->id,
-                    'tanggal_verifikasi_penghentian' => now(),
-                    'catatan_verifikasi_penghentian' => 'Otomatis diverifikasi (Diskominfo)',
-                ]);
-            }
             
             // Log aktivitas
             UserActivityService::logProposeDecommission($asset, $user, $reason);
             
-            // Kirim notifikasi hanya jika bukan Diskominfo (perlu verifikasi)
-            if (!$isDiskominfo) {
-                AssetNotificationService::notifyDecommissionProposed($asset, $user, $reason);
-            }
+            // Kirim notifikasi ke verifikator
+            AssetNotificationService::notifyDecommissionProposed($asset, $user, $reason);
             
             DB::commit();
             
             return [
                 'success' => true,
-                'message' => $isDiskominfo 
-                    ? 'Penghentian aset berhasil dilakukan dan otomatis terverifikasi'
-                    : 'Pengajuan penghentian aset berhasil. Menunggu verifikasi.',
+                'message' => 'Pengajuan decommission berhasil. Menunggu verifikasi.',
                 'asset' => $asset->fresh(),
-                'requires_verification' => !$isDiskominfo,
+                'requires_verification' => true,
             ];
             
         } catch (\Exception $e) {
@@ -66,13 +58,15 @@ class AssetDecommissionService
             
             return [
                 'success' => false,
-                'message' => 'Gagal mengajukan penghentian aset: ' . $e->getMessage(),
+                'message' => 'Gagal mengajukan decommission: ' . $e->getMessage(),
             ];
         }
     }
     
     /**
-     * Verifikasi penghentian aset (oleh Verifikator/Admin)
+     * Verifikasi penghentian aset (decommission) oleh Verifikator/Admin
+     * Jika disetujui, status asset berubah menjadi 'non-aktif'
+     * Jika ditolak, status tetap 'aktif' dan pengajuan decommission dibatalkan
      * 
      * @param Asset $asset
      * @param bool $approved
@@ -86,18 +80,34 @@ class AssetDecommissionService
         try {
             $verifier = Auth::user();
             
-            // Update status verifikasi
-            $asset->update([
-                'status_penghentian' => $approved ? 'diverifikasi' : 'ditolak',
-                'verifikator_penghentian_id' => $verifier->id,
-                'tanggal_verifikasi_penghentian' => now(),
-                'catatan_verifikasi_penghentian' => $note,
-            ]);
+            // Validasi: hanya bisa verifikasi jika status_penghentian = 'diusulkan'
+            if ($asset->status_penghentian !== 'diusulkan') {
+                throw new \Exception('Asset tidak dalam status pengajuan decommission.');
+            }
             
-            // Jika ditolak, kembalikan fase ke operasional
-            if (!$approved) {
+            if ($approved) {
+                // Jika disetujui, ubah status asset menjadi non-aktif
                 $asset->update([
+                    'status' => 'non-aktif',
+                    'fase_siklus_hidup' => 'penghentian',
+                    'status_penghentian' => 'disetujui',
+                    'verifikator_penghentian_id' => $verifier->id,
+                    'tanggal_verifikasi_penghentian' => now(),
+                    'catatan_verifikasi_penghentian' => $note,
+                ]);
+            } else {
+                // Jika ditolak, kembalikan ke aktif dan batalkan pengajuan
+                $asset->update([
+                    'status' => 'aktif', // Kembali ke aktif
                     'fase_siklus_hidup' => 'operasional',
+                    'status_penghentian' => 'ditolak',
+                    'verifikator_penghentian_id' => $verifier->id,
+                    'tanggal_verifikasi_penghentian' => now(),
+                    'catatan_verifikasi_penghentian' => $note,
+                    // Reset data pengajuan
+                    'pengusul_penghentian_id' => null,
+                    'tanggal_usulan_penghentian' => null,
+                    'alasan_penghentian' => null,
                 ]);
             }
             
@@ -112,8 +122,8 @@ class AssetDecommissionService
             return [
                 'success' => true,
                 'message' => $approved 
-                    ? 'Penghentian aset berhasil diverifikasi'
-                    : 'Penghentian aset ditolak',
+                    ? 'Decommission disetujui. Asset sekarang berstatus non-aktif.'
+                    : 'Decommission ditolak. Asset kembali ke status aktif.',
                 'asset' => $asset->fresh(),
                 'approved' => $approved,
             ];
@@ -123,7 +133,7 @@ class AssetDecommissionService
             
             return [
                 'success' => false,
-                'message' => 'Gagal memverifikasi penghentian aset: ' . $e->getMessage(),
+                'message' => 'Gagal memverifikasi decommission: ' . $e->getMessage(),
             ];
         }
     }

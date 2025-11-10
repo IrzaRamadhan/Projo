@@ -14,6 +14,7 @@
     <!-- Global Search CSS -->
     <link rel="stylesheet" href="{{ asset('css/global-search.css') }}">
 
+    @stack('css')
     @yield('css')
     @include('partials.head-css')
 </head>
@@ -37,7 +38,7 @@
 
             @include('partials.vendor-scripts')
             
-
+            @stack('js')
             @yield('js')
             <script src="{{ asset('js/global-search.js') }}"></script>
         </div>

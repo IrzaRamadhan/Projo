@@ -33,14 +33,20 @@ class AuthController extends Controller
      *      operationId="login",
      *      tags={"Authentication"},
      *      summary="User login",
-     *      description="Login user with username or email and password",
+     *      description="Login user with email and password. All seeder users use password: 'password'",
      *      @OA\RequestBody(
      *          required=true,
      *          @OA\JsonContent(
-     *              required={"usernameOrEmail","password"},
-     *              @OA\Property(property="usernameOrEmail", type="string", example="diskominfo@example.com", description="Email or username"),
-     *              @OA\Property(property="password", type="string", format="password", example="password", description="User password")
-     *          )
+     *              required={"email","password"},
+     *              @OA\Property(
+     *                  property="email", 
+     *                  type="string", 
+     *                  format="email", 
+     *                  example="diskominfo@example.com", 
+     *                  description="Available users from seeder: diskominfo@example.com (Admin Kota), opd@dinkominfo.go.id (OPD Kominfo), opd@dinkes.go.id (OPD Kesehatan), verifikator@dinkominfo.go.id (Verifikator Kominfo), verifikator@dinkes.go.id (Verifikator Kesehatan), auditor@example.com (Auditor), admin@dinkominfo.go.id (Admin Kominfo), admin@dinkes.go.id (Admin Kesehatan), teknisi@dinkominfo.go.id (Teknisi), bidang@dinkes.go.id (Bidang), seksi@dinkominfo.go.id (Seksi)"
+     *              ),
+     *              @OA\Property(property="password", type="string", format="password", example="password", description="Default password for all seeder users is 'password'")
+     *          ),
      *      ),
      *      @OA\Response(
      *          response=200,
@@ -61,7 +67,9 @@ class AuthController extends Controller
      *                      @OA\Property(property="status", type="string", example="Active"),
      *                      @OA\Property(property="role_id", type="integer", example=1)
      *                  ),
-     *                  @OA\Property(property="token", type="string", example="eyJ0eXAiOiJKV1QiJ9.eyJzdWIiOiIx" )
+     *                  @OA\Property(property="access_token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."),
+     *                  @OA\Property(property="token_type", type="string", example="bearer"),
+     *                  @OA\Property(property="expires_in", type="integer", example=604800, description="Token expiration in seconds (7 days)")
      *              )
      *          )
      *      ),
@@ -536,7 +544,7 @@ class AuthController extends Controller
      *              @OA\Property(property="status", type="string", example="success"),
      *              @OA\Property(property="access_token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."),
      *              @OA\Property(property="token_type", type="string", example="bearer"),
-     *              @OA\Property(property="expires_in", type="integer", example=3600),
+     *              @OA\Property(property="expires_in", type="integer", example=604800, description="Token expiration in seconds (7 days)"),
      *              @OA\Property(
      *                  property="user",
      *                  type="object",

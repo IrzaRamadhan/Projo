@@ -18,7 +18,6 @@ class VendorController extends Controller
      *      tags={"Vendors"},
      *      summary="Get all vendors",
      *      description="Get paginated list of all vendors with search functionality",
-     *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="per_page",
      *          description="Number of vendors per page",
@@ -31,7 +30,7 @@ class VendorController extends Controller
      *          description="Search by vendor name",
      *          required=false,
      *          in="query",
-     *          @OA\Schema(type="string", example="PT")
+     *          @OA\Schema(type="string", example="PT Dell")
      *      ),
      *      @OA\Response(
      *          response=200,
@@ -44,13 +43,13 @@ class VendorController extends Controller
      *                  type="object",
      *                  @OA\Property(property="current_page", type="integer", example=1),
      *                  @OA\Property(property="per_page", type="integer", example=10),
-     *                  @OA\Property(property="total", type="integer", example=50),
+     *                  @OA\Property(property="total", type="integer", example=20),
      *                  @OA\Property(
      *                      property="data",
      *                      type="array",
      *                      @OA\Items(
      *                          @OA\Property(property="id", type="integer", example=1),
-     *                          @OA\Property(property="nama", type="string", example="PT Tech Solutions"),
+     *                          @OA\Property(property="nama", type="string", example="PT Dell Indonesia"),
      *                          @OA\Property(property="created_at", type="string", format="date-time"),
      *                          @OA\Property(property="updated_at", type="string", format="date-time")
      *                      )
@@ -102,17 +101,28 @@ class VendorController extends Controller
      *      tags={"Vendors"},
      *      summary="Get vendor by ID",
      *      description="Get a specific vendor by ID",
-     *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="id",
      *          description="Vendor ID",
      *          required=true,
      *          in="path",
-     *          @OA\Schema(type="integer")
+     *          @OA\Schema(type="integer", example=1)
      *      ),
      *      @OA\Response(
      *          response=200,
-     *          description="Vendor retrieved successfully"
+     *          description="Vendor retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Vendor retrieved successfully"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=1),
+     *                  @OA\Property(property="nama", type="string", example="PT Dell Indonesia"),
+     *                  @OA\Property(property="created_at", type="string", format="date-time"),
+     *                  @OA\Property(property="updated_at", type="string", format="date-time")
+     *              )
+     *          )
      *      ),
      *      @OA\Response(
      *          response=404,
@@ -143,7 +153,7 @@ class VendorController extends Controller
 
     /**
      * @OA\Post(
-     *      path="/api/vendors",
+     *      path="/api/vendors-admin",
      *      operationId="createVendor",
      *      tags={"Vendors"},
      *      summary="Create new vendor",
@@ -153,7 +163,7 @@ class VendorController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              required={"nama"},
-     *              @OA\Property(property="nama", type="string", example="PT Tech Solutions", description="Vendor name")
+     *              @OA\Property(property="nama", type="string", example="PT Dell Indonesia", description="Vendor name")
      *          )
      *      ),
      *      @OA\Response(
@@ -202,7 +212,7 @@ class VendorController extends Controller
 
     /**
      * @OA\Put(
-     *      path="/api/vendors/{id}",
+     *      path="/api/vendors-admin/{id}",
      *      operationId="updateVendor",
      *      tags={"Vendors"},
      *      summary="Update vendor",
@@ -213,13 +223,13 @@ class VendorController extends Controller
      *          description="Vendor ID",
      *          required=true,
      *          in="path",
-     *          @OA\Schema(type="integer")
+     *          @OA\Schema(type="integer", example=1)
      *      ),
      *      @OA\RequestBody(
      *          required=true,
      *          @OA\JsonContent(
      *              required={"nama"},
-     *              @OA\Property(property="nama", type="string", example="PT Tech Solutions Updated")
+     *              @OA\Property(property="nama", type="string", example="PT HP Indonesia")
      *          )
      *      ),
      *      @OA\Response(
@@ -267,7 +277,7 @@ class VendorController extends Controller
 
     /**
      * @OA\Delete(
-     *      path="/api/vendors/{id}",
+     *      path="/api/vendors-admin/{id}",
      *      operationId="deleteVendor",
      *      tags={"Vendors"},
      *      summary="Delete vendor",
@@ -278,7 +288,7 @@ class VendorController extends Controller
      *          description="Vendor ID",
      *          required=true,
      *          in="path",
-     *          @OA\Schema(type="integer")
+     *          @OA\Schema(type="integer", example=1)
      *      ),
      *      @OA\Response(
      *          response=200,

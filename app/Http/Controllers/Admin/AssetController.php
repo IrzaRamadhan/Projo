@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AssetRequest;
+use App\Http\Requests\MaintenanceRequest;
 use App\Services\AssetFileService;
+use App\Services\MaintenanceService;
 use App\Models\Asset;
 use App\Models\Dinas;
 use App\Models\SubKategori;
@@ -29,7 +31,8 @@ use App\Exports\AssetsExport;
 class AssetController extends Controller
 {
     public function __construct(
-        private AssetFileService $fileService
+        private AssetFileService $fileService,
+        private MaintenanceService $maintenanceService
     ) {
     }
     /**
@@ -148,12 +151,12 @@ class AssetController extends Controller
     /**
      * Show the form for creating a new asset
      */
-    public function create(): View|RedirectResponse
+    public function create()
     {
         try {
             $subKategoris = SubKategori::orderBy('nama')->get();
             $lokasis = Lokasi::orderBy('nama')->get();
-            $dinas = Dinas::orderBy('name')->get();
+            $dinas = Dinas::orderBy('nama')->get();
             $vendors = Vendor::orderBy('nama')->get();
             
             // Get users (exclude diskominfo and auditor from penanggung jawab options)
@@ -647,6 +650,10 @@ class AssetController extends Controller
     /**
      * Start Maintenance for an asset
      * Allowed: Diskominfo, Admin Dinas, OPD (NOT Verifikator)
+     * 
+     * SPRINT-2: Enhanced dengan parent-child logic
+     * - Ketika parent maintenance, semua children juga maintenance
+     * - Status tidak berubah sebelum submit form (masih pemeliharaan)
      */
     public function startMaintenance($id): RedirectResponse
     {
@@ -664,37 +671,35 @@ class AssetController extends Controller
                 }
             }
             
-            // Can only start maintenance if asset is aktif
-            if ($asset->status !== 'aktif') {
-                return redirect()->back()
-                    ->with('error', 'Hanya asset dengan status "aktif" yang dapat dimaintenance.');
+            // Use MaintenanceService
+            $this->maintenanceService->startMaintenance($asset, $user, [], false);
+            
+            $message = 'Asset berhasil masuk status pemeliharaan.';
+            if ($asset->hasChildren()) {
+                $childCount = $asset->children()->count();
+                $message .= " {$childCount} child asset juga ikut maintenance.";
             }
             
-            DB::beginTransaction();
-            
-            $asset->status = 'pemeliharaan';
-            $asset->tanggal_pemeliharaan = now();
-            $asset->updated_by = Auth::id();
-            $asset->save();
-            
-            DB::commit();
-            
-            return redirect()->back()
-                ->with('success', 'Asset berhasil masuk status pemeliharaan.');
+            return redirect()->back()->with('success', $message);
                 
         } catch (Exception $e) {
-            DB::rollBack();
             Log::error('Error starting maintenance: ' . $e->getMessage());
             return redirect()->back()
-                ->with('error', 'Terjadi kesalahan saat memulai pemeliharaan.');
+                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 
     /**
      * Complete Maintenance for an asset
      * Allowed: Diskominfo, Admin Dinas, OPD
+     * 
+     * SPRINT-2: Enhanced dengan form lengkap
+     * - Form berisi: seluruh data asset dapat diupdate + field pemeliharaan
+     * - Harga pemeliharaan, keterangan, bukti (file)
+     * - Tanggal pemeliharaan berubah berdasarkan submit form
+     * - Next schedule dihitung dari periode
      */
-    public function completeMaintenance($id): RedirectResponse
+    public function completeMaintenance(MaintenanceRequest $request, $id): RedirectResponse
     {
         try {
             $asset = Asset::findOrFail($id);
@@ -710,32 +715,34 @@ class AssetController extends Controller
                 }
             }
             
-            // Can only complete if in pemeliharaan status
-            if ($asset->status !== 'pemeliharaan') {
-                return redirect()->back()
-                    ->with('error', 'Hanya asset dengan status "pemeliharaan" yang dapat diselesaikan.');
+            // Validate data from request
+            $data = $request->validated();
+            
+            // Handle file upload jika ada
+            if ($request->hasFile('bukti_pemeliharaan')) {
+                $data['bukti_pemeliharaan'] = $request->file('bukti_pemeliharaan');
             }
             
-            DB::beginTransaction();
+            // Use MaintenanceService
+            $this->maintenanceService->completeMaintenance($asset, $user, $data);
             
-            $asset->status = 'aktif';
-            // Schedule next maintenance
-            if ($asset->periode_pemeliharaan) {
-                $asset->tanggal_pemeliharaan = now()->addMonths((int)$asset->periode_pemeliharaan);
+            $message = 'Pemeliharaan asset selesai. Status kembali ke aktif.';
+            if ($asset->hasChildren()) {
+                $childCount = $asset->children()->count();
+                $message .= " {$childCount} child asset juga kembali aktif.";
             }
-            $asset->updated_by = Auth::id();
-            $asset->save();
             
-            DB::commit();
+            if ($asset->tanggal_pemeliharaan) {
+                $nextDate = $asset->tanggal_pemeliharaan->format('d F Y');
+                $message .= " Next maintenance: {$nextDate}.";
+            }
             
-            return redirect()->back()
-                ->with('success', 'Pemeliharaan asset selesai. Status kembali ke aktif.');
+            return redirect()->back()->with('success', $message);
                 
         } catch (Exception $e) {
-            DB::rollBack();
             Log::error('Error completing maintenance: ' . $e->getMessage());
             return redirect()->back()
-                ->with('error', 'Terjadi kesalahan saat menyelesaikan pemeliharaan.');
+                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 

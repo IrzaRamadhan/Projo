@@ -18,7 +18,6 @@ class LokasiController extends Controller
      *      tags={"Lokasi"},
      *      summary="Get all lokasi",
      *      description="Get paginated list of all lokasi with search functionality",
-     *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="per_page",
      *          description="Number of lokasi per page",
@@ -31,7 +30,7 @@ class LokasiController extends Controller
      *          description="Search by nama or alamat",
      *          required=false,
      *          in="query",
-     *          @OA\Schema(type="string", example="Gedung")
+     *          @OA\Schema(type="string", example="Lantai 1")
      *      ),
      *      @OA\Response(
      *          response=200,
@@ -44,16 +43,16 @@ class LokasiController extends Controller
      *                  type="object",
      *                  @OA\Property(property="current_page", type="integer", example=1),
      *                  @OA\Property(property="per_page", type="integer", example=10),
-     *                  @OA\Property(property="total", type="integer", example=50),
+     *                  @OA\Property(property="total", type="integer", example=18),
      *                  @OA\Property(
      *                      property="data",
      *                      type="array",
      *                      @OA\Items(
      *                          @OA\Property(property="id", type="integer", example=1),
-     *                          @OA\Property(property="nama", type="string", example="Gedung Sate"),
-     *                          @OA\Property(property="alamat", type="string", example="Jl. Diponegoro No. 22"),
-     *                          @OA\Property(property="latitude", type="number", format="float", example=-6.900691),
-     *                          @OA\Property(property="longitude", type="number", format="float", example=107.618763),
+     *                          @OA\Property(property="nama", type="string", example="Lantai 1 - Ruang Utama"),
+     *                          @OA\Property(property="alamat", type="string", example="Gedung A, Lantai 1, Jl. Sudirman No. 123, Jakarta Pusat"),
+     *                          @OA\Property(property="latitude", type="number", format="float", example=-6.200000),
+     *                          @OA\Property(property="longitude", type="number", format="float", example=106.816666),
      *                          @OA\Property(property="created_at", type="string", format="date-time"),
      *                          @OA\Property(property="updated_at", type="string", format="date-time")
      *                      )
@@ -108,17 +107,31 @@ class LokasiController extends Controller
      *      tags={"Lokasi"},
      *      summary="Get lokasi by ID",
      *      description="Get a specific lokasi by ID",
-     *      security={{"bearerAuth":{}}},
      *      @OA\Parameter(
      *          name="id",
      *          description="Lokasi ID",
      *          required=true,
      *          in="path",
-     *          @OA\Schema(type="integer")
+     *          @OA\Schema(type="integer", example=1)
      *      ),
      *      @OA\Response(
      *          response=200,
-     *          description="Lokasi retrieved successfully"
+     *          description="Lokasi retrieved successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Lokasi retrieved successfully"),
+     *              @OA\Property(
+     *                  property="data",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=1),
+     *                  @OA\Property(property="nama", type="string", example="Lantai 1 - Ruang Utama"),
+     *                  @OA\Property(property="alamat", type="string", example="Gedung A, Lantai 1, Jl. Sudirman No. 123, Jakarta Pusat"),
+     *                  @OA\Property(property="latitude", type="number", format="float", example=-6.200000),
+     *                  @OA\Property(property="longitude", type="number", format="float", example=106.816666),
+     *                  @OA\Property(property="created_at", type="string", format="date-time"),
+     *                  @OA\Property(property="updated_at", type="string", format="date-time")
+     *              )
+     *          )
      *      ),
      *      @OA\Response(
      *          response=404,
@@ -149,7 +162,7 @@ class LokasiController extends Controller
 
     /**
      * @OA\Post(
-     *      path="/api/lokasi",
+     *      path="/api/lokasi-admin",
      *      operationId="createLokasi",
      *      tags={"Lokasi"},
      *      summary="Create new lokasi",
@@ -159,10 +172,10 @@ class LokasiController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              required={"nama","alamat","latitude","longitude"},
-     *              @OA\Property(property="nama", type="string", example="Gedung Sate", description="Location name"),
-     *              @OA\Property(property="alamat", type="string", example="Jl. Diponegoro No. 22", description="Address"),
-     *              @OA\Property(property="latitude", type="number", format="float", example=-6.900691, description="Latitude (-90 to 90)"),
-     *              @OA\Property(property="longitude", type="number", format="float", example=107.618763, description="Longitude (-180 to 180)")
+     *              @OA\Property(property="nama", type="string", example="Lantai 2 - Ruang IT", description="Location name"),
+     *              @OA\Property(property="alamat", type="string", example="Gedung A, Lantai 2, Jl. Sudirman No. 123, Jakarta Pusat", description="Address"),
+     *              @OA\Property(property="latitude", type="number", format="float", example=-6.200500, description="Latitude (-90 to 90)"),
+     *              @OA\Property(property="longitude", type="number", format="float", example=106.817100, description="Longitude (-180 to 180)")
      *          )
      *      ),
      *      @OA\Response(
@@ -217,7 +230,7 @@ class LokasiController extends Controller
 
     /**
      * @OA\Put(
-     *      path="/api/lokasi/{id}",
+     *      path="/api/lokasi-admin/{id}",
      *      operationId="updateLokasi",
      *      tags={"Lokasi"},
      *      summary="Update lokasi",
@@ -228,16 +241,16 @@ class LokasiController extends Controller
      *          description="Lokasi ID",
      *          required=true,
      *          in="path",
-     *          @OA\Schema(type="integer")
+     *          @OA\Schema(type="integer", example=1)
      *      ),
      *      @OA\RequestBody(
      *          required=true,
      *          @OA\JsonContent(
      *              required={"nama","alamat","latitude","longitude"},
-     *              @OA\Property(property="nama", type="string", example="Gedung Sate Updated"),
-     *              @OA\Property(property="alamat", type="string", example="Jl. Diponegoro No. 22 Updated"),
-     *              @OA\Property(property="latitude", type="number", format="float", example=-6.900691),
-     *              @OA\Property(property="longitude", type="number", format="float", example=107.618763)
+     *              @OA\Property(property="nama", type="string", example="Lantai 3 - Ruang Training"),
+     *              @OA\Property(property="alamat", type="string", example="Gedung A, Lantai 3, Jl. Sudirman No. 123, Jakarta Pusat"),
+     *              @OA\Property(property="latitude", type="number", format="float", example=-6.200900),
+     *              @OA\Property(property="longitude", type="number", format="float", example=106.817500)
      *          )
      *      ),
      *      @OA\Response(
@@ -288,7 +301,7 @@ class LokasiController extends Controller
 
     /**
      * @OA\Delete(
-     *      path="/api/lokasi/{id}",
+     *      path="/api/lokasi-admin/{id}",
      *      operationId="deleteLokasi",
      *      tags={"Lokasi"},
      *      summary="Delete lokasi",
@@ -299,7 +312,7 @@ class LokasiController extends Controller
      *          description="Lokasi ID",
      *          required=true,
      *          in="path",
-     *          @OA\Schema(type="integer")
+     *          @OA\Schema(type="integer", example=1)
      *      ),
      *      @OA\Response(
      *          response=200,
