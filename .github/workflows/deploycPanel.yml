@@ -25,7 +25,7 @@ jobs:
       with:
         host: ${{ secrets.SSH_HOST }}
         # PASTIKAN SECRET INI DIISI (Contoh: 'ariy5348')
-        username: ${{ secrets.SSH_USERNAME }} 
+        username: ${{ secrets.SSH_USERNAMEARIY5348 }} 
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         port: ${{ secrets.SSH_PORT }}
         
