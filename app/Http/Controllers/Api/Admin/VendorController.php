@@ -194,7 +194,6 @@ class VendorController extends Controller
                 'message' => 'Vendor berhasil ditambahkan',
                 'data' => $vendor
             ], 201);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -261,7 +260,6 @@ class VendorController extends Controller
                 'message' => 'Vendor berhasil diperbarui',
                 'data' => $vendor
             ], 200);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -309,14 +307,13 @@ class VendorController extends Controller
         try {
             $vendor = Vendor::findOrFail($id);
             $vendorName = $vendor->nama;
-            
+
             $vendor->delete();
 
             return response()->json([
                 'status' => 'success',
                 'message' => "Vendor '{$vendorName}' berhasil dihapus"
             ], 200);
-
         } catch (\Exception $e) {
             Log::error('Failed to delete vendor: ' . $e->getMessage());
             return response()->json([

@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
             'created_by' => null, // First user, no creator
             'updated_by' => null,
         ]);
-        
+
         // Create user for OPD role (User Dinas - punya dinas)
         // Dinas Kominfo (id: 7)
         User::create([

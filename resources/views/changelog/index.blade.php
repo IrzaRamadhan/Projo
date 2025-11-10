@@ -63,19 +63,39 @@
                             </div>
                         @endif
 
-                        <!-- Search Bar -->
+                        <!-- Search Bar and Filter -->
                         <div class="row mb-4">
-                            <div class="col-md-6">
-                                <form method="GET" action="{{ route('changelog.index') }}">
-                                    <div class="input-group">
-                                        <span class="input-group-text"><i class="ri-search-line"></i></span>
-                                        <input type="text" name="search" class="form-control" 
-                                            placeholder="Cari berdasarkan deskripsi atau nama user..." 
-                                            value="{{ request('search') }}">
-                                        <button type="submit" class="btn btn-primary">Cari</button>
-                                        @if(request('search'))
-                                            <a href="{{ route('changelog.index') }}" class="btn btn-light">Reset</a>
-                                        @endif
+                            <div class="col-12">
+                                <form method="GET" action="{{ route('changelog.index') }}" class="row g-3">
+                                    <div class="col-md-8">
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="ri-search-line"></i></span>
+                                            <input type="text" name="search" class="form-control" 
+                                                placeholder="Cari berdasarkan deskripsi atau nama user..." 
+                                                value="{{ request('search') }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select name="action_type" class="form-select">
+                                            <option value="">Semua Action</option>
+                                            @foreach($actionTypes as $actionType)
+                                                <option value="{{ $actionType }}" {{ request('action_type') === $actionType ? 'selected' : '' }}>
+                                                    {{ strtoupper($actionType) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="ri-search-line me-1"></i>Cari
+                                            </button>
+                                            @if(request('search') || request('action_type'))
+                                                <a href="{{ route('changelog.index') }}" class="btn btn-light" title="Reset Filter">
+                                                    <i class="ri-refresh-line"></i>
+                                                </a>
+                                            @endif
+                                        </div>
                                     </div>
                                 </form>
                             </div>
@@ -141,13 +161,6 @@
                                                                 @endif">
                                                                 {{ strtoupper($log->action_type) }}
                                                             </span>
-                                                            @if($log->status === 'pending')
-                                                                <span class="badge bg-warning ms-1">Pending</span>
-                                                            @elseif($log->status === 'approved')
-                                                                <span class="badge bg-success ms-1">Approved</span>
-                                                            @elseif($log->status === 'rejected')
-                                                                <span class="badge bg-danger ms-1">Rejected</span>
-                                                            @endif
                                                         </div>
                                                     </div>
                                                     

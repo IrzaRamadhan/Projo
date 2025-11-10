@@ -137,6 +137,9 @@ require __DIR__.'/faq-bantuan/web.php';
 // Include assets routes before catch-all
 require __DIR__.'/asset/web.php';
 
+// Include SDM routes before catch-all
+require __DIR__.'/sdm/web.php';
+
 require __DIR__.'/lokasi/web.php';
 
 require __DIR__.'/vendor/web.php';
