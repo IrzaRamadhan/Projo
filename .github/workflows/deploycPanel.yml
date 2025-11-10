@@ -1,6 +1,5 @@
 name: 🚀 Laravel Deploy via SSH (cPanel)
 
-
 on:
   push:
     branches: [ "main" ]
@@ -14,6 +13,7 @@ jobs:
     - name: 📥 Checkout Repository
       uses: actions/checkout@v4
 
+    # Langkah Setup PHP tidak diperlukan untuk deployment SSH, tapi tidak masalah
     - name: ⚙️ Setup PHP
       uses: shivammathur/setup-php@v2
       with:
@@ -24,22 +24,30 @@ jobs:
       uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USERNAMEARIY5348 }}
+        # PASTIKAN SECRET INI DIISI (Contoh: 'ariy5348')
+        username: ${{ secrets.SSH_USERNAME }} 
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         port: ${{ secrets.SSH_PORT }}
-        passphrase: ${{ secrets.SSH_PASSPHRASE }}
+        
+        # AKTIFKAN PASSPHRASE KARENA DIBUTUHKAN OLEH KUNCI
+        passphrase: ${{ secrets.SSH_PASSPHRASE }} 
+        
         script: |
-          # 1. Navigasi ke Direktori Proyek (Koreksi Path Anda )
-          # Path Anda: /home/ariy5348/public_html/arise-app.my.id/arise
+          # 1. Navigasi ke Direktori Proyek (SESUAIKAN PATH INI!)
           cd /home/ariy5348/public_html
+          
+          # PERBAIKAN KRITIS: Pastikan menggunakan protokol SSH untuk Git
+          # Ganti 'dawwasinha/arise-digital-app.git' dengan path repo Anda jika berbeda.
+          git remote set-url origin git@github.com:dawwasinha/arise-digital-app.git
           
           echo "🔄 Pulling latest code from GitHub..."
           git pull origin main
           
           # PENTING: Gunakan path PHP absolut di cPanel
-          PHP_PATH="/usr/local/bin/php" 
+          PHP_PATH="/usr/local/bin/php"  
           
           echo "📦 Installing dependencies..."
+          # Pastikan file composer.lock ada di direktori kerja setelah `cd`
           /usr/local/bin/composer install --no-interaction --prefer-dist --optimize-autoloader
           
           echo "💾 Clearing cache and running migrations..."
