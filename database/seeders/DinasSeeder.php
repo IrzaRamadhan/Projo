@@ -37,8 +37,8 @@ class DinasSeeder extends Seeder
             'Dinas Koperasi, UKM, Olahraga, dan Pariwisata (Gabungan)',
         ];
 
-        $rows = array_map(function ($name) use ($now) {
-            return ['name' => $name, 'created_at' => $now, 'updated_at' => $now];
+        $rows = array_map(function ($nama) use ($now) {
+            return ['nama' => $nama, 'created_at' => $now, 'updated_at' => $now];
         }, $dinas);
 
         DB::table('dinas')->insertOrIgnore($rows);

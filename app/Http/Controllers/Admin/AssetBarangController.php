@@ -1,0 +1,802 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Asset;
+use App\Models\AssetBarang;
+use App\Models\AssetMaintenanceLog;
+use App\Models\Dinas;
+use App\Models\Lokasi;
+use App\Models\SubKategori;
+use App\Models\Vendor;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+use Exception;
+
+class AssetBarangController extends Controller
+{
+    /**
+     * Display a listing of Barang assets
+     */
+    public function index(Request $request)
+    {
+        $query = Asset::with([
+            'lokasi',
+            'dinas',
+            'assetBarang.penanggungJawab',
+            'assetBarang.vendor',
+            'assetBarang.subKategori'
+        ])->whereHas('assetBarang'); // Only assets that have assetBarang relationship
+
+        $user = Auth::user();
+        $userRole = $user->role->name ?? null;
+
+        // Role-based filtering
+        // Diskominfo & Auditor: can see all assets from any dinas
+        // Admin OPD, OPD Dinas, Verifikator: can only see assets from their dinas
+        if (in_array($userRole, ['admin dinas', 'opd', 'verifikator']) && $user->dinas_id) {
+            $query->where('dinas_id', $user->dinas_id);
+        }
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_bmd', 'like', "%{$search}%")
+                ->orWhere('nomor_seri', 'like', "%{$search}%")
+                ->orWhere('nama_asset', 'like', "%{$search}%")
+                ->orWhere('kategori', 'like', "%{$search}%")
+                ->orWhereHas('lokasi', function ($lokQ) use ($search) {
+                    $lokQ->where('nama', 'like', "%{$search}%");
+                })
+                ->orWhereHas('dinas', function ($dinQ) use ($search) {
+                    $dinQ->where('name', 'like', "%{$search}%");
+                })
+                ->orWhereHas('assetBarang.penanggungJawab', function ($userQ) use ($search) {
+                    $userQ->where('name', 'like', "%{$search}%");
+                });
+            });
+        }
+
+        // Filter by kategori
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->get('kategori'));
+        }
+
+        // Filter by status
+        if ($request->filled('status')) {
+            $query->where('status', $request->get('status'));
+        }
+
+        // Sorting functionality
+        $sortField = $request->get('sort', 'created_at');
+        $sortOrder = $request->get('order', 'desc');
+        
+        // Define allowed sort fields with their actual column names
+        $allowedSorts = [
+            'kode_bmd' => 'kode_bmd',
+            'nama_asset' => 'nama_asset',
+            'kategori' => 'kategori',
+            'status' => 'status',
+            'status_verifikasi' => 'status_verifikasi',
+            'nilai_perolehan' => 'nilai_perolehan',
+            'created_at' => 'created_at'
+        ];
+        
+        // Validate sort field
+        if (array_key_exists($sortField, $allowedSorts)) {
+            $actualSortField = $allowedSorts[$sortField];
+            
+            // Handle related table sorting
+            if ($sortField === 'nilai_perolehan') {
+                $query->leftJoin('asset_barangs', 'assets.id', '=', 'asset_barangs.asset_id')
+                      ->orderBy('asset_barangs.nilai_perolehan', $sortOrder)
+                      ->select('assets.*');
+            } else {
+                $query->orderBy($actualSortField, $sortOrder);
+            }
+        } else {
+            $query->latest();
+        }
+
+        $assets = $query->paginate(10)->appends($request->except('page'));
+
+        return view('admin.asset-barang.index', compact('assets'));
+    }
+
+    /**
+     * Show the form for creating a new Barang asset
+     */
+    public function create()
+    {
+        $user = Auth::user();
+        $userRole = $user->role->name ?? null;
+
+        // Get dinas based on role
+        if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
+            $dinas = Dinas::where('id', $user->dinas_id)->get();
+        } else {
+            $dinas = Dinas::all();
+        }
+
+        $lokasi = Lokasi::all();
+        $subKategoris = SubKategori::all();
+        $vendors = Vendor::all();
+        $users = User::all(); // For penanggung jawab
+        
+        // Get parent assets (only barang type)
+        $assetBarangs = Asset::whereHas('assetBarang')->get();
+
+        return view('admin.asset-barang.create', compact('dinas', 'lokasi', 'subKategoris', 'vendors', 'users', 'assetBarangs'));
+    }
+
+    /**
+     * Store a newly created Barang asset in storage (PENGAJUAN)
+     * Status will be set to 'pending' - waiting for Verifikator approval
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'dinas_id' => 'required|exists:dinas,id',
+            'lokasi_id' => 'required|exists:lokasis,id',
+            'nama_asset' => 'required|string|max:255',
+            'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd',
+            'nomor_seri' => 'nullable|string|max:255',
+            'kategori' => 'required|in:ti,non-ti',
+            'tanggal_pemeliharaan' => 'nullable|date',
+            'periode_pemeliharaan' => 'nullable|in:3,6,12',
+            
+            // AssetBarang specific fields
+            'sub_kategori_id' => 'nullable|exists:sub_kategoris,id',
+            'penanggung_jawab' => 'nullable|exists:users,id',
+            'vendor_id' => 'nullable|exists:vendors,id',
+            'nilai_perolehan' => 'nullable|integer|min:0',
+            'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'lampiran_link' => 'nullable|url',
+            'asset_parent_id' => 'nullable|exists:assets,id',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $user = Auth::user();
+
+            // Handle file upload
+            $lampiranFilePath = null;
+            if ($request->hasFile('lampiran_file')) {
+                $lampiranFilePath = $request->file('lampiran_file')->store('asset-barang/lampiran', 'public');
+            }
+
+            // Create Asset with PENDING status (SPRINT-2 Business Flow)
+            $asset = Asset::create([
+                'dinas_id' => $request->dinas_id,
+                'lokasi_id' => $request->lokasi_id,
+                'nama_asset' => $request->nama_asset,
+                'kode_bmd' => $request->kode_bmd,
+                'nomor_seri' => $request->nomor_seri,
+                'kategori' => $request->kategori,
+                'tanggal_pemeliharaan' => $request->tanggal_pemeliharaan,
+                'periode_pemeliharaan' => $request->periode_pemeliharaan,
+                'status' => 'pending', // SPRINT-2: Always start as pending
+                'created_by' => $user->id,
+                'updated_by' => $user->id,
+            ]);
+
+            // Create AssetBarang
+            AssetBarang::create([
+                'asset_id' => $asset->id,
+                'sub_kategori_id' => $request->sub_kategori_id,
+                'penanggung_jawab' => $request->penanggung_jawab,
+                'vendor_id' => $request->vendor_id,
+                'nilai_perolehan' => $request->nilai_perolehan,
+                'lampiran_file' => $lampiranFilePath,
+                'lampiran_link' => $request->lampiran_link,
+                'asset_parent_id' => $request->asset_parent_id,
+            ]);
+
+            DB::commit();
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Pengajuan Asset Barang berhasil dibuat. Menunggu persetujuan dari Verifikator Dinas.');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            
+            // Delete uploaded file if transaction fails
+            if (isset($lampiranFilePath) && Storage::disk('public')->exists($lampiranFilePath)) {
+                Storage::disk('public')->delete($lampiranFilePath);
+            }
+            
+            Log::error('Error creating asset barang: ' . $e->getMessage());
+            
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Gagal menambahkan asset barang: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Display the specified Barang asset
+     */
+    public function show(Asset $assetBarang)
+    {
+        $assetBarang->load([
+            'lokasi',
+            'dinas',
+            'assetBarang.penanggungJawab',
+            'assetBarang.vendor',
+            'assetBarang.subKategori',
+            'assetBarang'
+        ]);
+
+        return view('admin.asset-barang.show', compact('assetBarang'));
+    }
+
+    /**
+     * Show the form for editing the specified Barang asset
+     */
+    public function edit(Asset $assetBarang)
+    {
+        $assetBarang->load('assetBarang');
+
+        $user = Auth::user();
+        $userRole = $user->role->name ?? null;
+
+        // Get dinas based on role
+        if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
+            $dinas = Dinas::where('id', $user->dinas_id)->get();
+        } else {
+            $dinas = Dinas::all();
+        }
+
+        $lokasi = Lokasi::all();
+        $subKategoris = SubKategori::all();
+        $vendors = Vendor::all();
+        $users = User::all();
+        
+        // Get parent assets (only barang type, exclude current)
+        $assetBarangs = Asset::whereHas('assetBarang')
+            ->where('id', '!=', $assetBarang->id)
+            ->get();
+
+        return view('admin.asset-barang.edit', compact('assetBarang', 'dinas', 'lokasi', 'subKategoris', 'vendors', 'users', 'assetBarangs'));
+    }
+
+    /**
+     * Update the specified Barang asset in storage (PEMELIHARAAN)
+     * Note: Status changes should use specific business flow methods (approve, reject, etc.)
+     */
+    public function update(Request $request, Asset $assetBarang): RedirectResponse
+    {
+        $request->validate([
+            'dinas_id' => 'required|exists:dinas,id',
+            'lokasi_id' => 'required|exists:lokasis,id',
+            'nama_asset' => 'required|string|max:255',
+            'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $assetBarang->id,
+            'nomor_seri' => 'nullable|string|max:255',
+            'kategori' => 'required|in:ti,non-ti',
+            'tanggal_pemeliharaan' => 'nullable|date',
+            'periode_pemeliharaan' => 'nullable|in:3,6,12',
+            
+            // AssetBarang specific fields
+            'sub_kategori_id' => 'nullable|exists:sub_kategoris,id',
+            'penanggung_jawab' => 'nullable|exists:users,id',
+            'vendor_id' => 'nullable|exists:vendors,id',
+            'nilai_perolehan' => 'nullable|integer|min:0',
+            'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'lampiran_link' => 'nullable|url',
+            'asset_parent_id' => 'nullable|exists:assets,id',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $user = Auth::user();
+
+            // Handle file upload
+            $lampiranFilePath = $assetBarang->assetBarang->lampiran_file;
+            if ($request->hasFile('lampiran_file')) {
+                // Delete old file
+                if ($lampiranFilePath && Storage::disk('public')->exists($lampiranFilePath)) {
+                    Storage::disk('public')->delete($lampiranFilePath);
+                }
+                $lampiranFilePath = $request->file('lampiran_file')->store('asset-barang/lampiran', 'public');
+            }
+
+            // Update Asset (without changing status)
+            $assetBarang->update([
+                'dinas_id' => $request->dinas_id,
+                'lokasi_id' => $request->lokasi_id,
+                'nama_asset' => $request->nama_asset,
+                'kode_bmd' => $request->kode_bmd,
+                'nomor_seri' => $request->nomor_seri,
+                'kategori' => $request->kategori,
+                'tanggal_pemeliharaan' => $request->tanggal_pemeliharaan,
+                'periode_pemeliharaan' => $request->periode_pemeliharaan,
+                'updated_by' => $user->id,
+            ]);
+
+            // Update AssetBarang
+            $assetBarang->assetBarang->update([
+                'sub_kategori_id' => $request->sub_kategori_id,
+                'penanggung_jawab' => $request->penanggung_jawab,
+                'vendor_id' => $request->vendor_id,
+                'nilai_perolehan' => $request->nilai_perolehan,
+                'lampiran_file' => $lampiranFilePath,
+                'lampiran_link' => $request->lampiran_link,
+                'asset_parent_id' => $request->asset_parent_id,
+            ]);
+
+            DB::commit();
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Asset Barang berhasil diperbarui');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            
+            // Delete newly uploaded file if transaction fails
+            if ($request->hasFile('lampiran_file') && isset($lampiranFilePath) && Storage::disk('public')->exists($lampiranFilePath)) {
+                Storage::disk('public')->delete($lampiranFilePath);
+            }
+            
+            Log::error('Error updating asset barang: ' . $e->getMessage());
+            
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Gagal memperbarui asset barang: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Remove the specified Barang asset from storage
+     */
+    public function destroy(Asset $assetBarang): RedirectResponse
+    {
+        try {
+            DB::beginTransaction();
+
+            // Delete file if exists
+            if ($assetBarang->assetBarang && $assetBarang->assetBarang->lampiran_file) {
+                $filePath = $assetBarang->assetBarang->lampiran_file;
+                if (Storage::disk('public')->exists($filePath)) {
+                    Storage::disk('public')->delete($filePath);
+                }
+            }
+
+            // Delete will cascade to asset_barangs table
+            $assetBarang->delete();
+
+            DB::commit();
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Asset Barang berhasil dihapus');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            Log::error('Error deleting asset barang: ' . $e->getMessage());
+            
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal menghapus asset barang: ' . $e->getMessage());
+        }
+    }
+
+    // ==================================================================================
+    // SPRINT-2 BUSINESS FLOW METHODS
+    // ==================================================================================
+
+    /**
+     * APPROVE PENGAJUAN ASSET (Verifikator Dinas)
+     * Change status from 'pending' to 'aktif'
+     */
+    public function approve(Asset $assetBarang): RedirectResponse
+    {
+        try {
+            $user = Auth::user();
+            
+            if ($assetBarang->status !== 'pending') {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Hanya asset dengan status pending yang dapat disetujui');
+            }
+
+            $userRole = $user->role->name ?? null;
+            if ($userRole === 'verifikator' && $user->dinas_id !== $assetBarang->dinas_id) {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Anda hanya dapat menyetujui asset dari dinas Anda');
+            }
+
+            $assetBarang->update([
+                'status' => 'aktif',
+                'updated_by' => $user->id,
+            ]);
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Pengajuan asset berhasil disetujui');
+
+        } catch (Exception $e) {
+            Log::error('Error approving asset barang: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal menyetujui asset: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * REJECT PENGAJUAN ASSET (Verifikator Dinas)
+     * Change status from 'pending' to 'ditolak'
+     */
+    public function reject(Request $request, Asset $assetBarang): RedirectResponse
+    {
+        try {
+            $user = Auth::user();
+            
+            if ($assetBarang->status !== 'pending') {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Hanya asset dengan status pending yang dapat ditolak');
+            }
+
+            $userRole = $user->role->name ?? null;
+            if ($userRole === 'verifikator' && $user->dinas_id !== $assetBarang->dinas_id) {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Anda hanya dapat menolak asset dari dinas Anda');
+            }
+
+            $assetBarang->update([
+                'status' => 'ditolak',
+                'updated_by' => $user->id,
+            ]);
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Pengajuan asset ditolak');
+
+        } catch (Exception $e) {
+            Log::error('Error rejecting asset barang: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal menolak asset: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * START MAINTENANCE (Pemeliharaan)
+     */
+    public function startMaintenance(Asset $assetBarang): RedirectResponse
+    {
+        try {
+            $user = Auth::user();
+            
+            if ($assetBarang->status !== 'aktif') {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Hanya asset dengan status aktif yang dapat dipelihara');
+            }
+
+            $assetBarang->update([
+                'status' => 'pemeliharaan',
+                'tanggal_pemeliharaan' => now(),
+                'updated_by' => $user->id,
+            ]);
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Asset berhasil masuk status pemeliharaan');
+
+        } catch (Exception $e) {
+            Log::error('Error starting maintenance for asset barang: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal memulai pemeliharaan: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * COMPLETE MAINTENANCE
+     * F2.2 Pencatatan riwayat pemeliharaan (jadwal, realisasi, vendor, biaya, catatan teknis)
+     */
+    public function completeMaintenance(Request $request, Asset $assetBarang): RedirectResponse
+    {
+        try {
+            $user = Auth::user();
+            
+            if ($assetBarang->status !== 'pemeliharaan') {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Hanya asset dengan status pemeliharaan yang dapat diselesaikan');
+            }
+
+            // Validasi input
+            $validated = $request->validate([
+                // Data Asset
+                'nama_asset' => 'required|string|max:255',
+                'kode_bmd' => 'nullable|string|max:100',
+                'nomor_seri' => 'nullable|string|max:100',
+                'kategori' => 'nullable|string|max:100',
+                'lokasi_id' => 'required|exists:lokasi,id',
+                'periode_pemeliharaan' => 'nullable|integer|min:1|max:120',
+                
+                // Riwayat Pemeliharaan (F2.2)
+                'tanggal_jadwal_pemeliharaan' => 'required|date',
+                'tanggal_realisasi_pemeliharaan' => 'required|date',
+                'vendor_id' => 'nullable|exists:vendors,id',
+                'biaya_pemeliharaan' => 'nullable|numeric|min:0',
+                'catatan_teknis_pemeliharaan' => 'required|string',
+                'jenis_pemeliharaan' => 'required|in:terjadwal,insidental',
+                'bukti_pemeliharaan' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            ]);
+
+            // Handle file upload
+            if ($request->hasFile('bukti_pemeliharaan')) {
+                // Delete old file if exists
+                if ($assetBarang->bukti_pemeliharaan) {
+                    Storage::delete($assetBarang->bukti_pemeliharaan);
+                }
+                $validated['bukti_pemeliharaan'] = $request->file('bukti_pemeliharaan')
+                    ->store('bukti-pemeliharaan', 'public');
+            }
+
+            // Update asset data
+            $assetBarang->update([
+                // Data Asset
+                'nama_asset' => $validated['nama_asset'],
+                'kode_bmd' => $validated['kode_bmd'],
+                'nomor_seri' => $validated['nomor_seri'],
+                'kategori' => $validated['kategori'],
+                'lokasi_id' => $validated['lokasi_id'],
+                'periode_pemeliharaan' => $validated['periode_pemeliharaan'],
+                
+                // Status back to aktif
+                'status' => 'aktif',
+                
+                // Riwayat Pemeliharaan
+                'tanggal_pemeliharaan' => $validated['tanggal_realisasi_pemeliharaan'],
+                'keterangan_pemeliharaan' => $validated['catatan_teknis_pemeliharaan'],
+                'harga_pemeliharaan' => $validated['biaya_pemeliharaan'],
+                'bukti_pemeliharaan' => $validated['bukti_pemeliharaan'] ?? $assetBarang->bukti_pemeliharaan,
+                
+                'updated_by' => $user->id,
+            ]);
+
+            // Log riwayat pemeliharaan ke tabel terpisah
+            AssetMaintenanceLog::create([
+                'asset_id' => $assetBarang->id,
+                'tanggal_jadwal' => $validated['tanggal_jadwal_pemeliharaan'],
+                'tanggal_realisasi' => $validated['tanggal_realisasi_pemeliharaan'],
+                'vendor_id' => $validated['vendor_id'],
+                'biaya' => $validated['biaya_pemeliharaan'] ?? 0,
+                'catatan_teknis' => $validated['catatan_teknis_pemeliharaan'],
+                'jenis_pemeliharaan' => $validated['jenis_pemeliharaan'],
+                'bukti' => $validated['bukti_pemeliharaan'] ?? $assetBarang->bukti_pemeliharaan,
+                'status' => 'selesai',
+                'created_by' => $user->id,
+            ]);
+
+            return redirect()
+                ->route('asset-barang.show', $assetBarang->id)
+                ->with('success', 'Pemeliharaan selesai dan data asset berhasil diperbarui');
+
+        } catch (Exception $e) {
+            Log::error('Error completing maintenance for asset barang: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal menyelesaikan pemeliharaan: ' . $e->getMessage());
+        }
+    }    /**
+     * PROPOSE DECOMMISSION
+     */
+    public function proposeDecommission(Request $request, Asset $assetBarang): RedirectResponse
+    {
+        try {
+            $user = Auth::user();
+            
+            if ($assetBarang->status !== 'aktif') {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Hanya asset dengan status aktif yang dapat diajukan decommission');
+            }
+
+            $assetBarang->update([
+                'status' => 'non_aktif',
+                'updated_by' => $user->id,
+            ]);
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Pengajuan decommission berhasil. Status asset diubah menjadi non-aktif.');
+
+        } catch (Exception $e) {
+            Log::error('Error proposing decommission for asset barang: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal mengajukan decommission: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * APPROVE DECOMMISSION
+     */
+    public function approveDecommission(Asset $assetBarang): RedirectResponse
+    {
+        try {
+            $user = Auth::user();
+            
+            $assetBarang->update([
+                'status' => 'non_aktif',
+                'updated_by' => $user->id,
+            ]);
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Decommission asset disetujui');
+
+        } catch (Exception $e) {
+            Log::error('Error approving decommission for asset barang: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal menyetujui decommission: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * REJECT DECOMMISSION
+     */
+    public function rejectDecommission(Asset $assetBarang): RedirectResponse
+    {
+        try {
+            $user = Auth::user();
+            
+            $assetBarang->update([
+                'status' => 'aktif',
+                'updated_by' => $user->id,
+            ]);
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Pengajuan decommission ditolak. Asset kembali aktif.');
+
+        } catch (Exception $e) {
+            Log::error('Error rejecting decommission for asset barang: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal menolak decommission: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * VERIFY DECOMMISSION (Approve or Reject)
+     */
+    public function verifyDecommission(Request $request, Asset $assetBarang): RedirectResponse
+    {
+        $approved = $request->input('approved');
+        
+        if ($approved == '1' || $approved === true) {
+            return $this->approveDecommission($assetBarang);
+        } else {
+            return $this->rejectDecommission($assetBarang);
+        }
+    }
+
+    /**
+     * PROPOSE DISPOSAL
+     */
+    public function proposeDisposal(Request $request, Asset $assetBarang): RedirectResponse
+    {
+        try {
+            $user = Auth::user();
+            
+            if ($assetBarang->status !== 'non_aktif') {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Hanya asset dengan status non-aktif yang dapat diajukan disposal');
+            }
+
+            $assetBarang->update([
+                'status' => 'dihapus',
+                'updated_by' => $user->id,
+            ]);
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Pengajuan disposal berhasil. Asset akan dihapus setelah disetujui.');
+
+        } catch (Exception $e) {
+            Log::error('Error proposing disposal for asset barang: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal mengajukan disposal: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * APPROVE DISPOSAL
+     */
+    public function approveDisposal(Asset $assetBarang): RedirectResponse
+    {
+        try {
+            $user = Auth::user();
+            
+            $assetBarang->update([
+                'status' => 'dihapus',
+                'updated_by' => $user->id,
+            ]);
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Disposal asset disetujui. Asset telah dihapus dari inventaris.');
+
+        } catch (Exception $e) {
+            Log::error('Error approving disposal for asset barang: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal menyetujui disposal: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * REJECT DISPOSAL
+     */
+    public function rejectDisposal(Asset $assetBarang): RedirectResponse
+    {
+        try {
+            $user = Auth::user();
+            
+            $assetBarang->update([
+                'status' => 'non_aktif',
+                'updated_by' => $user->id,
+            ]);
+
+            return redirect()
+                ->route('asset-barang.index')
+                ->with('success', 'Pengajuan disposal ditolak. Asset tetap non-aktif.');
+
+        } catch (Exception $e) {
+            Log::error('Error rejecting disposal for asset barang: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal menolak disposal: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * VERIFY DISPOSAL (Approve or Reject)
+     */
+    public function verifyDisposal(Request $request, Asset $assetBarang): RedirectResponse
+    {
+        $approved = $request->input('approved');
+        
+        if ($approved == '1' || $approved === true) {
+            return $this->approveDisposal($assetBarang);
+        } else {
+            return $this->rejectDisposal($assetBarang);
+        }
+    }
+
+    /**
+     * EXPORT ASSET BARANG (Optional)
+     */
+    public function export()
+    {
+        // TODO: Implement export functionality
+        return redirect()
+            ->back()
+            ->with('info', 'Export functionality belum diimplementasikan');
+    }
+}

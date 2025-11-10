@@ -11,7 +11,7 @@ class Dinas extends Model
     protected $table = 'dinas';
 
     protected $fillable = [
-        'name'
+        'nama'
     ];
 
     public function users()

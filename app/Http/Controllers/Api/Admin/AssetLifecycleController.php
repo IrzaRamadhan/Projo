@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Services\AssetLifecycleService;
+use App\Services\MaintenanceService;
 use App\Services\AssetDecommissionService;
 use App\Services\AssetDisposalService;
 use Illuminate\Http\Request;
@@ -14,28 +15,27 @@ use Exception;
 class AssetLifecycleController extends Controller
 {
     protected $lifecycleService;
+    protected $maintenanceService;
 
-    public function __construct(AssetLifecycleService $lifecycleService)
-    {
+    public function __construct(
+        AssetLifecycleService $lifecycleService,
+        MaintenanceService $maintenanceService
+    ) {
         $this->lifecycleService = $lifecycleService;
+        $this->maintenanceService = $maintenanceService;
     }
 
     /**
      * @OA\Post(
      *     path="/api/assets/{asset}/lifecycle/maintenance/start",
      *     tags={"Asset Lifecycle"},
-     *     summary="Start maintenance for an asset",
+     *     summary="Start maintenance for an asset (insidental)",
      *     security={{"bearerAuth": {}}},
      *     @OA\Parameter(
      *         name="asset",
      *         in="path",
      *         required=true,
      *         @OA\Schema(type="integer")
-     *     ),
-     *     @OA\RequestBody(
-     *         @OA\JsonContent(
-     *             @OA\Property(property="notes", type="string", example="Pemeliharaan rutin")
-     *         )
      *     ),
      *     @OA\Response(response=200, description="Maintenance started"),
      *     @OA\Response(response=400, description="Cannot start maintenance"),
@@ -46,13 +46,13 @@ class AssetLifecycleController extends Controller
     {
         try {
             $user = auth('api')->user();
-            $notes = $request->input('notes');
 
-            $asset = $this->lifecycleService->startMaintenance($asset, $user, $notes);
+            // Start maintenance (insidental)
+            $asset = $this->maintenanceService->startMaintenance($asset, $user, [], false);
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Asset berhasil dipindahkan ke maintenance',
+                'message' => 'Asset berhasil dipindahkan ke status pemeliharaan. Silakan lengkapi form pemeliharaan.',
                 'data' => $asset->load(['lifecycleLogs' => function($query) {
                     $query->latest()->limit(5);
                 }])
@@ -69,7 +69,7 @@ class AssetLifecycleController extends Controller
      * @OA\Post(
      *     path="/api/assets/{asset}/lifecycle/maintenance/complete",
      *     tags={"Asset Lifecycle"},
-     *     summary="Complete maintenance and return asset to operation",
+     *     summary="Complete maintenance with full form data",
      *     security={{"bearerAuth": {}}},
      *     @OA\Parameter(
      *         name="asset",
@@ -78,8 +78,13 @@ class AssetLifecycleController extends Controller
      *         @OA\Schema(type="integer")
      *     ),
      *     @OA\RequestBody(
+     *         required=true,
      *         @OA\JsonContent(
-     *             @OA\Property(property="notes", type="string", example="Maintenance selesai, asset normal")
+     *             @OA\Property(property="harga_pemeliharaan", type="number", example=500000),
+     *             @OA\Property(property="keterangan_pemeliharaan", type="string", example="Penggantian komponen"),
+     *             @OA\Property(property="bukti_pemeliharaan", type="string", format="binary"),
+     *             @OA\Property(property="nama_asset", type="string"),
+     *             @OA\Property(property="periode_pemeliharaan", type="integer")
      *         )
      *     ),
      *     @OA\Response(response=200, description="Maintenance completed"),
@@ -88,15 +93,41 @@ class AssetLifecycleController extends Controller
      */
     public function completeMaintenance(Request $request, Asset $asset)
     {
+        // Validasi input
+        $validator = Validator::make($request->all(), [
+            'harga_pemeliharaan' => 'nullable|numeric|min:0',
+            'keterangan_pemeliharaan' => 'required|string|max:1000',
+            'bukti_pemeliharaan' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'nama_asset' => 'nullable|string|max:255',
+            'kode_bmd' => 'nullable|string|max:100',
+            'nomor_seri' => 'nullable|string|max:100',
+            'kategori' => 'nullable|string|max:100',
+            'lokasi_id' => 'nullable|exists:lokasis,id',
+            'dinas_id' => 'nullable|exists:dinas,id',
+            'periode_pemeliharaan' => 'nullable|integer|min:1|max:120',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'errors' => $validator->errors()
+            ], 400);
+        }
+
         try {
             $user = auth('api')->user();
-            $notes = $request->input('notes');
+            $data = $request->all();
 
-            $asset = $this->lifecycleService->completeMaintenance($asset, $user, $notes);
+            // Handle file upload jika ada
+            if ($request->hasFile('bukti_pemeliharaan')) {
+                $data['bukti_pemeliharaan'] = $request->file('bukti_pemeliharaan');
+            }
+
+            $asset = $this->maintenanceService->completeMaintenance($asset, $user, $data);
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Maintenance selesai, asset kembali ke operasional',
+                'message' => 'Pemeliharaan selesai. Asset kembali ke status aktif.',
                 'data' => $asset->load(['lifecycleLogs' => function($query) {
                     $query->latest()->limit(5);
                 }])

@@ -80,7 +80,7 @@
                                     <div class="mb-3">
                                         <label for="dinas_id" class="form-label fw-bold">Dinas</label>
                                         @if($currentRole === 'diskominfo')
-                                            @php $dinasList = \App\Models\Dinas::pluck('name', 'id')->toArray(); @endphp
+                                            @php $dinasList = \App\Models\Dinas::pluck('nama', 'id')->toArray(); @endphp
                                             @include('partials.searchable-select', [
                                                 'name' => 'dinas_id',
                                                 'id' => 'dinas_id',

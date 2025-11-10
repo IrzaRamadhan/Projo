@@ -1948,7 +1948,7 @@
                 "tags": [
                     "Asset Lifecycle"
                 ],
-                "summary": "Start maintenance for an asset",
+                "summary": "Start maintenance for an asset (insidental)",
                 "operationId": "9f354b5b7e41efe976fd41c6b96e8560",
                 "parameters": [
                     {
@@ -1960,21 +1960,6 @@
                         }
                     }
                 ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "notes": {
-                                        "type": "string",
-                                        "example": "Pemeliharaan rutin"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
                 "responses": {
                     "200": {
                         "description": "Maintenance started"
@@ -1998,7 +1983,7 @@
                 "tags": [
                     "Asset Lifecycle"
                 ],
-                "summary": "Complete maintenance and return asset to operation",
+                "summary": "Complete maintenance with full form data",
                 "operationId": "f190e22e666edac10eaed3ba617e19f8",
                 "parameters": [
                     {
@@ -2011,13 +1996,28 @@
                     }
                 ],
                 "requestBody": {
+                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
-                                    "notes": {
+                                    "harga_pemeliharaan": {
+                                        "type": "number",
+                                        "example": 500000
+                                    },
+                                    "keterangan_pemeliharaan": {
                                         "type": "string",
-                                        "example": "Maintenance selesai, asset normal"
+                                        "example": "Penggantian komponen"
+                                    },
+                                    "bukti_pemeliharaan": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "nama_asset": {
+                                        "type": "string"
+                                    },
+                                    "periode_pemeliharaan": {
+                                        "type": "integer"
                                     }
                                 },
                                 "type": "object"
@@ -2994,7 +2994,7 @@
                         "required": false,
                         "schema": {
                             "type": "string",
-                            "example": "Gedung"
+                            "example": "Lantai 1"
                         }
                     }
                 ],
@@ -3025,7 +3025,7 @@
                                                 },
                                                 "total": {
                                                     "type": "integer",
-                                                    "example": 50
+                                                    "example": 18
                                                 },
                                                 "data": {
                                                     "type": "array",
@@ -3037,21 +3037,21 @@
                                                             },
                                                             "nama": {
                                                                 "type": "string",
-                                                                "example": "Gedung Sate"
+                                                                "example": "Lantai 1 - Ruang Utama"
                                                             },
                                                             "alamat": {
                                                                 "type": "string",
-                                                                "example": "Jl. Diponegoro No. 22"
+                                                                "example": "Gedung A, Lantai 1, Jl. Sudirman No. 123, Jakarta Pusat"
                                                             },
                                                             "latitude": {
                                                                 "type": "number",
                                                                 "format": "float",
-                                                                "example": -6.900691
+                                                                "example": -6.2
                                                             },
                                                             "longitude": {
                                                                 "type": "number",
                                                                 "format": "float",
-                                                                "example": 107.618763
+                                                                "example": 106.816666
                                                             },
                                                             "created_at": {
                                                                 "type": "string",
@@ -3077,13 +3077,92 @@
                     "401": {
                         "description": "Unauthorized"
                     }
-                },
-                "security": [
+                }
+            }
+        },
+        "/api/lokasi/{id}": {
+            "get": {
+                "tags": [
+                    "Lokasi"
+                ],
+                "summary": "Get lokasi by ID",
+                "description": "Get a specific lokasi by ID",
+                "operationId": "getLokasiById",
+                "parameters": [
                     {
-                        "bearerAuth": []
+                        "name": "id",
+                        "in": "path",
+                        "description": "Lokasi ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
                     }
-                ]
-            },
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lokasi retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Lokasi retrieved successfully"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nama": {
+                                                    "type": "string",
+                                                    "example": "Lantai 1 - Ruang Utama"
+                                                },
+                                                "alamat": {
+                                                    "type": "string",
+                                                    "example": "Gedung A, Lantai 1, Jl. Sudirman No. 123, Jakarta Pusat"
+                                                },
+                                                "latitude": {
+                                                    "type": "number",
+                                                    "format": "float",
+                                                    "example": -6.2
+                                                },
+                                                "longitude": {
+                                                    "type": "number",
+                                                    "format": "float",
+                                                    "example": 106.816666
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Lokasi not found"
+                    }
+                }
+            }
+        },
+        "/api/lokasi-admin": {
             "post": {
                 "tags": [
                     "Lokasi"
@@ -3106,24 +3185,24 @@
                                     "nama": {
                                         "description": "Location name",
                                         "type": "string",
-                                        "example": "Gedung Sate"
+                                        "example": "Lantai 2 - Ruang IT"
                                     },
                                     "alamat": {
                                         "description": "Address",
                                         "type": "string",
-                                        "example": "Jl. Diponegoro No. 22"
+                                        "example": "Gedung A, Lantai 2, Jl. Sudirman No. 123, Jakarta Pusat"
                                     },
                                     "latitude": {
                                         "description": "Latitude (-90 to 90)",
                                         "type": "number",
                                         "format": "float",
-                                        "example": -6.900691
+                                        "example": -6.2005
                                     },
                                     "longitude": {
                                         "description": "Longitude (-180 to 180)",
                                         "type": "number",
                                         "format": "float",
-                                        "example": 107.618763
+                                        "example": 106.8171
                                     }
                                 },
                                 "type": "object"
@@ -3146,39 +3225,7 @@
                 ]
             }
         },
-        "/api/lokasi/{id}": {
-            "get": {
-                "tags": [
-                    "Lokasi"
-                ],
-                "summary": "Get lokasi by ID",
-                "description": "Get a specific lokasi by ID",
-                "operationId": "getLokasiById",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "Lokasi ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Lokasi retrieved successfully"
-                    },
-                    "404": {
-                        "description": "Lokasi not found"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            },
+        "/api/lokasi-admin/{id}": {
             "put": {
                 "tags": [
                     "Lokasi"
@@ -3193,7 +3240,8 @@
                         "description": "Lokasi ID",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "type": "integer",
+                            "example": 1
                         }
                     }
                 ],
@@ -3211,21 +3259,21 @@
                                 "properties": {
                                     "nama": {
                                         "type": "string",
-                                        "example": "Gedung Sate Updated"
+                                        "example": "Lantai 3 - Ruang Training"
                                     },
                                     "alamat": {
                                         "type": "string",
-                                        "example": "Jl. Diponegoro No. 22 Updated"
+                                        "example": "Gedung A, Lantai 3, Jl. Sudirman No. 123, Jakarta Pusat"
                                     },
                                     "latitude": {
                                         "type": "number",
                                         "format": "float",
-                                        "example": -6.900691
+                                        "example": -6.2009
                                     },
                                     "longitude": {
                                         "type": "number",
                                         "format": "float",
-                                        "example": 107.618763
+                                        "example": 106.8175
                                     }
                                 },
                                 "type": "object"
@@ -3261,7 +3309,8 @@
                         "description": "Lokasi ID",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "type": "integer",
+                            "example": 1
                         }
                     }
                 ],
@@ -3801,7 +3850,7 @@
                         "required": false,
                         "schema": {
                             "type": "string",
-                            "example": "PT"
+                            "example": "PT Dell"
                         }
                     }
                 ],
@@ -3832,7 +3881,7 @@
                                                 },
                                                 "total": {
                                                     "type": "integer",
-                                                    "example": 50
+                                                    "example": 20
                                                 },
                                                 "data": {
                                                     "type": "array",
@@ -3844,7 +3893,7 @@
                                                             },
                                                             "nama": {
                                                                 "type": "string",
-                                                                "example": "PT Tech Solutions"
+                                                                "example": "PT Dell Indonesia"
                                                             },
                                                             "created_at": {
                                                                 "type": "string",
@@ -3870,13 +3919,78 @@
                     "401": {
                         "description": "Unauthorized"
                     }
-                },
-                "security": [
+                }
+            }
+        },
+        "/api/vendors/{id}": {
+            "get": {
+                "tags": [
+                    "Vendors"
+                ],
+                "summary": "Get vendor by ID",
+                "description": "Get a specific vendor by ID",
+                "operationId": "getVendorById",
+                "parameters": [
                     {
-                        "bearerAuth": []
+                        "name": "id",
+                        "in": "path",
+                        "description": "Vendor ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
                     }
-                ]
-            },
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Vendor retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Vendor retrieved successfully"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nama": {
+                                                    "type": "string",
+                                                    "example": "PT Dell Indonesia"
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Vendor not found"
+                    }
+                }
+            }
+        },
+        "/api/vendors-admin": {
             "post": {
                 "tags": [
                     "Vendors"
@@ -3896,7 +4010,7 @@
                                     "nama": {
                                         "description": "Vendor name",
                                         "type": "string",
-                                        "example": "PT Tech Solutions"
+                                        "example": "PT Dell Indonesia"
                                     }
                                 },
                                 "type": "object"
@@ -3919,39 +4033,7 @@
                 ]
             }
         },
-        "/api/vendors/{id}": {
-            "get": {
-                "tags": [
-                    "Vendors"
-                ],
-                "summary": "Get vendor by ID",
-                "description": "Get a specific vendor by ID",
-                "operationId": "getVendorById",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "Vendor ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Vendor retrieved successfully"
-                    },
-                    "404": {
-                        "description": "Vendor not found"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            },
+        "/api/vendors-admin/{id}": {
             "put": {
                 "tags": [
                     "Vendors"
@@ -3966,7 +4048,8 @@
                         "description": "Vendor ID",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "type": "integer",
+                            "example": 1
                         }
                     }
                 ],
@@ -3981,7 +4064,7 @@
                                 "properties": {
                                     "nama": {
                                         "type": "string",
-                                        "example": "PT Tech Solutions Updated"
+                                        "example": "PT HP Indonesia"
                                     }
                                 },
                                 "type": "object"
@@ -4017,7 +4100,8 @@
                         "description": "Vendor ID",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "type": "integer",
+                            "example": 1
                         }
                     }
                 ],
@@ -4042,7 +4126,7 @@
                     "Authentication"
                 ],
                 "summary": "User login",
-                "description": "Login user with email and password",
+                "description": "Login user with email and password. All seeder users use password: 'password'",
                 "operationId": "login",
                 "requestBody": {
                     "required": true,
@@ -4055,13 +4139,13 @@
                                 ],
                                 "properties": {
                                     "email": {
-                                        "description": "Available: diskominfo@example.com, opd@example.com, verificator@example.com, auditor@example.com",
+                                        "description": "Available users from seeder: diskominfo@example.com (Admin Kota), opd@dinkominfo.go.id (OPD Kominfo), opd@dinkes.go.id (OPD Kesehatan), verifikator@dinkominfo.go.id (Verifikator Kominfo), verifikator@dinkes.go.id (Verifikator Kesehatan), auditor@example.com (Auditor), admin@dinkominfo.go.id (Admin Kominfo), admin@dinkes.go.id (Admin Kesehatan), teknisi@dinkominfo.go.id (Teknisi), bidang@dinkes.go.id (Bidang), seksi@dinkominfo.go.id (Seksi)",
                                         "type": "string",
                                         "format": "email",
                                         "example": "diskominfo@example.com"
                                     },
                                     "password": {
-                                        "description": "Default password for all seeder users",
+                                        "description": "Default password for all seeder users is 'password'",
                                         "type": "string",
                                         "format": "password",
                                         "example": "password"
@@ -4118,9 +4202,18 @@
                                                     },
                                                     "type": "object"
                                                 },
-                                                "token": {
+                                                "access_token": {
                                                     "type": "string",
                                                     "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+                                                },
+                                                "token_type": {
+                                                    "type": "string",
+                                                    "example": "bearer"
+                                                },
+                                                "expires_in": {
+                                                    "description": "Token expiration in seconds (7 days)",
+                                                    "type": "integer",
+                                                    "example": 604800
                                                 }
                                             },
                                             "type": "object"
@@ -4417,8 +4510,9 @@
                                             "example": "bearer"
                                         },
                                         "expires_in": {
+                                            "description": "Token expiration in seconds (7 days)",
                                             "type": "integer",
-                                            "example": 3600
+                                            "example": 604800
                                         },
                                         "user": {
                                             "properties": {
