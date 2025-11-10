@@ -26,7 +26,6 @@ jobs:
         username: ${{ secrets.SSH_USERNAMEARIY5348 }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         port: ${{ secrets.SSH_PORT }}
-        passphrase: ${{ secrets.PASSPHRASE }}
         script: |
           # 1. Navigasi ke Direktori Proyek (Koreksi Path Anda )
           # Path Anda: /home/ariy5348/public_html/arise-app.my.id/arise
