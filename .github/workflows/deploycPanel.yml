@@ -26,10 +26,11 @@ jobs:
         username: ${{ secrets.SSH_USERNAME }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         port: ${{ secrets.SSH_PORT }}
+        passpharse: ${{ secrets.PASSPHRASE }}
         script: |
           # 1. Navigasi ke Direktori Proyek (Koreksi Path Anda )
           # Path Anda: /home/ariy5348/public_html/arise-app.my.id/arise
-          cd /home/ariy5348/public_html/arise-app.my.id/arise
+          cd /home/ariy5348/public_html
           
           echo "🔄 Pulling latest code from GitHub..."
           git pull origin main
