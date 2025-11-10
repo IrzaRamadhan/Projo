@@ -787,9 +787,9 @@ class AssetController extends Controller
                 'status' => 'success',
                 'message' => 'Asset berhasil disetujui dan status diubah menjadi aktif',
                 'data' => $asset->load([
-                    'subKategori',
+                    'assetBarang.subKategori',
                     'lokasi',
-                    'penanggungJawab',
+                    'assetBarang.penanggungJawab',
                     'dinas',
                     'unitKerja',
                     'vendor',
@@ -874,9 +874,9 @@ class AssetController extends Controller
                 'status' => 'success',
                 'message' => 'Asset berhasil ditolak',
                 'data' => $asset->load([
-                    'subKategori',
+                    'assetBarang.subKategori',
                     'lokasi',
-                    'penanggungJawab',
+                    'assetBarang.penanggungJawab',
                     'dinas',
                     'unitKerja',
                     'vendor',

@@ -7,7 +7,6 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
 
     steps:
     - name: 📥 Checkout Repository
@@ -19,41 +18,37 @@ jobs:
         php-version: '8.2'
         extensions: mbstring, bcmath, intl, pdo_mysql, curl, zip
 
-    - name: Deploy to cPanel via SSH (Git Pull & Artisan)
+    - name: Deploy to cPanel via SSH (Git Pull)
       uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USERNAME }}
+        # MENGGUNAKAN SECRET USERNAME MILIK ANDA (SSH_USERNAMEARIY5348)
+        username: ${{ secrets.SSH_USERNAMEARIY5348 }} 
         key: ${{ secrets.SSH_PRIVATE_KEY }}
+        # Wajib: Diaktifkan kembali karena kunci cPanel Anda membutuhkan passphrase.
+        passphrase: ${{ secrets.SSH_PASSPHRASE }} 
         port: ${{ secrets.SSH_PORT }}
+        
         script: |
-          # 1. Navigasi ke Direktori Proyek (Koreksi Path Anda)
-          # Path Anda: /home/ariy5348/public_html/arise-app.my.id/arise
-          cd /home/ariy5348/public_html/arise-app.my.id/arise
+          # --- Pastikan proc_open AKTIF di cPanel & Limit Sumber Daya Ditingkatkan ---
           
-          echo "🔄 Pulling latest code from GitHub..."
-          git pull origin main
+          cd /home/ariy5348/public_html/ || { echo "❌ Folder tidak ditemukan"; exit 1; }
           
+          echo "📦 Pulling latest code..."
+          git pull origin main || { echo "❌ Gagal git pull"; exit 1; }
+
           # PENTING: Gunakan path PHP absolut di cPanel
           PHP_PATH="/usr/local/bin/php" 
           
-          echo "📦 Installing dependencies..."
-          /usr/local/bin/composer install --no-interaction --prefer-dist --optimize-autoloader
-          
-          echo "💾 Clearing cache and running migrations..."
-          # Pastikan Anda menggunakan path PHP absolut
-          $PHP_PATH artisan up
-          $PHP_PATH artisan migrate --force
+          echo "🔧 Installing dependencies..."
+          ~/bin/composer install --no-dev --optimize-autoloader --no-scripts
+        
+          echo "🚀 Running migrations..."
+          $PHP_PATH artisan migrate --force || { echo "❌ Migrasi gagal"; exit 1; }
+        
+          echo "🧹 Clearing cache..."
           $PHP_PATH artisan optimize:clear
-          
-          # Re-link storage (penting jika public/storage hilang)
-          $PHP_PATH artisan storage:link
-          
-          # Hapus cache view dan config lama
-          rm -rf bootstrap/cache/*.php
-          
-          # Perbaikan izin folder
-          chmod -R 775 storage bootstrap/cache
-          chown -R ariy5348:nogroup storage bootstrap/cache # Sesuaikan user/group cPanel Anda
-          
+          $PHP_PATH artisan config:cache
+          $PHP_PATH artisan route:cache
+        
           echo "✅ Deployment success!"

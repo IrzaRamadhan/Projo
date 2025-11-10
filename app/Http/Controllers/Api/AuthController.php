@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -303,14 +304,18 @@ class AuthController extends Controller
         $user->save();
 
         try {
-            Mail::send([], [], function ($message) use ($user, $otp) {
+            // Use Mail::raw to avoid Mime type issues with setBody on newer Symfony Mailer
+            // Mail::raw("Kode OTP Anda: {$otp}", function ($message) use ($user) {
+            //     $message->to($user->email)
+            //         ->subject('Kode OTP reset password');
+            // });
+            Mail::send('emails.otp', ['otp' => $otp, 'user' => $user], function ($message) use ($user) {
                 $message->to($user->email)
-                    ->subject('Kode OTP reset password')
-                    ->setBody("Kode OTP Anda: {$otp}", 'text/plain');
+                    ->subject('Kode OTP Reset Password');
             });
         } catch (\Exception $e) {
-            // Log and fall through — still return success to client
-            // \Log::error('Failed to send OTP email: ' . $e->getMessage());
+            // Log the error for debugging but still return success to avoid account enumeration
+            Log::error('Failed to send OTP email: ' . $e->getMessage());
         }
 
         return response()->json([
