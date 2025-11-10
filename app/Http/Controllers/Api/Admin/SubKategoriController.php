@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SubKategori;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class SubKategoriController extends Controller
 {
@@ -45,12 +46,22 @@ class SubKategoriController extends Controller
      */
     public function index(): JsonResponse
     {
-        $subKategori = SubKategori::all();
+        try {
+            $subKategori = SubKategori::all();
 
-        return response()->json([
-            'success' => true,
-            'data' => $subKategori
-        ]);
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Sub Kategori retrieved successfully',
+                'data' => $subKategori
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Failed to retrieve sub kategori: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to retrieve sub kategori',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -92,12 +103,23 @@ class SubKategoriController extends Controller
      *
      * Display the specified sub category.
      */
-    public function show(SubKategori $subKategori): JsonResponse
+    public function show($id): JsonResponse
     {
-        return response()->json([
-            'success' => true,
-            'data' => $subKategori
-        ]);
+        try {
+            $subKategori = SubKategori::findOrFail($id);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Sub Kategori retrieved successfully',
+                'data' => $subKategori
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Sub Kategori not found',
+                'error' => $e->getMessage()
+            ], 404);
+        }
     }
 
     /**
@@ -139,11 +161,21 @@ class SubKategoriController extends Controller
      */
     public function getByKategori($kategori): JsonResponse
     {
-        $subKategori = SubKategori::where('kategori', $kategori)->get();
+        try {
+            $subKategori = SubKategori::where('kategori', $kategori)->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => $subKategori
-        ]);
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Sub Kategori retrieved successfully',
+                'data' => $subKategori
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Failed to retrieve sub kategori by kategori: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to retrieve sub kategori',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 }

@@ -107,23 +107,58 @@ Route::middleware('auth:api')->group(function () {
         require __DIR__ . '/api/faq-bantuan.php';
     });
 
-    // Asset routes
-    Route::group(['prefix' => 'assets', 'middleware' => ['auth:api']], function () {
-        Route::get('/', 'App\Http\Controllers\Api\Admin\AssetController@index');
-        Route::post('/', 'App\Http\Controllers\Api\Admin\AssetController@store');
-        Route::get('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@show');
-        Route::put('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@update');
-        Route::delete('/{asset}', 'App\Http\Controllers\Api\Admin\AssetController@destroy');
-
-        // Force delete (permanent deletion)
-        Route::delete('/{asset}/force', 'App\Http\Controllers\Api\Admin\AssetController@forceDelete');
+    // Asset Barang routes
+    Route::group(['prefix' => 'asset-barang', 'middleware' => ['auth:api']], function () {
+        Route::get('/', 'App\Http\Controllers\Api\Admin\AssetBarangController@index');
+        Route::post('/', 'App\Http\Controllers\Api\Admin\AssetBarangController@store');
+        Route::get('/{id}', 'App\Http\Controllers\Api\Admin\AssetBarangController@show');
+        Route::put('/{id}', 'App\Http\Controllers\Api\Admin\AssetBarangController@update');
+        Route::delete('/{id}', 'App\Http\Controllers\Api\Admin\AssetBarangController@destroy');
 
         // Asset approval endpoints
-        Route::post('/{asset}/approve', 'App\Http\Controllers\Api\Admin\AssetController@approve');
-        Route::post('/{asset}/reject', 'App\Http\Controllers\Api\Admin\AssetController@reject');
+        Route::post('/{id}/approve', 'App\Http\Controllers\Api\Admin\AssetBarangController@approve');
+        Route::post('/{id}/reject', 'App\Http\Controllers\Api\Admin\AssetBarangController@reject');
 
-        // Asset Lifecycle Management
-        require __DIR__ . '/asset/lifecycle.php';
+        // Maintenance endpoints
+        Route::post('/{id}/maintenance/start', 'App\Http\Controllers\Api\Admin\AssetBarangController@startMaintenance');
+        Route::post('/{id}/maintenance/complete', 'App\Http\Controllers\Api\Admin\AssetBarangController@completeMaintenance');
+
+        // Decommission endpoints
+        Route::post('/{id}/decommission/propose', 'App\Http\Controllers\Api\Admin\AssetBarangController@proposeDecommission');
+        Route::post('/{id}/decommission/approve', 'App\Http\Controllers\Api\Admin\AssetBarangController@approveDecommission');
+        Route::post('/{id}/decommission/reject', 'App\Http\Controllers\Api\Admin\AssetBarangController@rejectDecommission');
+
+        // Disposal endpoints
+        Route::post('/{id}/disposal/propose', 'App\Http\Controllers\Api\Admin\AssetBarangController@proposeDisposal');
+        Route::post('/{id}/disposal/approve', 'App\Http\Controllers\Api\Admin\AssetBarangController@approveDisposal');
+        Route::post('/{id}/disposal/reject', 'App\Http\Controllers\Api\Admin\AssetBarangController@rejectDisposal');
+    });
+
+    // Asset SDM routes
+    Route::group(['prefix' => 'asset-sdm', 'middleware' => ['auth:api']], function () {
+        Route::get('/', 'App\Http\Controllers\Api\Admin\AssetSdmController@index');
+        Route::post('/', 'App\Http\Controllers\Api\Admin\AssetSdmController@store');
+        Route::get('/{id}', 'App\Http\Controllers\Api\Admin\AssetSdmController@show');
+        Route::put('/{id}', 'App\Http\Controllers\Api\Admin\AssetSdmController@update');
+        Route::delete('/{id}', 'App\Http\Controllers\Api\Admin\AssetSdmController@destroy');
+
+        // Asset approval endpoints
+        Route::post('/{id}/approve', 'App\Http\Controllers\Api\Admin\AssetSdmController@approve');
+        Route::post('/{id}/reject', 'App\Http\Controllers\Api\Admin\AssetSdmController@reject');
+
+        // Maintenance endpoints
+        Route::post('/{id}/maintenance/start', 'App\Http\Controllers\Api\Admin\AssetSdmController@startMaintenance');
+        Route::post('/{id}/maintenance/complete', 'App\Http\Controllers\Api\Admin\AssetSdmController@completeMaintenance');
+
+        // Decommission endpoints
+        Route::post('/{id}/decommission/propose', 'App\Http\Controllers\Api\Admin\AssetSdmController@proposeDecommission');
+        Route::post('/{id}/decommission/approve', 'App\Http\Controllers\Api\Admin\AssetSdmController@approveDecommission');
+        Route::post('/{id}/decommission/reject', 'App\Http\Controllers\Api\Admin\AssetSdmController@rejectDecommission');
+
+        // Disposal endpoints
+        Route::post('/{id}/disposal/propose', 'App\Http\Controllers\Api\Admin\AssetSdmController@proposeDisposal');
+        Route::post('/{id}/disposal/approve', 'App\Http\Controllers\Api\Admin\AssetSdmController@approveDisposal');
+        Route::post('/{id}/disposal/reject', 'App\Http\Controllers\Api\Admin\AssetSdmController@rejectDisposal');
     });
 
     // Vendor routes (Protected - CRUD)

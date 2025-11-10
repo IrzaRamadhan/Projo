@@ -14,7 +14,7 @@
     },
     "servers": [
         {
-            "url": "http://localhost:8000",
+            "url": "http://127.0.0.1:8000",
             "description": "API Server"
         }
     ],
@@ -741,32 +741,28 @@
                 ]
             }
         },
-        "/api/assets": {
+        "/api/asset-barang": {
             "get": {
                 "tags": [
-                    "Assets"
+                    "Asset Barang"
                 ],
-                "summary": "Get list of all assets",
-                "description": "Returns list of assets with all related information",
-                "operationId": "getAssetsList",
+                "summary": "Ambil daftar semua asset barang",
+                "description": "Mengembalikan daftar asset barang beserta relasi terkait",
+                "operationId": "getAssetBarangList",
                 "parameters": [
                     {
-                        "name": "kategori",
+                        "name": "search",
                         "in": "query",
-                        "description": "Filter assets by category (ti or non-ti)",
+                        "description": "Search by nama_aset, kode_bmd, or nomor_seri",
                         "required": false,
                         "schema": {
-                            "type": "string",
-                            "enum": [
-                                "ti",
-                                "non-ti"
-                            ]
+                            "type": "string"
                         }
                     },
                     {
                         "name": "sub_kategori_id",
                         "in": "query",
-                        "description": "Filter assets by sub-category ID",
+                        "description": "Filter by sub-category ID",
                         "required": false,
                         "schema": {
                             "type": "integer"
@@ -775,25 +771,7 @@
                     {
                         "name": "lokasi_id",
                         "in": "query",
-                        "description": "Filter assets by location ID",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "penanggungjawab",
-                        "in": "query",
-                        "description": "Filter assets by person in charge (user ID)",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "unit_kerja_id",
-                        "in": "query",
-                        "description": "Filter assets by work unit ID",
+                        "description": "Filter by location ID",
                         "required": false,
                         "schema": {
                             "type": "integer"
@@ -802,7 +780,7 @@
                     {
                         "name": "vendor_id",
                         "in": "query",
-                        "description": "Filter assets by vendor ID",
+                        "description": "Filter by vendor ID",
                         "required": false,
                         "schema": {
                             "type": "integer"
@@ -811,18 +789,27 @@
                     {
                         "name": "status",
                         "in": "query",
-                        "description": "Filter assets by status",
+                        "description": "Filter by status",
                         "required": false,
                         "schema": {
                             "type": "string",
                             "enum": [
-                                "aktif",
-                                "maintenance",
-                                "end-of-life",
-                                "akan-dihapus",
                                 "pending",
-                                "reject"
+                                "aktif",
+                                "non_aktif",
+                                "pemeliharaan",
+                                "dihapus"
                             ]
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
                         }
                     }
                 ],
@@ -833,151 +820,16 @@
                             "application/json": {
                                 "schema": {
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Assets retrieved successfully"
                                         },
                                         "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer",
-                                                        "example": 1
-                                                    },
-                                                    "kode_bmd": {
-                                                        "type": "string",
-                                                        "example": "BMD001",
-                                                        "nullable": true
-                                                    },
-                                                    "nomor_seri": {
-                                                        "type": "string",
-                                                        "example": "SN12345",
-                                                        "nullable": true
-                                                    },
-                                                    "nama_aset": {
-                                                        "type": "string",
-                                                        "example": "Laptop Dell XPS 13"
-                                                    },
-                                                    "kategori": {
-                                                        "type": "string",
-                                                        "example": "ti"
-                                                    },
-                                                    "sub_kategori_id": {
-                                                        "type": "integer",
-                                                        "example": 1
-                                                    },
-                                                    "lokasi_id": {
-                                                        "type": "integer",
-                                                        "example": 1
-                                                    },
-                                                    "penanggungjawab": {
-                                                        "type": "integer",
-                                                        "example": 1
-                                                    },
-                                                    "unit_kerja_id": {
-                                                        "type": "integer",
-                                                        "example": 1
-                                                    },
-                                                    "vendor_id": {
-                                                        "type": "integer",
-                                                        "example": 1
-                                                    },
-                                                    "tanggal_perolehan": {
-                                                        "type": "string",
-                                                        "format": "date",
-                                                        "example": "2025-01-15"
-                                                    },
-                                                    "nilai_perolehan": {
-                                                        "type": "integer",
-                                                        "example": 15000000
-                                                    },
-                                                    "kondisi": {
-                                                        "type": "string",
-                                                        "example": "baik"
-                                                    },
-                                                    "status": {
-                                                        "type": "string",
-                                                        "example": "aktif"
-                                                    },
-                                                    "lampiran_file": {
-                                                        "type": "string",
-                                                        "example": "images/lampiran_aset/1635123456_dokumen.pdf",
-                                                        "nullable": true
-                                                    },
-                                                    "lampiran_link": {
-                                                        "type": "string",
-                                                        "example": "https://drive.google.com/file/document",
-                                                        "nullable": true
-                                                    },
-                                                    "sub_kategori": {
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer",
-                                                                "example": 1
-                                                            },
-                                                            "nama": {
-                                                                "type": "string",
-                                                                "example": "Laptop"
-                                                            }
-                                                        },
-                                                        "type": "object"
-                                                    },
-                                                    "lokasi": {
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer",
-                                                                "example": 1
-                                                            },
-                                                            "nama": {
-                                                                "type": "string",
-                                                                "example": "Gedung Utama Lt.3"
-                                                            }
-                                                        },
-                                                        "type": "object"
-                                                    },
-                                                    "penanggung_jawab": {
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer",
-                                                                "example": 1
-                                                            },
-                                                            "name": {
-                                                                "type": "string",
-                                                                "example": "Ahmad Rizal"
-                                                            }
-                                                        },
-                                                        "type": "object"
-                                                    },
-                                                    "unit_kerja": {
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer",
-                                                                "example": 1
-                                                            },
-                                                            "nama": {
-                                                                "type": "string",
-                                                                "example": "Bidang Infrastruktur"
-                                                            }
-                                                        },
-                                                        "type": "object"
-                                                    },
-                                                    "vendor": {
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer",
-                                                                "example": 1
-                                                            },
-                                                            "nama": {
-                                                                "type": "string",
-                                                                "example": "PT Maju Teknologi"
-                                                            }
-                                                        },
-                                                        "type": "object"
-                                                    }
-                                                },
-                                                "type": "object"
-                                            }
+                                            "type": "object"
                                         }
                                     },
                                     "type": "object"
@@ -987,953 +839,9 @@
                     },
                     "401": {
                         "description": "Unauthorized"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            },
-            "post": {
-                "tags": [
-                    "Assets"
-                ],
-                "summary": "Create new asset",
-                "description": "Create a new asset with all related information",
-                "operationId": "createAsset",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "multipart/form-data": {
-                            "schema": {
-                                "required": [
-                                    "nama_aset",
-                                    "kategori",
-                                    "sub_kategori_id",
-                                    "lokasi_id",
-                                    "penanggungjawab",
-                                    "unit_kerja_id",
-                                    "vendor_id",
-                                    "tanggal_perolehan",
-                                    "nilai_perolehan",
-                                    "kondisi",
-                                    "status"
-                                ],
-                                "properties": {
-                                    "kode_bmd": {
-                                        "description": "Asset BMD code (optional)",
-                                        "type": "string",
-                                        "example": "BMD001"
-                                    },
-                                    "nomor_seri": {
-                                        "description": "Asset serial number (optional)",
-                                        "type": "string",
-                                        "example": "SN12345"
-                                    },
-                                    "nama_aset": {
-                                        "description": "Asset name",
-                                        "type": "string",
-                                        "example": "Laptop Dell XPS 13"
-                                    },
-                                    "kategori": {
-                                        "description": "Asset category: IT or Non-IT",
-                                        "type": "string",
-                                        "enum": [
-                                            "ti",
-                                            "non-ti"
-                                        ],
-                                        "example": "ti"
-                                    },
-                                    "sub_kategori_id": {
-                                        "description": "Asset sub-category ID reference",
-                                        "type": "integer",
-                                        "example": 1
-                                    },
-                                    "lokasi_id": {
-                                        "description": "Asset location ID reference",
-                                        "type": "integer",
-                                        "example": 1
-                                    },
-                                    "penanggungjawab": {
-                                        "description": "Person in charge (user ID)",
-                                        "type": "integer",
-                                        "example": 1
-                                    },
-                                    "unit_kerja_id": {
-                                        "description": "Work unit ID reference",
-                                        "type": "integer",
-                                        "example": 1
-                                    },
-                                    "vendor_id": {
-                                        "description": "Vendor ID reference",
-                                        "type": "integer",
-                                        "example": 1
-                                    },
-                                    "tanggal_perolehan": {
-                                        "description": "Acquisition date",
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2025-01-15"
-                                    },
-                                    "nilai_perolehan": {
-                                        "description": "Acquisition value in IDR",
-                                        "type": "integer",
-                                        "example": 15000000
-                                    },
-                                    "kondisi": {
-                                        "description": "Asset condition",
-                                        "type": "string",
-                                        "enum": [
-                                            "baik",
-                                            "rusak-ringan",
-                                            "rusak-berat"
-                                        ],
-                                        "example": "baik"
-                                    },
-                                    "status": {
-                                        "description": "Asset status",
-                                        "type": "string",
-                                        "enum": [
-                                            "aktif",
-                                            "maintenance",
-                                            "end-of-life",
-                                            "akan-dihapus",
-                                            "pending",
-                                            "reject"
-                                        ],
-                                        "example": "aktif"
-                                    },
-                                    "lampiran_file": {
-                                        "description": "Attachment file (optional)",
-                                        "type": "string",
-                                        "format": "binary"
-                                    },
-                                    "lampiran_link": {
-                                        "description": "Attachment link (optional)",
-                                        "type": "string",
-                                        "format": "url",
-                                        "example": "https://drive.google.com/file/document"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "Asset created successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Asset berhasil dibuat"
-                                        },
-                                        "data": {
-                                            "type": "object",
-                                            "allOf": [
-                                                {
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "kode_bmd": {
-                                                            "type": "string",
-                                                            "example": "BMD001",
-                                                            "nullable": true
-                                                        },
-                                                        "nomor_seri": {
-                                                            "type": "string",
-                                                            "example": "SN12345",
-                                                            "nullable": true
-                                                        },
-                                                        "nama_aset": {
-                                                            "type": "string",
-                                                            "example": "Laptop Dell XPS 13"
-                                                        },
-                                                        "kategori": {
-                                                            "type": "string",
-                                                            "example": "ti"
-                                                        },
-                                                        "sub_kategori_id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "lokasi_id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "penanggungjawab": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "unit_kerja_id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "vendor_id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "tanggal_perolehan": {
-                                                            "type": "string",
-                                                            "format": "date",
-                                                            "example": "2025-01-15"
-                                                        },
-                                                        "nilai_perolehan": {
-                                                            "type": "integer",
-                                                            "example": 15000000
-                                                        },
-                                                        "kondisi": {
-                                                            "type": "string",
-                                                            "example": "baik"
-                                                        },
-                                                        "status": {
-                                                            "type": "string",
-                                                            "example": "aktif"
-                                                        },
-                                                        "lampiran_file": {
-                                                            "type": "string",
-                                                            "example": "images/lampiran_aset/1635123456_dokumen.pdf",
-                                                            "nullable": true
-                                                        },
-                                                        "lampiran_link": {
-                                                            "type": "string",
-                                                            "example": "https://drive.google.com/file/document",
-                                                            "nullable": true
-                                                        }
-                                                    },
-                                                    "type": "object"
-                                                }
-                                            ]
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
                     },
-                    "422": {
-                        "description": "Validation failed",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "The given data was invalid."
-                                        },
-                                        "errors": {
-                                            "properties": {
-                                                "nama_aset": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string",
-                                                        "example": "The nama aset field is required."
-                                                    }
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/assets/{asset}": {
-            "get": {
-                "tags": [
-                    "Assets"
-                ],
-                "summary": "Get specific asset details",
-                "description": "Returns detailed information for a specific asset",
-                "operationId": "getAssetDetail",
-                "parameters": [
-                    {
-                        "name": "asset",
-                        "in": "path",
-                        "description": "Asset ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Asset retrieved successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "data": {
-                                            "properties": {
-                                                "id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "kode_bmd": {
-                                                    "type": "string",
-                                                    "example": "BMD001",
-                                                    "nullable": true
-                                                },
-                                                "nomor_seri": {
-                                                    "type": "string",
-                                                    "example": "SN12345",
-                                                    "nullable": true
-                                                },
-                                                "nama_aset": {
-                                                    "type": "string",
-                                                    "example": "Laptop Dell XPS 13"
-                                                },
-                                                "kategori": {
-                                                    "type": "string",
-                                                    "example": "ti"
-                                                },
-                                                "sub_kategori_id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "lokasi_id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "penanggungjawab": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "unit_kerja_id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "vendor_id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "tanggal_perolehan": {
-                                                    "type": "string",
-                                                    "format": "date",
-                                                    "example": "2025-01-15"
-                                                },
-                                                "nilai_perolehan": {
-                                                    "type": "integer",
-                                                    "example": 15000000
-                                                },
-                                                "kondisi": {
-                                                    "type": "string",
-                                                    "example": "baik"
-                                                },
-                                                "status": {
-                                                    "type": "string",
-                                                    "example": "aktif"
-                                                },
-                                                "lampiran_file": {
-                                                    "type": "string",
-                                                    "example": "images/lampiran_aset/1635123456_dokumen.pdf",
-                                                    "nullable": true
-                                                },
-                                                "lampiran_link": {
-                                                    "type": "string",
-                                                    "example": "https://drive.google.com/file/document",
-                                                    "nullable": true
-                                                },
-                                                "sub_kategori": {
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "nama": {
-                                                            "type": "string",
-                                                            "example": "Laptop"
-                                                        }
-                                                    },
-                                                    "type": "object"
-                                                },
-                                                "lokasi": {
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "nama": {
-                                                            "type": "string",
-                                                            "example": "Gedung Utama Lt.3"
-                                                        }
-                                                    },
-                                                    "type": "object"
-                                                },
-                                                "penanggung_jawab": {
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "name": {
-                                                            "type": "string",
-                                                            "example": "Ahmad Rizal"
-                                                        }
-                                                    },
-                                                    "type": "object"
-                                                },
-                                                "unit_kerja": {
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "nama": {
-                                                            "type": "string",
-                                                            "example": "Bidang Infrastruktur"
-                                                        }
-                                                    },
-                                                    "type": "object"
-                                                },
-                                                "vendor": {
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "nama": {
-                                                            "type": "string",
-                                                            "example": "PT Maju Teknologi"
-                                                        }
-                                                    },
-                                                    "type": "object"
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Asset not found"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            },
-            "put": {
-                "tags": [
-                    "Assets"
-                ],
-                "summary": "Update existing asset",
-                "description": "Update an asset's information including attachments",
-                "operationId": "updateAsset",
-                "parameters": [
-                    {
-                        "name": "asset",
-                        "in": "path",
-                        "description": "Asset ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "multipart/form-data": {
-                            "schema": {
-                                "properties": {
-                                    "kode_bmd": {
-                                        "description": "Updated BMD code",
-                                        "type": "string",
-                                        "example": "BMD002"
-                                    },
-                                    "nomor_seri": {
-                                        "description": "Updated serial number",
-                                        "type": "string",
-                                        "example": "SN54321"
-                                    },
-                                    "nama_aset": {
-                                        "description": "Updated asset name",
-                                        "type": "string",
-                                        "example": "Laptop Dell XPS 15"
-                                    },
-                                    "kategori": {
-                                        "description": "Asset category: IT or Non-IT",
-                                        "type": "string",
-                                        "enum": [
-                                            "ti",
-                                            "non-ti"
-                                        ],
-                                        "example": "ti"
-                                    },
-                                    "sub_kategori_id": {
-                                        "description": "Updated asset sub-category ID reference",
-                                        "type": "integer",
-                                        "example": 2
-                                    },
-                                    "lokasi_id": {
-                                        "description": "Updated asset location ID reference",
-                                        "type": "integer",
-                                        "example": 2
-                                    },
-                                    "penanggungjawab": {
-                                        "description": "Updated person in charge (user ID)",
-                                        "type": "integer",
-                                        "example": 2
-                                    },
-                                    "unit_kerja_id": {
-                                        "description": "Updated work unit ID reference",
-                                        "type": "integer",
-                                        "example": 2
-                                    },
-                                    "vendor_id": {
-                                        "description": "Updated vendor ID reference",
-                                        "type": "integer",
-                                        "example": 2
-                                    },
-                                    "tanggal_perolehan": {
-                                        "description": "Updated acquisition date",
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2025-02-20"
-                                    },
-                                    "nilai_perolehan": {
-                                        "description": "Updated acquisition value in IDR",
-                                        "type": "integer",
-                                        "example": 18000000
-                                    },
-                                    "kondisi": {
-                                        "description": "Updated asset condition",
-                                        "type": "string",
-                                        "enum": [
-                                            "baik",
-                                            "rusak-ringan",
-                                            "rusak-berat"
-                                        ],
-                                        "example": "rusak-ringan"
-                                    },
-                                    "status": {
-                                        "description": "Updated asset status",
-                                        "type": "string",
-                                        "enum": [
-                                            "aktif",
-                                            "maintenance",
-                                            "end-of-life",
-                                            "akan-dihapus",
-                                            "pending",
-                                            "reject"
-                                        ],
-                                        "example": "maintenance"
-                                    },
-                                    "lampiran_file": {
-                                        "description": "Updated attachment file (optional)",
-                                        "type": "string",
-                                        "format": "binary"
-                                    },
-                                    "lampiran_link": {
-                                        "description": "Updated attachment link (optional)",
-                                        "type": "string",
-                                        "format": "url",
-                                        "example": "https://drive.google.com/file/new-document"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Asset updated successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Asset berhasil diupdate"
-                                        },
-                                        "data": {
-                                            "type": "object",
-                                            "allOf": [
-                                                {
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "kode_bmd": {
-                                                            "type": "string",
-                                                            "example": "BMD002",
-                                                            "nullable": true
-                                                        },
-                                                        "nomor_seri": {
-                                                            "type": "string",
-                                                            "example": "SN54321",
-                                                            "nullable": true
-                                                        },
-                                                        "nama_aset": {
-                                                            "type": "string",
-                                                            "example": "Laptop Dell XPS 15"
-                                                        },
-                                                        "kategori": {
-                                                            "type": "string",
-                                                            "example": "ti"
-                                                        },
-                                                        "sub_kategori_id": {
-                                                            "type": "integer",
-                                                            "example": 2
-                                                        },
-                                                        "lokasi_id": {
-                                                            "type": "integer",
-                                                            "example": 2
-                                                        },
-                                                        "penanggungjawab": {
-                                                            "type": "integer",
-                                                            "example": 2
-                                                        },
-                                                        "unit_kerja_id": {
-                                                            "type": "integer",
-                                                            "example": 2
-                                                        },
-                                                        "vendor_id": {
-                                                            "type": "integer",
-                                                            "example": 2
-                                                        },
-                                                        "tanggal_perolehan": {
-                                                            "type": "string",
-                                                            "format": "date",
-                                                            "example": "2025-02-20"
-                                                        },
-                                                        "nilai_perolehan": {
-                                                            "type": "integer",
-                                                            "example": 18000000
-                                                        },
-                                                        "kondisi": {
-                                                            "type": "string",
-                                                            "example": "rusak-ringan"
-                                                        },
-                                                        "status": {
-                                                            "type": "string",
-                                                            "example": "maintenance"
-                                                        },
-                                                        "lampiran_file": {
-                                                            "type": "string",
-                                                            "example": "images/lampiran_aset/1635654321_dokumen.pdf",
-                                                            "nullable": true
-                                                        },
-                                                        "lampiran_link": {
-                                                            "type": "string",
-                                                            "example": "https://drive.google.com/file/new-document",
-                                                            "nullable": true
-                                                        }
-                                                    },
-                                                    "type": "object"
-                                                }
-                                            ]
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Asset not found"
-                    },
-                    "422": {
-                        "description": "Validation failed"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            },
-            "delete": {
-                "tags": [
-                    "Assets"
-                ],
-                "summary": "Soft delete asset",
-                "description": "Soft delete asset by changing status to 'akan-dihapus' instead of permanent deletion",
-                "operationId": "deleteAsset",
-                "parameters": [
-                    {
-                        "name": "asset",
-                        "in": "path",
-                        "description": "Asset ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Asset soft deleted successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Asset berhasil ditandai untuk dihapus"
-                                        },
-                                        "data": {
-                                            "properties": {
-                                                "id": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "status": {
-                                                    "type": "string",
-                                                    "example": "akan-dihapus"
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Asset not found"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/assets/{asset}/force": {
-            "delete": {
-                "tags": [
-                    "Assets"
-                ],
-                "summary": "Permanently delete asset",
-                "description": "Permanently delete an asset and its attachments from database",
-                "operationId": "forceDeleteAsset",
-                "parameters": [
-                    {
-                        "name": "asset",
-                        "in": "path",
-                        "description": "Asset ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Asset permanently deleted successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Asset berhasil dihapus permanen"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Asset not found"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/assets/{asset}/approve": {
-            "post": {
-                "tags": [
-                    "Assets"
-                ],
-                "summary": "Approve asset",
-                "description": "Approve an asset by updating its status to 'aktif'",
-                "operationId": "approveAsset",
-                "parameters": [
-                    {
-                        "name": "asset",
-                        "in": "path",
-                        "description": "Asset ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Asset approved successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Asset berhasil disetujui"
-                                        },
-                                        "data": {
-                                            "type": "object",
-                                            "allOf": [
-                                                {
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "status": {
-                                                            "type": "string",
-                                                            "example": "aktif"
-                                                        }
-                                                    },
-                                                    "type": "object"
-                                                }
-                                            ]
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Asset not found"
-                    },
-                    "422": {
-                        "description": "Asset cannot be approved"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/assets/{asset}/reject": {
-            "post": {
-                "tags": [
-                    "Assets"
-                ],
-                "summary": "Reject asset",
-                "description": "Reject an asset by updating its status to 'reject'",
-                "operationId": "rejectAsset",
-                "parameters": [
-                    {
-                        "name": "asset",
-                        "in": "path",
-                        "description": "Asset ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Asset rejected successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Asset berhasil ditolak"
-                                        },
-                                        "data": {
-                                            "type": "object",
-                                            "allOf": [
-                                                {
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "status": {
-                                                            "type": "string",
-                                                            "example": "reject"
-                                                        }
-                                                    },
-                                                    "type": "object"
-                                                }
-                                            ]
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Asset not found"
-                    },
-                    "422": {
-                        "description": "Asset cannot be rejected"
+                    "500": {
+                        "description": "Server Error"
                     }
                 },
                 "security": [
@@ -2389,6 +1297,107 @@
                 "responses": {
                     "200": {
                         "description": "Pending verifications retrieved"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-sdm": {
+            "get": {
+                "tags": [
+                    "Asset SDM"
+                ],
+                "summary": "Ambil daftar semua asset SDM",
+                "description": "Mengembalikan daftar asset SDM beserta relasi terkait",
+                "operationId": "getAssetSdmList",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by nama_aset, nip, or jabatan",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "unit_kerja_id",
+                        "in": "query",
+                        "description": "Filter by unit kerja ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "lokasi_id",
+                        "in": "query",
+                        "description": "Filter by location ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "aktif",
+                                "non_aktif",
+                                "pemeliharaan",
+                                "dihapus"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Assets retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Assets retrieved successfully"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
                     }
                 },
                 "security": [
@@ -4137,7 +3146,7 @@
                     "Authentication"
                 ],
                 "summary": "User login",
-                "description": "Login user with email and password. All seeder users use password: 'password'",
+                "description": "Login user with email/username and password. All seeder users use password: 'password'",
                 "operationId": "login",
                 "requestBody": {
                     "required": true,
@@ -4145,12 +3154,12 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "usernameOrEmail",
+                                    "login",
                                     "password"
                                 ],
                                 "properties": {
-                                    "email": {
-                                        "description": "Available users from seeder: diskominfo@example.com (Admin Kota), opd@dinkominfo.go.id (OPD Kominfo), opd@dinkes.go.id (OPD Kesehatan), verifikator@dinkominfo.go.id (Verifikator Kominfo), verifikator@dinkes.go.id (Verifikator Kesehatan), auditor@example.com (Auditor), admin@dinkominfo.go.id (Admin Kominfo), admin@dinkes.go.id (Admin Kesehatan), teknisi@dinkominfo.go.id (Teknisi), bidang@dinkes.go.id (Bidang), seksi@dinkominfo.go.id (Seksi)",
+                                    "login": {
+                                        "description": "Email or username. Available test accounts: diskominfo@example.com (or username: diskominfo), opd@dinkominfo.go.id (opd_kominfo), opd@dinkes.go.id (opd_kesehatan), verifikator@dinkominfo.go.id (verif_kominfo), verifikator@dinkes.go.id (verif_kesehatan), auditor@example.com (auditor), admin@dinkominfo.go.id (admin_kominfo), admin@dinkes.go.id (admin_kesehatan), teknisi@dinkominfo.go.id (teknisi_kominfo), bidang@dinkes.go.id (bidang_kesehatan), seksi@dinkominfo.go.id (seksi_kominfo)",
                                         "type": "string",
                                         "example": "diskominfo@example.com"
                                     },
@@ -4270,11 +3279,11 @@
                                         },
                                         "errors": {
                                             "properties": {
-                                                "usernameOrEmail": {
+                                                "login": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "string",
-                                                        "example": "The usernameOrEmail field is required."
+                                                        "example": "The login field is required."
                                                     }
                                                 }
                                             },
@@ -5469,10 +4478,6 @@
             "description": "API Endpoints for FAQ Management - Help and Support Information"
         },
         {
-            "name": "Assets",
-            "description": "API Endpoints for Asset Management - Complete CRUD Operations for IT and Non-IT Assets with Approval Workflow"
-        },
-        {
             "name": "Roles",
             "description": "API Endpoints for Role Information - Get Available User Roles"
         },
@@ -5497,8 +4502,16 @@
             "description": "API Endpoints for Work Unit Information - Organizational Work Units"
         },
         {
+            "name": "Asset Barang",
+            "description": "Asset Barang"
+        },
+        {
             "name": "Asset Lifecycle",
             "description": "Asset Lifecycle"
+        },
+        {
+            "name": "Asset SDM",
+            "description": "Asset SDM"
         }
     ]
 }
