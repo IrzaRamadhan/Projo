@@ -32,43 +32,23 @@ jobs:
         script: |
           # --- Pastikan proc_open AKTIF di cPanel & Limit Sumber Daya Ditingkatkan ---
           
-          # set -e: Menghentikan script segera jika ada perintah yang gagal
-          set -e
+          cd /home/ariy5348/public_html/ || { echo "❌ Folder tidak ditemukan"; exit 1; }
           
-          # 1. NAVIGASI KE DIREKTORI PROYEK ANDA
-          # Path Anda: /home/ariy5348/public_html
-          cd /home/ariy5348/public_html || { echo "❌ Direktori proyek tidak ditemukan."; exit 1; }
-          
-          # 2. PERBAIKAN GIT PULL (MENGGUNAKAN PAT)
-          # Format: https://<username>:${{ secrets.GH_TOKEN }}@github.com/repo/name.git
-          echo "Wajib: Menggunakan PAT untuk Git Pull..."
-          git remote set-url origin https://${{ secrets.SSH_USERNAMEARIY5348 }}:${{ secrets.GH_TOKEN }}@github.com/dawwasinha/arise-digital-app.git
-          
-          echo "🔄 Pulling latest code..."
-          # Perintah ini akan gagal jika ada masalah Resource Temporarily Unavailable
-          git pull origin main || { echo "❌ Gagal git pull (cek Resource Limit server)."; exit 1; }
-          
+          echo "📦 Pulling latest code..."
+          git pull origin main || { echo "❌ Gagal git pull"; exit 1; }
+
           # PENTING: Gunakan path PHP absolut di cPanel
-          PHP_PATH="/usr/local/bin/php"
+          PHP_PATH="/usr/local/bin/php" 
           
-          # 3. PERBAIKAN COMPOSER (MENGGUNAKAN 'composer' SAJA)
           echo "🔧 Installing dependencies..."
-          # Menggunakan 'composer' saja (daripada path absolut)
-          # CATATAN: Langkah ini akan gagal jika proc_open NONAKTIF di cPanel.
-          composer install --no-dev --optimize-autoloader --no-scripts || { echo "❌ Composer install gagal (cek proc_open di php.ini)."; exit 1; }
-          
-          # 4. RUN LARAVEL COMMANDS
+          ~/bin/composer install --no-dev --optimize-autoloader --no-scripts
+        
           echo "🚀 Running migrations..."
-          $PHP_PATH artisan up
-          $PHP_PATH artisan migrate --force || { echo "❌ Migrasi gagal."; exit 1; }
-          
+          $PHP_PATH artisan migrate --force || { echo "❌ Migrasi gagal"; exit 1; }
+        
           echo "🧹 Clearing cache..."
           $PHP_PATH artisan optimize:clear
           $PHP_PATH artisan config:cache
           $PHP_PATH artisan route:cache
-          
-          # PERBAIKAN: Perbaikan izin folder (Hanya user, Grup diasumsikan user/nogroup)
-          chmod -R 775 storage bootstrap/cache
-          chown -R ariy5348:ariy5348 storage bootstrap/cache # Coba username:username
-
+        
           echo "✅ Deployment success!"
