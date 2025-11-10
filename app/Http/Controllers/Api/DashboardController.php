@@ -155,8 +155,8 @@ class DashboardController extends Controller
 
             // Build base asset query scoped by user role (same logic as web DashboardController)
             $assetQuery = \App\Models\Asset::query();
-            $userRole = $user->role->name ?? null;
-            if (in_array($userRole, ['opd', 'verificator']) && $user->dinas_id) {
+            $userRole = strtolower($user->role->name ?? '');
+            if (in_array($userRole, ['opd', 'verificator', 'verifikator']) && $user->dinas_id) {
                 $assetQuery->where('dinas_id', $user->dinas_id);
             }
 
@@ -208,6 +208,7 @@ class DashboardController extends Controller
                     break;
 
                 case 'verificator':
+                case 'verifikator':
                     $stats = [
                         'pending_verifications' => 0, // Placeholder for future implementation
                         'completed_verifications' => 0, // Placeholder
@@ -255,7 +256,9 @@ class DashboardController extends Controller
     {
         $permissions = [];
 
-        switch ($user->role->name) {
+        $roleName = strtolower($user->role->name ?? '');
+
+        switch ($roleName) {
             case 'diskominfo':
                 $permissions = [
                     'can_manage_users' => true,
@@ -284,6 +287,7 @@ class DashboardController extends Controller
                 break;
 
             case 'verificator':
+            case 'verifikator':
                 $permissions = [
                     'can_manage_users' => false,
                     'can_manage_faqs' => false,

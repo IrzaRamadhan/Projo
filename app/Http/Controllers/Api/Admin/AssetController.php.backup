@@ -14,208 +14,136 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Exception;
 
 class AssetController extends Controller
 {
     /**
-     * @OA\Get(
-     *      path="/api/assets",
-     *      operationId="getAssetsList",
-     *      tags={"Assets"},
-     *      summary="Ambil daftar semua aset",
-     *      description="Mengembalikan daftar aset beserta relasi terkait",
-     *      security={{"bearerAuth":{}}},
-     *      @OA\Parameter(
-     *          name="kategori",
-     *          description="Filter assets by category (ti or non-ti)",
-     *          required=false,
-     *          in="query",
-     *          @OA\Schema(type="string", enum={"ti", "non-ti"})
-     *      ),
-     *      @OA\Parameter(
-     *          name="sub_kategori_id",
-     *          description="Filter assets by sub-category ID",
-     *          required=false,
-     *          in="query",
-     *          @OA\Schema(type="integer")
-     *      ),
-     *      @OA\Parameter(
-     *          name="lokasi_id",
-     *          description="Filter assets by location ID",
-     *          required=false,
-     *          in="query",
-     *          @OA\Schema(type="integer")
-     *      ),
-     *      @OA\Parameter(
-     *          name="penanggungjawab",
-     *          description="Filter assets by person in charge (user ID)",
-     *          required=false,
-     *          in="query",
-     *          @OA\Schema(type="integer")
-     *      ),
-     *      @OA\Parameter(
-     *          name="dinas_id",
-     *          description="Filter assets by dinas ID",
-     *          required=false,
-     *          in="query",
-     *          @OA\Schema(type="integer")
-     *      ),
-     *      @OA\Parameter(
-     *          name="vendor_id",
-     *          description="Filter assets by vendor ID",
-     *          required=false,
-     *          in="query",
-     *          @OA\Schema(type="integer")
-     *      ),
-     *      @OA\Parameter(
-     *          name="status",
-     *          description="Filter assets by status",
-     *          required=false,
-     *          in="query",
-     *          @OA\Schema(type="string", enum={"aktif", "maintenance", "end-of-life", "akan-dihapus", "pending", "reject"})
-     *      ),
-     *      @OA\Parameter(
-     *          name="search",
-     *          description="Search assets by name, kode_bmd, or nomor_seri",
-     *          required=false,
-     *          in="query",
-     *          @OA\Schema(type="string", example="Laptop")
-     *      ),
-     *      @OA\Response(
-     *          response=200,
-     *          description="Assets retrieved successfully",
-     *          @OA\JsonContent(
-     *              @OA\Property(property="success", type="boolean", example=true),
-     *              @OA\Property(
-     *                  property="data",
-     *                  type="array",
-     *                  @OA\Items(
-     *                      @OA\Property(property="id", type="integer", example=1),
-     *                      @OA\Property(property="kode_bmd", type="string", example="BMD001", nullable=true),
-     *                      @OA\Property(property="nomor_seri", type="string", example="SN12345", nullable=true),
-     *                      @OA\Property(property="nama_aset", type="string", example="Laptop Dell XPS 13"),
-     *                      @OA\Property(property="kategori", type="string", example="ti"),
-     *                      @OA\Property(property="sub_kategori_id", type="integer", example=1),
-     *                      @OA\Property(property="lokasi_id", type="integer", example=1),
-     *                      @OA\Property(property="penanggungjawab", type="integer", example=1),
-     *                      @OA\Property(property="unit_kerja_id", type="integer", example=1),
-     *                      @OA\Property(property="vendor_id", type="integer", example=1),
-     *                      @OA\Property(property="tanggal_perolehan", type="string", format="date", example="2025-01-15"),
-     *                      @OA\Property(property="nilai_perolehan", type="integer", example=15000000),
-     *                      @OA\Property(property="kondisi", type="string", example="baik"),
-     *                      @OA\Property(property="status", type="string", example="aktif"),
-     *                      @OA\Property(property="lampiran_file", type="string", example="images/lampiran_aset/1635123456_dokumen.pdf", nullable=true),
-     *                      @OA\Property(property="lampiran_link", type="string", example="https://drive.google.com/file/document", nullable=true),
-     *                      @OA\Property(
-     *                          property="sub_kategori",
-     *                          type="object",
-     *                          @OA\Property(property="id", type="integer", example=1),
-     *                          @OA\Property(property="nama", type="string", example="Laptop")
-     *                      ),
-     *                      @OA\Property(
-     *                          property="lokasi",
-     *                          type="object",
-     *                          @OA\Property(property="id", type="integer", example=1),
-     *                          @OA\Property(property="nama", type="string", example="Gedung Utama Lt.3")
-     *                      ),
-     *                      @OA\Property(
-     *                          property="penanggung_jawab",
-     *                          type="object",
-     *                          @OA\Property(property="id", type="integer", example=1),
-     *                          @OA\Property(property="name", type="string", example="Ahmad Rizal")
-     *                      ),
-     *                      @OA\Property(
-     *                          property="unit_kerja",
-     *                          type="object",
-     *                          @OA\Property(property="id", type="integer", example=1),
-     *                          @OA\Property(property="nama", type="string", example="Bidang Infrastruktur")
-     *                      ),
-     *                      @OA\Property(
-     *                          property="vendor",
-     *                          type="object",
-     *                          @OA\Property(property="id", type="integer", example=1),
-     *                          @OA\Property(property="nama", type="string", example="PT Maju Teknologi")
-     *                      )
-     *                  )
-     *              )
-     *          )
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized"
-     *      )
-     * )
-     *
      * Display a listing of the resource.
+     * 
+     * @deprecated This endpoint is deprecated. Use /api/asset-barang or /api/asset-sdm instead.
      */
     public function index(Request $request): JsonResponse
     {
-        // For 'barang' assets the details (subKategori, penanggungJawab, vendor)
-        // are stored on the related AssetBarang model. Eager-load those relations
-        // under assetBarang to avoid calling undefined relationships on Asset.
-        $query = Asset::with([
-            'assetBarang.subKategori',
-            'lokasi',
-            'assetBarang.penanggungJawab',
-            'dinas',
-            'assetBarang.vendor'
-        ]);
+        try {
+            $perPage = $request->get('per_page', 10);
+            $query = Asset::with([
+                'subKategori',
+                'lokasi',
+                'penanggungJawab',
+                'dinas',
+                'vendor',
+                'unitKerja'
+            ]);
 
-        // Apply filters if provided
-        // Full-text-ish search across key fields
-        if ($request->filled('search')) {
-            $search = $request->get('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_aset', 'like', "%{$search}%")
-                    ->orWhere('kode_bmd', 'like', "%{$search}%")
-                    ->orWhere('nomor_seri', 'like', "%{$search}%");
-            });
+            $user = Auth::user();
+            $userRole = $user->role->name ?? null;
+
+            // Role-based filtering
+            // Diskominfo & Auditor: can see all assets from any dinas
+            // Admin OPD, OPD Dinas, Verifikator: can only see assets from their dinas
+            if (in_array($userRole, ['admin dinas', 'opd', 'verifikator']) && $user->dinas_id) {
+                $query->where('dinas_id', $user->dinas_id);
+            }
+
+            // Search functionality
+            if ($request->filled('search')) {
+                $search = $request->get('search');
+                $query->where(function ($q) use ($search) {
+                    $q->where('kode_bmd', 'like', "%{$search}%")
+                    ->orWhere('nomor_seri', 'like', "%{$search}%")
+                    ->orWhere('nama_asset', 'like', "%{$search}%")
+                    ->orWhere('kategori', 'like', "%{$search}%")
+                    ->orWhereHas('lokasi', function ($lokQ) use ($search) {
+                        $lokQ->where('nama', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('dinas', function ($dinQ) use ($search) {
+                        $dinQ->where('name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('penanggungJawab', function ($userQ) use ($search) {
+                        $userQ->where('name', 'like', "%{$search}%");
+                    });
+                });
+            }
+
+            // Apply filters if provided
+            if ($request->has('kategori')) {
+                $query->where('kategori', $request->kategori);
+            }
+
+            if ($request->has('sub_kategori_id')) {
+                $query->where('sub_kategori_id', $request->sub_kategori_id);
+            }
+
+            if ($request->has('lokasi_id')) {
+                $query->where('lokasi_id', $request->lokasi_id);
+            }
+
+            if ($request->has('penanggungjawab')) {
+                $query->where('penanggungjawab', $request->penanggungjawab);
+            }
+
+            if ($request->has('dinas_id')) {
+                $query->where('dinas_id', $request->dinas_id);
+            }
+
+            if ($request->has('unit_kerja_id')) {
+                $query->where('unit_kerja_id', $request->unit_kerja_id);
+            }
+
+            if ($request->has('vendor_id')) {
+                $query->where('vendor_id', $request->vendor_id);
+            }
+
+            if ($request->has('status')) {
+                $query->where('status', $request->status);
+            }
+
+            if ($request->has('status_verifikasi')) {
+                $query->where('status_verifikasi', $request->status_verifikasi);
+            }
+
+            // Sorting functionality
+            $sortField = $request->get('sort', 'created_at');
+            $sortOrder = $request->get('order', 'desc');
+            
+            // Define allowed sort fields with their actual column names
+            $allowedSorts = [
+                'kode_bmd' => 'kode_bmd',
+                'nama_asset' => 'nama_asset',
+                'kategori' => 'kategori',
+                'status' => 'status',
+                'status_verifikasi' => 'status_verifikasi',
+                'nilai_perolehan' => 'nilai_perolehan',
+                'created_at' => 'created_at'
+            ];
+            
+            // Validate sort field
+            if (array_key_exists($sortField, $allowedSorts)) {
+                $query->orderBy($allowedSorts[$sortField], $sortOrder);
+            } else {
+                $query->latest();
+            }
+
+            $assets = $query->paginate($perPage);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Assets retrieved successfully',
+                'data' => $assets
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Failed to retrieve assets: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to retrieve assets',
+                'error' => $e->getMessage()
+            ], 500);
         }
-        if ($request->has('kategori')) {
-            $query->where('kategori', $request->kategori);
-        }
-
-        if ($request->has('sub_kategori_id')) {
-            $query->whereHas('assetBarang', function ($q) use ($request) {
-                $q->where('sub_kategori_id', $request->sub_kategori_id);
-            });
-        }
-
-        if ($request->has('lokasi_id')) {
-            $query->where('lokasi_id', $request->lokasi_id);
-        }
-
-        if ($request->has('penanggungjawab')) {
-            $query->whereHas('assetBarang', function ($q) use ($request) {
-                // asset_barangs.penanggung_jawab column
-                $q->where('penanggung_jawab', $request->penanggungjawab);
-            });
-        }
-        // Note: unit_kerja filtering is related to SDM assets (assetSdm).
-        // Per request, do not include SDM-related filters here (only barang).
-
-        if ($request->has('vendor_id')) {
-            $query->whereHas('assetBarang', function ($q) use ($request) {
-                $q->where('vendor_id', $request->vendor_id);
-            });
-        }
-
-        if ($request->has('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->has('status_verifikasi')) {
-            $query->where('status_verifikasi', $request->status_verifikasi);
-        }
-
-        $assets = $query->get();
-
-        return response()->json([
-            'success' => true,
-            'data' => $assets
-        ]);
     }
 
     /**
@@ -301,78 +229,95 @@ class AssetController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'kode_bmd' => 'nullable|string|max:50|unique:assets,kode_bmd,',
-            'nomor_seri' => 'nullable|string|max:100|unique:assets,nomor_seri,',
-            'nama_aset' => 'required|string|max:255',
-            'kategori' => ['required', Rule::in(['ti', 'non-ti'])],
-            'sub_kategori_id' => 'required|exists:sub_kategoris,id',
-            'lokasi_id' => 'required|exists:lokasis,id',
-            'penanggungjawab' => 'required|exists:users,id',
-            'dinas_id' => 'required|exists:dinas,id',
-            'vendor_id' => 'required|exists:vendors,id',
-            'tanggal_perolehan' => 'required|date|before_or_equal:today',
-            // tanggal_pemeliharaan akan dihitung otomatis berdasarkan periode_pemeliharaan
-            'periode_pemeliharaan' => ['required', Rule::in(['3', '6', '12'])],
-            'nilai_perolehan' => 'required|integer|min:0',
-            'kondisi' => ['required', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
-            'status' => ['nullable', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'ditolak'])], // Made nullable, auto-set by system
-            'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
-            'lampiran_link' => 'nullable|url',
-            'keterangan' => 'nullable|string',
-        ]);
+        try {
+            $validated = $request->validate([
+                'kode_bmd' => 'nullable|string|max:50|unique:assets,kode_bmd',
+                'nomor_seri' => 'nullable|string|max:100|unique:assets,nomor_seri',
+                'nama_aset' => 'required|string|max:255',
+                'kategori' => ['required', Rule::in(['ti', 'non-ti'])],
+                'sub_kategori_id' => 'required|exists:sub_kategoris,id',
+                'lokasi_id' => 'required|exists:lokasis,id',
+                'penanggungjawab' => 'required|exists:users,id',
+                'dinas_id' => 'required|exists:dinas,id',
+                'unit_kerja_id' => 'nullable|exists:unit_kerjas,id',
+                'vendor_id' => 'required|exists:vendors,id',
+                'tanggal_perolehan' => 'required|date|before_or_equal:today',
+                // tanggal_pemeliharaan akan dihitung otomatis berdasarkan periode_pemeliharaan
+                'periode_pemeliharaan' => ['required', Rule::in(['3', '6', '12'])],
+                'nilai_perolehan' => 'required|integer|min:0',
+                'kondisi' => ['required', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
+                'status' => ['nullable', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'ditolak'])], // Made nullable, auto-set by system
+                'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
+                'lampiran_link' => 'nullable|url',
+                'keterangan' => 'nullable|string',
+            ]);
 
-        // Handle file upload
-        if ($request->hasFile('lampiran_file')) {
-            $file = $request->file('lampiran_file');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $path = $file->storeAs('images/lampiran_aset', $filename, 'public');
-            $validated['lampiran_file'] = $path;
+            // Handle file upload
+            if ($request->hasFile('lampiran_file')) {
+                $file = $request->file('lampiran_file');
+                $filename = time() . '_' . $file->getClientOriginalName();
+                $path = $file->storeAs('images/lampiran_aset', $filename, 'public');
+                $validated['lampiran_file'] = $path;
+            }
+
+            // Tentukan tanggal_pemeliharaan otomatis berdasarkan periode jika tersedia
+            if (isset($validated['periode_pemeliharaan'])) {
+                $validated['tanggal_pemeliharaan'] = now()->addMonths((int)$validated['periode_pemeliharaan']);
+            }
+
+            // Check if user is diskominfo or OPD - auto set status and verification
+            $user = $request->user();
+            if ($user && $user->role && $user->role->name === 'diskominfo') {
+                // Diskominfo: auto aktif dan terverifikasi
+                $validated['status'] = 'aktif';
+                $validated['status_verifikasi'] = 'disetujui';
+                $validated['verifikator_id'] = $user->id; // Self-verified
+                $validated['tanggal_verifikasi'] = now();
+            } else {
+                // OPD dan role lain: pending dan menunggu verifikasi
+                $validated['status'] = 'pending';
+                $validated['status_verifikasi'] = 'menunggu_verifikasi';
+            }
+
+            $validated['created_by'] = Auth::id();
+            $validated['updated_by'] = Auth::id();
+
+            $asset = Asset::create($validated);
+
+            // Log aktivitas create asset
+            UserActivityService::logCreateAsset($asset, Auth::user());
+
+            // Determine success message
+            $message = ($user && $user->role && $user->role->name === 'diskominfo')
+                ? 'Asset berhasil dibuat dan terverifikasi otomatis'
+                : 'Asset berhasil dibuat';
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $message,
+                'data' => $asset->load([
+                    'subKategori',
+                    'lokasi',
+                    'penanggungJawab',
+                    'dinas',
+                    'unitKerja',
+                    'vendor'
+                ])
+            ], 201);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Failed to create asset: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan saat menyimpan asset',
+                'error' => $e->getMessage()
+            ], 500);
         }
-
-        // Tentukan tanggal_pemeliharaan otomatis berdasarkan periode jika tersedia
-        if (isset($validated['periode_pemeliharaan'])) {
-            $validated['tanggal_pemeliharaan'] = now()->addMonths((int)$validated['periode_pemeliharaan']);
-        }
-
-        // Check if user is diskominfo or OPD - auto set status and verification
-        $user = $request->user();
-        if ($user && $user->role && $user->role->name === 'diskominfo') {
-            // Diskominfo: auto aktif dan terverifikasi
-            $validated['status'] = 'aktif';
-            $validated['status_verifikasi'] = 'disetujui';
-            $validated['verifikator_id'] = $user->id; // Self-verified
-            $validated['tanggal_verifikasi'] = now();
-        } else {
-            // OPD dan role lain: pending dan menunggu verifikasi
-            $validated['status'] = 'pending';
-            $validated['status_verifikasi'] = 'menunggu_verifikasi';
-        }
-
-        $validated['created_by'] = Auth::id();
-        $validated['updated_by'] = Auth::id();
-
-        $asset = Asset::create($validated);
-
-        // Log aktivitas create asset
-        UserActivityService::logCreateAsset($asset, Auth::user());
-
-        // Determine success message
-        $message = ($user && $user->role && $user->role->name === 'diskominfo')
-            ? 'Asset berhasil dibuat dan terverifikasi otomatis'
-            : 'Asset berhasil dibuat';
-
-        return response()->json([
-            'success' => true,
-            'message' => $message,
-            'data' => $asset->load([
-                'assetBarang.subKategori',
-                'lokasi',
-                'assetBarang.penanggungJawab',
-                'dinas',
-                'assetBarang.vendor'
-            ])
-        ], 201);
     }
 
     /**
@@ -461,26 +406,29 @@ class AssetController extends Controller
      */
     public function show($id): JsonResponse
     {
-        // Eager load assetBarang relations for barang assets and lokasi/dinas
-        $asset = Asset::with([
-            'assetBarang.subKategori',
-            'lokasi',
-            'assetBarang.penanggungJawab',
-            'dinas',
-            'assetBarang.vendor'
-        ])->find($id);
+        try {
+            // Eager load the same relations as index to provide full detail
+            $asset = Asset::with([
+                'subKategori',
+                'lokasi',
+                'penanggungJawab',
+                'dinas',
+                'unitKerja',
+                'vendor'
+            ])->findOrFail($id);
 
-        if (!$asset) {
             return response()->json([
-                'success' => false,
-                'message' => "Aset dengan id {$id} tidak ditemukan"
+                'status' => 'success',
+                'message' => 'Asset retrieved successfully',
+                'data' => $asset
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Asset not found',
+                'error' => $e->getMessage()
             ], 404);
         }
-
-        return response()->json([
-            'success' => true,
-            'data' => $asset
-        ]);
     }
 
     /**
@@ -568,67 +516,83 @@ class AssetController extends Controller
      */
     public function update(Request $request, Asset $asset): JsonResponse
     {
-        $validated = $request->validate([
-            'kode_bmd' => 'nullable|string|max:50|unique:assets,kode_bmd,',
-            'nomor_seri' => 'nullable|string|max:100|unique:assets,nomor_seri,',
-            'nama_aset' => 'required|string|max:255',
-            'kategori' => ['sometimes', Rule::in(['ti', 'non-ti'])],
-            'sub_kategori_id' => 'sometimes|exists:sub_kategoris,id',
-            'lokasi_id' => 'sometimes|exists:lokasis,id',
-            'penanggungjawab' => 'sometimes|exists:users,id',
-            'dinas_id' => 'sometimes|exists:dinas,id',
-            'vendor_id' => 'sometimes|exists:vendors,id',
-            'tanggal_perolehan' => 'sometimes|date|before_or_equal:today',
-            // jika periode_pemeliharaan diberikan, kita akan menghitung tanggal_pemeliharaan otomatis
-            'periode_pemeliharaan' => ['sometimes', Rule::in(['3', '6', '12'])],
-            'nilai_perolehan' => 'sometimes|integer|min:0',
-            'kondisi' => ['sometimes', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
-            'status' => ['sometimes', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'reject'])],
-            'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
-            'lampiran_link' => 'nullable|url',
-            'keterangan' => 'nullable|string',
-        ]);
+        try {
+            $validated = $request->validate([
+                'kode_bmd' => 'nullable|string|max:50|unique:assets,kode_bmd,' . $asset->id,
+                'nomor_seri' => 'nullable|string|max:100|unique:assets,nomor_seri,' . $asset->id,
+                'nama_aset' => 'required|string|max:255',
+                'kategori' => ['sometimes', Rule::in(['ti', 'non-ti'])],
+                'sub_kategori_id' => 'sometimes|exists:sub_kategoris,id',
+                'lokasi_id' => 'sometimes|exists:lokasis,id',
+                'penanggungjawab' => 'sometimes|exists:users,id',
+                'dinas_id' => 'sometimes|exists:dinas,id',
+                'unit_kerja_id' => 'nullable|exists:unit_kerjas,id',
+                'vendor_id' => 'sometimes|exists:vendors,id',
+                'tanggal_perolehan' => 'sometimes|date|before_or_equal:today',
+                // jika periode_pemeliharaan diberikan, kita akan menghitung tanggal_pemeliharaan otomatis
+                'periode_pemeliharaan' => ['sometimes', Rule::in(['3', '6', '12'])],
+                'nilai_perolehan' => 'sometimes|integer|min:0',
+                'kondisi' => ['sometimes', Rule::in(['baik', 'rusak-ringan', 'rusak-berat'])],
+                'status' => ['sometimes', Rule::in(['aktif', 'maintenance', 'end-of-life', 'akan-dihapus', 'pending', 'ditolak'])],
+                'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
+                'lampiran_link' => 'nullable|url',
+                'keterangan' => 'nullable|string',
+            ]);
 
-        // Handle file upload
-        if ($request->hasFile('lampiran_file')) {
-            // Delete old file if exists
-            if ($asset->lampiran_file && Storage::disk('public')->exists($asset->lampiran_file)) {
-                Storage::disk('public')->delete($asset->lampiran_file);
+            // Handle file upload
+            if ($request->hasFile('lampiran_file')) {
+                // Delete old file if exists
+                if ($asset->lampiran_file && Storage::disk('public')->exists($asset->lampiran_file)) {
+                    Storage::disk('public')->delete($asset->lampiran_file);
+                }
+
+                $file = $request->file('lampiran_file');
+                $filename = time() . '_' . $file->getClientOriginalName();
+                $path = $file->storeAs('images/lampiran_aset', $filename, 'public');
+                $validated['lampiran_file'] = $path;
             }
 
-            $file = $request->file('lampiran_file');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $path = $file->storeAs('images/lampiran_aset', $filename, 'public');
-            $validated['lampiran_file'] = $path;
+            // Simpan perubahan untuk logging
+            $changes = $asset->getDirty();
+
+            // Jika periode_pemeliharaan disertakan pada update, hitung ulang tanggal_pemeliharaan
+            if (isset($validated['periode_pemeliharaan'])) {
+                $validated['tanggal_pemeliharaan'] = now()->addMonths((int)$validated['periode_pemeliharaan']);
+            }
+
+            $validated['updated_by'] = Auth::id();
+
+            $asset->update($validated);
+
+            // Log aktivitas update asset
+            UserActivityService::logUpdateAsset($asset, Auth::user(), $changes);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Asset berhasil diupdate',
+                'data' => $asset->load([
+                    'subKategori',
+                    'lokasi',
+                    'penanggungJawab',
+                    'dinas',
+                    'unitKerja',
+                    'vendor'
+                ])
+            ], 200);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Failed to update asset: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan saat mengupdate asset',
+                'error' => $e->getMessage()
+            ], 500);
         }
-
-        // Simpan perubahan untuk logging
-        $changes = $asset->getDirty();
-
-        // Jika periode_pemeliharaan disertakan pada update, hitung ulang tanggal_pemeliharaan
-        if (isset($validated['periode_pemeliharaan'])) {
-            $validated['tanggal_pemeliharaan'] = now()->addMonths((int)$validated['periode_pemeliharaan']);
-        }
-
-        $validated['updated_by'] = Auth::id();
-
-        $asset->update($validated);
-
-        // Log aktivitas update asset
-        UserActivityService::logUpdateAsset($asset, Auth::user(), $changes);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Asset berhasil diupdate',
-            'data' => $asset->load([
-                'assetBarang.subKategori',
-                'lokasi',
-                'assetBarang.penanggungJawab',
-                'dinas',
-                'assetBarang.vendor',
-                'verifikator'
-            ])
-        ]);
     }
 
     /**
@@ -670,22 +634,33 @@ class AssetController extends Controller
      */
     public function destroy(Asset $asset): JsonResponse
     {
-        // Log aktivitas delete asset
-        UserActivityService::logDeleteAsset($asset, Auth::user());
+        try {
+            // Log aktivitas delete asset
+            UserActivityService::logDeleteAsset($asset, Auth::user());
 
-        // Soft delete: Change status to 'akan-dihapus'
-        $asset->status = 'akan-dihapus';
-        $asset->save();
+            $assetName = $asset->nama_aset;
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Asset berhasil ditandai untuk dihapus. Status diubah menjadi "Akan Dihapus".',
-            'data' => [
-                'id' => $asset->id,
-                'status' => $asset->status,
-                'nama_aset' => $asset->nama_aset
-            ]
-        ]);
+            // Soft delete: Change status to 'akan-dihapus'
+            $asset->status = 'akan-dihapus';
+            $asset->save();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Asset '{$assetName}' berhasil ditandai untuk dihapus",
+                'data' => [
+                    'id' => $asset->id,
+                    'status' => $asset->status,
+                    'nama_aset' => $asset->nama_aset
+                ]
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Failed to mark asset for deletion: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan saat menandai asset untuk dihapus',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -721,18 +696,27 @@ class AssetController extends Controller
      */
     public function forceDelete(Asset $asset): JsonResponse
     {
-        // Delete file if exists
-        if ($asset->lampiran_file && Storage::disk('public')->exists($asset->lampiran_file)) {
-            Storage::disk('public')->delete($asset->lampiran_file);
+        try {
+            // Delete file if exists
+            if ($asset->lampiran_file && Storage::disk('public')->exists($asset->lampiran_file)) {
+                Storage::disk('public')->delete($asset->lampiran_file);
+            }
+
+            $assetName = $asset->nama_aset;
+            $asset->delete();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Asset '{$assetName}' berhasil dihapus permanen dari database"
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Failed to permanently delete asset: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan saat menghapus asset permanen',
+                'error' => $e->getMessage()
+            ], 500);
         }
-
-        $assetName = $asset->nama_aset;
-        $asset->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => "Asset '{$assetName}' berhasil dihapus permanen dari database"
-        ]);
     }
 
     /**
@@ -785,9 +769,11 @@ class AssetController extends Controller
         try {
             // Validate if asset can be approved (e.g. if it's in menunggu_verifikasi status)
             if ($asset->status_verifikasi !== 'menunggu_verifikasi') {
-                throw new ValidationException(validator([], []), [
-                    'status_verifikasi' => ['Hanya aset yang menunggu verifikasi yang dapat disetujui']
-                ]);
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Hanya aset yang menunggu verifikasi yang dapat disetujui',
+                    'errors' => ['status_verifikasi' => ['Hanya aset yang menunggu verifikasi yang dapat disetujui']]
+                ], 422);
             }
 
             // Update asset status_verifikasi to 'disetujui' and status to 'aktif'
@@ -798,26 +784,22 @@ class AssetController extends Controller
             $asset->save();
 
             return response()->json([
-                'success' => true,
+                'status' => 'success',
                 'message' => 'Asset berhasil disetujui dan status diubah menjadi aktif',
                 'data' => $asset->load([
                     'assetBarang.subKategori',
                     'lokasi',
                     'assetBarang.penanggungJawab',
                     'dinas',
-                    'assetBarang.vendor',
+                    'unitKerja',
+                    'vendor',
                     'verifikator'
                 ])
-            ]);
-        } catch (ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Asset tidak dapat disetujui',
-                'errors' => $e->errors()
-            ], 422);
+            ], 200);
         } catch (\Exception $e) {
+            Log::error('Failed to approve asset: ' . $e->getMessage());
             return response()->json([
-                'success' => false,
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan saat menyetujui aset',
                 'error' => $e->getMessage()
             ], 500);
@@ -874,9 +856,11 @@ class AssetController extends Controller
         try {
             // Validate if asset can be rejected (e.g. if it's in menunggu_verifikasi status)
             if ($asset->status_verifikasi !== 'menunggu_verifikasi') {
-                throw new ValidationException(validator([], []), [
-                    'status_verifikasi' => ['Hanya aset yang menunggu verifikasi yang dapat ditolak']
-                ]);
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Hanya aset yang menunggu verifikasi yang dapat ditolak',
+                    'errors' => ['status_verifikasi' => ['Hanya aset yang menunggu verifikasi yang dapat ditolak']]
+                ], 422);
             }
 
             // Update asset status_verifikasi to 'ditolak' and status to 'ditolak'
@@ -887,26 +871,22 @@ class AssetController extends Controller
             $asset->save();
 
             return response()->json([
-                'success' => true,
+                'status' => 'success',
                 'message' => 'Asset berhasil ditolak',
                 'data' => $asset->load([
                     'assetBarang.subKategori',
                     'lokasi',
                     'assetBarang.penanggungJawab',
                     'dinas',
-                    'assetBarang.vendor',
+                    'unitKerja',
+                    'vendor',
                     'verifikator'
                 ])
-            ]);
-        } catch (ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Asset tidak dapat ditolak',
-                'errors' => $e->errors()
-            ], 422);
+            ], 200);
         } catch (\Exception $e) {
+            Log::error('Failed to reject asset: ' . $e->getMessage());
             return response()->json([
-                'success' => false,
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan saat menolak aset',
                 'error' => $e->getMessage()
             ], 500);

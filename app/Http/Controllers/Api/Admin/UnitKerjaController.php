@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\UnitKerja;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class UnitKerjaController extends Controller
 {
@@ -57,18 +58,28 @@ class UnitKerjaController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = UnitKerja::with('dinas');
+        try {
+            $query = UnitKerja::with('dinas');
 
-        if ($request->has('dinas_id')) {
-            $query->where('dinas_id', $request->query('dinas_id'));
+            if ($request->has('dinas_id')) {
+                $query->where('dinas_id', $request->query('dinas_id'));
+            }
+
+            $unitKerja = $query->get();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Unit Kerja retrieved successfully',
+                'data' => $unitKerja
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Failed to retrieve unit kerja: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to retrieve unit kerja',
+                'error' => $e->getMessage()
+            ], 500);
         }
-
-        $unitKerja = $query->get();
-
-        return response()->json([
-            'success' => true,
-            'data' => $unitKerja
-        ]);
     }
 
     /**
@@ -118,11 +129,20 @@ class UnitKerjaController extends Controller
      */
     public function show($id): JsonResponse
     {
-        $unitKerja = UnitKerja::with('dinas')->findOrFail($id);
+        try {
+            $unitKerja = UnitKerja::with('dinas')->findOrFail($id);
 
-        return response()->json([
-            'success' => true,
-            'data' => $unitKerja
-        ]);
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Unit Kerja retrieved successfully',
+                'data' => $unitKerja
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Unit Kerja not found',
+                'error' => $e->getMessage()
+            ], 404);
+        }
     }
 }

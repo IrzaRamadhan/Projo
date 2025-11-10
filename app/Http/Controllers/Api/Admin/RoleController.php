@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Role;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class RoleController extends Controller
 {
@@ -40,12 +41,22 @@ class RoleController extends Controller
      */
     public function index(): JsonResponse
     {
-        $roles = Role::all();
+        try {
+            $roles = Role::all();
 
-        return response()->json([
-            'success' => true,
-            'data' => $roles
-        ]);
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Roles retrieved successfully',
+                'data' => $roles
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Failed to retrieve roles: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to retrieve roles',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -86,11 +97,22 @@ class RoleController extends Controller
      *
      * Display the specified role.
      */
-    public function show(Role $role): JsonResponse
+    public function show($id): JsonResponse
     {
-        return response()->json([
-            'success' => true,
-            'data' => $role
-        ]);
+        try {
+            $role = Role::findOrFail($id);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Role retrieved successfully',
+                'data' => $role
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Role not found',
+                'error' => $e->getMessage()
+            ], 404);
+        }
     }
 }

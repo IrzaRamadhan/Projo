@@ -33,17 +33,16 @@ class AuthController extends Controller
      *      operationId="login",
      *      tags={"Authentication"},
      *      summary="User login",
-     *      description="Login user with email and password. All seeder users use password: 'password'",
+     *      description="Login user with email/username and password. All seeder users use password: 'password'",
      *      @OA\RequestBody(
      *          required=true,
      *          @OA\JsonContent(
-     *              required={"email","password"},
+     *              required={"login","password"},
      *              @OA\Property(
-     *                  property="email", 
+     *                  property="login", 
      *                  type="string", 
-     *                  format="email", 
      *                  example="diskominfo@example.com", 
-     *                  description="Available users from seeder: diskominfo@example.com (Admin Kota), opd@dinkominfo.go.id (OPD Kominfo), opd@dinkes.go.id (OPD Kesehatan), verifikator@dinkominfo.go.id (Verifikator Kominfo), verifikator@dinkes.go.id (Verifikator Kesehatan), auditor@example.com (Auditor), admin@dinkominfo.go.id (Admin Kominfo), admin@dinkes.go.id (Admin Kesehatan), teknisi@dinkominfo.go.id (Teknisi), bidang@dinkes.go.id (Bidang), seksi@dinkominfo.go.id (Seksi)"
+     *                  description="Email or username. Available test accounts: diskominfo@example.com (or username: diskominfo), opd@dinkominfo.go.id (opd_kominfo), opd@dinkes.go.id (opd_kesehatan), verifikator@dinkominfo.go.id (verif_kominfo), verifikator@dinkes.go.id (verif_kesehatan), auditor@example.com (auditor), admin@dinkominfo.go.id (admin_kominfo), admin@dinkes.go.id (admin_kesehatan), teknisi@dinkominfo.go.id (teknisi_kominfo), bidang@dinkes.go.id (bidang_kesehatan), seksi@dinkominfo.go.id (seksi_kominfo)"
      *              ),
      *              @OA\Property(property="password", type="string", format="password", example="password", description="Default password for all seeder users is 'password'")
      *          ),
@@ -91,9 +90,9 @@ class AuthController extends Controller
      *                  property="errors",
      *                  type="object",
      *                  @OA\Property(
-     *                      property="usernameOrEmail",
+     *                      property="login",
      *                      type="array",
-     *                      @OA\Items(type="string", example="The usernameOrEmail field is required.")
+     *                      @OA\Items(type="string", example="The login field is required.")
      *                  )
      *              )
      *          )
@@ -105,8 +104,8 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'usernameOrEmail' => 'required|string',
-            'password' => 'required|string|min:6',
+            'login' => 'required|string',
+            'password' => 'required|string',
         ]);
 
         if ($validator->fails()) {
@@ -117,14 +116,23 @@ class AuthController extends Controller
             ], 422);
         }
 
-        // Allow single field "login" to be either email or username
-        $loginField = $request->input('usernameOrEmail');
-        $password = $request->input('password');
+        $loginField = $request->login;
+        $password = $request->password;
 
+        // Determine if login field is email or username
+        $credentials = [];
         if (filter_var($loginField, FILTER_VALIDATE_EMAIL)) {
-            $credentials = ['email' => $loginField, 'password' => $password];
+            // It's an email
+            $credentials = [
+                'email' => $loginField,
+                'password' => $password
+            ];
         } else {
-            $credentials = ['username' => $loginField, 'password' => $password];
+            // It's a username
+            $credentials = [
+                'username' => $loginField,
+                'password' => $password
+            ];
         }
 
         if (!$token = Auth::guard('api')->attempt($credentials)) {

@@ -122,7 +122,7 @@ class AccountManagementController extends Controller
             // Role-based access: allow diskoninfo and auditor to view all; admin dinas only their dinas
             $current = Auth::user();
             $currentRole = $current->role->name ?? '';
-            if (strtolower($currentRole) === 'admin dinas') {
+            if (strtolower($currentRole) === 'admin dinas' && $current->dinas_id) {
                 $query->where('dinas_id', $current->dinas_id);
             } elseif (!in_array(strtolower($currentRole), ['diskominfo', 'admin dinas', 'auditor'])) {
                 return response()->json([
@@ -220,7 +220,7 @@ class AccountManagementController extends Controller
             $currentRole = $current->role->name ?? '';
 
             // Admin Dinas can only view users in their dinas
-            if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== $current->dinas_id) {
+            if (strtolower($currentRole) === 'admin dinas' && $current->dinas_id && $user->dinas_id !== $current->dinas_id) {
                 return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
             }
 
@@ -440,7 +440,7 @@ class AccountManagementController extends Controller
 
             $current = Auth::user();
             $currentRole = $current->role->name ?? '';
-            if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== $current->dinas_id) {
+            if (strtolower($currentRole) === 'admin dinas' && $current->dinas_id && $user->dinas_id !== $current->dinas_id) {
                 return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
             }
 
@@ -540,7 +540,7 @@ class AccountManagementController extends Controller
 
             $current = Auth::user();
             $currentRole = $current->role->name ?? '';
-            if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== $current->dinas_id) {
+            if (strtolower($currentRole) === 'admin dinas' && $current->dinas_id && $user->dinas_id !== $current->dinas_id) {
                 return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
             }
 
