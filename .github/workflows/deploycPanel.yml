@@ -27,8 +27,8 @@ jobs:
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         port: ${{ secrets.SSH_PORT }}
         
-        # Hapus passphrase dan agent-forwarding karena kita beralih ke PAT untuk Git Pull
-        # Kita hanya menggunakan SSH Key untuk masuk ke server, bukan untuk Git.
+        # Wajib: Diaktifkan kembali karena kunci SSH cPanel Anda membutuhkan passphrase untuk login SSH.
+        passphrase: ${{ secrets.SSH_PASSPHRASE }}
         
         script: |
           # 1. Navigasi ke Direktori Proyek (SESUAIKAN PATH INI!)
