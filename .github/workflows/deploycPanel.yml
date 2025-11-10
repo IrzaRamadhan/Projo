@@ -27,7 +27,7 @@ jobs:
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         port: ${{ secrets.SSH_PORT }}
         script: |
-          # 1. Navigasi ke Direktori Proyek (Koreksi Path Anda)
+          # 1. Navigasi ke Direktori Proyek (Koreksi Path Anda )
           # Path Anda: /home/ariy5348/public_html/arise-app.my.id/arise
           cd /home/ariy5348/public_html/arise-app.my.id/arise
           
