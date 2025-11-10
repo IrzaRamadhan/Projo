@@ -7,7 +7,6 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
 
     steps:
     - name: 📥 Checkout Repository
@@ -19,50 +18,57 @@ jobs:
         php-version: '8.2'
         extensions: mbstring, bcmath, intl, pdo_mysql, curl, zip
 
-    - name: Deploy to cPanel via SSH (Git Pull & Artisan )
+    - name: Deploy to cPanel via SSH (Git Pull)
       uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.SSH_HOST }}
+        # MENGGUNAKAN SECRET USERNAME MILIK ANDA (SSH_USERNAMEARIY5348)
         username: ${{ secrets.SSH_USERNAMEARIY5348 }} 
         key: ${{ secrets.SSH_PRIVATE_KEY }}
+        # Wajib: Diaktifkan kembali karena kunci cPanel Anda membutuhkan passphrase.
+        passphrase: ${{ secrets.SSH_PASSPHRASE }} 
         port: ${{ secrets.SSH_PORT }}
         
-        # Wajib: Diaktifkan kembali karena kunci SSH cPanel Anda membutuhkan passphrase untuk login SSH.
-        passphrase: ${{ secrets.SSH_PASSPHRASE }}
-        
         script: |
-          # 1. Navigasi ke Direktori Proyek (SESUAIKAN PATH INI!)
-          cd /home/ariy5348/public_html
+          # --- Pastikan proc_open AKTIF di cPanel & Limit Sumber Daya Ditingkatkan ---
           
-          # PERBAIKAN KRITIS: Menggunakan Protokol HTTPS dengan PAT (Personal Access Token)
+          # set -e: Menghentikan script segera jika ada perintah yang gagal
+          set -e
+          
+          # 1. NAVIGASI KE DIREKTORI PROYEK ANDA
+          # Path Anda: /home/ariy5348/public_html
+          cd /home/ariy5348/public_html || { echo "❌ Direktori proyek tidak ditemukan."; exit 1; }
+          
+          # 2. PERBAIKAN GIT PULL (MENGGUNAKAN PAT)
           # Format: https://<username>:${{ secrets.GH_TOKEN }}@github.com/repo/name.git
           echo "Wajib: Menggunakan PAT untuk Git Pull..."
           git remote set-url origin https://${{ secrets.SSH_USERNAMEARIY5348 }}:${{ secrets.GH_TOKEN }}@github.com/dawwasinha/arise-digital-app.git
           
-          echo "🔄 Pulling latest code from GitHub..."
-          git pull origin main
+          echo "🔄 Pulling latest code..."
+          # Perintah ini akan gagal jika ada masalah Resource Temporarily Unavailable
+          git pull origin main || { echo "❌ Gagal git pull (cek Resource Limit server)."; exit 1; }
           
           # PENTING: Gunakan path PHP absolut di cPanel
-          PHP_PATH="/usr/local/bin/php"  
+          PHP_PATH="/usr/local/bin/php"
           
-          echo "📦 Installing dependencies..."
-          # PERBAIKAN: Menggunakan 'composer' saja (lebih umum di shared hosting)
-          composer install --no-interaction --prefer-dist --optimize-autoloader
+          # 3. PERBAIKAN COMPOSER (MENGGUNAKAN 'composer' SAJA)
+          echo "🔧 Installing dependencies..."
+          # Menggunakan 'composer' saja (daripada path absolut)
+          # CATATAN: Langkah ini akan gagal jika proc_open NONAKTIF di cPanel.
+          composer install --no-dev --optimize-autoloader --no-scripts || { echo "❌ Composer install gagal (cek proc_open di php.ini)."; exit 1; }
           
-          echo "💾 Clearing cache and running migrations..."
+          # 4. RUN LARAVEL COMMANDS
+          echo "🚀 Running migrations..."
           $PHP_PATH artisan up
-          $PHP_PATH artisan migrate --force
+          $PHP_PATH artisan migrate --force || { echo "❌ Migrasi gagal."; exit 1; }
+          
+          echo "🧹 Clearing cache..."
           $PHP_PATH artisan optimize:clear
+          $PHP_PATH artisan config:cache
+          $PHP_PATH artisan route:cache
           
-          # Re-link storage (diizinkan, walau error ERROR link already exists)
-          $PHP_PATH artisan storage:link
-          
-          # Hapus cache view dan config lama
-          rm -rf bootstrap/cache/*.php
-          
-          # Perbaikan izin folder
+          # PERBAIKAN: Perbaikan izin folder (Hanya user, Grup diasumsikan user/nogroup)
           chmod -R 775 storage bootstrap/cache
-          # PERBAIKAN: Menggunakan username sebagai group (asumsi grup cPanel = user)
-          chown -R ariy5348:ariy5348 storage bootstrap/cache 
-          
+          chown -R ariy5348:ariy5348 storage bootstrap/cache # Coba username:username
+
           echo "✅ Deployment success!"
