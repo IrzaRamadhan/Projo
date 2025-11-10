@@ -19,7 +19,7 @@ jobs:
         php-version: '8.2'
         extensions: mbstring, bcmath, intl, pdo_mysql, curl, zip
 
-    - name: Deploy to cPanel via SSH (Git Pull & Artisan)
+    - name: Deploy to cPanel via SSH (Git Pull & Artisan )
       uses: appleboy/ssh-action@v1.0.3
       with:
         host: ${{ secrets.SSH_HOST }}
