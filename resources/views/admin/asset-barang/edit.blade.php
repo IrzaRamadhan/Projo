@@ -412,6 +412,7 @@
         </div>
     </div>
 </div>
+</main>
 @endsection
 
 @push('js')

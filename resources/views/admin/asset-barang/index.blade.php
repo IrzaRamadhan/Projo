@@ -423,6 +423,7 @@
         </div>
     </div>
 </div>
+</main>
 @endsection
 
 @section('js')

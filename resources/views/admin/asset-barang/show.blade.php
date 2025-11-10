@@ -209,4 +209,5 @@
     {{-- Lifecycle Management Section --}}
     @include('admin.asset-barang.partials.lifecycle-buttons')
 </div>
+</main>
 @endsection
