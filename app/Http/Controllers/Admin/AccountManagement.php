@@ -186,6 +186,7 @@ class AccountManagement extends Controller
             'role_id' => 'sometimes|required|in:1,2,3,4,5,6',
             'status' => 'required|in:Active,Inactive,Suspended',
             'dinas_id' => 'nullable|exists:dinas,id',
+            'alamat' => 'nullable|string',
         ]);
 
         // Authorization: Admin Dinas can only update users within their dinas
@@ -198,6 +199,7 @@ class AccountManagement extends Controller
         $user->email = $request->email ?? $user->email;
         $user->role_id = $request->role_id ?? $user->role_id;
         $user->status = $request->status ?? $user->status;
+        $user->alamat = $request->alamat ?? $user->alamat;
         $user->updated_by = Auth::id();
 
         if ($request->filled('password')) {

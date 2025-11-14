@@ -58,7 +58,22 @@
                                         @enderror
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="mb-3">
+                                        <label for="alamat" class="form-label fw-bold">Alamat</label>
+                                        <textarea class="form-control @error('alamat') is-invalid @enderror" 
+                                                  id="alamat" name="alamat" rows="3" placeholder="Masukkan alamat lengkap">{{ old('alamat', $user->alamat) }}</textarea>
+                                        @error('alamat')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
                                     <div class="mb-3">
                                         <label for="role" class="form-label fw-bold">Role <span class="text-danger">*</span></label>
                                         @php
@@ -142,6 +157,18 @@
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Email</label>
                                     <p class="form-control-plaintext">{{ $user->email }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Profile</label>
+                                    <p class="form-control-plaintext">{{ $user->profile ?? '-' }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Alamat</label>
+                                    <p class="form-control-plaintext">{{ $user->alamat ?? '-' }}</p>
                                 </div>
                             </div>
                             <div class="col-md-6">

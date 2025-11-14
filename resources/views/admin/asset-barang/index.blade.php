@@ -200,11 +200,16 @@
                     <small class="text-muted">Total: <span id="total-assets">{{ $assets->total() }}</span> asset barang</small>
                 </div>
                 <div class="col-md-6 text-end">
-                    @if(in_array(auth()->user()->role->name, ['diskominfo', 'admin dinas', 'opd']))
-                    <a href="{{ route('asset-barang.create') }}" class="btn btn-primary">
-                        <i class="ri-add-line me-1"></i>Tambah Asset Barang
-                    </a>
-                    @endif
+                    <div class="btn-group">
+                        <a href="{{ route('asset-barang.export', request()->query()) }}" class="btn btn-success">
+                            <i class="ri-file-excel-2-line me-1"></i>Export Excel
+                        </a>
+                        @if(in_array(auth()->user()->role->name, ['diskominfo', 'admin dinas', 'opd']))
+                        <a href="{{ route('asset-barang.create') }}" class="btn btn-primary">
+                            <i class="ri-add-line me-1"></i>Tambah Asset Barang
+                        </a>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>

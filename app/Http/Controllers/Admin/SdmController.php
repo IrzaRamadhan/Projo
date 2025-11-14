@@ -7,12 +7,14 @@ use App\Models\Sdm;
 use App\Models\Dinas;
 use App\Models\Asset;
 use App\Models\User;
+use App\Exports\SdmExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
 use Exception;
 
 class SdmController extends Controller
@@ -286,5 +288,14 @@ class SdmController extends Controller
             return redirect()->route('sdm.index')
                 ->with('error', 'Terjadi kesalahan saat menghapus SDM.');
         }
+    }
+
+    /**
+     * Export SDM data to Excel
+     */
+    public function export(Request $request)
+    {
+        $fileName = 'sdm-' . date('Y-m-d-His') . '.xlsx';
+        return Excel::download(new SdmExport($request), $fileName);
     }
 }

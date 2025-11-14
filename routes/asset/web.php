@@ -67,8 +67,8 @@ Route::group(['prefix' => 'asset-sdm', 'middleware' => ['auth', 'log.action']], 
     // Admin OPD, OPD Dinas, Verifikator: dapat melihat asset dinas terkait saja
     Route::middleware('check.role:diskominfo,admin dinas,opd,verifikator,auditor')->group(function () {
         Route::get('/', [AssetSdmController::class, 'index'])->name('asset-sdm.index');
-        Route::get('/{assetSdm}', [AssetSdmController::class, 'show'])->name('asset-sdm.show');
         Route::get('/export', [AssetSdmController::class, 'export'])->name('asset-sdm.export');
+        Route::get('/{assetSdm}', [AssetSdmController::class, 'show'])->name('asset-sdm.show');
     });
 
     // 7. DELETE (Hard Delete - Only for specific cases)
@@ -132,8 +132,8 @@ Route::group(['prefix' => 'asset-barang', 'middleware' => ['auth', 'log.action']
     // 6. READ ACCESS - All roles can view
     Route::middleware('check.role:diskominfo,admin dinas,opd,verifikator,auditor')->group(function () {
         Route::get('/', [AssetBarangController::class, 'index'])->name('asset-barang.index');
-        Route::get('/{assetBarang}', [AssetBarangController::class, 'show'])->name('asset-barang.show');
         Route::get('/export', [AssetBarangController::class, 'export'])->name('asset-barang.export');
+        Route::get('/{assetBarang}', [AssetBarangController::class, 'show'])->name('asset-barang.show');
     });
 
     // 7. DELETE (Hard Delete - Only Diskominfo)

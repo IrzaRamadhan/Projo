@@ -80,6 +80,8 @@ class DashboardController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'dinas_id' => ['nullable', 'exists:dinas,id'],
             'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'profile' => ['nullable', 'string'],
+            'alamat' => ['nullable', 'string'],
         ]);
 
         // Handle avatar upload

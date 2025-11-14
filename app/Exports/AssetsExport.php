@@ -24,11 +24,12 @@ class AssetsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
     {
         $query = Asset::query()
             ->with([
-                'subKategori',
                 'lokasi',
-                'penanggungJawab',
                 'dinas',
-                'vendor'
+                'assetBarang.subKategori',
+                'assetBarang.penanggungJawab',
+                'assetBarang.vendor',
+                'assetSdm.unitKerja'
             ]);
 
         $user = Auth::user();
@@ -49,9 +50,8 @@ class AssetsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
             $query->where(function ($q) use ($search) {
                 $q->where('kode_bmd', 'like', "%{$search}%")
                 ->orWhere('nomor_seri', 'like', "%{$search}%")
-                ->orWhere('nama_aset', 'like', "%{$search}%")
+                ->orWhere('nama_asset', 'like', "%{$search}%")
                 ->orWhere('kategori', 'like', "%{$search}%")
-                ->orWhere('kondisi', 'like', "%{$search}%")
                 ->orWhere('status', 'like', "%{$search}%");
             });
         }
@@ -62,10 +62,6 @@ class AssetsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
 
         if ($this->request->filled('status')) {
             $query->where('status', $this->request->get('status'));
-        }
-
-        if ($this->request->filled('kondisi')) {
-            $query->where('kondisi', $this->request->get('kondisi'));
         }
 
         if ($this->request->filled('status_verifikasi')) {
@@ -81,22 +77,19 @@ class AssetsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
             'ID',
             'Kode BMD',
             'Nomor Seri',
-            'Nama Aset',
+            'Nama Asset',
             'Kategori',
+            'Jenis Asset',
             'Sub Kategori',
             'Dinas',
             'Lokasi',
             'Penanggung Jawab',
             'Vendor',
-            'Tanggal Perolehan',
-            'Nilai Perolehan',
             'Kondisi',
             'Status',
             'Status Verifikasi',
             'Periode Pemeliharaan (Bulan)',
             'Tanggal Pemeliharaan Berikutnya',
-            'Lampiran Link',
-            'Keterangan',
             'Catatan Verifikasi',
             'Tanggal Verifikasi',
             'Fase Siklus Hidup',
@@ -108,29 +101,41 @@ class AssetsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
 
     public function map($asset): array
     {
+        // Get type-specific data
+        $subKategori = '-';
+        $penanggungJawab = '-';
+        $vendor = '-';
+        $kondisi = '-';
+        
+        if ($asset->assetBarang) {
+            $subKategori = $asset->assetBarang->subKategori->nama ?? '-';
+            $penanggungJawab = $asset->assetBarang->penanggungJawab->name ?? '-';
+            $vendor = $asset->assetBarang->vendor->nama ?? '-';
+            $kondisi = ucfirst($asset->assetBarang->kondisi ?? 'baik');
+        } elseif ($asset->assetSdm) {
+            $penanggungJawab = $asset->assetSdm->jabatan ?? '-';
+        }
+        
         return [
             $asset->id,
-            $asset->kode_bmd,
-            $asset->nomor_seri,
-            $asset->nama_aset,
-            ucfirst($asset->kategori),
-            $asset->subKategori->nama ?? '-',
-            $asset->dinas->name ?? '-',
+            $asset->kode_bmd ?? '-',
+            $asset->nomor_seri ?? '-',
+            $asset->nama_asset ?? '-',
+            $asset->kategori ? ucfirst($asset->kategori) : '-',
+            $asset->jenis_asset ? ucfirst($asset->jenis_asset) : '-',
+            $subKategori,
+            $asset->dinas->nama ?? '-',
             $asset->lokasi->nama ?? '-',
-            $asset->penanggungJawab->name ?? '-',
-            $asset->vendor->nama ?? '-',
-            $asset->tanggal_perolehan ? \Carbon\Carbon::parse($asset->tanggal_perolehan)->format('d-m-Y') : '-',
-            $asset->nilai_perolehan ? 'Rp ' . number_format($asset->nilai_perolehan, 0, ',', '.') : '-',
-            ucfirst($asset->kondisi),
-            ucfirst($asset->status),
-            ucfirst(str_replace('_', ' ', $asset->status_verifikasi ?? '-')),
+            $penanggungJawab,
+            $vendor,
+            $kondisi,
+            $asset->status ? ucfirst($asset->status) : '-',
+            $asset->status_verifikasi ? ucfirst(str_replace('_', ' ', $asset->status_verifikasi)) : '-',
             $asset->periode_pemeliharaan ?? '-',
             $asset->tanggal_pemeliharaan ? \Carbon\Carbon::parse($asset->tanggal_pemeliharaan)->format('d-m-Y') : '-',
-            $asset->lampiran_link ?? '-',
-            $asset->keterangan ?? '-',
             $asset->catatan_verifikasi ?? '-',
             $asset->tanggal_verifikasi ? \Carbon\Carbon::parse($asset->tanggal_verifikasi)->format('d-m-Y H:i:s') : '-',
-            ucfirst($asset->fase_siklus_hidup ?? '-'),
+            $asset->fase_siklus_hidup ? ucfirst($asset->fase_siklus_hidup) : '-',
             $asset->dapat_digunakan ? 'Ya' : 'Tidak',
             $asset->created_at ? \Carbon\Carbon::parse($asset->created_at)->format('d-m-Y H:i:s') : '-',
             $asset->updated_at ? \Carbon\Carbon::parse($asset->updated_at)->format('d-m-Y H:i:s') : '-',
