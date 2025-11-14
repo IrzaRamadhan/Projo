@@ -190,7 +190,7 @@ class AssetBarangController extends Controller
             ]);
 
             // Create AssetBarang
-            AssetBarang::create([
+            $assetBarangData = [
                 'asset_id' => $asset->id,
                 'sub_kategori_id' => $request->sub_kategori_id,
                 'penanggung_jawab' => $request->penanggung_jawab,
@@ -199,7 +199,19 @@ class AssetBarangController extends Controller
                 'lampiran_file' => $lampiranFilePath,
                 'lampiran_link' => $request->lampiran_link,
                 'asset_parent_id' => $request->asset_parent_id,
-            ]);
+                'is_parent' => false,
+                'is_child' => $request->asset_parent_id ? true : false,
+            ];
+
+            $assetBarang = AssetBarang::create($assetBarangData);
+
+            // Update parent asset's is_parent flag if this is a child
+            if ($request->asset_parent_id) {
+                $parentAsset = Asset::find($request->asset_parent_id);
+                if ($parentAsset && $parentAsset->assetBarang) {
+                    $parentAsset->assetBarang->update(['is_parent' => true]);
+                }
+            }
 
             DB::commit();
 
@@ -326,6 +338,9 @@ class AssetBarangController extends Controller
             ]);
 
             // Update AssetBarang
+            $oldParentId = $assetBarang->assetBarang->asset_parent_id;
+            $newParentId = $request->asset_parent_id;
+
             $assetBarang->assetBarang->update([
                 'sub_kategori_id' => $request->sub_kategori_id,
                 'penanggung_jawab' => $request->penanggung_jawab,
@@ -333,8 +348,32 @@ class AssetBarangController extends Controller
                 'nilai_perolehan' => $request->nilai_perolehan,
                 'lampiran_file' => $lampiranFilePath,
                 'lampiran_link' => $request->lampiran_link,
-                'asset_parent_id' => $request->asset_parent_id,
+                'asset_parent_id' => $newParentId,
+                'is_child' => $newParentId ? true : false,
             ]);
+
+            // Update old parent's is_parent flag if changed
+            if ($oldParentId && $oldParentId != $newParentId) {
+                $oldParent = Asset::find($oldParentId);
+                if ($oldParent && $oldParent->assetBarang) {
+                    // Check if old parent still has other children
+                    $hasOtherChildren = AssetBarang::where('asset_parent_id', $oldParentId)
+                        ->where('asset_id', '!=', $assetBarang->id)
+                        ->exists();
+                    
+                    if (!$hasOtherChildren) {
+                        $oldParent->assetBarang->update(['is_parent' => false]);
+                    }
+                }
+            }
+
+            // Update new parent's is_parent flag
+            if ($newParentId) {
+                $newParent = Asset::find($newParentId);
+                if ($newParent && $newParent->assetBarang) {
+                    $newParent->assetBarang->update(['is_parent' => true]);
+                }
+            }
 
             DB::commit();
 
@@ -367,6 +406,9 @@ class AssetBarangController extends Controller
         try {
             DB::beginTransaction();
 
+            // Get parent_id before deletion
+            $parentId = $assetBarang->assetBarang ? $assetBarang->assetBarang->asset_parent_id : null;
+
             // Delete file if exists
             if ($assetBarang->assetBarang && $assetBarang->assetBarang->lampiran_file) {
                 $filePath = $assetBarang->assetBarang->lampiran_file;
@@ -377,6 +419,19 @@ class AssetBarangController extends Controller
 
             // Delete will cascade to asset_barangs table
             $assetBarang->delete();
+
+            // Update parent's is_parent flag if this was a child
+            if ($parentId) {
+                $parent = Asset::find($parentId);
+                if ($parent && $parent->assetBarang) {
+                    // Check if parent still has other children
+                    $hasOtherChildren = AssetBarang::where('asset_parent_id', $parentId)->exists();
+                    
+                    if (!$hasOtherChildren) {
+                        $parent->assetBarang->update(['is_parent' => false]);
+                    }
+                }
+            }
 
             DB::commit();
 
