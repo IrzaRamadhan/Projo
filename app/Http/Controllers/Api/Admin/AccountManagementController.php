@@ -308,6 +308,8 @@ class AccountManagementController extends Controller
                 'email' => 'required|string|email|max:255|unique:users',
                 'password' => 'required|string|min:8',
                 'role_id' => 'required|in:1,2,3,4',
+                'profile' => 'nullable|string',
+                'alamat' => 'nullable|string',
             ]);
 
             // Only Diskominfo and Admin Dinas can create accounts via API
@@ -346,6 +348,8 @@ class AccountManagementController extends Controller
                 'role_id' => $request->role_id,
                 'dinas_id' => $dinasId,
                 'status' => 'Active',
+                'profile' => $request->profile,
+                'alamat' => $request->alamat,
             ]);
 
             // Load the role relationship
@@ -449,12 +453,22 @@ class AccountManagementController extends Controller
                 'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
                 'role_id' => 'sometimes|required|in:1,2,3,4',
                 'status' => 'required|in:Active,Inactive,Suspended',
+                'profile' => 'nullable|string',
+                'alamat' => 'nullable|string',
             ]);
 
             $user->name = $request->name ?? $user->name;
             $user->email = $request->email ?? $user->email;
             $user->role_id = $request->role_id ?? $user->role_id;
             $user->status = $request->status ?? $user->status;
+            
+            if ($request->has('profile')) {
+                $user->profile = $request->profile;
+            }
+            
+            if ($request->has('alamat')) {
+                $user->alamat = $request->alamat;
+            }
 
             if ($request->filled('password')) {
                 $request->validate([

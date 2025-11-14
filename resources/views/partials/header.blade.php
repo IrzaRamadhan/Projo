@@ -434,8 +434,11 @@
                 <div class="dropdown pe-dropdown-mega d-none d-md-block">
                     <button class="header-profile-btn btn gap-1 text-start" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <span class="header-btn btn position-relative">
-                            <!-- <img src="assets/images/avatar/avatar-10.jpg" alt="Avatar Image" class="img-fluid rounded-circle"> -->
-                            <i class="ri-user-line" style="font-size: x-large;"></i>
+                            @if(Auth::user()->avatar)
+                                <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="Avatar Image" class="img-fluid rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+                            @else
+                                <i class="bi bi-person-circle" style="font-size: 1.8rem;"></i>
+                            @endif
                             <span class="position-absolute translate-middle badge border border-light rounded-circle bg-success"><span class="visually-hidden">unread messages</span></span>
                         </span>
                         <div class="d-none d-lg-block pe-2">
@@ -445,8 +448,11 @@
                     </button>
                     <div class="dropdown-menu dropdown-mega-sm header-dropdown-menu p-3">
                         <div class="border-bottom pb-2 mb-2 d-flex align-items-center gap-2">
-                            <!-- <img src="assets/images/avatar/avatar-10.jpg" alt="Avatar Image" class="avatar-md"> -->
-                             <i class="ri-user-line" style="font-size: x-large;"></i>
+                            @if(Auth::user()->avatar)
+                                <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="Avatar Image" class="avatar-md rounded-circle" style="width: 48px; height: 48px; object-fit: cover;">
+                            @else
+                                <i class="bi bi-person-circle" style="font-size: 3rem;"></i>
+                            @endif
                             <div>
                                 <a href="javascript:void(0)">
                                     <h6 class="mb-0 lh-base" id="dropdownUserName">{{ Auth::user()->name }}</h6>

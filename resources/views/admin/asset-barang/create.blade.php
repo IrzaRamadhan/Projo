@@ -615,6 +615,34 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
             }, false);
+
+            select.addEventListener('removeItem', function(event) {
+                const removedValue = event.detail.value;
+                const isNumeric = /^\d+$/.test(removedValue);
+
+                // Periksa apakah item yang dihapus adalah item KUSTOM (yaitu, non-numerik)
+                if (!isNumeric) {
+                    // 1. Bersihkan input manual tersembunyi
+                    if (pjManualInput) {
+                        pjManualInput.value = '';
+                    }
+
+                    // 2. Paksa Choices.js untuk merender ulang daftar penuh
+                    // Ini membersihkan filter yang mungkin masih tersimpan
+                    setTimeout(() => {
+                        penanggungjawabChoiceInstance.clearChoices();
+                        penanggungjawabChoiceInstance.setChoices(initialUserChoices, 'value', 'label', false);
+                        penanggungjawabChoiceInstance.showDropdown(true); 
+                        
+                        // 3. Pastikan input pencarian DOM juga bersih
+                        const searchInput = penanggungjawabChoiceInstance.input.element;
+                        searchInput.value = '';
+
+                    }, 0);
+                }
+                
+                // Jika item yang dihapus adalah item NUMERIK (user terdaftar), logika dinas akan ditangani oleh 'change' atau 'removeItem' Choices.js biasa.
+            }, false);
             
             return; // Skip default Choices initialization
         }

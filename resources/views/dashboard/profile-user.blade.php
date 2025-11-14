@@ -167,6 +167,19 @@
                                 </div>
                             </div>
 
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <label for="alamat" class="form-label fw-medium">Alamat</label>
+                                    <textarea class="form-control @error('alamat') is-invalid @enderror" 
+                                              id="alamat" name="alamat" 
+                                              rows="3"
+                                              placeholder="Masukkan alamat lengkap Anda">{{ old('alamat', $user->alamat) }}</textarea>
+                                    @error('alamat')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
                             <div class="mb-4">
                                 <label for="avatar" class="form-label fw-medium">Profile Image</label>
                                 <div class="d-flex align-items-center gap-3 mb-2">

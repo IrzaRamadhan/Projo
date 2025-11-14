@@ -38,7 +38,6 @@
                 @csrf
                 @method('PUT')
                 
-                <!-- Basic Asset Information -->
                 <h6 class="mb-3 text-primary">Informasi Dasar Asset</h6>
                 <div class="row">
                     <div class="col-md-4">
@@ -122,7 +121,7 @@
                                 @endforeach
                             </select>
                             @error('sub_kategori_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div!
                             @enderror
                         </div>
                     </div>
@@ -184,7 +183,6 @@
                     </div>
                 </div>
 
-                <!-- Barang Specific Information -->
                 <hr class="my-4">
                 <h6 class="mb-3 text-primary">Informasi Detail Barang</h6>
                 
@@ -348,7 +346,6 @@
                     </div>
                 </div>
 
-                <!-- Attachments -->
                 <div class="row">
                     <div class="col-md-6">
                         <div class="mb-3">
@@ -405,7 +402,6 @@
                     </div>
                 </div>
 
-                <!-- Action Buttons -->
                 <div class="d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-primary">
                         <i class="ri-save-line me-1"></i>Update Asset Barang
@@ -477,6 +473,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const pjManualInput = document.getElementById('penanggung_jawab_manual');
     let penanggungjawabChoiceInstance = null;
     let dinasChoiceInstance = null;
+    let initialUserChoices = []; // VARIABEL UNTUK MENYIMPAN DATA ASLI USERS
+
     
     selects.forEach(select => {
         // Skip disabled selects
@@ -484,6 +482,22 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Special handling for penanggung_jawab with custom text input
         if (select.id === 'penanggung_jawab') {
+            
+            // --- 1. AMBIL DAN SIMPAN DATA ASLI DARI OPSI SELECT ---
+            select.querySelectorAll('option:not([value=""])').forEach(option => {
+                initialUserChoices.push({
+                    value: option.value,
+                    label: option.textContent.trim(),
+                    selected: option.selected,
+                    disabled: option.disabled,
+                    customProperties: {
+                        dinasId: option.getAttribute('data-dinas-id'),
+                        type: option.getAttribute('data-type')
+                    }
+                });
+            });
+            // --- AKHIR AMBIL DATA ASLI ---
+
             penanggungjawabChoiceInstance = new Choices(select, {
                 searchEnabled: true,
                 searchChoices: true,
@@ -506,114 +520,135 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
             
-            // Handle search event to dynamically add custom option
-            let searchTimeout = null;
+            // --- 2. SOLUSI PEMBETULAN: MENANGANI INPUT KOSONG DAN TIMING CHOICE.JS ---
             
-            select.addEventListener('search', function(event) {
-                const searchValue = event.detail.value;
+            const searchInput = penanggungjawabChoiceInstance.input.element;
+
+            searchInput.addEventListener('input', function() {
+                const searchValue = this.value.trim();
                 
-                // Clear previous timeout
+                if (searchValue === '') {
+                    setTimeout(() => {
+                        const currentChoices = penanggungjawabChoiceInstance.config.choices;
+                        const originalChoices = currentChoices.filter(choice => !choice.customProperties || !choice.customProperties.isCustom);
+                        
+                        // Hanya reset data jika terdeteksi ada custom choice yang tersisa
+                        if (currentChoices.length !== originalChoices.length) {
+                             penanggungjawabChoiceInstance.clearChoices();
+                             penanggungjawabChoiceInstance.setChoices(initialUserChoices, 'value', 'label', false); // <-- GUNAKAN initialUserChoices
+                        }
+                        
+                        penanggungjawabChoiceInstance.showDropdown(true); 
+                    }, 0); 
+                }
+            });
+            
+            // Handle search event (untuk penambahan custom item saat mengetik)
+            let searchTimeout = null;
+
+            select.addEventListener('search', function(event) {
+                const searchValue = event.detail.value.trim();
+                
                 if (searchTimeout) {
                     clearTimeout(searchTimeout);
                 }
                 
-                // First, remove any existing custom options at the start of each search
+                if (searchValue === '') {
+                    return; 
+                }
+                
                 const currentChoices = penanggungjawabChoiceInstance.config.choices;
-                const hasCustom = currentChoices.some(choice => choice.customProperties && choice.customProperties.isCustom);
+                const originalChoices = currentChoices.filter(choice => !choice.customProperties || !choice.customProperties.isCustom);
                 
-                if (hasCustom) {
-                    // Remove custom choices and re-initialize with original choices only
-                    const originalChoices = currentChoices.filter(choice => !choice.customProperties || !choice.customProperties.isCustom);
-                    penanggungjawabChoiceInstance.clearChoices();
-                    penanggungjawabChoiceInstance.setChoices(originalChoices, 'value', 'label', false);
-                }
-                
-                if (searchValue && searchValue.trim() !== '') {
-                    // Wait a bit to see final search results
-                    searchTimeout = setTimeout(() => {
-                        // Check visible choices in the actual dropdown
-                        const choiceElements = document.querySelectorAll('#penanggung_jawab + .choices .choices__list--dropdown .choices__item--choice:not(.choices__placeholder)');
-                        
-                        console.log('Search value:', searchValue);
-                        console.log('Visible choices count:', choiceElements.length);
-                        
-                        // Only add custom option if NO user options are visible
-                        if (choiceElements.length === 0) {
-                            penanggungjawabChoiceInstance.setChoices([{
-                                value: searchValue,
-                                label: `Pilih: "${searchValue}"`,
-                                selected: false,
-                                disabled: false,
-                                customProperties: {
-                                    isCustom: true
-                                }
-                            }], 'value', 'label', true); // true = append at the end
-                            console.log('Custom choice added:', searchValue);
-                        }
-                    }, 350); // Wait 350ms after user stops typing
-                }
+                searchTimeout = setTimeout(() => {
+                    const choiceElements = document.querySelectorAll('#penanggung_jawab + .choices .choices__list--dropdown .choices__item--choice:not(.choices__placeholder)');
+
+                    if (choiceElements.length === 0) {
+                        // Tambahkan opsi kustom
+                        penanggungjawabChoiceInstance.setChoices([{
+                            value: searchValue,
+                            label: `Pilih: "${searchValue}"`,
+                            selected: false,
+                            disabled: false,
+                            customProperties: {
+                                isCustom: true
+                            }
+                        }], 'value', 'label', true);
+                    } else if (currentChoices.length !== originalChoices.length) {
+                        // Jika ada hasil yang terlihat, pastikan pilihan kustom lama dihapus
+                        penanggungjawabChoiceInstance.clearChoices();
+                        penanggungjawabChoiceInstance.setChoices(initialUserChoices, 'value', 'label', false); // <-- GUNAKAN initialUserChoices
+                    }
+                }, 100); 
             }, false);
             
-            // Add custom "addItem" handler
+            // --- 3. Tambahkan custom "addItem" handler (Autofill Dinas) ---
             select.addEventListener('addItem', function(event) {
                 const value = event.detail.value;
                 const isNumeric = /^\d+$/.test(value);
                 
                 if (!isNumeric) {
-                    // Custom text entered, store in hidden input
+                    // KASUS 1: Custom text entered (MANUAL INPUT)
                     if (pjManualInput) {
                         pjManualInput.value = value;
                     }
                     
-                    // Clear dinas when manual input is used
-                    if (dinasChoiceInstance) {
-                        dinasChoiceInstance.setChoiceByValue('');
-                    }
-                    if (dinasHiddenInput) {
-                        dinasHiddenInput.value = '';
-                    }
+                    // Clear dinas
+                    if (dinasChoiceInstance) dinasChoiceInstance.setChoiceByValue('');
+                    if (dinasHiddenInput) dinasHiddenInput.value = '';
                     
-                    // Update helper text
-                    if (dinasHelperText) {
-                        dinasHelperText.textContent = 'Dikosongkan karena input manual';
-                    }
+                    if (dinasHelperText) dinasHelperText.textContent = 'Dikosongkan karena input manual';
                 } else {
-                    // User selected from existing options
+                    // KASUS 2: User selected from existing options (NUMERIC ID)
                     if (pjManualInput) {
                         pjManualInput.value = '';
                     }
                     
-                    // Get selected option and update dinas
+                    // Lakukan Autofill Dinas
                     const selectedOption = select.querySelector('option[value="' + value + '"]');
                     if (selectedOption) {
                         const dinasId = selectedOption.getAttribute('data-dinas-id');
                         
-                        if (dinasId && dinasId !== '') {
-                            // Set dinas value using Choices.js
-                            if (dinasChoiceInstance) {
-                                dinasChoiceInstance.setChoiceByValue(dinasId);
-                            }
-                            // Set hidden input value
-                            if (dinasHiddenInput) {
-                                dinasHiddenInput.value = dinasId;
-                            }
+                        // --- FUNGSI AUTOFIL DINAS ---
+                        if (dinasId && dinasId !== '' && dinasChoiceInstance) {
+                            dinasChoiceInstance.setChoiceByValue(dinasId);
+                            if (dinasHiddenInput) dinasHiddenInput.value = dinasId;
+                            if (dinasHelperText) dinasHelperText.textContent = 'Otomatis terisi dari penanggung jawab';
                         } else {
                             // Clear dinas selection if no dinas_id
-                            if (dinasChoiceInstance) {
-                                dinasChoiceInstance.setChoiceByValue('');
-                            }
-                            if (dinasHiddenInput) {
-                                dinasHiddenInput.value = '';
-                            }
+                            if (dinasChoiceInstance) dinasChoiceInstance.setChoiceByValue('');
+                            if (dinasHiddenInput) dinasHiddenInput.value = '';
+                            if (dinasHelperText) dinasHelperText.textContent = 'Dinas tidak ditemukan untuk penanggung jawab ini.';
                         }
-                    }
-                    
-                    // Update helper text
-                    if (dinasHelperText) {
-                        dinasHelperText.textContent = 'Otomatis terisi dari penanggung jawab';
                     }
                 }
             }, false);
+            
+            // --- 4. Tambahkan custom "removeItem" handler untuk membersihkan state setelah menghapus custom item ---
+            select.addEventListener('removeItem', function(event) {
+                const removedValue = event.detail.value;
+                const isNumeric = /^\d+$/.test(removedValue);
+
+                if (!isNumeric) {
+                    // 1. Bersihkan input manual tersembunyi
+                    if (pjManualInput) {
+                        pjManualInput.value = '';
+                    }
+
+                    // 2. Paksa Choices.js untuk merender ulang daftar penuh
+                    setTimeout(() => {
+                        penanggungjawabChoiceInstance.clearChoices();
+                        penanggungjawabChoiceInstance.setChoices(initialUserChoices, 'value', 'label', false);
+                        penanggungjawabChoiceInstance.showDropdown(true); 
+                        
+                        // 3. Pastikan input pencarian DOM juga bersih
+                        const searchInput = penanggungjawabChoiceInstance.input.element;
+                        searchInput.value = '';
+
+                    }, 0);
+                }
+            }, false);
+            // --- AKHIR REMOVE ITEM HANDLER ---
             
             return; // Skip default Choices initialization
         }
@@ -665,22 +700,42 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Trigger initial dinas population if penanggung_jawab is already selected
+    // --- 5. LOGIKA INITIAL POPULATION DINAS (JALAN SAAT PAGE LOAD) ---
     const penanggungjawabSelect = document.getElementById('penanggung_jawab');
-    if (penanggungjawabSelect && penanggungjawabSelect.value) {
+    if (penanggungjawabSelect && (penanggungjawabSelect.value || pjManualInput.value)) {
         setTimeout(() => {
-            const selectedOption = penanggungjawabSelect.querySelector('option[value="' + penanggungjawabSelect.value + '"]');
-            if (selectedOption) {
-                const dinasId = selectedOption.getAttribute('data-dinas-id');
-                if (dinasId && dinasId !== '' && dinasChoiceInstance) {
-                    dinasChoiceInstance.setChoiceByValue(dinasId);
-                    if (dinasHiddenInput) {
-                        dinasHiddenInput.value = dinasId;
+            const selectedValue = penanggungjawabSelect.value || pjManualInput.value;
+            const isNumeric = /^\d+$/.test(penanggungjawabSelect.value); // Cek nilai di SELECT
+
+            if (isNumeric && penanggungjawabSelect.value) {
+                // KASUS A: Dipilih dari user terdaftar (ID Numerik)
+                const selectedOption = penanggungjawabSelect.querySelector('option[value="' + selectedValue + '"]');
+                if (selectedOption) {
+                    const dinasId = selectedOption.getAttribute('data-dinas-id');
+                    if (dinasId && dinasId !== '' && dinasChoiceInstance) {
+                        dinasChoiceInstance.setChoiceByValue(dinasId);
+                        if (dinasHiddenInput) dinasHiddenInput.value = dinasId;
                     }
                 }
+            } else if (!isNumeric && selectedValue) {
+                // KASUS B: Nilai adalah teks manual (dari penanggung_jawab_manual)
+                if (penanggungjawabChoiceInstance) {
+                    // Tambahkan teks manual sebagai item Choice yang dipilih
+                    penanggungjawabChoiceInstance.setChoices([{
+                        value: selectedValue,
+                        label: selectedValue,
+                        selected: true,
+                        disabled: false,
+                        customProperties: { isCustom: true }
+                    }], 'value', 'label', true);
+                }
+                if (dinasHelperText) {
+                    dinasHelperText.textContent = 'Dikosongkan karena input manual';
+                }
             }
-        }, 100);
+        }, 300); // Beri waktu yang cukup untuk inisialisasi Choices.js
     }
+    // --- AKHIR LOGIKA INITIAL POPULATION ---
 
     // Format number input for nilai_perolehan
     const nilaiInput = document.getElementById('nilai_perolehan');
