@@ -303,6 +303,11 @@
                                 @if($asset->assetBarang->vendor)
                                 <br><small class="text-muted"><i class="ri-store-line"></i> {{ $asset->assetBarang->vendor->nama }}</small>
                                 @endif
+                                @if($asset->assetBarang->is_parent)
+                                <br><span class="badge bg-success badge-sm mt-1"><i class="ri-node-tree"></i> Parent</span>
+                                @elseif($asset->assetBarang->is_child)
+                                <br><span class="badge bg-info badge-sm mt-1"><i class="ri-git-branch-line"></i> Child</span>
+                                @endif
                             </td>
                             <td>
                                 @if($asset->kategori)
