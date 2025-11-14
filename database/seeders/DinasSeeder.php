@@ -25,6 +25,7 @@ class DinasSeeder extends Seeder
             'Dinas Pariwisata & Ekonomi Kreatif',
             'Dinas Penanaman Modal & Pelayanan Terpadu Satu Pintu',
             'Dinas Tenaga Kerja',
+            'Dinas Pertanian',
             'Dinas Perindustrian',
             'Dinas Koperasi, UKM & Perdagangan',
             'Dinas Kependudukan dan Pencatatan Sipil',
