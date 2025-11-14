@@ -150,32 +150,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-4">
-                        <div class="mb-3">
-                            <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
-                            <select class="form-select @error('dinas_id') is-invalid @enderror" 
-                                    id="dinas_id" 
-                                    name="dinas_id" 
-                                    required
-                                    @if(auth()->user()->role->name !== 'diskominfo') disabled @endif>
-                                <option value="">Pilih Dinas</option>
-                                @foreach($dinas as $d)
-                                    <option value="{{ $d->id }}" {{ old('dinas_id', $assetBarang->dinas_id) == $d->id ? 'selected' : '' }}>
-                                        {{ $d->nama }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @if(auth()->user()->role->name !== 'diskominfo')
-                                <input type="hidden" name="dinas_id" value="{{ $assetBarang->dinas_id }}">
-                                <small class="text-muted">Otomatis sesuai dinas Anda</small>
-                            @endif
-                            @error('dinas_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-8">
+                    <div class="col-md-12">
                         <div class="mb-3">
                             <label for="lokasi_id" class="form-label">Lokasi <span class="text-danger">*</span></label>
                             <select class="form-select @error('lokasi_id') is-invalid @enderror" 
@@ -220,14 +195,45 @@
                             <select class="form-select @error('penanggung_jawab') is-invalid @enderror" 
                                     id="penanggung_jawab" 
                                     name="penanggung_jawab">
-                                <option value="">Pilih Penanggung Jawab</option>
+                                <option value="">Pilih atau ketik nama penanggung jawab</option>
                                 @foreach($users as $user)
-                                    <option value="{{ $user->id }}" {{ old('penanggung_jawab', $assetBarang->assetBarang->penanggung_jawab ?? '') == $user->id ? 'selected' : '' }}>
+                                    <option value="{{ $user->id }}" 
+                                            data-dinas-id="{{ $user->dinas_id ?? '' }}"
+                                            data-type="user"
+                                            {{ old('penanggung_jawab', $assetBarang->assetBarang->penanggung_jawab ?? '') == $user->id ? 'selected' : '' }}>
                                         {{ $user->name }}
                                     </option>
                                 @endforeach
                             </select>
+                            <input type="hidden" name="penanggung_jawab_manual" id="penanggung_jawab_manual" value="{{ old('penanggung_jawab_manual', is_numeric($assetBarang->assetBarang->penanggung_jawab ?? '') ? '' : ($assetBarang->assetBarang->penanggung_jawab ?? '')) }}">
+                            <small class="text-muted">Pilih dari daftar atau ketik nama baru</small>
                             @error('penanggung_jawab')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                            @error('penanggung_jawab_manual')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="dinas_id" class="form-label">Dinas</label>
+                            <select class="form-select @error('dinas_id') is-invalid @enderror" 
+                                    id="dinas_id" 
+                                    name="dinas_id" 
+                                    disabled>
+                                <option value="">Pilih Dinas</option>
+                                @foreach($dinas as $d)
+                                    <option value="{{ $d->id }}" 
+                                        {{ old('dinas_id', $assetBarang->dinas_id) == $d->id ? 'selected' : '' }}>
+                                        {{ $d->nama }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <input type="hidden" name="dinas_id" id="dinas_id_hidden" value="{{ old('dinas_id', $assetBarang->dinas_id) }}">
+                            <small class="text-muted" id="dinas_helper_text">Otomatis terisi dari penanggung jawab</small>
+                            @error('dinas_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -465,17 +471,163 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Initialize Choices.js for all select elements
     const selects = document.querySelectorAll('select:not([disabled])');
+    const dinasSelectElement = document.getElementById('dinas_id');
+    const dinasHiddenInput = document.getElementById('dinas_id_hidden');
+    const dinasHelperText = document.getElementById('dinas_helper_text');
+    const pjManualInput = document.getElementById('penanggung_jawab_manual');
+    let penanggungjawabChoiceInstance = null;
+    let dinasChoiceInstance = null;
+    
     selects.forEach(select => {
-        const choiceInstance = new Choices(select, {
-            searchEnabled: true,
-            itemSelectText: '',
-            placeholder: true,
-            shouldSort: false,
-            placeholderValue: select.querySelector('option[value=""]')?.textContent || 'Pilih...'
-        });
+        // Skip disabled selects
+        if (select.disabled) return;
+        
+        // Special handling for penanggung_jawab with custom text input
+        if (select.id === 'penanggung_jawab') {
+            penanggungjawabChoiceInstance = new Choices(select, {
+                searchEnabled: true,
+                searchChoices: true,
+                searchPlaceholderValue: 'Cari atau ketik nama baru...',
+                noResultsText: 'Tidak ditemukan',
+                noChoicesText: 'Tidak ada pilihan',
+                itemSelectText: '',
+                addItems: true,
+                removeItems: true,
+                removeItemButton: true,
+                duplicateItemsAllowed: false,
+                placeholder: true,
+                placeholderValue: 'Pilih atau ketik nama penanggung jawab',
+                addItemFilter: (value) => {
+                    // Allow adding any non-empty value
+                    if (!value || value.trim() === '') {
+                        return false;
+                    }
+                    return true;
+                }
+            });
+            
+            // Handle search event to dynamically add custom option
+            let searchTimeout = null;
+            
+            select.addEventListener('search', function(event) {
+                const searchValue = event.detail.value;
+                
+                // Clear previous timeout
+                if (searchTimeout) {
+                    clearTimeout(searchTimeout);
+                }
+                
+                // First, remove any existing custom options at the start of each search
+                const currentChoices = penanggungjawabChoiceInstance.config.choices;
+                const hasCustom = currentChoices.some(choice => choice.customProperties && choice.customProperties.isCustom);
+                
+                if (hasCustom) {
+                    // Remove custom choices and re-initialize with original choices only
+                    const originalChoices = currentChoices.filter(choice => !choice.customProperties || !choice.customProperties.isCustom);
+                    penanggungjawabChoiceInstance.clearChoices();
+                    penanggungjawabChoiceInstance.setChoices(originalChoices, 'value', 'label', false);
+                }
+                
+                if (searchValue && searchValue.trim() !== '') {
+                    // Wait a bit to see final search results
+                    searchTimeout = setTimeout(() => {
+                        // Check visible choices in the actual dropdown
+                        const choiceElements = document.querySelectorAll('#penanggung_jawab + .choices .choices__list--dropdown .choices__item--choice:not(.choices__placeholder)');
+                        
+                        console.log('Search value:', searchValue);
+                        console.log('Visible choices count:', choiceElements.length);
+                        
+                        // Only add custom option if NO user options are visible
+                        if (choiceElements.length === 0) {
+                            penanggungjawabChoiceInstance.setChoices([{
+                                value: searchValue,
+                                label: `Pilih: "${searchValue}"`,
+                                selected: false,
+                                disabled: false,
+                                customProperties: {
+                                    isCustom: true
+                                }
+                            }], 'value', 'label', true); // true = append at the end
+                            console.log('Custom choice added:', searchValue);
+                        }
+                    }, 350); // Wait 350ms after user stops typing
+                }
+            }, false);
+            
+            // Add custom "addItem" handler
+            select.addEventListener('addItem', function(event) {
+                const value = event.detail.value;
+                const isNumeric = /^\d+$/.test(value);
+                
+                if (!isNumeric) {
+                    // Custom text entered, store in hidden input
+                    if (pjManualInput) {
+                        pjManualInput.value = value;
+                    }
+                    
+                    // Clear dinas when manual input is used
+                    if (dinasChoiceInstance) {
+                        dinasChoiceInstance.setChoiceByValue('');
+                    }
+                    if (dinasHiddenInput) {
+                        dinasHiddenInput.value = '';
+                    }
+                    
+                    // Update helper text
+                    if (dinasHelperText) {
+                        dinasHelperText.textContent = 'Dikosongkan karena input manual';
+                    }
+                } else {
+                    // User selected from existing options
+                    if (pjManualInput) {
+                        pjManualInput.value = '';
+                    }
+                    
+                    // Get selected option and update dinas
+                    const selectedOption = select.querySelector('option[value="' + value + '"]');
+                    if (selectedOption) {
+                        const dinasId = selectedOption.getAttribute('data-dinas-id');
+                        
+                        if (dinasId && dinasId !== '') {
+                            // Set dinas value using Choices.js
+                            if (dinasChoiceInstance) {
+                                dinasChoiceInstance.setChoiceByValue(dinasId);
+                            }
+                            // Set hidden input value
+                            if (dinasHiddenInput) {
+                                dinasHiddenInput.value = dinasId;
+                            }
+                        } else {
+                            // Clear dinas selection if no dinas_id
+                            if (dinasChoiceInstance) {
+                                dinasChoiceInstance.setChoiceByValue('');
+                            }
+                            if (dinasHiddenInput) {
+                                dinasHiddenInput.value = '';
+                            }
+                        }
+                    }
+                    
+                    // Update helper text
+                    if (dinasHelperText) {
+                        dinasHelperText.textContent = 'Otomatis terisi dari penanggung jawab';
+                    }
+                }
+            }, false);
+            
+            return; // Skip default Choices initialization
+        }
         
         // Store lokasi choice instance for map integration
         if (select.id === 'lokasi_id') {
+            const choiceInstance = new Choices(select, {
+                searchEnabled: true,
+                itemSelectText: '',
+                placeholder: true,
+                shouldSort: false,
+                placeholderValue: select.querySelector('option[value=""]')?.textContent || 'Pilih...'
+            });
+            
             lokasiChoiceInstance = choiceInstance;
             
             // Listen to change event for map update
@@ -488,8 +640,47 @@ document.addEventListener('DOMContentLoaded', function() {
                     initMap(parseFloat(lat), parseFloat(lng));
                 }
             });
+            
+            return;
         }
+        
+        // Default Choices initialization for other selects
+        const choiceInstance = new Choices(select, {
+            searchEnabled: true,
+            itemSelectText: '',
+            placeholder: true,
+            shouldSort: false,
+            placeholderValue: select.querySelector('option[value=""]')?.textContent || 'Pilih...'
+        });
     });
+    
+    // Initialize Choices.js for disabled dinas select
+    if (dinasSelectElement) {
+        dinasChoiceInstance = new Choices(dinasSelectElement, {
+            searchEnabled: false,
+            itemSelectText: '',
+            placeholder: true,
+            shouldSort: false,
+            placeholderValue: 'Pilih penanggung jawab terlebih dahulu'
+        });
+    }
+    
+    // Trigger initial dinas population if penanggung_jawab is already selected
+    const penanggungjawabSelect = document.getElementById('penanggung_jawab');
+    if (penanggungjawabSelect && penanggungjawabSelect.value) {
+        setTimeout(() => {
+            const selectedOption = penanggungjawabSelect.querySelector('option[value="' + penanggungjawabSelect.value + '"]');
+            if (selectedOption) {
+                const dinasId = selectedOption.getAttribute('data-dinas-id');
+                if (dinasId && dinasId !== '' && dinasChoiceInstance) {
+                    dinasChoiceInstance.setChoiceByValue(dinasId);
+                    if (dinasHiddenInput) {
+                        dinasHiddenInput.value = dinasId;
+                    }
+                }
+            }
+        }, 100);
+    }
 
     // Format number input for nilai_perolehan
     const nilaiInput = document.getElementById('nilai_perolehan');

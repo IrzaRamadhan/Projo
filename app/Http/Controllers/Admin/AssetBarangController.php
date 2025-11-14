@@ -129,7 +129,11 @@ class AssetBarangController extends Controller
         $lokasi = Lokasi::all();
         $subKategoris = SubKategori::all();
         $vendors = Vendor::all();
-        $users = User::all(); // For penanggung jawab
+        
+        // Get users for penanggung jawab (exclude diskominfo and auditor roles)
+        $users = User::whereHas('role', function($query) {
+            $query->whereNotIn('name', ['diskominfo', 'auditor']);
+        })->get();
         
         // Get parent assets (only barang type)
         $assetBarangs = Asset::whereHas('assetBarang')->get();
@@ -144,7 +148,7 @@ class AssetBarangController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'dinas_id' => 'required|exists:dinas,id',
+            'dinas_id' => 'nullable|exists:dinas,id',
             'lokasi_id' => 'required|exists:lokasis,id',
             'nama_asset' => 'required|string|max:255',
             'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd',
@@ -155,7 +159,8 @@ class AssetBarangController extends Controller
             
             // AssetBarang specific fields
             'sub_kategori_id' => 'nullable|exists:sub_kategoris,id',
-            'penanggung_jawab' => 'nullable|exists:users,id',
+            'penanggung_jawab' => 'nullable', // Can be user ID or manual string
+            'penanggung_jawab_manual' => 'nullable|string|max:255',
             'vendor_id' => 'nullable|exists:vendors,id',
             'nilai_perolehan' => 'nullable|integer|min:0',
             'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
@@ -167,6 +172,10 @@ class AssetBarangController extends Controller
             DB::beginTransaction();
 
             $user = Auth::user();
+            
+            // Determine penanggung jawab value
+            // If penanggung_jawab_manual is filled, use that, otherwise use penanggung_jawab
+            $penanggungJawabValue = $request->penanggung_jawab_manual ?: $request->penanggung_jawab;
 
             // Handle file upload
             $lampiranFilePath = null;
@@ -193,7 +202,7 @@ class AssetBarangController extends Controller
             $assetBarangData = [
                 'asset_id' => $asset->id,
                 'sub_kategori_id' => $request->sub_kategori_id,
-                'penanggung_jawab' => $request->penanggung_jawab,
+                'penanggung_jawab' => $penanggungJawabValue,
                 'vendor_id' => $request->vendor_id,
                 'nilai_perolehan' => $request->nilai_perolehan,
                 'lampiran_file' => $lampiranFilePath,
@@ -273,7 +282,11 @@ class AssetBarangController extends Controller
         $lokasi = Lokasi::all();
         $subKategoris = SubKategori::all();
         $vendors = Vendor::all();
-        $users = User::all();
+        
+        // Get users for penanggung jawab (exclude diskominfo and auditor roles)
+        $users = User::whereHas('role', function($query) {
+            $query->whereNotIn('name', ['diskominfo', 'auditor']);
+        })->get();
         
         // Get parent assets (only barang type, exclude current)
         $assetBarangs = Asset::whereHas('assetBarang')
@@ -290,7 +303,7 @@ class AssetBarangController extends Controller
     public function update(Request $request, Asset $assetBarang): RedirectResponse
     {
         $request->validate([
-            'dinas_id' => 'required|exists:dinas,id',
+            'dinas_id' => 'nullable|exists:dinas,id',
             'lokasi_id' => 'required|exists:lokasis,id',
             'nama_asset' => 'required|string|max:255',
             'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $assetBarang->id,
@@ -301,7 +314,8 @@ class AssetBarangController extends Controller
             
             // AssetBarang specific fields
             'sub_kategori_id' => 'nullable|exists:sub_kategoris,id',
-            'penanggung_jawab' => 'nullable|exists:users,id',
+            'penanggung_jawab' => 'nullable', // Can be user ID or manual string
+            'penanggung_jawab_manual' => 'nullable|string|max:255',
             'vendor_id' => 'nullable|exists:vendors,id',
             'nilai_perolehan' => 'nullable|integer|min:0',
             'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
@@ -313,6 +327,10 @@ class AssetBarangController extends Controller
             DB::beginTransaction();
 
             $user = Auth::user();
+            
+            // Determine penanggung jawab value
+            // If penanggung_jawab_manual is filled, use that, otherwise use penanggung_jawab
+            $penanggungJawabValue = $request->penanggung_jawab_manual ?: $request->penanggung_jawab;
 
             // Handle file upload
             $lampiranFilePath = $assetBarang->assetBarang->lampiran_file;
@@ -343,7 +361,7 @@ class AssetBarangController extends Controller
 
             $assetBarang->assetBarang->update([
                 'sub_kategori_id' => $request->sub_kategori_id,
-                'penanggung_jawab' => $request->penanggung_jawab,
+                'penanggung_jawab' => $penanggungJawabValue,
                 'vendor_id' => $request->vendor_id,
                 'nilai_perolehan' => $request->nilai_perolehan,
                 'lampiran_file' => $lampiranFilePath,
