@@ -163,9 +163,11 @@ class AssetBarangController extends Controller
             'penanggung_jawab_manual' => 'nullable|string|max:255',
             'vendor_id' => 'nullable|exists:vendors,id',
             'nilai_perolehan' => 'nullable|integer|min:0',
+            'tanggal_perolehan' => 'nullable|date|before_or_equal:today',
             'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'lampiran_link' => 'nullable|url',
             'asset_parent_id' => 'nullable|exists:assets,id',
+            'keterangan' => 'nullable|string',
         ]);
 
         try {
@@ -205,8 +207,10 @@ class AssetBarangController extends Controller
                 'penanggung_jawab' => $penanggungJawabValue,
                 'vendor_id' => $request->vendor_id,
                 'nilai_perolehan' => $request->nilai_perolehan,
+                'tanggal_perolehan' => $request->tanggal_perolehan,
                 'lampiran_file' => $lampiranFilePath,
                 'lampiran_link' => $request->lampiran_link,
+                'keterangan' => $request->keterangan,
                 'asset_parent_id' => $request->asset_parent_id,
                 'is_parent' => false,
                 'is_child' => $request->asset_parent_id ? true : false,
@@ -318,9 +322,11 @@ class AssetBarangController extends Controller
             'penanggung_jawab_manual' => 'nullable|string|max:255',
             'vendor_id' => 'nullable|exists:vendors,id',
             'nilai_perolehan' => 'nullable|integer|min:0',
+            'tanggal_perolehan' => 'nullable|date|before_or_equal:today',
             'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'lampiran_link' => 'nullable|url',
             'asset_parent_id' => 'nullable|exists:assets,id',
+            'keterangan' => 'nullable|string',
         ]);
 
         try {
@@ -364,8 +370,10 @@ class AssetBarangController extends Controller
                 'penanggung_jawab' => $penanggungJawabValue,
                 'vendor_id' => $request->vendor_id,
                 'nilai_perolehan' => $request->nilai_perolehan,
+                'tanggal_perolehan' => $request->tanggal_perolehan,
                 'lampiran_file' => $lampiranFilePath,
                 'lampiran_link' => $request->lampiran_link,
+                'keterangan' => $request->keterangan,
                 'asset_parent_id' => $newParentId,
                 'is_child' => $newParentId ? true : false,
             ]);
