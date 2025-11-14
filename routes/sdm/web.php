@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\SdmController;
 Route::group(['prefix' => 'sdm', 'middleware' => ['auth', 'log.action', 'check.role:opd,verifikator,auditor,diskominfo']], function () {
     // Read access untuk semua role
     Route::get('/', [SdmController::class, 'index'])->name('sdm.index');
+    Route::get('/export', [SdmController::class, 'export'])->name('sdm.export');
     
     // CRUD untuk OPD dan Diskominfo - Route spesifik harus di ATAS route wildcard
     Route::get('/create', [SdmController::class, 'create'])->middleware('check.role:opd,diskominfo')->name('sdm.create');

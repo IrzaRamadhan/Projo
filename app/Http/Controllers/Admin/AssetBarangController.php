@@ -11,6 +11,7 @@ use App\Models\Lokasi;
 use App\Models\SubKategori;
 use App\Models\Vendor;
 use App\Models\User;
+use App\Exports\AssetBarangExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
 use Exception;
 
 class AssetBarangController extends Controller
@@ -863,13 +865,11 @@ class AssetBarangController extends Controller
     }
 
     /**
-     * EXPORT ASSET BARANG (Optional)
+     * EXPORT ASSET BARANG
      */
-    public function export()
+    public function export(Request $request)
     {
-        // TODO: Implement export functionality
-        return redirect()
-            ->back()
-            ->with('info', 'Export functionality belum diimplementasikan');
+        $fileName = 'asset-barang-' . date('Y-m-d-His') . '.xlsx';
+        return Excel::download(new AssetBarangExport($request), $fileName);
     }
 }

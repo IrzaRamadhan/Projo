@@ -8,12 +8,14 @@ use App\Models\AssetSdm;
 use App\Models\Dinas;
 use App\Models\Lokasi;
 use App\Models\UnitKerja;
+use App\Exports\AssetSdmExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
 use Exception;
 
 class AssetSdmController extends Controller
@@ -647,13 +649,11 @@ class AssetSdmController extends Controller
     }
 
     /**
-     * EXPORT ASSET SDM (Optional)
+     * EXPORT ASSET SDM
      */
-    public function export()
+    public function export(Request $request)
     {
-        // TODO: Implement export functionality
-        return redirect()
-            ->back()
-            ->with('info', 'Export functionality belum diimplementasikan');
+        $fileName = 'asset-sdm-' . date('Y-m-d-His') . '.xlsx';
+        return Excel::download(new AssetSdmExport($request), $fileName);
     }
 }
