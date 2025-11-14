@@ -16,35 +16,6 @@
     #map {
         height: 400px;
     }
-    
-    /* Choices.js custom styling */
-    .choices {
-        margin-bottom: 0;
-    }
-    
-    .choices__inner {
-        background-color: #fff;
-        border: 1px solid #ced4da;
-        border-radius: 0.375rem;
-        min-height: 38px;
-        padding: 0.375rem 0.75rem;
-    }
-    
-    .choices__inner:focus,
-    .choices.is-focused .choices__inner {
-        border-color: #86b7fe;
-        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-    }
-    
-    .choices__list--dropdown {
-        border: 1px solid #ced4da;
-        border-radius: 0.375rem;
-        margin-top: 2px;
-    }
-    
-    .choices__list--dropdown .choices__item--selectable.is-highlighted {
-        background-color: #0d6efd;
-    }
 </style>
 @endpush
 
@@ -539,7 +510,7 @@ document.addEventListener('DOMContentLoaded', function() {
             let searchTimeout = null;
             
             select.addEventListener('search', function(event) {
-                const searchValue = event.detail.value.trim();
+                const searchValue = event.detail.value;
                 
                 // Clear previous timeout
                 if (searchTimeout) {
@@ -557,11 +528,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     penanggungjawabChoiceInstance.setChoices(originalChoices, 'value', 'label', false);
                 }
                 
-                if (searchValue && searchValue !== '') {
+                if (searchValue && searchValue.trim() !== '') {
                     // Wait a bit to see final search results
                     searchTimeout = setTimeout(() => {
                         // Check visible choices in the actual dropdown
                         const choiceElements = document.querySelectorAll('#penanggung_jawab + .choices .choices__list--dropdown .choices__item--choice:not(.choices__placeholder)');
+                        
+                        console.log('Search value:', searchValue);
+                        console.log('Visible choices count:', choiceElements.length);
                         
                         // Only add custom option if NO user options are visible
                         if (choiceElements.length === 0) {
@@ -574,6 +548,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     isCustom: true
                                 }
                             }], 'value', 'label', true); // true = append at the end
+                            console.log('Custom choice added:', searchValue);
                         }
                     }, 350); // Wait 350ms after user stops typing
                 }
@@ -705,24 +680,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
         }, 100);
-    }
-    
-    // Handle manual penanggung jawab (if stored as text)
-    if (pjManualInput && pjManualInput.value && pjManualInput.value.trim() !== '') {
-        setTimeout(() => {
-            const manualValue = pjManualInput.value;
-            // Add the manual value as a custom choice
-            if (penanggungjawabChoiceInstance) {
-                penanggungjawabChoiceInstance.setChoices([{
-                    value: manualValue,
-                    label: manualValue,
-                    selected: true,
-                    customProperties: {
-                        isCustom: true
-                    }
-                }], 'value', 'label', false);
-            }
-        }, 150);
     }
 
     // Format number input for nilai_perolehan

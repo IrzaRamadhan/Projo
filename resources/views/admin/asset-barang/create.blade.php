@@ -265,26 +265,6 @@
                             @enderror
                         </div>
                     </div>
-                    
-                    <div class="col-md-4">
-                        <div class="mb-3">
-                            <label for="asset_parent_id" class="form-label">Asset Parent</label>
-                            <select class="form-select @error('asset_parent_id') is-invalid @enderror" 
-                                    id="asset_parent_id" 
-                                    name="asset_parent_id">
-                                <option value="">Tidak ada parent</option>
-                                @foreach($assetBarangs as $parent)
-                                    <option value="{{ $parent->id }}" {{ old('asset_parent_id') == $parent->id ? 'selected' : '' }}>
-                                        {{ $parent->nama_asset }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('asset_parent_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            <small class="text-muted">Pilih jika barang ini bagian dari asset lain</small>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="row">
@@ -461,6 +441,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const pjManualInput = document.getElementById('penanggung_jawab_manual');
     let penanggungjawabChoiceInstance = null;
     let dinasChoiceInstance = null;
+    let initialUserChoices = []; // <-- VARIABEL BARU UNTUK MENYIMPAN DATA ASLI
+
     
     selects.forEach(select => {
         // Skip disabled selects
@@ -468,6 +450,22 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Special handling for penanggung_jawab with custom text input
         if (select.id === 'penanggung_jawab') {
+            
+            // --- 1. AMBIL DAN SIMPAN DATA ASLI DARI OPSI SELECT ---
+            select.querySelectorAll('option:not([value=""])').forEach(option => {
+                initialUserChoices.push({
+                    value: option.value,
+                    label: option.textContent.trim(),
+                    selected: option.selected,
+                    disabled: option.disabled,
+                    customProperties: {
+                        dinasId: option.getAttribute('data-dinas-id'),
+                        type: option.getAttribute('data-type')
+                    }
+                });
+            });
+            // --- AKHIR AMBIL DATA ASLI ---
+
             penanggungjawabChoiceInstance = new Choices(select, {
                 searchEnabled: true,
                 searchChoices: true,
@@ -490,49 +488,71 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
             
-            // Handle search event to dynamically add custom option
-            let searchTimeout = null;
+            // --- 2. SOLUSI PEMBETULAN FINAL: MENGATASI TIMING CONFLICT DAN INPUT KOSONG ---
             
+            const searchInput = penanggungjawabChoiceInstance.input.element;
+
+            searchInput.addEventListener('input', function() {
+                const searchValue = this.value.trim();
+                
+                // Jika input dikosongkan (searchValue === "")
+                if (searchValue === '') {
+                    // Gunakan setTimeout(0) untuk memastikan logika ini berjalan setelah semua event Choice.js yang tertunda
+                    setTimeout(() => {
+                        // Reset selalu menggunakan data asli yang sudah kita simpan
+                        penanggungjawabChoiceInstance.clearChoices();
+                        penanggungjawabChoiceInstance.setChoices(initialUserChoices, 'value', 'label', false); // <-- GUNAKAN initialUserChoices
+                        
+                        // Paksa Choices.js untuk menampilkan semua pilihan lagi
+                        penanggungjawabChoiceInstance.showDropdown(true); 
+                    }, 0); 
+                }
+            });
+            
+            // Handle search event (dipertahankan untuk penambahan custom item saat mengetik)
+            let searchTimeout = null;
+
             select.addEventListener('search', function(event) {
                 const searchValue = event.detail.value.trim();
                 
-                // Clear previous timeout
+                // Bersihkan timeout sebelumnya
                 if (searchTimeout) {
                     clearTimeout(searchTimeout);
                 }
                 
-                // First, remove any existing custom options at the start of each search
+                // Jika searchValue kosong, kita keluar karena sudah ditangani oleh event 'input' DOM
+                if (searchValue === '') {
+                    return; 
+                }
+                
                 const currentChoices = penanggungjawabChoiceInstance.config.choices;
-                const hasCustom = currentChoices.some(choice => choice.customProperties && choice.customProperties.isCustom);
+                const originalChoices = currentChoices.filter(choice => !choice.customProperties || !choice.customProperties.isCustom);
                 
-                if (hasCustom) {
-                    // Remove custom choices and re-initialize with original choices only
-                    const originalChoices = currentChoices.filter(choice => !choice.customProperties || !choice.customProperties.isCustom);
-                    penanggungjawabChoiceInstance.clearChoices();
-                    penanggungjawabChoiceInstance.setChoices(originalChoices, 'value', 'label', false);
-                }
-                
-                if (searchValue && searchValue !== '') {
-                    // Wait a bit to see final search results
-                    searchTimeout = setTimeout(() => {
-                        // Check visible choices in the actual dropdown
-                        const choiceElements = document.querySelectorAll('#penanggung_jawab + .choices .choices__list--dropdown .choices__item--choice:not(.choices__placeholder)');
-                        
-                        // Only add custom option if NO user options are visible
-                        if (choiceElements.length === 0) {
-                            penanggungjawabChoiceInstance.setChoices([{
-                                value: searchValue,
-                                label: `Pilih: "${searchValue}"`,
-                                selected: false,
-                                disabled: false,
-                                customProperties: {
-                                    isCustom: true
-                                }
-                            }], 'value', 'label', true); // true = append at the end
-                        }
-                    }, 350); // Wait 350ms after user stops typing
-                }
+                // Jika ada nilai pencarian, tunggu sebentar untuk memeriksa hasilnya
+                searchTimeout = setTimeout(() => {
+                    
+                    const choiceElements = document.querySelectorAll('#penanggung_jawab + .choices .choices__list--dropdown .choices__item--choice:not(.choices__placeholder)');
+
+                    // Jika TIDAK ADA pilihan yang terlihat
+                    if (choiceElements.length === 0) {
+                        // Tambahkan opsi kustom
+                        penanggungjawabChoiceInstance.setChoices([{
+                            value: searchValue,
+                            label: `Pilih: "${searchValue}"`,
+                            selected: false,
+                            disabled: false,
+                            customProperties: {
+                                isCustom: true
+                            }
+                        }], 'value', 'label', true);
+                    } else if (currentChoices.length !== originalChoices.length) {
+                        // Jika ada hasil yang terlihat, pastikan pilihan kustom lama dihapus dan di-reset ke data asli
+                        penanggungjawabChoiceInstance.clearChoices();
+                        penanggungjawabChoiceInstance.setChoices(initialUserChoices, 'value', 'label', false); // <-- GUNAKAN initialUserChoices
+                    }
+                }, 100); 
             }, false);
+            // --- AKHIR SOLUSI PEMBETULAN FINAL ---
             
             
             // Add custom "addItem" handler
