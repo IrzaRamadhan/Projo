@@ -665,7 +665,7 @@ class AssetBarangController extends Controller
             ]);
 
             return redirect()
-                ->route('asset-barang.show', $assetBarang->id)
+                ->back()
                 ->with('success', 'Pemeliharaan selesai dan data asset berhasil diperbarui');
 
         } catch (Exception $e) {

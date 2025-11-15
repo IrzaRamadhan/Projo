@@ -1,22 +1,25 @@
 {{-- Modal: Complete Maintenance --}}
 <div class="modal fade" id="modalCompleteMaintenance" tabindex="-1" aria-labelledby="modalCompleteMaintenanceLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <form action="{{ route('asset-barang.maintenance.complete', $asset->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="modal-header bg-success text-white">
                     <h5 class="modal-title" id="modalCompleteMaintenanceLabel">
-                        <i class="ri-check-line me-2"></i>Selesaikan Pemeliharaan & Update Asset
+                        <i class="ri-check-line me-2"></i>Selesaikan Pemeliharaan
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close icon-btn-sm" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-large-line fw-semibold"></i>
+                    </button>
                 </div>
                 
                 <div class="modal-body">
-                    <div class="alert alert-info border-0">
-                        <div class="d-flex align-items-center">
+                    <div class="alert alert-info border-0 mb-4">
+                        <div class="d-flex align-items-start">
                             <i class="ri-information-line fs-4 me-2"></i>
                             <div>
-                                <strong>Catatan:</strong> Anda dapat mengupdate seluruh data asset sekaligus saat menyelesaikan pemeliharaan. Pastikan semua data terisi dengan benar.
+                                <strong>Informasi:</strong><br>
+                                Lengkapi form pemeliharaan untuk menyelesaikan status pemeliharaan asset. Anda juga dapat mengupdate data asset sekaligus.
                             </div>
                         </div>
                     </div>

@@ -176,6 +176,12 @@
                             @error('lokasi_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                            <small class="text-muted">
+                                Belum ada lokasi yang sesuai? 
+                                <a href="{{ route('lokasi.create') }}" target="_blank" class="badge bg-primary text-decoration-none">
+                                    <i class="ri-add-line"></i> Tambah Lokasi Baru
+                                </a>
+                            </small>
                         </div>
                     </div>
                 </div>
@@ -260,6 +266,12 @@
                             @error('vendor_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                            <small class="text-muted">
+                                Belum ada vendor yang sesuai? 
+                                <a href="{{ route('vendor.create') }}" target="_blank" class="badge bg-primary text-decoration-none">
+                                    <i class="ri-add-line"></i> Tambah Vendor Baru
+                                </a>
+                            </small>
                         </div>
                     </div>
                 </div>
