@@ -5,7 +5,7 @@
 @section('title-sub', 'Base UI')
 @section('pagetitle', 'Modal')
 @section('css')
-    <link rel="stylesheet" href="assets/libs/prismjs/themes/prism-coy.min.css">
+    <link rel="stylesheet" href="{{  asset('assets/libs/prismjs/themes/prism.min.css')}}">
 @endsection
 @section('content')
 

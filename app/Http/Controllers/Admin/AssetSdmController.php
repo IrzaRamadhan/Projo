@@ -468,7 +468,7 @@ class AssetSdmController extends Controller
             ]);
 
             return redirect()
-                ->route('asset-sdm.index')
+                ->back()
                 ->with('success', 'Pemeliharaan asset berhasil diselesaikan');
 
         } catch (Exception $e) {

@@ -5,6 +5,18 @@
 @section('title-sub', 'Asset Barang Management')
 @section('pagetitle', 'Detail Asset Barang')
 
+@push('css')
+<style>
+    .info-row {
+        border-bottom: 1px solid #f0f0f0;
+        padding: 0.75rem 0;
+    }
+    .info-row:last-child {
+        border-bottom: none;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="container-fluid">
     @include('components.alert')
@@ -102,7 +114,17 @@
                         </tr>
                         <tr>
                             <td class="fw-bold">Lokasi</td>
-                            <td>{{ $assetBarang->lokasi->nama ?? '-' }}</td>
+                            <td>
+                                {{ $assetBarang->lokasi->nama ?? '-' }}
+                                @if(in_array(auth()->user()->role->name, ['diskominfo', 'admin dinas', 'opd']))
+                                    <br>
+                                    <small class="text-muted">
+                                        <a href="{{ route('lokasi.create') }}" target="_blank" class="badge bg-primary text-decoration-none mt-1">
+                                            <i class="ri-add-line"></i> Tambah Lokasi Baru
+                                        </a>
+                                    </small>
+                                @endif
+                            </td>
                         </tr>
                         <tr>
                             <td class="fw-bold">Penanggung Jawab</td>
@@ -110,7 +132,17 @@
                         </tr>
                         <tr>
                             <td class="fw-bold">Vendor</td>
-                            <td>{{ $assetBarang->assetBarang->vendor->nama ?? '-' }}</td>
+                            <td>
+                                {{ $assetBarang->assetBarang->vendor->nama ?? '-' }}
+                                @if(in_array(auth()->user()->role->name, ['diskominfo', 'admin dinas', 'opd']))
+                                    <br>
+                                    <small class="text-muted">
+                                        <a href="{{ route('vendor.create') }}" target="_blank" class="badge bg-primary text-decoration-none mt-1">
+                                            <i class="ri-add-line"></i> Tambah Vendor Baru
+                                        </a>
+                                    </small>
+                                @endif
+                            </td>
                         </tr>
                         <tr>
                             <td class="fw-bold">Dibuat</td>
