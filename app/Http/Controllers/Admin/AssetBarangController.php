@@ -872,4 +872,31 @@ class AssetBarangController extends Controller
         $fileName = 'asset-barang-' . date('Y-m-d-His') . '.xlsx';
         return Excel::download(new AssetBarangExport($request), $fileName);
     }
+
+    /**
+     * Display lifecycle history for an asset
+     */
+    public function lifecycleHistory(Asset $assetBarang)
+    {
+        $assetBarang->load([
+            'lokasi',
+            'dinas',
+            'assetBarang.penanggungJawab',
+            'assetBarang.vendor',
+            'assetBarang.subKategori',
+            'assetBarang',
+            'pengusulPenghentian',
+            'verifikatorPenghentian',
+            'pengusulPembuangan',
+            'verifikatorPembuangan'
+        ]);
+
+        // Get lifecycle events/history
+        $history = \App\Models\AssetLifecycleLog::where('asset_id', $assetBarang->id)
+            ->with('user')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('admin.asset-barang.lifecycle-history', compact('assetBarang', 'history'));
+    }
 }
