@@ -16,8 +16,9 @@ class AssetSdm extends Model
         'unit_kerja_id',
         'nip',
         'jabatan',
-        'sdm_parent_id',
         'catatan',
+        'last_maintenance_date',
+        'next_maintenance_date',
     ];
 
     public function asset()
@@ -30,8 +31,22 @@ class AssetSdm extends Model
         return $this->belongsTo(UnitKerja::class, 'unit_kerja_id');
     }
 
-    public function kompetensis()
+    /**
+     * Relasi ke sertifikat kompetensi SDM
+     */
+    public function sertifikats()
     {
-        return $this->hasMany(Kompetensi::class, 'asset_sdm_id');
+        return $this->hasMany(AssetSdmSertifikat::class, 'asset_sdm_id');
+    }
+    
+    /**
+     * Helper untuk cek apakah sudah waktunya maintenance
+     */
+    public function needsMaintenance()
+    {
+        if (!$this->next_maintenance_date) {
+            return true; // Belum pernah maintenance
+        }
+        return now()->gte($this->next_maintenance_date);
     }
 }

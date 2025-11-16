@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Models\AssetSdm;
+use App\Models\AssetSdmSertifikat;
 use App\Models\Dinas;
+use App\Models\Kompetensi;
 use App\Models\Lokasi;
 use App\Models\UnitKerja;
 use App\Exports\AssetSdmExport;
@@ -13,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -201,10 +204,14 @@ class AssetSdmController extends Controller
             'lokasi',
             'dinas',
             'assetSdm.unitKerja',
+            'assetSdm.sertifikats.kompetensi',
             'assetSdm'
         ]);
 
-        return view('admin.asset-sdm.show', compact('assetSdm'));
+        // Load all kompetensis for dropdown
+        $kompetensis = Kompetensi::orderBy('nama')->get();
+
+        return view('admin.asset-sdm.show', compact('assetSdm', 'kompetensis'));
     }
 
     /**
@@ -237,6 +244,36 @@ class AssetSdmController extends Controller
      */
     public function update(Request $request, Asset $assetSdm): RedirectResponse
     {
+        // Handle status-only update (for maintenance mode toggle)
+        if ($request->has('status_only') && $request->status_only == '1') {
+            $request->validate([
+                'status' => 'required|in:aktif,pemeliharaan',
+            ]);
+
+            try {
+                $assetSdm->update([
+                    'status' => $request->status,
+                    'updated_by' => Auth::id(),
+                ]);
+
+                $message = $request->status === 'pemeliharaan' 
+                    ? 'Mode pemeliharaan diaktifkan. Silakan upload sertifikat kompetensi.'
+                    : 'Pemeliharaan selesai. Status kembali ke Aktif.';
+
+                return redirect()
+                    ->back()
+                    ->with('success', $message);
+
+            } catch (Exception $e) {
+                Log::error('Error updating asset SDM status: ' . $e->getMessage());
+                
+                return redirect()
+                    ->back()
+                    ->with('error', 'Gagal mengubah status: ' . $e->getMessage());
+            }
+        }
+
+        // Regular update with validation
         $request->validate([
             'dinas_id' => 'required|exists:dinas,id',
             'lokasi_id' => 'required|exists:lokasis,id',
@@ -251,7 +288,6 @@ class AssetSdmController extends Controller
             'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
             'nip' => 'nullable|string|max:255',
             'jabatan' => 'nullable|string|max:255',
-            'sdm_parent_id' => 'nullable|exists:asset_sdms,id',
             'catatan' => 'nullable|string',
         ]);
 
@@ -278,7 +314,6 @@ class AssetSdmController extends Controller
                 'unit_kerja_id' => $request->unit_kerja_id,
                 'nip' => $request->nip,
                 'jabatan' => $request->jabatan,
-                'sdm_parent_id' => $request->sdm_parent_id,
                 'catatan' => $request->catatan,
             ]);
 
@@ -655,5 +690,126 @@ class AssetSdmController extends Controller
     {
         $fileName = 'asset-sdm-' . date('Y-m-d-His') . '.xlsx';
         return Excel::download(new AssetSdmExport($request), $fileName);
+    }
+
+    /**
+     * Upload sertifikat untuk asset SDM
+     */
+    public function uploadSertifikat(Request $request, Asset $assetSdm): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'kompetensi_id' => 'required|exists:kompetensis,id',
+            'lampiran' => 'required|file|max:2048|mimes:pdf,doc,docx,jpg,jpeg,png',
+        ], [
+            'lampiran.max' => 'Ukuran file maksimal 2 MB',
+            'lampiran.mimes' => 'File harus berformat PDF, DOC, DOCX, JPG, JPEG, atau PNG',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            // Upload file
+            $file = $request->file('lampiran');
+            $path = $file->store('sertifikat-sdm', 'public');
+
+            // Simpan data sertifikat
+            AssetSdmSertifikat::create([
+                'asset_sdm_id' => $assetSdm->assetSdm->id,
+                'kompetensi_id' => $validated['kompetensi_id'],
+                'nama' => $validated['nama'],
+                'lampiran' => $path,
+            ]);
+
+            // Update tanggal maintenance
+            $assetSdm->assetSdm->update([
+                'last_maintenance_date' => now(),
+                'next_maintenance_date' => now()->addYear(),
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('asset-sdm.show', $assetSdm->id)
+                ->with('success', 'Sertifikat berhasil diupload.');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            // Hapus file jika ada error
+            if (isset($path) && Storage::disk('public')->exists($path)) {
+                Storage::disk('public')->delete($path);
+            }
+
+            Log::error('Error uploading sertifikat: ' . $e->getMessage(), [
+                'asset_sdm_id' => $assetSdm->id,
+                'request_data' => $request->all(),
+                'user_id' => Auth::id()
+            ]);
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Terjadi kesalahan saat mengupload sertifikat: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Delete sertifikat
+     */
+    public function deleteSertifikat(Asset $assetSdm, AssetSdmSertifikat $sertifikat): RedirectResponse
+    {
+        try {
+            DB::beginTransaction();
+
+            // Pastikan sertifikat milik asset SDM ini
+            if ($sertifikat->asset_sdm_id !== $assetSdm->assetSdm->id) {
+                return redirect()->back()->with('error', 'Sertifikat tidak ditemukan.');
+            }
+
+            $sertifikat->delete();
+
+            DB::commit();
+
+            return redirect()->route('asset-sdm.show', $assetSdm->id)
+                ->with('success', 'Sertifikat berhasil dihapus.');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            Log::error('Error deleting sertifikat: ' . $e->getMessage(), [
+                'asset_sdm_id' => $assetSdm->id,
+                'sertifikat_id' => $sertifikat->id,
+            ]);
+
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat menghapus sertifikat.');
+        }
+    }
+
+    /**
+     * Download sertifikat file
+     */
+    public function downloadSertifikat(Asset $assetSdm, AssetSdmSertifikat $sertifikat)
+    {
+        try {
+            // Pastikan sertifikat milik asset SDM ini
+            if ($sertifikat->asset_sdm_id !== $assetSdm->assetSdm->id) {
+                return redirect()->back()->with('error', 'Sertifikat tidak ditemukan.');
+            }
+
+            if (!$sertifikat->lampiran || !Storage::disk('public')->exists($sertifikat->lampiran)) {
+                return redirect()->back()->with('error', 'File tidak ditemukan.');
+            }
+
+            $filePath = Storage::disk('public')->path($sertifikat->lampiran);
+            return response()->download($filePath, $sertifikat->nama);
+
+        } catch (Exception $e) {
+            Log::error('Error downloading sertifikat: ' . $e->getMessage(), [
+                'asset_sdm_id' => $assetSdm->id,
+                'sertifikat_id' => $sertifikat->id,
+            ]);
+
+            return redirect()->back()->with('error', 'Terjadi kesalahan saat mendownload file.');
+        }
     }
 }

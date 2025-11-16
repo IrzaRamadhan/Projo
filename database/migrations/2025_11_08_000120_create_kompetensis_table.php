@@ -13,9 +13,8 @@ return new class extends Migration
     {
         Schema::create('kompetensis', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('asset_sdm_id')->constrained('asset_sdms')->onDelete('cascade');
-            $table->string('nama');
-            // NOTE: we intentionally do not add a sertif_id here to avoid circular FK issues.
+            $table->string('nama')->unique()->comment('Nama jenis kompetensi (master data)');
+            $table->text('deskripsi')->nullable()->comment('Deskripsi kompetensi');
             $table->timestamps();
         });
     }

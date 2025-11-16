@@ -89,37 +89,9 @@ class AssetBarangSeeder extends Seeder
                 'lampiran_file' => null,
                 'lampiran_link' => $detail['lampiran_link'] ?? null,
                 'keterangan' => $detail['keterangan'] ?? null,
-                'asset_parent_id' => null,
                 'is_parent' => false,
                 'is_child' => false,
             ]);
-        }
-
-        // Create some parent-child relationships
-        $allAssetBarangs = AssetBarang::with('asset')->get();
-        if ($allAssetBarangs->count() >= 3) {
-            // Make first asset a parent with second and third as children
-            $parent = $allAssetBarangs->first();
-            $child1 = $allAssetBarangs->skip(1)->first();
-            $child2 = $allAssetBarangs->skip(2)->first();
-
-            if ($parent && $child1 && $child2) {
-                // Update parent
-                $parent->update(['is_parent' => true]);
-
-                // Update children
-                $child1->update([
-                    'asset_parent_id' => $parent->asset_id,
-                    'is_child' => true,
-                ]);
-
-                $child2->update([
-                    'asset_parent_id' => $parent->asset_id,
-                    'is_child' => true,
-                ]);
-
-                $this->command->info('Created parent-child relationships: 1 parent with 2 children');
-            }
         }
 
         $this->command->info('AssetBarang seeder completed successfully! Created ' . $barangAssets->count() . ' records.');

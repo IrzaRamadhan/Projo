@@ -69,6 +69,11 @@ Route::group(['prefix' => 'asset-sdm', 'middleware' => ['auth', 'log.action']], 
         Route::get('/', [AssetSdmController::class, 'index'])->name('asset-sdm.index');
         Route::get('/export', [AssetSdmController::class, 'export'])->name('asset-sdm.export');
         Route::get('/{assetSdm}', [AssetSdmController::class, 'show'])->name('asset-sdm.show');
+        
+        // Upload, delete, dan download sertifikat kompetensi
+        Route::post('/{assetSdm}/sertifikat', [AssetSdmController::class, 'uploadSertifikat'])->name('asset-sdm.upload-sertifikat');
+        Route::delete('/{assetSdm}/sertifikat/{sertifikat}', [AssetSdmController::class, 'deleteSertifikat'])->name('asset-sdm.delete-sertifikat');
+        Route::get('/{assetSdm}/sertifikat/{sertifikat}/download', [AssetSdmController::class, 'downloadSertifikat'])->name('asset-sdm.download-sertifikat');
     });
 
     // 7. DELETE (Hard Delete - Only for specific cases)
