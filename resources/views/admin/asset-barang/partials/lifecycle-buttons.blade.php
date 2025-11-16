@@ -263,12 +263,11 @@
             {{-- Lifecycle History Link --}}
             <div class="col-12 mt-3">
                 <div class="border-top pt-3">
-                    <a href="#lifecycle-history" 
+                    <a href="{{ route('asset-barang.lifecycle-history', $asset->id) }}" 
                        class="btn btn-outline-primary btn-sm"
                        title="Lihat riwayat siklus hidup asset">
                         <i class="ri-history-line me-1"></i>Riwayat Siklus Hidup
                     </a>
-                    <small class="text-muted ms-2">(Coming soon)</small>
                 </div>
             </div>
         </div>

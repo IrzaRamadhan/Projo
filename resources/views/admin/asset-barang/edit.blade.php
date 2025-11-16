@@ -288,26 +288,6 @@
                             @enderror
                         </div>
                     </div>
-                    
-                    <div class="col-md-4">
-                        <div class="mb-3">
-                            <label for="asset_parent_id" class="form-label">Asset Parent</label>
-                            <select class="form-select @error('asset_parent_id') is-invalid @enderror" 
-                                    id="asset_parent_id" 
-                                    name="asset_parent_id">
-                                <option value="">Tidak ada parent</option>
-                                @foreach($assetBarangs as $parent)
-                                    <option value="{{ $parent->id }}" {{ old('asset_parent_id', $assetBarang->assetBarang->asset_parent_id ?? '') == $parent->id ? 'selected' : '' }}>
-                                        {{ $parent->nama_asset }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('asset_parent_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            <small class="text-muted">Pilih jika barang ini bagian dari asset lain</small>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="row">

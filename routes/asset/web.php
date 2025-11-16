@@ -134,6 +134,7 @@ Route::group(['prefix' => 'asset-barang', 'middleware' => ['auth', 'log.action']
         Route::get('/', [AssetBarangController::class, 'index'])->name('asset-barang.index');
         Route::get('/export', [AssetBarangController::class, 'export'])->name('asset-barang.export');
         Route::get('/{assetBarang}', [AssetBarangController::class, 'show'])->name('asset-barang.show');
+        Route::get('/{assetBarang}/lifecycle-history', [AssetBarangController::class, 'lifecycleHistory'])->name('asset-barang.lifecycle-history');
     });
 
     // 7. DELETE (Hard Delete - Only Diskominfo)
