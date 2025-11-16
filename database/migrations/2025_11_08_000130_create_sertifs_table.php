@@ -11,12 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('sertifs', function (Blueprint $table) {
+        Schema::create('asset_sdm_sertifikats', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('asset_sdm_id')->constrained('asset_sdms')->onDelete('cascade');
             $table->foreignId('kompetensi_id')->constrained('kompetensis')->onDelete('cascade');
-            $table->string('nama');
-            $table->string('lampiran')->nullable();
+            $table->string('nama')->comment('Nama sertifikat');
+            $table->string('lampiran')->nullable()->comment('Path file sertifikat (max 2MB)');
             $table->timestamps();
+            
+            $table->index('asset_sdm_id');
+            $table->index('kompetensi_id');
         });
     }
 
@@ -25,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('sertifs');
+        Schema::dropIfExists('asset_sdm_sertifikats');
     }
 };

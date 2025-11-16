@@ -31,5 +31,6 @@ class DatabaseSeeder extends Seeder
         $this->call(AssetSeeder::class);
         $this->call(AssetBarangSeeder::class);
         $this->call(AssetSdmSeeder::class);
+        $this->call(KompetensiSeeder::class);
     }
 }

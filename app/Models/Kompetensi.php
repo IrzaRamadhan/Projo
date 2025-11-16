@@ -12,17 +12,15 @@ class Kompetensi extends Model
     protected $table = 'kompetensis';
 
     protected $fillable = [
-        'asset_sdm_id',
         'nama',
+        'deskripsi',
     ];
 
-    public function assetSdm()
+    /**
+     * Relasi ke sertifikat SDM
+     */
+    public function sertifikats()
     {
-        return $this->belongsTo(AssetSdm::class, 'asset_sdm_id');
-    }
-
-    public function sertifs()
-    {
-        return $this->hasMany(Sertif::class, 'kompetensi_id');
+        return $this->hasMany(AssetSdmSertifikat::class, 'kompetensi_id');
     }
 }

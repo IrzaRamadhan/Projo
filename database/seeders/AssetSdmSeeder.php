@@ -56,7 +56,6 @@ class AssetSdmSeeder extends Seeder
                 'unit_kerja_id' => $unitKerja?->id,
                 'nip' => $detail['nip'] ?? null,
                 'jabatan' => $detail['jabatan'] ?? 'Staff',
-                'sdm_parent_id' => null,
                 'catatan' => $detail['catatan'] ?? null,
             ]);
         }
