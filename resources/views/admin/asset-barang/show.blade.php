@@ -182,61 +182,6 @@
                                 @endif
                             </td>
                         </tr>
-                        <tr>
-                            <td class="fw-bold">Asset Parent</td>
-                            <td>
-                                @if($assetBarang->assetBarang && $assetBarang->assetBarang->asset_parent_id)
-                                    @php
-                                        $parent = \App\Models\Asset::find($assetBarang->assetBarang->asset_parent_id);
-                                    @endphp
-                                    <a href="{{ route('asset-barang.show', $parent->id) }}" class="text-primary">
-                                        {{ $parent->nama_asset ?? 'Asset #' . $assetBarang->assetBarang->asset_parent_id }}
-                                    </a>
-                                    <span class="badge bg-info ms-2">Child Asset</span>
-                                @else
-                                    <span class="text-muted">Tidak ada parent</span>
-                                @endif
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Status Relasi</td>
-                            <td>
-                                @if($assetBarang->assetBarang && $assetBarang->assetBarang->is_parent)
-                                    <span class="badge bg-success">Parent Asset</span>
-                                    @php
-                                        $childCount = \App\Models\AssetBarang::where('asset_parent_id', $assetBarang->id)->count();
-                                    @endphp
-                                    <small class="text-muted ms-2">({{ $childCount }} child assets)</small>
-                                @elseif($assetBarang->assetBarang && $assetBarang->assetBarang->is_child)
-                                    <span class="badge bg-info">Child Asset</span>
-                                @else
-                                    <span class="badge bg-secondary">Standalone Asset</span>
-                                @endif
-                            </td>
-                        </tr>
-                        @if($assetBarang->assetBarang && $assetBarang->assetBarang->is_parent)
-                        <tr>
-                            <td class="fw-bold">Child Assets</td>
-                            <td>
-                                @php
-                                    $children = \App\Models\AssetBarang::where('asset_parent_id', $assetBarang->id)->with('asset')->get();
-                                @endphp
-                                @if($children->count() > 0)
-                                    <ul class="list-unstyled mb-0">
-                                        @foreach($children as $child)
-                                            <li>
-                                                <a href="{{ route('asset-barang.show', $child->asset_id) }}" class="text-primary">
-                                                    <i class="ri-corner-down-right-line me-1"></i>{{ $child->asset->nama_asset ?? 'Asset #' . $child->asset_id }}
-                                                </a>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                @else
-                                    <span class="text-muted">Tidak ada child assets</span>
-                                @endif
-                            </td>
-                        </tr>
-                        @endif
                     </table>
                 </div>
                 

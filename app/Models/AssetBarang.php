@@ -22,7 +22,6 @@ class AssetBarang extends Model
         'lampiran_file',
         'lampiran_link',
         'keterangan',
-        'asset_parent_id',
         'is_parent',
         'is_child',
     ];
@@ -50,15 +49,5 @@ class AssetBarang extends Model
     public function vendor()
     {
         return $this->belongsTo(Vendor::class);
-    }
-
-    public function parentAsset()
-    {
-        return $this->belongsTo(Asset::class, 'asset_parent_id');
-    }
-
-    public function childAssets()
-    {
-        return $this->hasMany(AssetBarang::class, 'asset_parent_id', 'asset_id');
     }
 }
