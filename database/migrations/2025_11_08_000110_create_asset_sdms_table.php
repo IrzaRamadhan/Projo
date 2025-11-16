@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('asset_id')->constrained('assets')->onDelete('cascade');
             // unit_kerja table uses singular name 'unit_kerja'
-            $table->foreignId('unit_kerja_id')->nullable()->constrained('unit_kerjas')->nullOnDelete();
+            $table->foreignId('unit_kerja_id')->nullable()->constrained('unit_kerja')->nullOnDelete();
             $table->string('nip')->nullable();
             $table->string('jabatan')->nullable();
             $table->text('catatan')->nullable();
