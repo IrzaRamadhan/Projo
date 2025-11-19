@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('lampiran_file')->nullable()->comment('Path file lampiran');
             $table->string('lampiran_link')->nullable()->comment('Link eksternal lampiran');
             $table->longText('keterangan')->nullable();
+            $table->foreignId('asset_parent_id')->nullable()->constrained('assets')->nullOnDelete()->comment('Asset parent untuk asset yang merupakan bagian dari asset lain');
             $table->timestamps();
 
             $table->index('asset_id');

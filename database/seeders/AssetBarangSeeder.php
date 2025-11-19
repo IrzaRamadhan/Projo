@@ -77,7 +77,7 @@ class AssetBarangSeeder extends Seeder
 
         foreach ($barangAssets as $index => $asset) {
             $detail = $barangDetails[$index] ?? [];
-            
+
             AssetBarang::create([
                 'asset_id' => $asset->id,
                 'sub_kategori_id' => $subKategori?->id,
@@ -89,6 +89,7 @@ class AssetBarangSeeder extends Seeder
                 'lampiran_file' => null,
                 'lampiran_link' => $detail['lampiran_link'] ?? null,
                 'keterangan' => $detail['keterangan'] ?? null,
+                'asset_parent_id' => null,
                 'is_parent' => false,
                 'is_child' => false,
             ]);
