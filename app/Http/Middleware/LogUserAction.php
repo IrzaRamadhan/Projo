@@ -44,6 +44,9 @@ class LogUserAction
             'logout', 
             'password.*',
             'user-logs.*', // avoid infinite loop
+            'send-otp',
+            'verify-otp*',
+            'resend-otp',
         ];
 
         foreach ($skipRoutes as $pattern) {

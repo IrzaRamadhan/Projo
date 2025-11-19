@@ -175,8 +175,13 @@ class AuthController extends Controller
         }
 
         // Check if OTP was sent less than 1 minute ago
-        if ($user->otp_last_sent_at && $user->otp_last_sent_at->gt(Carbon::now()->subMinute())) {
-            $remainingSeconds = $user->otp_last_sent_at->diffInSeconds(Carbon::now()->subMinute());
+        if ($user->otp_last_sent_at && Carbon::now()->lt($user->otp_last_sent_at->addMinute())) {
+            $remainingSeconds = Carbon::now()->diffInSeconds($user->otp_last_sent_at->addMinute());
+            Log::warning('OTP rate limit hit', [
+                'email' => $user->email,
+                'remaining_seconds' => $remainingSeconds,
+                'last_sent' => $user->otp_last_sent_at
+            ]);
             return redirect()->back()->withErrors(['email' => "Mohon tunggu {$remainingSeconds} detik sebelum mengirim ulang kode OTP"])->withInput();
         }
 
@@ -192,17 +197,36 @@ class AuthController extends Controller
 
         // Send OTP via email
         try {
+            Log::info('Attempting to send OTP', [
+                'email' => $user->email,
+                'mailer' => config('mail.default'),
+                'host' => config('mail.mailers.smtp.host')
+            ]);
+            
             Mail::send('emails.otp', ['otp' => $otp, 'user' => $user], function ($message) use ($user) {
                 $message->to($user->email)
                         ->subject('Kode OTP Reset Password');
             });
+
+            Log::info('OTP email sent successfully', ['email' => $user->email]);
 
             return redirect()->route('verify-otp')->with([
                 'email' => $user->email,
                 'success' => 'Kode OTP telah dikirim ke email Anda'
             ]);
         } catch (\Exception $e) {
-            return redirect()->back()->withErrors(['email' => 'Gagal mengirim email. Silakan coba lagi.'])->withInput();
+            Log::error('Failed to send OTP email', [
+                'email' => $user->email,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'mailer_config' => [
+                    'driver' => config('mail.default'),
+                    'host' => config('mail.mailers.smtp.host'),
+                    'port' => config('mail.mailers.smtp.port'),
+                    'from' => config('mail.from.address')
+                ]
+            ]);
+            return redirect()->back()->withErrors(['email' => 'Gagal mengirim email. Silakan coba lagi. Error: ' . $e->getMessage()])->withInput();
         }
     }
 

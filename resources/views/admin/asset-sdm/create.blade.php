@@ -112,7 +112,6 @@
                                     id="kategori" 
                                     name="kategori" 
                                     required>
-                                <option value="">Pilih Kategori</option>
                                 <option value="ti" {{ old('kategori') == 'ti' ? 'selected' : '' }}>TI (Teknologi Informasi)</option>
                                 <option value="non-ti" {{ old('kategori') == 'non-ti' ? 'selected' : '' }}>Non-TI</option>
                             </select>
@@ -124,67 +123,100 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="penanggung_jawab_id" class="form-label">Penanggung Jawab <span class="text-danger">*</span></label>
+                            <select class="form-select @error('penanggung_jawab_id') is-invalid @enderror" 
+                                    id="penanggung_jawab_id" 
+                                    name="penanggung_jawab_id" 
+                                    required>
+                                @foreach($penanggungJawabOptions as $user)
+                                    <option value="{{ $user->id }}" data-dinas-id="{{ $user->dinas_id }}" {{ old('penanggung_jawab_id') == $user->id ? 'selected' : '' }}>
+                                        {{ $user->name }} @if($user->dinas) - {{ $user->dinas->nama }} @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('penanggung_jawab_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            @if($userRole === 'diskominfo')
+                                <small class="text-muted">Pilih penanggung jawab, dinas akan otomatis terisi</small>
+                            @else
+                                <small class="text-muted">Penanggung jawab dari dinas Anda</small>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
                         <div class="mb-3">
                             <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
                             <select class="form-select @error('dinas_id') is-invalid @enderror" 
                                     id="dinas_id" 
                                     name="dinas_id" 
+                                    {{ $userRole !== 'diskominfo' ? 'readonly disabled' : '' }}
                                     required>
-                                <option value="">Pilih Dinas</option>
                                 @foreach($dinas as $d)
-                                    <option value="{{ $d->id }}" {{ old('dinas_id') == $d->id ? 'selected' : '' }}>
+                                    <option value="{{ $d->id }}" {{ old('dinas_id', $userDinasId) == $d->id ? 'selected' : '' }}>
                                         {{ $d->nama }}
                                     </option>
                                 @endforeach
                             </select>
+                            @if($userRole !== 'diskominfo')
+                                <input type="hidden" name="dinas_id" value="{{ $userDinasId }}">
+                            @endif
                             @error('dinas_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-4">
-                        <div class="mb-3">
-                            <label for="tanggal_pemeliharaan" class="form-label">Tanggal Pemeliharaan</label>
-                            <input type="date" 
-                                   class="form-control @error('tanggal_pemeliharaan') is-invalid @enderror" 
-                                   id="tanggal_pemeliharaan" 
-                                   name="tanggal_pemeliharaan" 
-                                   value="{{ old('tanggal_pemeliharaan') }}">
-                            @error('tanggal_pemeliharaan')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="mb-3">
-                            <label for="periode_pemeliharaan" class="form-label">Periode Pemeliharaan (Bulan)</label>
-                            <select class="form-select @error('periode_pemeliharaan') is-invalid @enderror" 
-                                    id="periode_pemeliharaan" 
-                                    name="periode_pemeliharaan">
-                                <option value="">Pilih Periode</option>
-                                <option value="3" {{ old('periode_pemeliharaan') == '3' ? 'selected' : '' }}>3 Bulan</option>
-                                <option value="6" {{ old('periode_pemeliharaan') == '6' ? 'selected' : '' }}>6 Bulan</option>
-                                <option value="12" {{ old('periode_pemeliharaan') == '12' ? 'selected' : '' }}>12 Bulan</option>
-                            </select>
-                            @error('periode_pemeliharaan')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                            @if($userRole !== 'diskominfo')
+                                <small class="text-muted">Dinas otomatis sesuai dengan OPD Anda</small>
+                            @else
+                                <small class="text-muted">Untuk Diskominfo: Dinas akan otomatis terisi dari penanggung jawab</small>
+                            @endif
                         </div>
                     </div>
                 </div>
 
-                
                 <div class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="periode_pemeliharaan" class="form-label">Periode Pemeliharaan (Bulan)</label>
+                            <select class="form-select @error('periode_pemeliharaan') is-invalid @enderror" 
+                                    id="periode_pemeliharaan" 
+                                    name="periode_pemeliharaan"
+                                    disabled>
+                                <option value="12" selected>12 Bulan (1 Tahun)</option>
+                            </select>
+                            <input type="hidden" name="periode_pemeliharaan" value="12">
+                            @error('periode_pemeliharaan')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <small class="text-muted">Periode pemeliharaan untuk Asset SDM ditetapkan 1 tahun</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="status" 
+                                   value="Pending (Menunggu Persetujuan)" 
+                                   readonly
+                                   disabled
+                                   style="background-color: #e9ecef;">
+                            <small class="text-muted">Status awal asset adalah pending, menunggu persetujuan verifikator</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
                         <div class="mb-3">
                             <label for="lokasi_id" class="form-label">Lokasi <span class="text-danger">*</span></label>
                             <select class="form-select @error('lokasi_id') is-invalid @enderror" 
                                     id="lokasi_id" 
                                     name="lokasi_id" 
                                     required>
-                                <option value="">Pilih Lokasi</option>
                                 @foreach($lokasi as $l)
                                     <option value="{{ $l->id }}" {{ old('lokasi_id') == $l->id ? 'selected' : '' }}>
                                         {{ $l->nama }}
@@ -254,7 +286,6 @@
                             <select class="form-select @error('unit_kerja_id') is-invalid @enderror" 
                                     id="unit_kerja_id" 
                                     name="unit_kerja_id">
-                                <option value="">Pilih Unit Kerja</option>
                                 @foreach($unitKerjas as $uk)
                                     <option value="{{ $uk->id }}" {{ old('unit_kerja_id') == $uk->id ? 'selected' : '' }}>
                                         {{ $uk->nama }}
@@ -264,26 +295,6 @@
                             @error('unit_kerja_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="sdm_parent_id" class="form-label">SDM Parent</label>
-                            <select class="form-select @error('sdm_parent_id') is-invalid @enderror" 
-                                    id="sdm_parent_id" 
-                                    name="sdm_parent_id">
-                                <option value="">Tidak ada parent</option>
-                                @foreach($assetSdms as $sdm)
-                                    <option value="{{ $sdm->id }}" {{ old('sdm_parent_id') == $sdm->id ? 'selected' : '' }}>
-                                        {{ $sdm->asset->nama_asset ?? 'Asset #' . $sdm->id }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('sdm_parent_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            <small class="text-muted">Pilih jika SDM ini berada di bawah SDM lain</small>
                         </div>
                     </div>
                 </div>
@@ -330,19 +341,76 @@ document.addEventListener('DOMContentLoaded', function() {
     let map = null;
     let marker = null;
     
-    // Lokasi data from backend
+    // Data from backend
     const lokasiData = @json($lokasi);
+    const unitKerjaData = @json($unitKerjas);
+    const userRole = @json($userRole);
     
     // Initialize Choices.js for select elements
+    let choicesInstances = {};
     const selects = document.querySelectorAll('select');
     selects.forEach(select => {
-        new Choices(select, {
+        // Determine placeholder based on select field
+        let placeholderText = 'Pilih...';
+        const label = document.querySelector(`label[for="${select.id}"]`);
+        if (label) {
+            placeholderText = label.textContent.replace('*', '').trim();
+        }
+        
+        choicesInstances[select.id] = new Choices(select, {
             searchEnabled: true,
             itemSelectText: '',
             placeholder: true,
-            placeholderValue: select.querySelector('option[value=""]')?.textContent || 'Pilih...'
+            placeholderValue: placeholderText,
+            shouldSort: false
         });
     });
+    
+    // Handle Penanggung Jawab change for Diskominfo
+    const penanggungJawabSelect = document.getElementById('penanggung_jawab_id');
+    const dinasSelect = document.getElementById('dinas_id');
+    const unitKerjaSelect = document.getElementById('unit_kerja_id');
+    
+    if (penanggungJawabSelect && userRole === 'diskominfo') {
+        penanggungJawabSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const dinasId = selectedOption.getAttribute('data-dinas-id');
+            
+            if (dinasId && choicesInstances['dinas_id']) {
+                choicesInstances['dinas_id'].setChoiceByValue(dinasId);
+                updateUnitKerjaOptions(dinasId);
+            }
+        });
+    }
+    
+    // Handle Dinas change to update Unit Kerja options
+    if (dinasSelect) {
+        dinasSelect.addEventListener('change', function() {
+            updateUnitKerjaOptions(this.value);
+        });
+        
+        // Initial load
+        if (dinasSelect.value) {
+            updateUnitKerjaOptions(dinasSelect.value);
+        }
+    }
+    
+    function updateUnitKerjaOptions(dinasId) {
+        if (!unitKerjaSelect || !choicesInstances['unit_kerja_id']) return;
+        
+        // Filter unit kerja by dinas
+        const filteredUnitKerja = unitKerjaData.filter(uk => uk.dinas_id == dinasId);
+        
+        // Clear and rebuild choices
+        choicesInstances['unit_kerja_id'].clearStore();
+        choicesInstances['unit_kerja_id'].setChoices(
+            filteredUnitKerja.map(uk => ({
+                value: uk.id,
+                label: uk.name || uk.nama,
+                selected: false
+            })),
+        'value', 'label', true);
+    }
 
     // Handle location selection and show map
     const lokasiSelect = document.getElementById('lokasi_id');

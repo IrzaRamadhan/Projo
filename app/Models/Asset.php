@@ -17,6 +17,7 @@ class Asset extends Model
         'jenis_asset',
         'lokasi_id',
         'dinas_id',
+        'penanggung_jawab_id',
         'tanggal_pemeliharaan',
         'tanggal_pemeliharaan_selesai',
         'periode_pemeliharaan',
@@ -103,6 +104,11 @@ class Asset extends Model
     public function dinas(): BelongsTo
     {
         return $this->belongsTo(Dinas::class);
+    }
+
+    public function penanggungJawab(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'penanggung_jawab_id');
     }
 
     public function verifikator(): BelongsTo

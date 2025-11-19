@@ -10,6 +10,7 @@ use App\Models\Dinas;
 use App\Models\Kompetensi;
 use App\Models\Lokasi;
 use App\Models\UnitKerja;
+use App\Models\User;
 use App\Exports\AssetSdmExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -109,6 +110,7 @@ class AssetSdmController extends Controller
     {
         $user = Auth::user();
         $userRole = $user->role->name ?? null;
+        $userDinasId = $user->dinas_id;
 
         // Get dinas based on role
         if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
@@ -118,10 +120,36 @@ class AssetSdmController extends Controller
         }
 
         $lokasi = Lokasi::all();
-        $unitKerjas = UnitKerja::all();
-        $assetSdms = AssetSdm::with('asset')->get(); // For parent selection
+        $unitKerjas = UnitKerja::with('dinas')->get();
+        
+        // Get penanggung jawab options based on role
+        if ($userRole === 'diskominfo') {
+            // Diskominfo can select any user as penanggung jawab
+            $penanggungJawabOptions = User::with('dinas')
+                ->whereHas('role', function($q) {
+                    $q->whereIn('name', ['admin dinas', 'opd', 'verifikator']);
+                })
+                ->orderBy('name')
+                ->get();
+        } else {
+            // Other OPD can only select users from their own dinas
+            $penanggungJawabOptions = User::with('dinas')
+                ->where('dinas_id', $user->dinas_id)
+                ->whereHas('role', function($q) {
+                    $q->whereIn('name', ['admin dinas', 'opd', 'verifikator']);
+                })
+                ->orderBy('name')
+                ->get();
+        }
 
-        return view('admin.asset-sdm.create', compact('dinas', 'lokasi', 'unitKerjas', 'assetSdms'));
+        return view('admin.asset-sdm.create', compact(
+            'dinas', 
+            'lokasi', 
+            'unitKerjas', 
+            'penanggungJawabOptions',
+            'userRole',
+            'userDinasId'
+        ));
     }
 
     /**
@@ -133,18 +161,17 @@ class AssetSdmController extends Controller
         $request->validate([
             'dinas_id' => 'required|exists:dinas,id',
             'lokasi_id' => 'required|exists:lokasis,id',
+            'penanggung_jawab_id' => 'required|exists:users,id',
             'nama_asset' => 'required|string|max:255',
             'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd',
             'nomor_seri' => 'nullable|string|max:255',
             'kategori' => 'required|in:ti,non-ti',
-            'tanggal_pemeliharaan' => 'nullable|date',
             'periode_pemeliharaan' => 'nullable|in:3,6,12',
             
             // AssetSdm specific fields
             'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
             'nip' => 'nullable|string|max:255',
             'jabatan' => 'nullable|string|max:255',
-            'sdm_parent_id' => 'nullable|exists:asset_sdms,id',
             'catatan' => 'nullable|string',
         ]);
 
@@ -157,12 +184,12 @@ class AssetSdmController extends Controller
             $asset = Asset::create([
                 'dinas_id' => $request->dinas_id,
                 'lokasi_id' => $request->lokasi_id,
+                'penanggung_jawab_id' => $request->penanggung_jawab_id,
                 'nama_asset' => $request->nama_asset,
                 'kode_bmd' => $request->kode_bmd,
                 'nomor_seri' => $request->nomor_seri,
                 'kategori' => $request->kategori,
-                'tanggal_pemeliharaan' => $request->tanggal_pemeliharaan,
-                'periode_pemeliharaan' => $request->periode_pemeliharaan,
+                'periode_pemeliharaan' => $request->periode_pemeliharaan ?? 12,
                 'status' => 'pending', // SPRINT-2: Always start as pending
                 'created_by' => $user->id,
                 'updated_by' => $user->id,
@@ -174,7 +201,6 @@ class AssetSdmController extends Controller
                 'unit_kerja_id' => $request->unit_kerja_id,
                 'nip' => $request->nip,
                 'jabatan' => $request->jabatan,
-                'sdm_parent_id' => $request->sdm_parent_id,
                 'catatan' => $request->catatan,
             ]);
 
@@ -223,6 +249,7 @@ class AssetSdmController extends Controller
 
         $user = Auth::user();
         $userRole = $user->role->name ?? null;
+        $userDinasId = $user->dinas_id;
 
         // Get dinas based on role
         if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
@@ -232,10 +259,37 @@ class AssetSdmController extends Controller
         }
 
         $lokasi = Lokasi::all();
-        $unitKerjas = UnitKerja::all();
-        $assetSdms = AssetSdm::with('asset')->where('id', '!=', $assetSdm->assetSdm->id ?? 0)->get();
+        $unitKerjas = UnitKerja::with('dinas')->get();
+        
+        // Get penanggung jawab options based on role
+        if ($userRole === 'diskominfo') {
+            // Diskominfo can select any user as penanggung jawab
+            $penanggungJawabOptions = \App\Models\User::with('dinas')
+                ->whereHas('role', function($q) {
+                    $q->whereIn('name', ['admin dinas', 'opd', 'verifikator']);
+                })
+                ->orderBy('name')
+                ->get();
+        } else {
+            // Other OPD can only select users from their own dinas
+            $penanggungJawabOptions = \App\Models\User::with('dinas')
+                ->where('dinas_id', $user->dinas_id)
+                ->whereHas('role', function($q) {
+                    $q->whereIn('name', ['admin dinas', 'opd', 'verifikator']);
+                })
+                ->orderBy('name')
+                ->get();
+        }
 
-        return view('admin.asset-sdm.edit', compact('assetSdm', 'dinas', 'lokasi', 'unitKerjas', 'assetSdms'));
+        return view('admin.asset-sdm.edit', compact(
+            'assetSdm', 
+            'dinas', 
+            'lokasi', 
+            'unitKerjas', 
+            'penanggungJawabOptions',
+            'userRole',
+            'userDinasId'
+        ));
     }
 
     /**
@@ -277,11 +331,11 @@ class AssetSdmController extends Controller
         $request->validate([
             'dinas_id' => 'required|exists:dinas,id',
             'lokasi_id' => 'required|exists:lokasis,id',
+            'penanggung_jawab_id' => 'required|exists:users,id',
             'nama_asset' => 'required|string|max:255',
             'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $assetSdm->id,
             'nomor_seri' => 'nullable|string|max:255',
             'kategori' => 'required|in:ti,non-ti',
-            'tanggal_pemeliharaan' => 'nullable|date',
             'periode_pemeliharaan' => 'nullable|in:3,6,12',
             
             // AssetSdm specific fields
@@ -300,12 +354,12 @@ class AssetSdmController extends Controller
             $assetSdm->update([
                 'dinas_id' => $request->dinas_id,
                 'lokasi_id' => $request->lokasi_id,
+                'penanggung_jawab_id' => $request->penanggung_jawab_id,
                 'nama_asset' => $request->nama_asset,
                 'kode_bmd' => $request->kode_bmd,
                 'nomor_seri' => $request->nomor_seri,
                 'kategori' => $request->kategori,
-                'tanggal_pemeliharaan' => $request->tanggal_pemeliharaan,
-                'periode_pemeliharaan' => $request->periode_pemeliharaan,
+                'periode_pemeliharaan' => $request->periode_pemeliharaan ?? 12,
                 'updated_by' => $user->id,
             ]);
 
