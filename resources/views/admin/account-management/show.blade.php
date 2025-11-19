@@ -1,4 +1,4 @@
-@extends('partials.Layouts.master')
+@extends('partials.layouts.master')
 
 @section('title', 'Edit User | Arise Digital App')
 
