@@ -33,5 +33,6 @@ class DatabaseSeeder extends Seeder
         $this->call(AssetSdmSeeder::class);
         $this->call(KompetensiSeeder::class);
         $this->call(RiskManagementSeeder::class);
+        $this->call(RiskInformationSeeder::class);
     }
 }

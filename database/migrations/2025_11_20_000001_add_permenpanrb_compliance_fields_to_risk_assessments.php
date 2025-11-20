@@ -16,7 +16,7 @@ return new class extends Migration
             // tentang Manajemen Risiko SPBE
             
             // Kontrol yang sudah ada saat ini (existing control)
-            $table->text('kontrol_yang_ada')->nullable()->after('sistem_pengendalian');
+            $table->text('kontrol_yang_ada')->nullable();
             
             // Tingkat risiko saat ini hasil dari assessment
             $table->enum('tingkat_risiko_saat_ini', [
@@ -25,12 +25,12 @@ return new class extends Migration
                 'sedang',
                 'tinggi',
                 'sangat tinggi'
-            ])->nullable()->after('keputusan_penanganan');
+            ])->nullable();
             
             // Pemilik risiko (bisa berbeda dengan PIC)
             // Pemilik = yang bertanggung jawab atas risiko
             // PIC = yang melaksanakan penanganan
-            $table->string('pemilik_risiko')->nullable()->after('pic_id');
+            $table->string('pemilik_risiko')->nullable();
         });
     }
 
