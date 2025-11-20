@@ -1019,7 +1019,162 @@ user_logs ──────┬─── users
                 └─── polymorphic target
 
 notifications ─── polymorphic notifiable (users)
+
+risk_assessments ──┬─── dinas
+                   │
+                   ├─── users (creator, PIC)
+                   │
+                   ├─── assets (nullable)
+                   │
+                   └─── risk_settings (multiple FK untuk area, level, kategori)
+
+risk_matrix_configs ─── risk_settings (untuk level)
 ```
+
+---
+
+## 🛡️ MANAJEMEN RISIKO SPBE
+
+### **Route:** `/risk-assessments`, `/risk-settings`
+### **Access:** Diskominfo, Admin Dinas, OPD, Verifikator, Auditor
+
+**Implementasi sesuai PermenPANRB No. 5/2020 Bab III & ISO 31000:2018**
+
+---
+
+### **TABEL DATABASE RISK MANAGEMENT**
+
+#### **risk_settings** - Master Konfigurasi Risiko
+```
+id                  : Primary Key
+name                : Nama konfigurasi
+type                : Enum(kategori_risiko, area_dampak, level_possibility, level_impact)
+value               : Integer (1-5) untuk level_possibility/level_impact
+description         : Text - Deskripsi lengkap
+order_index         : Integer - Urutan tampilan
+selera_risiko_min   : Integer - Minimum selera risiko (khusus kategori_risiko)
+is_active           : Boolean - Status aktif
+timestamps
+```
+
+#### **risk_matrix_configs** - Matriks Analisis Risiko 5×5
+```
+id                  : Primary Key
+level_possibility   : Integer (1-5) - Level kemungkinan
+level_impact        : Integer (1-5) - Level dampak
+besaran_risiko      : Integer (1-25) - Nilai dari matriks standar ISO 31000
+risk_category       : String - Sangat Rendah, Rendah, Sedang, Tinggi, Sangat Tinggi
+color_code          : String - Kode warna (#hex)
+timestamps
+```
+
+**Matriks 5×5 Standar ISO 31000:**
+```
+Kemungkinan | Dampak 1 | Dampak 2 | Dampak 3 | Dampak 4 | Dampak 5
+------------|----------|----------|----------|----------|----------
+     5      |    9     |    15    |    18    |    23    |    25
+     4      |    6     |    12    |    16    |    19    |    24
+     3      |    4     |    10    |    14    |    17    |    22
+     2      |    2     |     7    |    11    |    13    |    21
+     1      |    1     |     3    |     5    |     8    |    20
+```
+
+**Kategori Risiko:**
+- **1-5:** Sangat Rendah (🔵 #93c5fd)
+- **6-10:** Rendah (🟢 #86efac)
+- **11-15:** Sedang (🟡 #fde047)
+- **16-20:** Tinggi (🟠 #fdba74)
+- **21-25:** Sangat Tinggi (🔴 #f87171)
+
+#### **risk_assessments** - Penilaian Risiko SPBE
+```
+id                      : Primary Key
+judul_risiko            : String
+deskripsi_risiko        : Text
+dinas_id                : FK → dinas
+user_id                 : FK → users (pembuat)
+asset_id                : FK → assets (nullable)
+area_dampak_id          : FK → risk_settings
+level_kemungkinan_id    : FK → risk_settings
+level_dampak_id         : FK → risk_settings
+besaran_risiko          : Integer (1-25)
+kategori_risiko_id      : FK → risk_settings (nullable)
+penyebab_risiko         : Text (nullable)
+dampak_risiko           : Text (nullable)
+mitigasi_risiko         : Text (nullable)
+rencana_tindak_lanjut   : Text (nullable)
+pic_id                  : FK → users (nullable)
+target_date             : Date (nullable)
+status                  : Enum(draft, active, mitigated, closed)
+timestamps
+soft_deletes
+```
+
+---
+
+### **FITUR MANAJEMEN RISIKO**
+
+**1. KONFIGURASI RISIKO (Diskominfo Only)**
+- CRUD Master Kategori Risiko
+- CRUD Area Dampak
+- CRUD Level Kemungkinan & Dampak
+- Edit Matriks Risiko 5×5
+- Inisialisasi Data Default
+- Set Selera Risiko Minimum
+
+**2. PENILAIAN RISIKO**
+- Create/Edit Assessment (Diskominfo, Admin Dinas, OPD)
+- Auto-calculate besaran dari matriks ISO 31000
+- Real-time calculation via API
+- View all assessments (role-based filtering)
+- Export to Excel
+
+**3. MATRIKS RISIKO VIEW**
+- `/risk-settings/matrix` - Read-only untuk semua role
+- `/diskominfo/risk-settings/matrix` - Editable untuk Diskominfo
+- Visualisasi interaktif dengan warna
+
+**4. INTEGRASI DENGAN ASSET**
+- Form penilaian risiko di create/edit asset
+- Multiple risks per asset
+- Dynamic calculation dengan Alpine.js
+
+---
+
+### **ROLE & ACCESS - RISK MANAGEMENT**
+
+| Fitur | Diskominfo | Admin Dinas | OPD | Auditor |
+|-------|-----------|-------------|-----|---------|
+| CRUD Konfigurasi | ✅ | ❌ | ❌ | ❌ |
+| Create Assessment | ✅ | ✅ | ✅ | ❌ |
+| View All | ✅ | Dinas only | Dinas only | ✅ (RO) |
+| Edit Assessment | ✅ | Own only | Own only | ❌ |
+| Delete | ✅ | ❌ | ❌ | ❌ |
+| Export | ✅ | ✅ | ✅ | ✅ |
+
+---
+
+### **API ENDPOINTS - RISK MANAGEMENT**
+
+```
+# Public
+GET /api/risk-matrix/{possibility}/{impact}  - Get besaran & kategori
+
+# Protected
+GET    /risk-assessments           - List
+POST   /risk-assessments           - Create
+GET    /risk-assessments/{id}      - Detail
+PUT    /risk-assessments/{id}      - Update
+DELETE /risk-assessments/{id}      - Delete (Diskominfo only)
+
+# Diskominfo Only
+GET/POST /diskominfo/risk-settings  - CRUD konfigurasi
+```
+
+**Dokumentasi Lengkap:**
+- 📄 `RISK_MANAGEMENT_DOCUMENTATION.md` - Full documentation
+- 📝 `CHANGELOG_RISK_MANAGEMENT.md` - Change log v1.1.0
+- 🚀 `DEPLOYMENT_RISK_MANAGEMENT.md` - Deployment guide
 
 ---
 
@@ -1191,6 +1346,8 @@ GET    /api/sub-kategori      - List sub kategori
 ### **Resources:**
 - **Laravel Documentation:** https://laravel.com/docs
 - **API Documentation:** `/api-docs` atau `/swagger`
+- **Risk Management Documentation:** `RISK_MANAGEMENT_DOCUMENTATION.md`
+- **Risk Management Changelog:** `CHANGELOG_RISK_MANAGEMENT.md`
 - **Internal Wiki:** (if available)
 - **Issue Tracker:** GitHub Issues
 - **Email Support:** support@example.com
@@ -1211,8 +1368,8 @@ This project is proprietary software developed for government use.
 
 ---
 
-**Last Updated:** November 20, 2025
-**Version:** 1.0.0
+**Last Updated:** November 20, 2025 (Risk Management v1.1.0)
+**Version:** 1.1.0
 **Status:** Production Ready
 
 ---
