@@ -16,23 +16,31 @@ class CheckRole
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        $user = auth('api')->user();
+        // Support both web (session) and API (JWT) authentication
+        $user = auth()->user() ?? auth('api')->user();
 
         if (!$user) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Unauthorized'
-            ], 401);
+            // Return appropriate response based on request type
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Unauthorized'
+                ], 401);
+            }
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu');
         }
 
         // Check if user has any of the required roles
         if (!$user->hasAnyRole($roles)) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Forbidden - Insufficient permissions',
-                'required_roles' => $roles,
-                'your_role' => $user->role ? $user->role->nama : null
-            ], 403);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Forbidden - Insufficient permissions',
+                    'required_roles' => $roles,
+                    'your_role' => $user->role ? $user->role->name : null
+                ], 403);
+            }
+            abort(403, 'Anda tidak memiliki akses ke halaman ini');
         }
 
         return $next($request);

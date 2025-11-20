@@ -393,6 +393,133 @@
                     </div>
                 </div>
 
+                <!-- Penilaian Risiko SPBE -->
+                <hr class="my-4">
+                <h6 class="mb-3 text-primary">
+                    <i class="ri-shield-check-line me-2"></i>Penilaian Risiko SPBE
+                </h6>
+                <div class="alert alert-info">
+                    <i class="ri-information-line me-2"></i>
+                    <small>Penilaian risiko sesuai PermenPANRB No. 5/2020 untuk mengidentifikasi dan mengelola risiko asset TI.</small>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="area_dampak_id" class="form-label">Area Dampak</label>
+                            <select class="form-select @error('area_dampak_id') is-invalid @enderror" 
+                                    id="area_dampak_id" 
+                                    name="area_dampak_id">
+                                <option value="">Pilih Area Dampak</option>
+                                @foreach($areaDampak as $area)
+                                <option value="{{ $area->id }}" {{ old('area_dampak_id') == $area->id ? 'selected' : '' }}>
+                                    {{ $area->name }}
+                                </option>
+                                @endforeach
+                            </select>
+                            @error('area_dampak_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <small class="text-muted">Area yang akan terdampak jika terjadi risiko</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="level_kemungkinan_id" class="form-label">Level Kemungkinan</label>
+                            <select class="form-select @error('level_kemungkinan_id') is-invalid @enderror" 
+                                    id="level_kemungkinan_id" 
+                                    name="level_kemungkinan_id">
+                                <option value="">Pilih Level Kemungkinan</option>
+                                @foreach($levelPossibility as $level)
+                                <option value="{{ $level->id }}" 
+                                        data-value="{{ $level->value }}"
+                                        {{ old('level_kemungkinan_id') == $level->id ? 'selected' : '' }}>
+                                    {{ $level->name }} ({{ $level->value }})
+                                </option>
+                                @endforeach
+                            </select>
+                            @error('level_kemungkinan_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <small class="text-muted">Seberapa sering risiko dapat terjadi</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="level_dampak_id" class="form-label">Level Dampak</label>
+                            <select class="form-select @error('level_dampak_id') is-invalid @enderror" 
+                                    id="level_dampak_id" 
+                                    name="level_dampak_id">
+                                <option value="">Pilih Level Dampak</option>
+                                @foreach($levelImpact as $level)
+                                <option value="{{ $level->id }}" 
+                                        data-value="{{ $level->value }}"
+                                        {{ old('level_dampak_id') == $level->id ? 'selected' : '' }}>
+                                    {{ $level->name }} ({{ $level->value }})
+                                </option>
+                                @endforeach
+                            </select>
+                            @error('level_dampak_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <small class="text-muted">Seberapa besar dampak jika risiko terjadi</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Besaran Risiko (Otomatis)</label>
+                            <div class="input-group">
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="besaran_risiko_display" 
+                                       readonly 
+                                       placeholder="Akan dihitung otomatis">
+                                <span class="input-group-text" id="kategori_risiko_badge">
+                                    <span class="badge bg-secondary">Belum dinilai</span>
+                                </span>
+                            </div>
+                            <small class="text-muted">Hasil perkalian kemungkinan × dampak</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label for="identifikasi_risiko" class="form-label">Identifikasi Risiko</label>
+                            <textarea class="form-control @error('identifikasi_risiko') is-invalid @enderror" 
+                                      id="identifikasi_risiko" 
+                                      name="identifikasi_risiko" 
+                                      rows="2" 
+                                      placeholder="Jelaskan potensi risiko yang mungkin terjadi">{{ old('identifikasi_risiko') }}</textarea>
+                            @error('identifikasi_risiko')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label for="mitigasi_risiko" class="form-label">Rencana Mitigasi</label>
+                            <textarea class="form-control @error('mitigasi_risiko') is-invalid @enderror" 
+                                      id="mitigasi_risiko" 
+                                      name="mitigasi_risiko" 
+                                      rows="2" 
+                                      placeholder="Jelaskan langkah-langkah pencegahan dan penanganan risiko">{{ old('mitigasi_risiko') }}</textarea>
+                            @error('mitigasi_risiko')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                </div>
+
                 <div class="d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-primary">
                         <i class="ri-save-line me-1"></i>Simpan Asset Barang
@@ -733,6 +860,58 @@ document.addEventListener('DOMContentLoaded', function() {
                 e.target.value = '';
             }
         });
+    }
+
+    // Risk calculation
+    const levelKemungkinanSelect = document.getElementById('level_kemungkinan_id');
+    const levelDampakSelect = document.getElementById('level_dampak_id');
+    const besaranRisikoDisplay = document.getElementById('besaran_risiko_display');
+    const kategoriRisikoBadge = document.getElementById('kategori_risiko_badge');
+    
+    function calculateRisk() {
+        if (!levelKemungkinanSelect || !levelDampakSelect) return;
+        
+        const kemungkinanOption = levelKemungkinanSelect.options[levelKemungkinanSelect.selectedIndex];
+        const dampakOption = levelDampakSelect.options[levelDampakSelect.selectedIndex];
+        
+        if (!kemungkinanOption || !dampakOption || !kemungkinanOption.value || !dampakOption.value) {
+            besaranRisikoDisplay.value = '';
+            kategoriRisikoBadge.innerHTML = '<span class="badge bg-secondary">Belum dinilai</span>';
+            return;
+        }
+        
+        const nilaiKemungkinan = parseInt(kemungkinanOption.getAttribute('data-value') || 0);
+        const nilaiDampak = parseInt(dampakOption.getAttribute('data-value') || 0);
+        const besaranRisiko = nilaiKemungkinan * nilaiDampak;
+        
+        besaranRisikoDisplay.value = besaranRisiko;
+        
+        // Determine risk category based on score
+        let kategori = 'Belum dinilai';
+        let badgeClass = 'bg-secondary';
+        
+        if (besaranRisiko >= 1 && besaranRisiko <= 4) {
+            kategori = 'Rendah';
+            badgeClass = 'bg-success';
+        } else if (besaranRisiko >= 5 && besaranRisiko <= 9) {
+            kategori = 'Sedang';
+            badgeClass = 'bg-warning';
+        } else if (besaranRisiko >= 10 && besaranRisiko <= 16) {
+            kategori = 'Tinggi';
+            badgeClass = 'bg-danger';
+        } else if (besaranRisiko >= 17) {
+            kategori = 'Sangat Tinggi';
+            badgeClass = 'bg-dark';
+        }
+        
+        kategoriRisikoBadge.innerHTML = `<span class="badge ${badgeClass}">${kategori}</span>`;
+    }
+    
+    if (levelKemungkinanSelect) {
+        levelKemungkinanSelect.addEventListener('change', calculateRisk);
+    }
+    if (levelDampakSelect) {
+        levelDampakSelect.addEventListener('change', calculateRisk);
     }
 
     // Form submission with loading state

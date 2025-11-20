@@ -14,6 +14,12 @@ class Dinas extends Model
         'nama'
     ];
 
+    // Accessor untuk compatibility dengan code yang menggunakan 'name'
+    public function getNameAttribute()
+    {
+        return $this->nama;
+    }
+
     public function users()
     {
         return $this->hasMany(User::class, 'dinas_id');

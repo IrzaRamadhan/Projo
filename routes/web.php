@@ -144,6 +144,9 @@ require __DIR__.'/lokasi/web.php';
 
 require __DIR__.'/vendor/web.php';
 
+// Include risk management routes
+require __DIR__.'/risk-management.php';
+
 // User Logs routes (protected)
 Route::group(['middleware' => 'auth', 'prefix' => 'user-logs'], function () {
     Route::get('/', [App\Http\Controllers\UserLogController::class, 'index'])->name('user-logs.index');

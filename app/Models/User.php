@@ -135,7 +135,7 @@ class User extends Authenticatable implements JWTSubject
      */
     public function hasRole(string $roleName): bool
     {
-        return $this->role && strtolower($this->role->nama) === strtolower($roleName);
+        return $this->role && strtolower($this->role->name) === strtolower($roleName);
     }
 
     /**
@@ -148,7 +148,7 @@ class User extends Authenticatable implements JWTSubject
         }
 
         foreach ($roleNames as $roleName) {
-            if (strtolower($this->role->nama) === strtolower($roleName)) {
+            if (strtolower($this->role->name) === strtolower($roleName)) {
                 return true;
             }
         }

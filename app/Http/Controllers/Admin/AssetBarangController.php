@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Models\AssetBarang;
+use App\Models\AssetRisk;
+use App\Models\RiskSetting;
 use App\Models\AssetMaintenanceLog;
 use App\Models\Dinas;
 use App\Models\Lokasi;
@@ -12,6 +14,7 @@ use App\Models\SubKategori;
 use App\Models\Vendor;
 use App\Models\User;
 use App\Exports\AssetBarangExport;
+use App\Services\RiskCalculationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -140,7 +143,24 @@ class AssetBarangController extends Controller
         // Get parent assets (only barang type)
         $assetBarangs = Asset::whereHas('assetBarang')->get();
 
-        return view('admin.asset-barang.create', compact('dinas', 'lokasi', 'subKategoris', 'vendors', 'users', 'assetBarangs'));
+        // Get risk settings for form
+        $kategoriRisiko = RiskSetting::kategoriRisiko()->get();
+        $areaDampak = RiskSetting::areaDampak()->get();
+        $levelPossibility = RiskSetting::levelPossibility()->get();
+        $levelImpact = RiskSetting::levelImpact()->get();
+
+        return view('admin.asset-barang.create', compact(
+            'dinas', 
+            'lokasi', 
+            'subKategoris', 
+            'vendors', 
+            'users', 
+            'assetBarangs',
+            'kategoriRisiko',
+            'areaDampak',
+            'levelPossibility',
+            'levelImpact'
+        ));
     }
 
     /**
@@ -168,6 +188,19 @@ class AssetBarangController extends Controller
             'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'lampiran_link' => 'nullable|url',
             'asset_parent_id' => 'nullable|exists:assets,id',
+            
+            // Risk assessment fields
+            'risk_assessments' => 'nullable|array',
+            'risk_assessments.*.jenis_risiko' => 'required|in:positif,negatif',
+            'risk_assessments.*.kejadian' => 'required|string|max:1000',
+            'risk_assessments.*.penyebab' => 'nullable|string|max:1000',
+            'risk_assessments.*.dampak' => 'nullable|string|max:1000',
+            'risk_assessments.*.risk_setting_kategori_id' => 'required|exists:risk_settings,id',
+            'risk_assessments.*.risk_setting_area_dampak_id' => 'nullable|exists:risk_settings,id',
+            'risk_assessments.*.level_kemungkinan' => 'required|integer|min:1|max:5',
+            'risk_assessments.*.level_dampak' => 'required|integer|min:1|max:5',
+            'risk_assessments.*.rencana_penanganan' => 'nullable|string|max:1000',
+            'risk_assessments.*.target_penanganan' => 'nullable|date',
         ]);
 
         try {
@@ -221,6 +254,43 @@ class AssetBarangController extends Controller
                 $parentAsset = Asset::find($request->asset_parent_id);
                 if ($parentAsset && $parentAsset->assetBarang) {
                     $parentAsset->assetBarang->update(['is_parent' => true]);
+                }
+            }
+
+            // Handle Risk Assessments
+            if ($request->has('risk_assessments') && is_array($request->risk_assessments)) {
+                $riskService = new RiskCalculationService();
+                
+                foreach ($request->risk_assessments as $riskData) {
+                    // Calculate besaran risiko and keputusan penanganan
+                    $calculation = $riskService->calculateRisk(
+                        $riskData['level_kemungkinan'],
+                        $riskData['level_dampak'],
+                        $riskData['risk_setting_kategori_id']
+                    );
+                    
+                    // Calculate priority
+                    $prioritas = $riskService->calculatePriority($calculation['besaran_risiko']);
+                    
+                    // Create risk assessment
+                    AssetRisk::create([
+                        'asset_id' => $asset->id,
+                        'jenis_risiko' => $riskData['jenis_risiko'],
+                        'kejadian' => $riskData['kejadian'],
+                        'penyebab' => $riskData['penyebab'] ?? null,
+                        'dampak' => $riskData['dampak'] ?? null,
+                        'risk_setting_kategori_id' => $riskData['risk_setting_kategori_id'],
+                        'risk_setting_area_dampak_id' => $riskData['risk_setting_area_dampak_id'] ?? null,
+                        'level_kemungkinan' => $riskData['level_kemungkinan'],
+                        'level_dampak' => $riskData['level_dampak'],
+                        'besaran_risiko' => $calculation['besaran_risiko'],
+                        'keputusan_penanganan' => $calculation['keputusan_penanganan'],
+                        'prioritas' => $prioritas,
+                        'rencana_penanganan' => $riskData['rencana_penanganan'] ?? null,
+                        'target_penanganan' => $riskData['target_penanganan'] ?? null,
+                        'status_penanganan' => 'belum_ditangani',
+                        'created_by' => $user->id,
+                    ]);
                 }
             }
 
@@ -295,7 +365,32 @@ class AssetBarangController extends Controller
             ->where('id', '!=', $assetBarang->id)
             ->get();
 
-        return view('admin.asset-barang.edit', compact('assetBarang', 'dinas', 'lokasi', 'subKategoris', 'vendors', 'users', 'assetBarangs'));
+        // Get risk settings for form
+        $kategoriRisiko = RiskSetting::kategoriRisiko()->get();
+        $areaDampak = RiskSetting::areaDampak()->get();
+        $levelPossibility = RiskSetting::levelPossibility()->get();
+        $levelImpact = RiskSetting::levelImpact()->get();
+
+        // Get existing risk assessments
+        $existingRisks = AssetRisk::where('asset_id', $assetBarang->id)
+            ->with(['kategori', 'areaDampak', 'creator'])
+            ->orderByPriority()
+            ->get();
+
+        return view('admin.asset-barang.edit', compact(
+            'assetBarang', 
+            'dinas', 
+            'lokasi', 
+            'subKategoris', 
+            'vendors', 
+            'users', 
+            'assetBarangs',
+            'kategoriRisiko',
+            'areaDampak',
+            'levelPossibility',
+            'levelImpact',
+            'existingRisks'
+        ));
     }
 
     /**
@@ -323,6 +418,21 @@ class AssetBarangController extends Controller
             'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'lampiran_link' => 'nullable|url',
             'asset_parent_id' => 'nullable|exists:assets,id',
+            
+            // Risk assessment fields
+            'risk_assessments' => 'nullable|array',
+            'risk_assessments.*.id' => 'nullable|exists:asset_risks,id',
+            'risk_assessments.*.jenis_risiko' => 'required|in:positif,negatif',
+            'risk_assessments.*.kejadian' => 'required|string|max:1000',
+            'risk_assessments.*.penyebab' => 'nullable|string|max:1000',
+            'risk_assessments.*.dampak' => 'nullable|string|max:1000',
+            'risk_assessments.*.risk_setting_kategori_id' => 'required|exists:risk_settings,id',
+            'risk_assessments.*.risk_setting_area_dampak_id' => 'nullable|exists:risk_settings,id',
+            'risk_assessments.*.level_kemungkinan' => 'required|integer|min:1|max:5',
+            'risk_assessments.*.level_dampak' => 'required|integer|min:1|max:5',
+            'risk_assessments.*.rencana_penanganan' => 'nullable|string|max:1000',
+            'risk_assessments.*.target_penanganan' => 'nullable|date',
+            'risk_assessments.*.status_penanganan' => 'nullable|in:belum_ditangani,dalam_proses,selesai',
         ]);
 
         try {
@@ -393,6 +503,67 @@ class AssetBarangController extends Controller
                 if ($newParent && $newParent->assetBarang) {
                     $newParent->assetBarang->update(['is_parent' => true]);
                 }
+            }
+
+            // Handle Risk Assessments
+            if ($request->has('risk_assessments') && is_array($request->risk_assessments)) {
+                $riskService = new RiskCalculationService();
+                $submittedRiskIds = [];
+                
+                foreach ($request->risk_assessments as $riskData) {
+                    // Calculate besaran risiko and keputusan penanganan
+                    $calculation = $riskService->calculateRisk(
+                        $riskData['level_kemungkinan'],
+                        $riskData['level_dampak'],
+                        $riskData['risk_setting_kategori_id']
+                    );
+                    
+                    // Calculate priority
+                    $prioritas = $riskService->calculatePriority($calculation['besaran_risiko']);
+                    
+                    $riskPayload = [
+                        'jenis_risiko' => $riskData['jenis_risiko'],
+                        'kejadian' => $riskData['kejadian'],
+                        'penyebab' => $riskData['penyebab'] ?? null,
+                        'dampak' => $riskData['dampak'] ?? null,
+                        'risk_setting_kategori_id' => $riskData['risk_setting_kategori_id'],
+                        'risk_setting_area_dampak_id' => $riskData['risk_setting_area_dampak_id'] ?? null,
+                        'level_kemungkinan' => $riskData['level_kemungkinan'],
+                        'level_dampak' => $riskData['level_dampak'],
+                        'besaran_risiko' => $calculation['besaran_risiko'],
+                        'keputusan_penanganan' => $calculation['keputusan_penanganan'],
+                        'prioritas' => $prioritas,
+                        'rencana_penanganan' => $riskData['rencana_penanganan'] ?? null,
+                        'target_penanganan' => $riskData['target_penanganan'] ?? null,
+                        'status_penanganan' => $riskData['status_penanganan'] ?? 'belum_ditangani',
+                        'updated_by' => $user->id,
+                    ];
+                    
+                    // Update or create risk assessment
+                    if (!empty($riskData['id'])) {
+                        // Update existing
+                        $risk = AssetRisk::where('id', $riskData['id'])
+                            ->where('asset_id', $assetBarang->id)
+                            ->first();
+                        
+                        if ($risk) {
+                            $risk->update($riskPayload);
+                            $submittedRiskIds[] = $risk->id;
+                        }
+                    } else {
+                        // Create new
+                        $newRisk = AssetRisk::create(array_merge($riskPayload, [
+                            'asset_id' => $assetBarang->id,
+                            'created_by' => $user->id,
+                        ]));
+                        $submittedRiskIds[] = $newRisk->id;
+                    }
+                }
+                
+                // Delete risks that were not submitted (removed in form)
+                AssetRisk::where('asset_id', $assetBarang->id)
+                    ->whereNotIn('id', $submittedRiskIds)
+                    ->delete();
             }
 
             DB::commit();

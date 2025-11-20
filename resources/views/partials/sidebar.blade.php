@@ -78,6 +78,22 @@
             </li>
 
             <li class="pe-menu-title">
+                Manajemen Risiko SPBE
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{ route('diskominfo.risk-settings.index') }}" class="pe-nav-link {{ request()->routeIs('diskominfo.risk-settings.*') ? 'active' : '' }}">
+                    <i class="ri-settings-3-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Konfigurasi Risiko</span>
+                </a>
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{ route('risk-assessments.index') }}" class="pe-nav-link {{ request()->routeIs('risk-assessments.*') ? 'active' : '' }}">
+                    <i class="ri-shield-check-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Penilaian Risiko</span>
+                </a>
+            </li>
+
+            <li class="pe-menu-title">
                 FAQ & Bantuan Management
             </li>
             <li class="pe-slide pe-has-sub">
@@ -193,6 +209,28 @@
                     </span>
                 </a>
             </li>
+            
+            <li class="pe-menu-title">
+                Manajemen Risiko SPBE
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{ route('risk-settings.index') }}" class="pe-nav-link {{ request()->routeIs('risk-settings.*') ? 'active' : '' }}">
+                    <i class="ri-settings-3-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">
+                        @if(Auth::user()->role->name === 'auditor')
+                            Audit Konfigurasi
+                        @else
+                            Konfigurasi Risiko
+                        @endif
+                    </span>
+                </a>
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{ route('risk-assessments.index') }}" class="pe-nav-link {{ request()->routeIs('risk-assessments.*') ? 'active' : '' }}">
+                    <i class="ri-shield-check-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Penilaian Risiko</span>
+                </a>
+            </li>
             @endif
             
             @if(Auth::check() && in_array(Auth::user()->role->name, ['teknisi', 'bidang', 'seksi']))
@@ -227,6 +265,22 @@
                 <a href="{{ route('asset-sdm.index') }}" class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}">
                     <i class="bi bi-people pe-nav-icon"></i>
                     <span class="pe-nav-content">Asset SDM</span>
+                </a>
+            </li>
+            
+            <li class="pe-menu-title">
+                Manajemen Risiko SPBE
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{ route('risk-settings.index') }}" class="pe-nav-link {{ request()->routeIs('risk-settings.*') ? 'active' : '' }}">
+                    <i class="ri-settings-3-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Konfigurasi Risiko</span>
+                </a>
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{ route('risk-assessments.index') }}" class="pe-nav-link {{ request()->routeIs('risk-assessments.*') ? 'active' : '' }}">
+                    <i class="ri-shield-check-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Penilaian Risiko</span>
                 </a>
             </li>
             @endif
