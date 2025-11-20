@@ -13,11 +13,11 @@ class RiskCalculationService
      *
      * @param int $possibility Level kemungkinan (1-5)
      * @param int $impact Level dampak (1-5)
-     * @param int $riskSettingKategoriId ID kategori risiko
-     * @return array ['besaran_risiko' => int, 'keputusan_penanganan' => string]
+     * @param int|null $riskSettingKategoriId ID kategori risiko
+     * @return array ['besaran_risiko' => int, 'keputusan_penanganan' => string, 'risk_category' => string, 'color_code' => string, 'tingkat_risiko_saat_ini' => string]
      * @throws Exception
      */
-    public function calculateRisk(int $possibility, int $impact, int $riskSettingKategoriId): array
+    public function calculateRisk(int $possibility, int $impact, ?int $riskSettingKategoriId = null): array
     {
         // Validasi input
         if ($possibility < 1 || $possibility > 5) {
@@ -36,25 +36,74 @@ class RiskCalculationService
             $besaranRisiko = $possibility * $impact;
         }
 
-        // 2. Ambil selera risiko minimum untuk kategori ini
-        $kategori = RiskSetting::find($riskSettingKategoriId);
+        // 2. Dapatkan kategori dan warna risiko
+        $riskCategory = RiskMatrixConfig::getRiskCategory($besaranRisiko);
+        $colorCode = RiskMatrixConfig::getColorCode($besaranRisiko);
 
-        if (!$kategori || $kategori->type !== RiskSetting::TYPE_KATEGORI_RISIKO) {
-            throw new Exception('Kategori risiko tidak valid');
+        // 3. Tentukan tingkat risiko saat ini (sesuai PermenPANRB)
+        $tingkatRisikoSaatIni = $this->determineTingkatRisiko($besaranRisiko);
+
+        // 4. Tentukan keputusan penanganan
+        $keputusanPenanganan = 'tidak'; // default
+        
+        if ($riskSettingKategoriId) {
+            $keputusanPenanganan = $this->checkRiskAppetite($besaranRisiko, $riskSettingKategoriId);
         }
-
-        $seleraRisikoMin = $kategori->selera_risiko_min ?? 0;
-
-        // 3. Tentukan keputusan penanganan
-        // Jika besaran risiko >= selera risiko minimum, maka perlu ditangani
-        $keputusanPenanganan = $besaranRisiko >= $seleraRisikoMin ? 'ya' : 'tidak';
 
         return [
             'besaran_risiko' => $besaranRisiko,
             'keputusan_penanganan' => $keputusanPenanganan,
-            'risk_category' => RiskMatrixConfig::getRiskCategory($besaranRisiko),
-            'risk_color' => RiskMatrixConfig::getColorCode($besaranRisiko),
+            'risk_category' => $riskCategory,
+            'color_code' => $colorCode,
+            'tingkat_risiko_saat_ini' => $tingkatRisikoSaatIni,
         ];
+    }
+
+    /**
+     * Menentukan tingkat risiko saat ini berdasarkan besaran risiko
+     * Sesuai PermenPANRB No. 5/2020
+     * 
+     * @param int $besaranRisiko
+     * @return string 'sangat rendah', 'rendah', 'sedang', 'tinggi', 'sangat tinggi'
+     */
+    public function determineTingkatRisiko(int $besaranRisiko): string
+    {
+        return match(true) {
+            $besaranRisiko >= 20 => 'sangat tinggi',  // 20-25
+            $besaranRisiko >= 15 => 'tinggi',          // 15-19
+            $besaranRisiko >= 10 => 'sedang',          // 10-14
+            $besaranRisiko >= 5 => 'rendah',           // 5-9
+            default => 'sangat rendah',                 // 1-4
+        };
+    }
+
+    /**
+     * Mengecek apakah risiko perlu ditangani berdasarkan selera risiko
+     * 
+     * @param int $besaranRisiko Besaran risiko yang dihitung
+     * @param int $kategoriId ID Kategori Risiko dari risk_settings
+     * @return string 'ya' atau 'tidak'
+     */
+    public function checkRiskAppetite(int $besaranRisiko, int $kategoriId): string
+    {
+        // Ambil setting kategori risiko
+        $kategoriSetting = RiskSetting::where('id', $kategoriId)
+            ->where('type', RiskSetting::TYPE_KATEGORI_RISIKO)
+            ->first();
+
+        if (!$kategoriSetting) {
+            // Jika tidak ada setting, default perlu ditangani untuk risiko sedang ke atas
+            return $besaranRisiko >= 11 ? 'ya' : 'tidak';
+        }
+
+        // Jika besaran risiko >= selera_risiko_min, maka perlu ditangani
+        if ($kategoriSetting->selera_risiko_min !== null) {
+            return $besaranRisiko >= $kategoriSetting->selera_risiko_min ? 'ya' : 'tidak';
+        }
+
+        // Default: gunakan logika sederhana berdasarkan kategori
+        // Risiko Sedang ke atas (besaran >= 11) perlu ditangani
+        return $besaranRisiko >= 11 ? 'ya' : 'tidak';
     }
 
     /**
@@ -127,23 +176,156 @@ class RiskCalculationService
     }
 
     /**
-     * Mendapatkan statistik risiko untuk sebuah asset
-     *
-     * @param int $assetId
+     * Mendapatkan rekomendasi opsi penanganan berdasarkan jenis dan besaran risiko
+     * 
+     * @param string $jenisRisiko 'positif' atau 'negatif'
+     * @param int $besaranRisiko
      * @return array
      */
-    public function getAssetRiskStatistics(int $assetId): array
+    public function getRecommendedOptions(string $jenisRisiko, int $besaranRisiko): array
     {
-        $risks = \App\Models\AssetRisk::where('asset_id', $assetId)->get();
+        if ($jenisRisiko === 'positif') {
+            // Risiko Positif (Peluang)
+            return [
+                'eksploitasi' => 'Eksploitasi - Manfaatkan peluang sepenuhnya',
+                'peningkatan' => 'Peningkatan - Tingkatkan kemungkinan/dampak positif',
+                'terima' => 'Terima - Terima peluang tanpa tindakan khusus',
+            ];
+        } else {
+            // Risiko Negatif (Ancaman)
+            $options = [
+                'mitigasi' => 'Mitigasi - Kurangi kemungkinan atau dampak',
+                'transfer' => 'Transfer - Alihkan risiko ke pihak lain',
+                'hindari' => 'Hindari - Hentikan aktivitas penyebab risiko',
+                'terima' => 'Terima - Terima risiko tanpa tindakan',
+            ];
+
+            // Tambahkan eskalasi untuk risiko tinggi
+            if ($besaranRisiko >= 16) {
+                $options['eskalasi'] = 'Eskalasi - Laporkan ke manajemen lebih tinggi';
+            }
+
+            return $options;
+        }
+    }
+
+    /**
+     * Validasi kelengkapan data penilaian risiko
+     * 
+     * @param array $data
+     * @return array ['valid' => bool, 'errors' => array]
+     */
+    public function validateRiskAssessment(array $data): array
+    {
+        $errors = [];
+
+        // Validasi Identifikasi Risiko
+        if (empty($data['judul_risiko'])) {
+            $errors[] = 'Judul Risiko wajib diisi';
+        }
+        if (empty($data['deskripsi_risiko'])) {
+            $errors[] = 'Deskripsi Risiko wajib diisi';
+        }
+        if (empty($data['jenis_risiko'])) {
+            $errors[] = 'Jenis Risiko wajib dipilih';
+        }
+
+        // Validasi Analisis Risiko
+        if (empty($data['level_kemungkinan_id'])) {
+            $errors[] = 'Level Kemungkinan wajib dipilih';
+        }
+        if (empty($data['level_dampak_id'])) {
+            $errors[] = 'Level Dampak wajib dipilih';
+        }
+        if (empty($data['penyebab_risiko'])) {
+            $errors[] = 'Penyebab Risiko wajib diisi';
+        }
+        if (empty($data['dampak_risiko'])) {
+            $errors[] = 'Dampak Risiko wajib diisi';
+        }
+        if (empty($data['sistem_pengendalian'])) {
+            $errors[] = 'Sistem Pengendalian wajib diisi';
+        }
+
+        // Validasi Penanganan Risiko (jika keputusan penanganan = 'ya')
+        if (isset($data['keputusan_penanganan']) && $data['keputusan_penanganan'] === 'ya') {
+            if (empty($data['opsi_penanganan'])) {
+                $errors[] = 'Opsi Penanganan wajib dipilih untuk risiko yang perlu ditangani';
+            }
+            if (empty($data['rencana_tindak_lanjut'])) {
+                $errors[] = 'Rencana Tindak Lanjut wajib diisi untuk risiko yang perlu ditangani';
+            }
+            if (empty($data['pic_id'])) {
+                $errors[] = 'Penanggung Jawab wajib dipilih untuk risiko yang perlu ditangani';
+            }
+            if (empty($data['target_date'])) {
+                $errors[] = 'Target Tanggal wajib diisi untuk risiko yang perlu ditangani';
+            }
+        }
 
         return [
-            'total_risks' => $risks->count(),
-            'total_perlu_ditangani' => $risks->where('keputusan_penanganan', 'ya')->count(),
-            'total_belum_ditangani' => $risks->where('status_penanganan', 'belum_ditangani')->count(),
-            'avg_besaran_risiko' => round($risks->avg('besaran_risiko'), 2),
-            'max_besaran_risiko' => $risks->max('besaran_risiko') ?? 0,
-            'risiko_positif' => $risks->where('jenis_risiko', 'positif')->count(),
-            'risiko_negatif' => $risks->where('jenis_risiko', 'negatif')->count(),
+            'valid' => count($errors) === 0,
+            'errors' => $errors,
         ];
     }
+
+    /**
+     * Hitung statistik risiko untuk dashboard
+     * 
+     * @param \Illuminate\Database\Eloquent\Collection $assessments
+     * @return array
+     */
+    public function calculateRiskStatistics($assessments): array
+    {
+        $stats = [
+            'total' => $assessments->count(),
+            'by_category' => [
+                'Sangat Rendah' => 0,
+                'Rendah' => 0,
+                'Sedang' => 0,
+                'Tinggi' => 0,
+                'Sangat Tinggi' => 0,
+            ],
+            'by_status' => [
+                'draft' => 0,
+                'active' => 0,
+                'mitigated' => 0,
+                'closed' => 0,
+            ],
+            'need_action' => 0,
+            'average_besaran' => 0,
+        ];
+
+        if ($stats['total'] === 0) {
+            return $stats;
+        }
+
+        $totalBesaran = 0;
+
+        foreach ($assessments as $assessment) {
+            // Hitung kategori
+            if ($assessment->besaran_risiko) {
+                $category = RiskMatrixConfig::getRiskCategory($assessment->besaran_risiko);
+                if (isset($stats['by_category'][$category])) {
+                    $stats['by_category'][$category]++;
+                }
+                $totalBesaran += $assessment->besaran_risiko;
+            }
+
+            // Hitung status
+            if (isset($stats['by_status'][$assessment->status])) {
+                $stats['by_status'][$assessment->status]++;
+            }
+
+            // Hitung yang perlu ditangani
+            if ($assessment->keputusan_penanganan === 'ya') {
+                $stats['need_action']++;
+            }
+        }
+
+        $stats['average_besaran'] = round($totalBesaran / $stats['total'], 2);
+
+        return $stats;
+    }
+
 }

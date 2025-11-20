@@ -24,6 +24,10 @@
         padding: 5px;
         border-radius: 4px;
     }
+    .risk-very-low { 
+        background-color: #93c5fd !important; 
+        border-color: #3b82f6 !important; 
+    }
     .risk-low { 
         background-color: #86efac !important; 
         border-color: #22c55e !important; 
@@ -37,7 +41,7 @@
         border-color: #f97316 !important; 
     }
     .risk-very-high { 
-        background-color: #fca5a5 !important; 
+        background-color: #f87171 !important; 
         border-color: #ef4444 !important; 
     }
     .matrix-cell small {
@@ -137,19 +141,24 @@
                     <div class="alert alert-light border">
                         <h6 class="mb-3">Keterangan Kategori Risiko:</h6>
                         <div class="row g-2">
-                            <div class="col-md-3">
+                            <div class="col-md-2">
+                                <div class="p-2 rounded risk-very-low border">
+                                    <strong>Sangat Rendah:</strong> 1-5
+                                </div>
+                            </div>
+                            <div class="col-md-2">
                                 <div class="p-2 rounded risk-low border">
-                                    <strong>Rendah:</strong> 1-6
+                                    <strong>Rendah:</strong> 6-10
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="p-2 rounded risk-medium border">
-                                    <strong>Sedang:</strong> 7-12
+                                    <strong>Sedang:</strong> 11-15
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <div class="p-2 rounded risk-high border">
-                                    <strong>Tinggi:</strong> 13-20
+                                    <strong>Tinggi:</strong> 16-20
                                 </div>
                             </div>
                             <div class="col-md-3">
@@ -182,17 +191,20 @@
         const cell = input.closest('td');
         
         // Remove all risk classes
-        cell.classList.remove('risk-low', 'risk-medium', 'risk-high', 'risk-very-high');
+        cell.classList.remove('risk-very-low', 'risk-low', 'risk-medium', 'risk-high', 'risk-very-high');
         
         // Determine category and class
         let category, riskClass;
-        if (value >= 1 && value <= 6) {
+        if (value >= 1 && value <= 5) {
+            category = 'Sangat Rendah';
+            riskClass = 'risk-very-low';
+        } else if (value >= 6 && value <= 10) {
             category = 'Rendah';
             riskClass = 'risk-low';
-        } else if (value >= 7 && value <= 12) {
+        } else if (value >= 11 && value <= 15) {
             category = 'Sedang';
             riskClass = 'risk-medium';
-        } else if (value >= 13 && value <= 20) {
+        } else if (value >= 16 && value <= 20) {
             category = 'Tinggi';
             riskClass = 'risk-high';
         } else if (value >= 21 && value <= 25) {

@@ -81,9 +81,9 @@
                 Manajemen Risiko SPBE
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('diskominfo.risk-settings.index') }}" class="pe-nav-link {{ request()->routeIs('diskominfo.risk-settings.*') ? 'active' : '' }}">
-                    <i class="ri-settings-3-line pe-nav-icon"></i>
-                    <span class="pe-nav-content">Konfigurasi Risiko</span>
+                <a href="{{ route('risk-information.index') }}" class="pe-nav-link {{ request()->routeIs('risk-information.index') ? 'active' : '' }}">
+                    <i class="ri-information-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Informasi Umum</span>
                 </a>
             </li>
             <li class="pe-slide pe-has-sub">
@@ -107,12 +107,12 @@
                 Master Data
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="#collapseIcons" class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseIcons">
+                <a href="#collapseIcons" class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') || request()->routeIs('risk-master-data.*') || request()->routeIs('diskominfo.risk-settings.*') ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseIcons">
                     <i class="bi bi-diagram-3 pe-nav-icon"></i>
                     <span class="pe-nav-content">Master Data</span>
                     <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
                 </a>
-                <ul class="pe-slide-menu collapse {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') ? 'show' : '' }}" id="collapseIcons">
+                <ul class="pe-slide-menu collapse {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') || request()->routeIs('risk-master-data.*') || request()->routeIs('diskominfo.risk-settings.*') ? 'show' : '' }}" id="collapseIcons">
                     <li class="pe-slide-item">
                         <a href="{{  route('admin.lokasi.index')}}" class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') ? 'active' : '' }}">
                             Lokasi
@@ -122,6 +122,12 @@
                         <a href="{{  route('admin.vendor.index')}}" class="pe-nav-link {{ request()->routeIs('admin.vendor.*') ? 'active' : '' }}">
                             Vendor
                         </a>
+                    </li>
+                    <li class="pe-slide-item">
+                        <a href="{{ route('diskominfo.risk-settings.index') }}" class="pe-nav-link {{ request()->routeIs('diskominfo.risk-settings.*') || request()->routeIs('risk-master-data.*') ? 'active' : '' }}">
+                            Risiko
+                        </a>
+                    </li>
                     </li>
                 </ul>
             </li>
@@ -214,21 +220,25 @@
                 Manajemen Risiko SPBE
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('risk-settings.index') }}" class="pe-nav-link {{ request()->routeIs('risk-settings.*') ? 'active' : '' }}">
-                    <i class="ri-settings-3-line pe-nav-icon"></i>
-                    <span class="pe-nav-content">
-                        @if(Auth::user()->role->name === 'auditor')
-                            Audit Konfigurasi
-                        @else
-                            Konfigurasi Risiko
-                        @endif
-                    </span>
+                <a href="{{ route('risk-information.index') }}" class="pe-nav-link {{ request()->routeIs('risk-information.*') ? 'active' : '' }}">
+                    <i class="ri-information-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Informasi Umum</span>
                 </a>
             </li>
             <li class="pe-slide pe-has-sub">
                 <a href="{{ route('risk-assessments.index') }}" class="pe-nav-link {{ request()->routeIs('risk-assessments.*') ? 'active' : '' }}">
                     <i class="ri-shield-check-line pe-nav-icon"></i>
                     <span class="pe-nav-content">Penilaian Risiko</span>
+                </a>
+            </li>
+            
+            <li class="pe-menu-title">
+                Master Data
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{ route('risk-master-data.index') }}" class="pe-nav-link {{ request()->routeIs('risk-master-data.*') || request()->routeIs('risk-settings.*') ? 'active' : '' }}">
+                    <i class="bi bi-diagram-3 pe-nav-icon"></i>
+                    <span class="pe-nav-content">Master Data Risiko</span>
                 </a>
             </li>
             @endif
@@ -272,15 +282,25 @@
                 Manajemen Risiko SPBE
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('risk-settings.index') }}" class="pe-nav-link {{ request()->routeIs('risk-settings.*') ? 'active' : '' }}">
-                    <i class="ri-settings-3-line pe-nav-icon"></i>
-                    <span class="pe-nav-content">Konfigurasi Risiko</span>
+                <a href="{{ route('risk-information.index') }}" class="pe-nav-link {{ request()->routeIs('risk-information.*') ? 'active' : '' }}">
+                    <i class="ri-information-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Informasi Umum</span>
                 </a>
             </li>
             <li class="pe-slide pe-has-sub">
                 <a href="{{ route('risk-assessments.index') }}" class="pe-nav-link {{ request()->routeIs('risk-assessments.*') ? 'active' : '' }}">
                     <i class="ri-shield-check-line pe-nav-icon"></i>
                     <span class="pe-nav-content">Penilaian Risiko</span>
+                </a>
+            </li>
+            
+            <li class="pe-menu-title">
+                Master Data
+            </li>
+            <li class="pe-slide pe-has-sub">
+                <a href="{{ route('risk-master-data.index') }}" class="pe-nav-link {{ request()->routeIs('risk-master-data.*') || request()->routeIs('risk-settings.*') ? 'active' : '' }}">
+                    <i class="bi bi-diagram-3 pe-nav-icon"></i>
+                    <span class="pe-nav-content">Master Data Risiko</span>
                 </a>
             </li>
             @endif

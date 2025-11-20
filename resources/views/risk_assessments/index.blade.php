@@ -83,7 +83,7 @@
                                         <td>{{ $assessment->dinas->nama ?? 'N/A' }}</td>
                                         <td>
                                             @if($assessment->asset)
-                                                <a href="{{ route('asset.show', $assessment->asset->id) }}" 
+                                                <a href="{{ route('asset-barang.show', $assessment->asset->id) }}" 
                                                    class="text-decoration-none">
                                                     <i class="ri-file-list-line me-1"></i>{{ $assessment->asset->nama_asset }}
                                                 </a>

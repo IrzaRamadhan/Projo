@@ -131,20 +131,20 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
-     * Check if user has a specific role
+     * Check if user has a specific role or one of the given roles
+     * 
+     * @param string|array $roleNames Single role name or array of role names
+     * @return bool
      */
-    public function hasRole(string $roleName): bool
-    {
-        return $this->role && strtolower($this->role->name) === strtolower($roleName);
-    }
-
-    /**
-     * Check if user has any of the given roles
-     */
-    public function hasAnyRole(array $roleNames): bool
+    public function hasRole(string|array $roleNames): bool
     {
         if (!$this->role) {
             return false;
+        }
+
+        // If single string, convert to array
+        if (is_string($roleNames)) {
+            $roleNames = [$roleNames];
         }
 
         foreach ($roleNames as $roleName) {
@@ -154,5 +154,16 @@ class User extends Authenticatable implements JWTSubject
         }
 
         return false;
+    }
+
+    /**
+     * Check if user has any of the given roles (alias for hasRole)
+     * 
+     * @param array $roleNames
+     * @return bool
+     */
+    public function hasAnyRole(array $roleNames): bool
+    {
+        return $this->hasRole($roleNames);
     }
 }

@@ -257,37 +257,49 @@ function riskAssessmentForm() {
             }
         },
         
-        calculateRiskValue(index) {
+        async calculateRiskValue(index) {
             const risk = this.risks[index];
             
             if (risk.level_kemungkinan && risk.level_dampak && risk.risk_setting_kategori_id) {
                 const possibility = parseInt(risk.level_kemungkinan);
                 const impact = parseInt(risk.level_dampak);
-                const besaran = possibility * impact;
                 
-                // Get selera risiko from selected kategori
-                const kategoriSelect = document.querySelector(`select[name="risk_assessments[${index}][risk_setting_kategori_id]"]`);
-                const selectedOption = kategoriSelect.options[kategoriSelect.selectedIndex];
-                const seleraRisiko = parseInt(selectedOption.getAttribute('data-selera')) || 0;
-                
-                risk.besaran_risiko = besaran;
-                risk.keputusan_penanganan = besaran >= seleraRisiko ? 'ya' : 'tidak';
+                // Get besaran risiko from matrix config via API
+                try {
+                    const response = await fetch(`/api/risk-matrix/${possibility}/${impact}`);
+                    const data = await response.json();
+                    const besaran = data.besaran_risiko;
+                    
+                    // Get selera risiko from selected kategori
+                    const kategoriSelect = document.querySelector(`select[name="risk_assessments[${index}][risk_setting_kategori_id]"]`);
+                    const selectedOption = kategoriSelect.options[kategoriSelect.selectedIndex];
+                    const seleraRisiko = parseInt(selectedOption.getAttribute('data-selera')) || 0;
+                    
+                    risk.besaran_risiko = besaran;
+                    risk.keputusan_penanganan = besaran >= seleraRisiko ? 'ya' : 'tidak';
+                } catch (error) {
+                    console.error('Error fetching risk matrix:', error);
+                    // Fallback to multiplication if API fails
+                    risk.besaran_risiko = possibility * impact;
+                }
             }
         },
         
         getRiskCategory(besaran) {
-            if (besaran >= 17) return 'Sangat Tinggi';
-            if (besaran >= 10) return 'Tinggi';
-            if (besaran >= 5) return 'Sedang';
-            if (besaran >= 1) return 'Rendah';
+            if (besaran >= 1 && besaran <= 5) return 'Sangat Rendah';
+            if (besaran >= 6 && besaran <= 10) return 'Rendah';
+            if (besaran >= 11 && besaran <= 15) return 'Sedang';
+            if (besaran >= 16 && besaran <= 20) return 'Tinggi';
+            if (besaran >= 21 && besaran <= 25) return 'Sangat Tinggi';
             return 'N/A';
         },
         
         getRiskColorClass(besaran) {
-            if (besaran >= 17) return 'bg-red-100 border-red-400 text-red-900';
-            if (besaran >= 10) return 'bg-orange-100 border-orange-400 text-orange-900';
-            if (besaran >= 5) return 'bg-yellow-100 border-yellow-400 text-yellow-900';
-            if (besaran >= 1) return 'bg-green-100 border-green-400 text-green-900';
+            if (besaran >= 1 && besaran <= 5) return 'bg-blue-100 border-blue-400 text-blue-900';
+            if (besaran >= 6 && besaran <= 10) return 'bg-green-100 border-green-400 text-green-900';
+            if (besaran >= 11 && besaran <= 15) return 'bg-yellow-100 border-yellow-400 text-yellow-900';
+            if (besaran >= 16 && besaran <= 20) return 'bg-orange-100 border-orange-400 text-orange-900';
+            if (besaran >= 21 && besaran <= 25) return 'bg-red-100 border-red-400 text-red-900';
             return 'bg-gray-100 border-gray-400 text-gray-900';
         }
     }

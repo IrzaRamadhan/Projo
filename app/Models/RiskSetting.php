@@ -12,6 +12,8 @@ class RiskSetting extends Model
         'type',
         'value',
         'description',
+        'sasaran_spbe_text',
+        'struktur_pelaksana_text',
         'order_index',
         'selera_risiko_min',
         'is_active',

@@ -5,15 +5,46 @@
 @push('css')
 <style>
     .matrix-cell {
-        min-width: 80px;
-        min-height: 80px;
+        width: 120px;
+        height: 100px;
         text-align: center;
         vertical-align: middle;
+        position: relative;
+        border: 3px solid #dee2e6;
     }
-    .risk-low { background-color: #86efac !important; }
-    .risk-medium { background-color: #fde047 !important; }
-    .risk-high { background-color: #fdba74 !important; }
-    .risk-very-high { background-color: #fca5a5 !important; }
+    .risk-very-low { 
+        background-color: #93c5fd !important; 
+        border-color: #3b82f6 !important; 
+    }
+    .risk-low { 
+        background-color: #86efac !important; 
+        border-color: #22c55e !important; 
+    }
+    .risk-medium { 
+        background-color: #fde047 !important; 
+        border-color: #eab308 !important; 
+    }
+    .risk-high { 
+        background-color: #fdba74 !important; 
+        border-color: #f97316 !important; 
+    }
+    .risk-very-high { 
+        background-color: #f87171 !important; 
+        border-color: #ef4444 !important; 
+    }
+    .matrix-cell small {
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: block;
+        margin-top: 8px;
+    }
+    .table-bordered > :not(caption) > * > * {
+        border-width: 2px;
+    }
+    .bg-white-with-border {
+        background-color: white !important;
+        border: 1px solid #dee2e6 !important;
+    }
 </style>
 @endpush
 
@@ -47,43 +78,52 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="ri-grid-line me-2"></i>Matriks Risiko 5x5
-                    </h5>
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h5 class="card-title mb-0">
+                            <i class="ri-grid-line me-2"></i>Matriks Risiko 5x5
+                        </h5>
+                        <a href="{{ route('risk-settings.index') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="ri-arrow-left-line me-1"></i>Kembali
+                        </a>
+                    </div>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-bordered text-center align-middle mb-0">
-                            <thead class="table-light">
+                            <thead class="bg-white">
                                 <tr>
-                                    <th rowspan="2" class="align-middle bg-light">
+                                    <th rowspan="2" class="align-middle bg-white-with-border" style="width: 100px;">
                                         <div class="text-info fw-semibold">Level Kemungkinan</div>
                                         <div class="text-muted small">↓</div>
                                     </th>
-                                    <th colspan="5" class="bg-light">
+                                    <th colspan="5" class="bg-white-with-border">
                                         <div class="text-danger fw-semibold">Level Dampak →</div>
                                     </th>
                                 </tr>
                                 <tr>
-                                    @for($i = 1; $i <= 5; $i++)
-                                    <th class="bg-light">{{ $i }}</th>
-                                    @endfor
+                                    <th class="bg-white-with-border" style="width: 120px;">1</th>
+                                    <th class="bg-white-with-border" style="width: 120px;">2</th>
+                                    <th class="bg-white-with-border" style="width: 120px;">3</th>
+                                    <th class="bg-white-with-border" style="width: 120px;">4</th>
+                                    <th class="bg-white-with-border" style="width: 120px;">5</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @php
                                     $getRiskClass = function($besaran) {
-                                        if ($besaran >= 1 && $besaran <= 6) return 'risk-low';
-                                        if ($besaran >= 7 && $besaran <= 12) return 'risk-medium';
-                                        if ($besaran >= 13 && $besaran <= 20) return 'risk-high';
+                                        if ($besaran >= 1 && $besaran <= 5) return 'risk-very-low';
+                                        if ($besaran >= 6 && $besaran <= 10) return 'risk-low';
+                                        if ($besaran >= 11 && $besaran <= 15) return 'risk-medium';
+                                        if ($besaran >= 16 && $besaran <= 20) return 'risk-high';
                                         if ($besaran >= 21 && $besaran <= 25) return 'risk-very-high';
                                         return '';
                                     };
                                     
                                     $getRiskCategory = function($besaran) {
-                                        if ($besaran >= 1 && $besaran <= 6) return 'Rendah';
-                                        if ($besaran >= 7 && $besaran <= 12) return 'Sedang';
-                                        if ($besaran >= 13 && $besaran <= 20) return 'Tinggi';
+                                        if ($besaran >= 1 && $besaran <= 5) return 'Sangat Rendah';
+                                        if ($besaran >= 6 && $besaran <= 10) return 'Rendah';
+                                        if ($besaran >= 11 && $besaran <= 15) return 'Sedang';
+                                        if ($besaran >= 16 && $besaran <= 20) return 'Tinggi';
                                         if ($besaran >= 21 && $besaran <= 25) return 'Sangat Tinggi';
                                         return 'Tidak Terdefinisi';
                                     };
@@ -91,16 +131,16 @@
                                 
                                 @for($possibility = 1; $possibility <= 5; $possibility++)
                                 <tr>
-                                    <th class="bg-light">{{ $possibility }}</th>
+                                    <th class="bg-white-with-border">{{ $possibility }}</th>
                                     @for($impact = 1; $impact <= 5; $impact++)
                                         @php
-                                            $besaran = $possibility * $impact;
+                                            $besaran = \App\Models\RiskMatrixConfig::getBesaranRisiko($possibility, $impact);
                                             $riskClass = $getRiskClass($besaran);
                                             $category = $getRiskCategory($besaran);
                                         @endphp
                                         <td class="matrix-cell {{ $riskClass }}">
-                                            <div class="fw-bold fs-5">{{ $besaran }}</div>
-                                            <small class="d-block text-dark">{{ $category }}</small>
+                                            <div class="fw-bold fs-4">{{ $besaran }}</div>
+                                            <small class="d-block text-dark fw-semibold">{{ $category }}</small>
                                         </td>
                                     @endfor
                                 </tr>
@@ -113,11 +153,19 @@
                     <div class="alert alert-light border mt-4">
                         <h6 class="fw-semibold mb-3">Keterangan Kategori Risiko:</h6>
                         <div class="row g-3">
-                            <div class="col-md-3">
+                            <div class="col-md-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="rounded" style="width: 40px; height: 40px; background-color: #93c5fd;"></div>
+                                    <div>
+                                        <div class="fw-medium">Sangat Rendah: 1-5</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="rounded" style="width: 40px; height: 40px; background-color: #86efac;"></div>
                                     <div>
-                                        <div class="fw-medium">Rendah: 1-6</div>
+                                        <div class="fw-medium">Rendah: 6-10</div>
                                     </div>
                                 </div>
                             </div>
@@ -125,21 +173,21 @@
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="rounded" style="width: 40px; height: 40px; background-color: #fde047;"></div>
                                     <div>
-                                        <div class="fw-medium">Sedang: 7-12</div>
+                                        <div class="fw-medium">Sedang: 11-15</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="rounded" style="width: 40px; height: 40px; background-color: #fdba74;"></div>
                                     <div>
-                                        <div class="fw-medium">Tinggi: 13-20</div>
+                                        <div class="fw-medium">Tinggi: 16-20</div>
                                     </div>
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="d-flex align-items-center gap-2">
-                                    <div class="rounded" style="width: 40px; height: 40px; background-color: #fca5a5;"></div>
+                                    <div class="rounded" style="width: 40px; height: 40px; background-color: #f87171;"></div>
                                     <div>
                                         <div class="fw-medium">Sangat Tinggi: 21-25</div>
                                     </div>
@@ -148,11 +196,6 @@
                         </div>
                     </div>
 
-                    <div class="mt-4 pt-3 border-top">
-                        <a href="{{ route('risk-settings.index') }}" class="btn btn-secondary">
-                            <i class="ri-arrow-left-line me-1"></i>Kembali
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>

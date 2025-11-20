@@ -53,42 +53,59 @@
                                     @enderror
                                 </div>
                             </div>
-                            
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
-                                    <select class="form-select @error('dinas_id') is-invalid @enderror" 
-                                            id="dinas_id" 
-                                            name="dinas_id"
-                                            required>
-                                        <option value="">Pilih Dinas</option>
-                                        @foreach($dinas as $d)
-                                        <option value="{{ $d->id }}" {{ old('dinas_id') == $d->id ? 'selected' : '' }}>
-                                            {{ $d->nama }}
-                                        </option>
-                                        @endforeach
-                                    </select>
-                                    @error('dinas_id')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
 
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="asset_id" class="form-label">Asset Terkait <span class="text-danger">*</span></label>
+                                    <label for="asset_id" class="form-label">Asset Terkait</label>
                                     <select class="form-select @error('asset_id') is-invalid @enderror" 
                                             id="asset_id" 
-                                            name="asset_id"
-                                            required>
-                                        <option value="">Pilih Asset</option>
-                                        @foreach($assets as $asset)
-                                        <option value="{{ $asset->id }}" {{ old('asset_id') == $asset->id ? 'selected' : '' }}>
-                                            {{ $asset->kode_bmd }} - {{ $asset->nama_asset }}
+                                            name="asset_id">
+                                        <option value="">Pilih Asset (Opsional)</option>
+                                        @foreach($assetOptions as $id => $nama)
+                                        <option value="{{ $id }}" {{ old('asset_id') == $id ? 'selected' : '' }}>
+                                            {{ $nama }}
                                         </option>
                                         @endforeach
                                     </select>
                                     @error('asset_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="sasaran_spbe_id" class="form-label">Sasaran SPBE</label>
+                                    <select class="form-select @error('sasaran_spbe_id') is-invalid @enderror" 
+                                            id="sasaran_spbe_id" 
+                                            name="sasaran_spbe_id">
+                                        <option value="">Pilih Sasaran SPBE (Opsional)</option>
+                                        @foreach($sasaranSpbe as $sasaran)
+                                        <option value="{{ $sasaran->id }}" {{ old('sasaran_spbe_id') == $sasaran->id ? 'selected' : '' }}>
+                                            {{ $sasaran->name }}
+                                        </option>
+                                        @endforeach
+                                    </select>
+                                    @error('sasaran_spbe_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="jenis_risiko" class="form-label">Jenis Risiko <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('jenis_risiko') is-invalid @enderror" 
+                                            id="jenis_risiko" 
+                                            name="jenis_risiko"
+                                            required>
+                                        <option value="">Pilih Jenis</option>
+                                        <option value="negatif" {{ old('jenis_risiko') == 'negatif' ? 'selected' : '' }}>Negatif (Ancaman)</option>
+                                        <option value="positif" {{ old('jenis_risiko') == 'positif' ? 'selected' : '' }}>Positif (Peluang)</option>
+                                    </select>
+                                    @error('jenis_risiko')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -237,21 +254,84 @@
                                 </div>
                             </div>
                         </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="sistem_pengendalian" class="form-label">Sistem Pengendalian <span class="text-danger">*</span></label>
+                                    <textarea class="form-control @error('sistem_pengendalian') is-invalid @enderror" 
+                                              id="sistem_pengendalian" 
+                                              name="sistem_pengendalian" 
+                                              rows="3"
+                                              placeholder="Jelaskan sistem pengendalian yang ada..."
+                                              required>{{ old('sistem_pengendalian') }}</textarea>
+                                    @error('sistem_pengendalian')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <small class="text-muted">Sistem pengendalian internal yang sudah diterapkan</small>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="kontrol_yang_ada" class="form-label">Kontrol yang Sudah Ada <span class="text-danger">*</span></label>
+                                    <textarea class="form-control @error('kontrol_yang_ada') is-invalid @enderror" 
+                                              id="kontrol_yang_ada" 
+                                              name="kontrol_yang_ada" 
+                                              rows="3"
+                                              placeholder="Jelaskan kontrol spesifik yang sudah ada..."
+                                              required>{{ old('kontrol_yang_ada') }}</textarea>
+                                    @error('kontrol_yang_ada')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <small class="text-muted">PermenPANRB: Kontrol spesifik yang telah diimplementasikan</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="kategori_risiko_id" class="form-label">Kategori Risiko <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('kategori_risiko_id') is-invalid @enderror" 
+                                            id="kategori_risiko_id" 
+                                            name="kategori_risiko_id"
+                                            required>
+                                        <option value="">Pilih Kategori</option>
+                                        @foreach($kategoriRisiko as $kategori)
+                                        <option value="{{ $kategori->id }}" {{ old('kategori_risiko_id') == $kategori->id ? 'selected' : '' }}>
+                                            {{ $kategori->name }}
+                                        </option>
+                                        @endforeach
+                                    </select>
+                                    @error('kategori_risiko_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- Mitigasi dan Rencana -->
                         <hr class="my-4">
                         <h6 class="mb-3 text-primary">Mitigasi & Rencana Tindak Lanjut</h6>
                         
                         <div class="row">
-                            <div class="col-md-12">
+                            <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="mitigasi_risiko" class="form-label">Strategi Mitigasi Risiko</label>
-                                    <textarea class="form-control @error('mitigasi_risiko') is-invalid @enderror" 
-                                              id="mitigasi_risiko" 
-                                              name="mitigasi_risiko" 
-                                              rows="3"
-                                              placeholder="Jelaskan langkah-langkah pencegahan risiko...">{{ old('mitigasi_risiko') }}</textarea>
-                                    @error('mitigasi_risiko')
+                                    <label for="opsi_penanganan" class="form-label">Opsi Penanganan Risiko</label>
+                                    <select class="form-select @error('opsi_penanganan') is-invalid @enderror" 
+                                            id="opsi_penanganan" 
+                                            name="opsi_penanganan">
+                                        <option value="">Pilih Opsi</option>
+                                        <option value="mitigasi" {{ old('opsi_penanganan') == 'mitigasi' ? 'selected' : '' }}>Mitigasi (Kurangi)</option>
+                                        <option value="transfer" {{ old('opsi_penanganan') == 'transfer' ? 'selected' : '' }}>Transfer (Alihkan)</option>
+                                        <option value="hindari" {{ old('opsi_penanganan') == 'hindari' ? 'selected' : '' }}>Hindari (Avoid)</option>
+                                        <option value="terima" {{ old('opsi_penanganan') == 'terima' ? 'selected' : '' }}>Terima (Accept)</option>
+                                        <option value="eskalasi" {{ old('opsi_penanganan') == 'eskalasi' ? 'selected' : '' }}>Eskalasi</option>
+                                        <option value="eksploitasi" {{ old('opsi_penanganan') == 'eksploitasi' ? 'selected' : '' }}>Eksploitasi (Peluang)</option>
+                                        <option value="peningkatan" {{ old('opsi_penanganan') == 'peningkatan' ? 'selected' : '' }}>Peningkatan (Peluang)</option>
+                                    </select>
+                                    @error('opsi_penanganan')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -282,9 +362,9 @@
                                             id="pic_id" 
                                             name="pic_id">
                                         <option value="">Pilih PIC</option>
-                                        @foreach($users as $user)
-                                        <option value="{{ $user->id }}" {{ old('pic_id') == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }} - {{ $user->role->name ?? '' }}
+                                        @foreach($picOptions as $id => $nama)
+                                        <option value="{{ $id }}" {{ old('pic_id') == $id ? 'selected' : '' }}>
+                                            {{ $nama }}
                                         </option>
                                         @endforeach
                                     </select>
@@ -367,7 +447,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const besaranRisikoDisplay = document.getElementById('besaran_risiko_display');
     const kategoriRisikoBadge = document.getElementById('kategori_risiko_badge');
     
-    function calculateRisk() {
+    async function calculateRisk() {
         const kemungkinanOption = levelKemungkinanSelect.options[levelKemungkinanSelect.selectedIndex];
         const dampakOption = levelDampakSelect.options[levelDampakSelect.selectedIndex];
         
@@ -379,30 +459,50 @@ document.addEventListener('DOMContentLoaded', function() {
         
         const nilaiKemungkinan = parseInt(kemungkinanOption.getAttribute('data-value'));
         const nilaiDampak = parseInt(dampakOption.getAttribute('data-value'));
-        const besaranRisiko = nilaiKemungkinan * nilaiDampak;
         
-        besaranRisikoDisplay.value = besaranRisiko;
-        
-        // Determine category
-        let kategori, badgeClass;
-        if (besaranRisiko >= 1 && besaranRisiko <= 6) {
-            kategori = 'Rendah';
-            badgeClass = 'bg-success';
-        } else if (besaranRisiko >= 7 && besaranRisiko <= 12) {
-            kategori = 'Sedang';
-            badgeClass = 'bg-warning';
-        } else if (besaranRisiko >= 13 && besaranRisiko <= 20) {
-            kategori = 'Tinggi';
-            badgeClass = 'bg-danger';
-        } else if (besaranRisiko >= 21 && besaranRisiko <= 25) {
-            kategori = 'Sangat Tinggi';
-            badgeClass = 'bg-dark';
-        } else {
-            kategori = 'Tidak Terdefinisi';
-            badgeClass = 'bg-secondary';
+        // Get besaran risiko from matrix config
+        try {
+            const response = await fetch(`/api/risk-matrix/${nilaiKemungkinan}/${nilaiDampak}`);
+            const data = await response.json();
+            
+            if (data.besaran_risiko) {
+                const besaranRisiko = data.besaran_risiko;
+                besaranRisikoDisplay.value = besaranRisiko;
+                
+                // Determine category and badge class based on new categorization
+                let kategori, badgeClass;
+                if (besaranRisiko >= 1 && besaranRisiko <= 5) {
+                    kategori = 'Sangat Rendah';
+                    badgeClass = 'text-white';
+                    kategoriRisikoBadge.innerHTML = `<span class="badge" style="background-color: #93c5fd; color: #1e3a8a;">${kategori}</span>`;
+                } else if (besaranRisiko >= 6 && besaranRisiko <= 10) {
+                    kategori = 'Rendah';
+                    badgeClass = 'text-white';
+                    kategoriRisikoBadge.innerHTML = `<span class="badge" style="background-color: #86efac; color: #065f46;">${kategori}</span>`;
+                } else if (besaranRisiko >= 11 && besaranRisiko <= 15) {
+                    kategori = 'Sedang';
+                    badgeClass = 'text-dark';
+                    kategoriRisikoBadge.innerHTML = `<span class="badge" style="background-color: #fde047; color: #713f12;">${kategori}</span>`;
+                } else if (besaranRisiko >= 16 && besaranRisiko <= 20) {
+                    kategori = 'Tinggi';
+                    badgeClass = 'text-white';
+                    kategoriRisikoBadge.innerHTML = `<span class="badge" style="background-color: #fdba74; color: #7c2d12;">${kategori}</span>`;
+                } else if (besaranRisiko >= 21 && besaranRisiko <= 25) {
+                    kategori = 'Sangat Tinggi';
+                    badgeClass = 'text-white';
+                    kategoriRisikoBadge.innerHTML = `<span class="badge" style="background-color: #f87171; color: #7f1d1d;">${kategori}</span>`;
+                } else {
+                    kategori = 'Tidak Terdefinisi';
+                    kategoriRisikoBadge.innerHTML = `<span class="badge bg-secondary">${kategori}</span>`;
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching risk matrix:', error);
+            // Fallback to old calculation if API fails
+            const besaranRisiko = nilaiKemungkinan * nilaiDampak;
+            besaranRisikoDisplay.value = besaranRisiko;
+            kategoriRisikoBadge.innerHTML = '<span class="badge bg-warning">Error loading</span>';
         }
-        
-        kategoriRisikoBadge.innerHTML = `<span class="badge ${badgeClass}">${kategori}</span>`;
     }
     
     levelKemungkinanSelect.addEventListener('change', calculateRisk);

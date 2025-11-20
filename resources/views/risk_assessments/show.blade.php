@@ -55,7 +55,7 @@
                                             <div class="fw-medium">{{ $riskAssessment->asset->nama_asset }}</div>
                                             <small class="text-muted">Kode BMD: {{ $riskAssessment->asset->kode_bmd }}</small>
                                         </div>
-                                        <a href="{{ route('asset.show', $riskAssessment->asset->id) }}" 
+                                        <a href="{{ route('asset-barang.show', $riskAssessment->asset->id) }}" 
                                            class="btn btn-sm btn-outline-primary" 
                                            target="_blank">
                                             <i class="ri-external-link-line me-1"></i>Lihat Asset

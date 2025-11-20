@@ -16,6 +16,8 @@ class RiskAssessment extends Model
         'dinas_id',
         'user_id',
         'asset_id',
+        'sasaran_spbe_id',
+        'jenis_risiko',
         'area_dampak_id',
         'level_kemungkinan_id',
         'level_dampak_id',
@@ -23,6 +25,12 @@ class RiskAssessment extends Model
         'kategori_risiko_id',
         'penyebab_risiko',
         'dampak_risiko',
+        'sistem_pengendalian',
+        'kontrol_yang_ada',
+        'opsi_penanganan',
+        'keputusan_penanganan',
+        'tingkat_risiko_saat_ini',
+        'pemilik_risiko',
         'mitigasi_risiko',
         'rencana_tindak_lanjut',
         'pic_id',
@@ -32,6 +40,7 @@ class RiskAssessment extends Model
 
     protected $casts = [
         'target_date' => 'date',
+        'tingkat_risiko_saat_ini' => 'string',
     ];
 
     // Relationships
@@ -47,7 +56,12 @@ class RiskAssessment extends Model
 
     public function asset()
     {
-        return $this->belongsTo(Asset::class);
+        return $this->belongsTo(AssetBarang::class, 'asset_id');
+    }
+
+    public function sasaranSpbe()
+    {
+        return $this->belongsTo(RiskSetting::class, 'sasaran_spbe_id');
     }
 
     public function pic()
@@ -75,6 +89,33 @@ class RiskAssessment extends Model
         return $this->belongsTo(RiskSetting::class, 'kategori_risiko_id');
     }
 
+    // Scopes untuk query filtering berdasarkan role
+    public function scopeForDinas($query, $dinasId)
+    {
+        return $query->where('dinas_id', $dinasId);
+    }
+
+    public function scopeForUser($query, $userId)
+    {
+        return $query->where('user_id', $userId);
+    }
+
+    public function scopeByRole($query, $user)
+    {
+        // Diskominfo dan Auditor bisa lihat semua
+        if ($user->hasRole(['diskominfo', 'auditor'])) {
+            return $query;
+        }
+        
+        // Admin dinas dan OPD hanya bisa lihat data dinas mereka
+        if ($user->hasRole(['admin dinas', 'opd'])) {
+            return $query->where('dinas_id', $user->dinas_id);
+        }
+        
+        // Default: hanya data yang dibuat user sendiri
+        return $query->where('user_id', $user->id);
+    }
+
     // Accessor untuk status badge
     public function getStatusBadgeAttribute()
     {
@@ -91,12 +132,26 @@ class RiskAssessment extends Model
     // Accessor untuk kategori risiko badge
     public function getKategoriRisikoBadgeAttribute()
     {
-        if (!$this->kategoriRisiko) {
+        // Jika tidak ada besaran risiko, tampilkan belum dinilai
+        if (!$this->besaran_risiko) {
             return '<span class="badge bg-secondary">Belum dinilai</span>';
         }
         
-        $color = $this->kategoriRisiko->color ?? '#6c757d';
-        return '<span class="badge" style="background-color: ' . $color . '">' . $this->kategoriRisiko->name . '</span>';
+        // Dapatkan kategori dan warna berdasarkan besaran risiko
+        $kategori = \App\Models\RiskMatrixConfig::getRiskCategory($this->besaran_risiko);
+        $color = \App\Models\RiskMatrixConfig::getColorCode($this->besaran_risiko);
+        
+        // Tentukan warna teks berdasarkan kategori untuk kontras yang baik
+        $textColor = match($kategori) {
+            'Sangat Rendah' => '#1e3a8a', // dark blue
+            'Rendah' => '#065f46', // dark green
+            'Sedang' => '#713f12', // dark brown
+            'Tinggi' => '#7c2d12', // dark orange
+            'Sangat Tinggi' => '#7f1d1d', // dark red
+            default => '#ffffff',
+        };
+        
+        return '<span class="badge" style="background-color: ' . $color . '; color: ' . $textColor . ';">' . $kategori . '</span>';
     }
 
     // Calculate besaran risiko

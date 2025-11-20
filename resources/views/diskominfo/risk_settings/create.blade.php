@@ -101,6 +101,33 @@
                         @enderror
                     </div>
 
+                    <div class="row" id="spbe-fields" style="display: none;">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="sasaran_spbe_text" class="form-label">Sasaran SPBE</label>
+                                <textarea name="sasaran_spbe_text" id="sasaran_spbe_text" rows="3" 
+                                          class="form-control @error('sasaran_spbe_text') is-invalid @enderror" 
+                                          placeholder="Deskripsi sasaran SPBE yang terkait dengan kategori risiko ini">{{ old('sasaran_spbe_text') }}</textarea>
+                                @error('sasaran_spbe_text')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <small class="text-muted">Hanya untuk Kategori Risiko - Sesuai PermenPANRB</small>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="struktur_pelaksana_text" class="form-label">Struktur Pelaksana / Pemilik Risiko</label>
+                                <textarea name="struktur_pelaksana_text" id="struktur_pelaksana_text" rows="3" 
+                                          class="form-control @error('struktur_pelaksana_text') is-invalid @enderror" 
+                                          placeholder="Struktur atau koordinator yang bertanggung jawab terhadap risiko ini">{{ old('struktur_pelaksana_text') }}</textarea>
+                                @error('struktur_pelaksana_text')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <small class="text-muted">Hanya untuk Kategori Risiko - Koordinator/PIC pengelola risiko</small>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="mb-3">
                         <div class="form-check">
                             <input type="checkbox" name="is_active" id="is_active" value="1" class="form-check-input" 
@@ -145,10 +172,12 @@
             const value = this.value;
             const valueField = document.getElementById('value-field');
             const seleraField = document.getElementById('selera-field');
+            const spbeFields = document.getElementById('spbe-fields');
             
             // Reset visibility
             valueField.style.display = 'none';
             seleraField.style.display = 'none';
+            spbeFields.style.display = 'none';
             
             // Show fields based on type
             if (value === 'level_possibility' || value === 'level_impact') {
@@ -157,6 +186,7 @@
             
             if (value === 'kategori_risiko') {
                 seleraField.style.display = 'block';
+                spbeFields.style.display = 'block';
             }
         });
         

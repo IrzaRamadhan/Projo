@@ -114,12 +114,15 @@ class RiskAssessmentController extends Controller
             $levelKemungkinan = RiskSetting::find($validated['level_kemungkinan_id']);
             $levelDampak = RiskSetting::find($validated['level_dampak_id']);
             
-            // Calculate besaran risiko
-            $besaranRisiko = $levelKemungkinan->value * $levelDampak->value;
+            // Get besaran risiko from matrix config
+            $besaranRisiko = RiskMatrixConfig::getBesaranRisiko(
+                $levelKemungkinan->value, 
+                $levelDampak->value
+            );
             
             // Get kategori risiko from matrix config
-            $matrixConfig = RiskMatrixConfig::where('level_kemungkinan_id', $validated['level_kemungkinan_id'])
-                ->where('level_dampak_id', $validated['level_dampak_id'])
+            $matrixConfig = RiskMatrixConfig::where('level_possibility', $levelKemungkinan->value)
+                ->where('level_impact', $levelDampak->value)
                 ->first();
 
             $validated['user_id'] = Auth::id();

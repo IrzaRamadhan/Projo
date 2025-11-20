@@ -55,6 +55,19 @@ Route::group(['prefix' => 'dinas'], function () {
     Route::get('/{dina}', 'App\Http\Controllers\Api\Admin\DinasController@show');
 });
 
+// Risk Matrix routes (public - read only)
+Route::get('/risk-matrix/{possibility}/{impact}', function ($possibility, $impact) {
+    $besaranRisiko = \App\Models\RiskMatrixConfig::getBesaranRisiko((int)$possibility, (int)$impact);
+    $kategori = \App\Models\RiskMatrixConfig::getRiskCategory($besaranRisiko);
+    $color = \App\Models\RiskMatrixConfig::getColorCode($besaranRisiko);
+    
+    return response()->json([
+        'besaran_risiko' => $besaranRisiko,
+        'kategori' => $kategori,
+        'color' => $color,
+    ]);
+});
+
 // Protected routes
 // Notification Routes (Session-based for web access)
 Route::group(['prefix' => 'notifications', 'middleware' => ['web', 'auth']], function () {

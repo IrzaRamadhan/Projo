@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Diskominfo;
 use App\Http\Controllers\Controller;
 use App\Models\RiskSetting;
 use App\Models\RiskMatrixConfig;
+use App\Models\PeraturanRisiko;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -62,6 +63,8 @@ class RiskSettingController extends Controller
             'type' => 'required|in:kategori_risiko,area_dampak,level_possibility,level_impact',
             'value' => 'nullable|integer|min:1|max:5',
             'description' => 'nullable|string',
+            'sasaran_spbe_text' => 'nullable|string',
+            'struktur_pelaksana_text' => 'nullable|string',
             'order_index' => 'nullable|integer',
             'selera_risiko_min' => 'nullable|integer|min:1|max:25',
         ]);
@@ -104,6 +107,8 @@ class RiskSettingController extends Controller
             'name' => 'required|string|max:255',
             'value' => 'nullable|integer|min:1|max:5',
             'description' => 'nullable|string',
+            'sasaran_spbe_text' => 'nullable|string',
+            'struktur_pelaksana_text' => 'nullable|string',
             'order_index' => 'nullable|integer',
             'selera_risiko_min' => 'nullable|integer|min:1|max:25',
             'is_active' => 'boolean',
@@ -311,6 +316,93 @@ class RiskSettingController extends Controller
             DB::rollBack();
             return redirect()->back()
                 ->with('error', 'Gagal menginisialisasi data: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Display a listing of peraturan risiko.
+     */
+    public function peraturanIndex()
+    {
+        $peraturan = PeraturanRisiko::with('creator')->latest()->paginate(20);
+        return view('diskominfo.risk_settings.peraturan.index', compact('peraturan'));
+    }
+
+    /**
+     * Show the form for creating a new peraturan risiko.
+     */
+    public function peraturanCreate()
+    {
+        return view('diskominfo.risk_settings.peraturan.create');
+    }
+
+    /**
+     * Store a newly created peraturan risiko.
+     */
+    public function peraturanStore(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'nama_peraturan' => 'required|string|max:255',
+            'amanat' => 'nullable|string',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $data = $validator->validated();
+        $data['created_by'] = Auth::id();
+
+        PeraturanRisiko::create($data);
+
+        return redirect()->route('diskominfo.risk-settings.peraturan.index')
+            ->with('success', 'Peraturan risiko berhasil ditambahkan');
+    }
+
+    /**
+     * Show the form for editing the specified peraturan risiko.
+     */
+    public function peraturanEdit(PeraturanRisiko $peraturan)
+    {
+        return view('diskominfo.risk_settings.peraturan.edit', compact('peraturan'));
+    }
+
+    /**
+     * Update the specified peraturan risiko.
+     */
+    public function peraturanUpdate(Request $request, PeraturanRisiko $peraturan)
+    {
+        $validator = Validator::make($request->all(), [
+            'nama_peraturan' => 'required|string|max:255',
+            'amanat' => 'nullable|string',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $peraturan->update($validator->validated());
+
+        return redirect()->route('diskominfo.risk-settings.peraturan.index')
+            ->with('success', 'Peraturan risiko berhasil diperbarui');
+    }
+
+    /**
+     * Remove the specified peraturan risiko.
+     */
+    public function peraturanDestroy(PeraturanRisiko $peraturan)
+    {
+        try {
+            $peraturan->delete();
+            return redirect()->route('diskominfo.risk-settings.peraturan.index')
+                ->with('success', 'Peraturan risiko berhasil dihapus');
+        } catch (\Exception $e) {
+            return redirect()->route('diskominfo.risk-settings.peraturan.index')
+                ->with('error', 'Gagal menghapus peraturan risiko.');
         }
     }
 }

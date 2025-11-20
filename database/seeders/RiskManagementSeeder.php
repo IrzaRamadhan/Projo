@@ -13,6 +13,23 @@ class RiskManagementSeeder extends Seeder
      */
     public function run(): void
     {
+        // Seed Sasaran SPBE (Sistem Pemerintahan Berbasis Elektronik)
+        $sasaranSpbe = [
+            ['name' => 'Tata Kelola SPBE', 'order_index' => 1, 'description' => 'Sasaran terkait tata kelola dan manajemen SPBE'],
+            ['name' => 'Layanan SPBE', 'order_index' => 2, 'description' => 'Sasaran terkait pengembangan layanan berbasis elektronik'],
+            ['name' => 'Infrastruktur SPBE', 'order_index' => 3, 'description' => 'Sasaran terkait infrastruktur teknologi informasi'],
+            ['name' => 'Aplikasi SPBE', 'order_index' => 4, 'description' => 'Sasaran terkait pengembangan aplikasi dan sistem'],
+            ['name' => 'Keamanan SPBE', 'order_index' => 5, 'description' => 'Sasaran terkait keamanan informasi dan sistem'],
+            ['name' => 'Sumber Daya SPBE', 'order_index' => 6, 'description' => 'Sasaran terkait SDM dan kompetensi SPBE'],
+        ];
+
+        foreach ($sasaranSpbe as $sasaran) {
+            RiskSetting::firstOrCreate(
+                ['name' => $sasaran['name'], 'type' => 'sasaran_spbe'],
+                array_merge($sasaran, ['type' => 'sasaran_spbe', 'is_active' => true])
+            );
+        }
+
         // Seed Kategori Risiko
         $kategoriRisiko = [
             ['name' => 'Strategis', 'selera_risiko_min' => 10, 'order_index' => 1, 'description' => 'Risiko yang berdampak pada pencapaian tujuan strategis organisasi'],
@@ -44,16 +61,25 @@ class RiskManagementSeeder extends Seeder
             );
         }
 
-        // Seed Level Possibility
-        $levelLabels = [
-            1 => ['name' => 'Sangat Rendah', 'description' => 'Kemungkinan kejadian < 10%'],
-            2 => ['name' => 'Rendah', 'description' => 'Kemungkinan kejadian 10-30%'],
-            3 => ['name' => 'Sedang', 'description' => 'Kemungkinan kejadian 30-50%'],
-            4 => ['name' => 'Tinggi', 'description' => 'Kemungkinan kejadian 50-80%'],
-            5 => ['name' => 'Sangat Tinggi', 'description' => 'Kemungkinan kejadian > 80%'],
+        // Seed Level Kemungkinan (Possibility)
+        $levelKemungkinan = [
+            1 => ['name' => 'Hampir Tidak Terjadi', 'description' => 'Kemungkinan kejadian sangat jarang (< 10%)'],
+            2 => ['name' => 'Jarang Terjadi', 'description' => 'Kemungkinan kejadian jarang (10-30%)'],
+            3 => ['name' => 'Kadang-Kadang Terjadi', 'description' => 'Kemungkinan kejadian kadang-kadang (30-50%)'],
+            4 => ['name' => 'Sering Terjadi', 'description' => 'Kemungkinan kejadian sering (50-80%)'],
+            5 => ['name' => 'Hampir Pasti Terjadi', 'description' => 'Kemungkinan kejadian hampir pasti (> 80%)'],
         ];
 
-        foreach ($levelLabels as $value => $data) {
+        // Seed Level Dampak (Impact)
+        $levelDampak = [
+            1 => ['name' => 'Tidak Signifikan', 'description' => 'Dampak sangat kecil dan dapat diabaikan'],
+            2 => ['name' => 'Kurang Signifikan', 'description' => 'Dampak kecil, dapat ditangani dengan mudah'],
+            3 => ['name' => 'Cukup Signifikan', 'description' => 'Dampak sedang, perlu perhatian'],
+            4 => ['name' => 'Signifikan', 'description' => 'Dampak besar, memerlukan tindakan segera'],
+            5 => ['name' => 'Sangat Signifikan', 'description' => 'Dampak sangat besar, kritis'],
+        ];
+
+        foreach ($levelKemungkinan as $value => $data) {
             RiskSetting::firstOrCreate(
                 ['value' => $value, 'type' => 'level_possibility'],
                 [
@@ -65,24 +91,26 @@ class RiskManagementSeeder extends Seeder
                     'is_active' => true,
                 ]
             );
+        }
 
+        foreach ($levelDampak as $value => $data) {
             RiskSetting::firstOrCreate(
                 ['value' => $value, 'type' => 'level_impact'],
                 [
                     'name' => $data['name'],
                     'type' => 'level_impact',
                     'value' => $value,
-                    'description' => str_replace('Kemungkinan kejadian', 'Tingkat dampak', $data['description']),
+                    'description' => $data['description'],
                     'order_index' => $value,
                     'is_active' => true,
                 ]
             );
         }
 
-        // Seed Risk Matrix (5x5)
+        // Seed Risk Matrix (5x5) - Sesuai dengan matriks standar
         for ($possibility = 1; $possibility <= 5; $possibility++) {
             for ($impact = 1; $impact <= 5; $impact++) {
-                $besaran = $possibility * $impact;
+                $besaran = RiskMatrixConfig::getBesaranRisiko($possibility, $impact);
                 
                 RiskMatrixConfig::firstOrCreate(
                     [
@@ -97,13 +125,5 @@ class RiskManagementSeeder extends Seeder
                 );
             }
         }
-
-        $this->command->info('✅ Risk Management data seeded successfully!');
-        $this->command->info('📊 Created:');
-        $this->command->info('   - 4 Kategori Risiko');
-        $this->command->info('   - 5 Area Dampak');
-        $this->command->info('   - 5 Level Possibility');
-        $this->command->info('   - 5 Level Impact');
-        $this->command->info('   - 25 Risk Matrix Configs');
     }
 }
