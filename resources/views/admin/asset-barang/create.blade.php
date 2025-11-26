@@ -50,7 +50,7 @@
 
 @section('content')
 <div class="container-fluid">
-    @include('components.alert')
+    @include('components.alert') 
 
     <div class="card">
         <div class="card-header">
@@ -202,6 +202,54 @@
                 <div class="row">
                     <div class="col-md-4">
                         <div class="mb-3">
+                            <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
+                            <select class="form-select @error('dinas_id') is-invalid @enderror" 
+                                    id="dinas_id" 
+                                    name="dinas_id"
+                                    {{ in_array($userRole ?? '', ['admin dinas', 'opd']) ? 'disabled' : '' }}
+                                    required>
+                                <option value="">Pilih Dinas</option>
+                                @foreach($dinas as $d)
+                                    <option value="{{ $d->id }}" 
+                                        {{ old('dinas_id', (in_array($userRole ?? '', ['admin dinas', 'opd']) && isset(auth()->user()->dinas_id)) ? auth()->user()->dinas_id : '') == $d->id ? 'selected' : '' }}>
+                                        {{ $d->nama }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @if(in_array($userRole ?? '', ['admin dinas', 'opd']))
+                                <input type="hidden" name="dinas_id" value="{{ auth()->user()->dinas_id ?? old('dinas_id') }}">
+                            @endif
+                            <small class="text-muted">
+                                @if(in_array($userRole ?? '', ['admin dinas', 'opd']))
+                                    Dinas Anda (tidak dapat diubah)
+                                @else
+                                    Pilih dinas terlebih dahulu
+                                @endif
+                            </small>
+                            @error('dinas_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="unit_kerja_id" class="form-label">Unit Kerja <span class="text-danger">*</span></label>
+                            <select class="form-select @error('unit_kerja_id') is-invalid @enderror" 
+                                    id="unit_kerja_id" 
+                                    name="unit_kerja_id"
+                                    required>
+                                <option value="">Pilih dinas terlebih dahulu</option>
+                            </select>
+                            <small class="text-muted">Unit kerja akan difilter berdasarkan dinas yang dipilih</small>
+                            @error('unit_kerja_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="mb-3">
                             <label for="penanggung_jawab" class="form-label">Penanggung Jawab</label>
                             <select class="form-select @error('penanggung_jawab') is-invalid @enderror" 
                                     id="penanggung_jawab" 
@@ -217,7 +265,7 @@
                                 @endforeach
                             </select>
                             <input type="hidden" name="penanggung_jawab_manual" id="penanggung_jawab_manual" value="{{ old('penanggung_jawab_manual') }}">
-                            <small class="text-muted">Pilih dari daftar atau ketik nama baru</small>
+                            <small class="text-muted">Opsional - Pilih dari daftar atau ketik nama baru</small>
                             @error('penanggung_jawab')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
@@ -226,31 +274,10 @@
                             @enderror
                         </div>
                     </div>
+                </div>
 
-                    <div class="col-md-4">
-                        <div class="mb-3">
-                            <label for="dinas_id" class="form-label">Dinas</label>
-                            <select class="form-select @error('dinas_id') is-invalid @enderror" 
-                                    id="dinas_id" 
-                                    name="dinas_id" 
-                                    disabled>
-                                <option value="">Pilih Dinas</option>
-                                @foreach($dinas as $d)
-                                    <option value="{{ $d->id }}" 
-                                        {{ old('dinas_id') == $d->id ? 'selected' : '' }}>
-                                        {{ $d->nama }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <input type="hidden" name="dinas_id" id="dinas_id_hidden" value="{{ old('dinas_id') }}">
-                            <small class="text-muted" id="dinas_helper_text">Otomatis terisi dari penanggung jawab</small>
-                            @error('dinas_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-4">
+                <div class="row">
+                    <div class="col-md-12">
                         <div class="mb-3">
                             <label for="vendor_id" class="form-label">Vendor</label>
                             <select class="form-select @error('vendor_id') is-invalid @enderror" 
@@ -277,21 +304,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="tanggal_pemeliharaan" class="form-label">Tanggal Pemeliharaan</label>
-                            <input type="date" 
-                                   class="form-control @error('tanggal_pemeliharaan') is-invalid @enderror" 
-                                   id="tanggal_pemeliharaan" 
-                                   name="tanggal_pemeliharaan" 
-                                   value="{{ old('tanggal_pemeliharaan') }}">
-                            @error('tanggal_pemeliharaan')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <div class="mb-3">
                             <label for="periode_pemeliharaan" class="form-label">Periode Pemeliharaan</label>
                             <select class="form-select @error('periode_pemeliharaan') is-invalid @enderror" 
@@ -302,6 +315,7 @@
                                 <option value="6" {{ old('periode_pemeliharaan') == '6' ? 'selected' : '' }}>6 Bulan</option>
                                 <option value="12" {{ old('periode_pemeliharaan') == '12' ? 'selected' : '' }}>12 Bulan</option>
                             </select>
+                            <small class="text-muted">Tanggal pemeliharaan akan otomatis diset saat asset dibuat + periode ini</small>
                             @error('periode_pemeliharaan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -393,7 +407,6 @@
                     </div>
                 </div>
 
-                <!-- Penilaian Risiko SPBE -->
                 <hr class="my-4">
                 <h6 class="mb-3 text-primary">
                     <i class="ri-shield-check-line me-2"></i>Penilaian Risiko SPBE
@@ -535,8 +548,6 @@
 </main>
 @endsection
 
-// ... (Bagian HTML atas)
-
 @push('js')
 <script src="{{ asset('assets/libs/choices.js/public/assets/scripts/choices.min.js') }}"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -544,8 +555,12 @@
 document.addEventListener('DOMContentLoaded', function() {
     let map;
     let marker;
-    let lokasiChoiceInstance = null;
     
+    // Pastikan variabel $unitKerjas dan $userRole tersedia dari controller
+    const unitKerjaData = @json($unitKerjas);
+    const userRole = '{{ $userRole ?? "" }}';
+    
+    // --- Fungsi Peta ---
     function initMap(lat = -7.316350, lng = 112.725322) {
         if (map) {
             map.remove();
@@ -563,19 +578,37 @@ document.addEventListener('DOMContentLoaded', function() {
     
     const selects = document.querySelectorAll('select:not([disabled])');
     const dinasSelectElement = document.getElementById('dinas_id');
-    const dinasHiddenInput = document.getElementById('dinas_id_hidden');
-    const dinasHelperText = document.getElementById('dinas_helper_text');
+    const unitKerjaSelectElement = document.getElementById('unit_kerja_id');
+    const penanggungJawabSelectElement = document.getElementById('penanggung_jawab');
     const pjManualInput = document.getElementById('penanggung_jawab_manual');
+
+    // Ambil referensi helper text dan hidden input dinas
+    const dinasHelperText = dinasSelectElement.nextElementSibling.tagName === 'SMALL' ? dinasSelectElement.nextElementSibling : null;
+    let dinasHiddenInput = null;
+    let nextSibling = dinasSelectElement.nextElementSibling;
+    while(nextSibling) {
+        if (nextSibling.tagName === 'INPUT' && nextSibling.type === 'hidden' && nextSibling.name === 'dinas_id') {
+            dinasHiddenInput = nextSibling;
+            break;
+        }
+        nextSibling = nextSibling.nextElementSibling;
+    }
+
+
+    let lokasiChoiceInstance = null;
     let penanggungjawabChoiceInstance = null;
     let dinasChoiceInstance = null;
-    let initialUserChoices = []; 
-
+    let unitKerjaChoiceInstance = null;
+    let initialUserChoices = []; // Menyimpan semua user/PJ awal untuk filtering
+    
+    // --- Inisialisasi Choices.js dan Logic ---
     
     selects.forEach(select => {
         if (select.disabled) return;
         
+        // Logic untuk Penanggung Jawab (PJ)
         if (select.id === 'penanggung_jawab') {
-            
+            // 1. Kumpulkan data awal user (PJ)
             select.querySelectorAll('option:not([value=""])').forEach(option => {
                 initialUserChoices.push({
                     value: option.value,
@@ -589,6 +622,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             });
 
+            // 2. Inisialisasi Choices.js untuk PJ
             penanggungjawabChoiceInstance = new Choices(select, {
                 searchEnabled: true,
                 searchChoices: true,
@@ -609,35 +643,33 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
             
+            // 3. Logika Custom Search untuk mengizinkan input manual
             const searchInput = penanggungjawabChoiceInstance.input.element;
             let searchTimeout = null;
 
-            // Logika custom search
             select.addEventListener('search', function(event) {
                 const searchValue = event.detail.value.trim();
                 
-                if (searchTimeout) {
-                    clearTimeout(searchTimeout);
-                }
-                
-                if (searchValue === '') {
-                    return; 
-                }
+                if (searchTimeout) clearTimeout(searchTimeout);
+                if (searchValue === '') return;
                 
                 const finalSearchValue = searchInput.value.trim(); 
 
                 searchTimeout = setTimeout(() => {
+                    // Cek apakah ada pilihan yang sudah ada yang cocok
                     const foundExisting = initialUserChoices.some(choice => 
                         choice.label.toLowerCase().includes(finalSearchValue.toLowerCase())
                     );
                     
                     const customOptionValue = finalSearchValue;
                     
+                    // Hapus pilihan custom sebelumnya dari Choices.js
                     penanggungjawabChoiceInstance.config.choices = penanggungjawabChoiceInstance.config.choices.filter(choice => 
                         !choice.customProperties || !choice.customProperties.isCustom
                     );
 
                     if (!foundExisting) {
+                        // Tambahkan pilihan custom (teks yang diketik)
                         penanggungjawabChoiceInstance.setChoices([{
                             value: customOptionValue,
                             label: `Pilih: "${customOptionValue}"`,
@@ -645,22 +677,16 @@ document.addEventListener('DOMContentLoaded', function() {
                             disabled: false,
                             customProperties: { isCustom: true }
                         }], 'value', 'label', true); 
-                    } else {
-                         penanggungjawabChoiceInstance.setChoices(initialUserChoices, 'value', 'label', false); 
                     }
                 }, 100); 
             }, false);
 
-            // Menangani input kosong (reset)
             searchInput.addEventListener('input', function() {
                 const searchValue = this.value.trim();
-                
                 if (searchValue === '') {
                     setTimeout(() => {
-                        penanggungjawabChoiceInstance.clearChoices();
-                        penanggungjawabChoiceInstance.setChoices(initialUserChoices, 'value', 'label', false); 
-                        penanggungjawabChoiceInstance.showDropdown(true); 
-                        
+                        // Reset Choices.js agar semua pilihan default (yang difilter oleh dinas saat ini) muncul kembali
+                        updatePenanggungJawabOptions(dinasSelectElement.value); 
                         if (pjManualInput) {
                             pjManualInput.value = '';
                         }
@@ -668,7 +694,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
             
-            // PERBAIKAN AUTFILL DINAS
+            // 4. Logika AddItem (Penanggung Jawab dipilih) - UTAMA LOGIKA DINAS OTOMATIS
             select.addEventListener('addItem', function(event) {
                 const value = event.detail.value;
                 const isNumeric = /^\d+$/.test(value);
@@ -679,45 +705,53 @@ document.addEventListener('DOMContentLoaded', function() {
                         pjManualInput.value = value;
                     }
                     
-                    if (dinasChoiceInstance) dinasChoiceInstance.setChoiceByValue('');
-                    if (dinasHiddenInput) dinasHiddenInput.value = '';
-                    if (dinasHelperText) dinasHelperText.textContent = 'Dikosongkan karena input manual';
+                    // Reset Dinas dan Unit Kerja jika dinas tidak disabled
+                    if (dinasSelectElement.disabled === false) {
+                        if (dinasChoiceInstance) dinasChoiceInstance.setChoiceByValue('');
+                        if (dinasHiddenInput) dinasHiddenInput.value = '';
+                        if (dinasHelperText) dinasHelperText.textContent = 'Dikosongkan karena input manual';
+                        
+                        updateUnitKerjaOptions(''); 
+                        updatePenanggungJawabOptions(''); // Reset filter PJ
+                    }
+                    
                 } else {
                     // KASUS 2: User selected from existing options (NUMERIC ID)
                     if (pjManualInput) {
                         pjManualInput.value = '';
                     }
                     
-                    // PERBAIKAN: Gunakan array initialUserChoices sebagai sumber data yang stabil
                     const selectedChoiceData = initialUserChoices.find(choice => choice.value == value);
 
                     if (selectedChoiceData) {
                         const dinasId = selectedChoiceData.customProperties.dinasId;
-
-                        if (dinasId && dinasId !== '' && dinasChoiceInstance) {
-                            dinasChoiceInstance.setChoiceByValue(dinasId);
+                        
+                        // Isi Dinas jika dinas tidak disabled
+                        if (dinasId && dinasId !== '' && dinasChoiceInstance && dinasSelectElement.disabled === false) {
+                            dinasChoiceInstance.setChoiceByValue(dinasId.toString());
+                            
+                            // Memicu event change agar Unit Kerja dan PJ terfilter ke dinas baru ini
+                            dinasSelectElement.value = dinasId;
+                            dinasSelectElement.dispatchEvent(new Event('change', { bubbles: true }));
+                            
                             if (dinasHiddenInput) dinasHiddenInput.value = dinasId;
                             if (dinasHelperText) dinasHelperText.textContent = 'Otomatis terisi dari penanggung jawab';
+                        } else if (dinasSelectElement.disabled) {
+                            // Jika dinas disabled (admin dinas/opd), hanya pastikan PJ yang dipilih sesuai dengan dinas yang sudah fixed
+                            // Jika tidak sesuai, ini adalah anomali, tapi kita biarkan karena dinas fixed.
                         } else {
+                            // Reset Dinas jika tidak ditemukan dan dinas tidak dinonaktifkan
                             if (dinasChoiceInstance) dinasChoiceInstance.setChoiceByValue('');
                             if (dinasHiddenInput) dinasHiddenInput.value = '';
                             if (dinasHelperText) dinasHelperText.textContent = 'Dinas tidak ditemukan untuk penanggung jawab ini.';
+                            updateUnitKerjaOptions('');
+                            updatePenanggungJawabOptions('');
                         }
-                    } else {
-                        // Fallback jika tidak ditemukan (seharusnya tidak terjadi untuk ID numerik)
-                        if (dinasChoiceInstance) dinasChoiceInstance.setChoiceByValue('');
-                        if (dinasHiddenInput) dinasHiddenInput.value = '';
-                        if (dinasHelperText) dinasHelperText.textContent = 'Dinas tidak ditemukan untuk penanggung jawab ini.';
-                    }
-
-                    // TAMBAHAN PENTING: Panggil event change secara eksplisit.
-                    if (select.value === value) {
-                        select.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
+                    } 
                 }
             }, false);
             
-            // PERBAIKAN UNTUK MEMUNCULKAN KEMBALI LIST SETELAH DIHAPUS
+            // 5. Logika RemoveItem (Penanggung Jawab dihapus)
             select.addEventListener('removeItem', function(event) {
                 const removedValue = event.detail.value;
                 const isNumeric = /^\d+$/.test(removedValue);
@@ -728,27 +762,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
                 
-                // PEMBERSIHAN DINAS
-                if (dinasChoiceInstance) dinasChoiceInstance.setChoiceByValue('');
-                if (dinasHiddenInput) dinasHiddenInput.value = '';
-                if (dinasHelperText) dinasHelperText.textContent = 'Otomatis terisi dari penanggung jawab';
-
-
-                setTimeout(() => {
-                    penanggungjawabChoiceInstance.clearChoices();
-                    penanggungjawabChoiceInstance.setChoices(initialUserChoices, 'value', 'label', false); 
-                    penanggungjawabChoiceInstance.showDropdown(true); 
-                    
-                    const searchInput = penanggungjawabChoiceInstance.input.element;
-                    searchInput.value = '';
-
-                }, 0);
+                // PEMBERSIHAN DINAS DAN UNIT KERJA jika dinas tidak dinonaktifkan
+                if (dinasSelectElement.disabled === false) {
+                    // Kita tidak mereset dinas/unit kerja di sini karena mungkin user ingin memilih PJ lain di dinas yang sama.
+                    // Cukup panggil ulang filter PJ
+                }
+                
+                // Panggil update filter PJ berdasarkan dinas yang saat ini terpilih
+                updatePenanggungJawabOptions(dinasSelectElement.value);
             }, false);
             
             return; 
         }
         
-        // Logika Choices.js Lokasi (dengan event change)
+        // Logic untuk Lokasi (Map)
         if (select.id === 'lokasi_id') {
             const choiceInstance = new Choices(select, {
                 searchEnabled: true,
@@ -783,7 +810,19 @@ document.addEventListener('DOMContentLoaded', function() {
             
             return;
         }
-        
+
+        // Logic untuk Unit Kerja
+        if (select.id === 'unit_kerja_id') {
+            unitKerjaChoiceInstance = new Choices(select, {
+                searchEnabled: true,
+                itemSelectText: '',
+                placeholder: true,
+                shouldSort: false,
+                placeholderValue: 'Pilih Unit Kerja'
+            });
+            return;
+        }
+
         // Default Choices initialization for other selects
         const choiceInstance = new Choices(select, {
             searchEnabled: true,
@@ -792,20 +831,135 @@ document.addEventListener('DOMContentLoaded', function() {
             shouldSort: false,
             placeholderValue: select.querySelector('option[value=""]')?.textContent || 'Pilih...'
         });
+
+        // Store dinas choice instance for later use
+        if (select.id === 'dinas_id') {
+            dinasChoiceInstance = choiceInstance;
+        }
     });
+
+    // --- Logika Filter Unit Kerja dan Penanggung Jawab saat Dinas Berubah ---
     
-    // Initialize Choices.js for disabled dinas select
+    // Nonaktifkan dinas untuk peran tertentu
+    if (dinasSelectElement && dinasChoiceInstance) {
+        if (['admin dinas', 'opd'].includes(userRole)) {
+            dinasChoiceInstance.disable();
+        }
+    }
+
+    // Listener utama untuk perubahan Dinas
     if (dinasSelectElement) {
-        dinasChoiceInstance = new Choices(dinasSelectElement, {
-            searchEnabled: false,
-            itemSelectText: '',
-            placeholder: true,
-            shouldSort: false,
-            placeholderValue: 'Pilih penanggung jawab terlebih dahulu'
+        dinasSelectElement.addEventListener('change', function() {
+            const dinasId = this.value;
+            
+            // 1. Update Unit Kerja
+            updateUnitKerjaOptions(dinasId);
+            
+            // 2. Update Penanggung Jawab
+            updatePenanggungJawabOptions(dinasId);
+            
+            // 3. Reset Penanggung Jawab yang sudah dipilih jika tidak cocok dengan dinas baru
+            if (penanggungJawabSelectElement.value) {
+                const currentPJValue = penanggungJawabSelectElement.value;
+                const isNumeric = /^\d+$/.test(currentPJValue);
+                
+                if (isNumeric) {
+                    const currentPJ = initialUserChoices.find(choice => choice.value == currentPJValue);
+                    
+                    // Jika PJ saat ini dari daftar dan dinasId-nya tidak cocok
+                    if (currentPJ && currentPJ.customProperties.dinasId != dinasId) {
+                        if (penanggungjawabChoiceInstance) {
+                            penanggungjawabChoiceInstance.removeActiveItems();
+                        }
+                    }
+                } else {
+                    // PJ adalah input manual, biarkan, tapi kosongkan hidden field PJ manual agar validasi server jalan
+                    if (pjManualInput) pjManualInput.value = '';
+                }
+            }
+
         });
+        
+        // Pemanggilan awal
+        setTimeout(() => {
+            if (dinasSelectElement.value) {
+                updateUnitKerjaOptions(dinasSelectElement.value);
+                updatePenanggungJawabOptions(dinasSelectElement.value);
+            } else {
+                updateUnitKerjaOptions(''); 
+                updatePenanggungJawabOptions('');
+            }
+        }, 100);
+    }
+
+    /**
+     * Memperbarui opsi Unit Kerja berdasarkan Dinas yang dipilih.
+     */
+    function updateUnitKerjaOptions(dinasId) {
+        if (!unitKerjaChoiceInstance) return;
+
+        if (!dinasId || dinasId === '') {
+            unitKerjaChoiceInstance.clearStore();
+            unitKerjaChoiceInstance.setChoices([
+                { value: '', label: 'Pilih dinas terlebih dahulu', selected: true, disabled: true }
+            ], 'value', 'label', true);
+            return;
+        }
+        
+        const filteredUnitKerja = unitKerjaData.filter(uk => uk.dinas_id == dinasId);
+        const currentValue = unitKerjaSelectElement.value;
+        
+        unitKerjaChoiceInstance.clearStore();
+        unitKerjaChoiceInstance.setChoices([
+            { value: '', label: 'Pilih Unit Kerja', selected: true, disabled: false },
+            ...filteredUnitKerja.map(uk => ({
+                value: uk.id,
+                label: uk.name || uk.nama,
+                selected: false
+            }))
+        ], 'value', 'label', true);
+        
+        if (currentValue && filteredUnitKerja.some(uk => uk.id == currentValue)) {
+            unitKerjaChoiceInstance.setChoiceByValue(currentValue.toString());
+        } else {
+             unitKerjaChoiceInstance.setChoiceByValue('');
+        }
     }
     
-    // Format number input for nilai_perolehan
+    /**
+     * Memperbarui opsi Penanggung Jawab berdasarkan Dinas yang dipilih.
+     */
+    function updatePenanggungJawabOptions(dinasId) {
+        if (!penanggungjawabChoiceInstance) return;
+        
+        // 1. Filter pilihan user berdasarkan dinasId
+        const filteredUserChoices = initialUserChoices.filter(choice => 
+            // Tampilkan semua jika dinasId kosong, atau tampilkan yang dinasId-nya cocok
+            !dinasId || dinasId === '' || choice.customProperties.dinasId == dinasId
+        );
+        
+        // Tambahkan placeholder kembali
+        const choices = [{ 
+            value: '', 
+            label: 'Pilih atau ketik nama penanggung jawab', 
+            selected: true, 
+            disabled: dinasId === '' 
+        }, ...filteredUserChoices];
+        
+        // 2. Set Choices baru
+        penanggungjawabChoiceInstance.clearStore();
+        penanggungjawabChoiceInstance.setChoices(choices, 'value', 'label', true);
+        
+        // 3. Jika dinasId kosong, disable field PJ
+        if (!dinasId || dinasId === '') {
+            penanggungjawabChoiceInstance.disable();
+        } else {
+            penanggungjawabChoiceInstance.enable();
+        }
+    }
+    
+    // --- Logika Nilai Perolehan ---
+    
     const nilaiInput = document.getElementById('nilai_perolehan');
     const nilaiInputDisplay = document.getElementById('nilai_perolehan_display');
     
@@ -850,7 +1004,8 @@ document.addEventListener('DOMContentLoaded', function() {
         return split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
     }
 
-    // File size validation
+    // --- Logika Validasi File ---
+    
     const fileInput = document.getElementById('lampiran_file');
     if (fileInput) {
         fileInput.addEventListener('change', function(e) {
@@ -862,7 +1017,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Risk calculation
+    // --- Logika Perhitungan Risiko ---
+    
     const levelKemungkinanSelect = document.getElementById('level_kemungkinan_id');
     const levelDampakSelect = document.getElementById('level_dampak_id');
     const besaranRisikoDisplay = document.getElementById('besaran_risiko_display');
@@ -886,7 +1042,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         besaranRisikoDisplay.value = besaranRisiko;
         
-        // Determine risk category based on score
+        // Tentukan kategori risiko berdasarkan skor
         let kategori = 'Belum dinilai';
         let badgeClass = 'bg-secondary';
         
@@ -913,8 +1069,10 @@ document.addEventListener('DOMContentLoaded', function() {
     if (levelDampakSelect) {
         levelDampakSelect.addEventListener('change', calculateRisk);
     }
+    
+    calculateRisk(); 
 
-    // Form submission with loading state
+    // --- Logika Submit Form ---
     const form = document.getElementById('createAssetBarangForm');
     const submitBtn = form.querySelector('button[type="submit"]');
     

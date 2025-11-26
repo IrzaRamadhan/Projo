@@ -75,38 +75,6 @@
                     
                     <div class="col-md-6">
                         <div class="mb-3">
-                            <label for="kode_bmd" class="form-label">Kode BMD</label>
-                            <input type="text" 
-                                   class="form-control @error('kode_bmd') is-invalid @enderror" 
-                                   id="kode_bmd" 
-                                   name="kode_bmd" 
-                                   value="{{ old('kode_bmd') }}" 
-                                   placeholder="Masukkan kode BMD">
-                            @error('kode_bmd')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="nomor_seri" class="form-label">Nomor Seri</label>
-                            <input type="text" 
-                                   class="form-control @error('nomor_seri') is-invalid @enderror" 
-                                   id="nomor_seri" 
-                                   name="nomor_seri" 
-                                   value="{{ old('nomor_seri') }}" 
-                                   placeholder="Masukkan nomor seri">
-                            @error('nomor_seri')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <div class="mb-3">
                             <label for="kategori" class="form-label">Kategori <span class="text-danger">*</span></label>
                             <select class="form-select @error('kategori') is-invalid @enderror" 
                                     id="kategori" 
@@ -125,53 +93,44 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="mb-3">
-                            <label for="penanggung_jawab_id" class="form-label">Penanggung Jawab <span class="text-danger">*</span></label>
-                            <select class="form-select @error('penanggung_jawab_id') is-invalid @enderror" 
-                                    id="penanggung_jawab_id" 
-                                    name="penanggung_jawab_id" 
-                                    required>
-                                @foreach($penanggungJawabOptions as $user)
-                                    <option value="{{ $user->id }}" data-dinas-id="{{ $user->dinas_id }}" {{ old('penanggung_jawab_id') == $user->id ? 'selected' : '' }}>
-                                        {{ $user->name }} @if($user->dinas) - {{ $user->dinas->nama }} @endif
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('penanggung_jawab_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            @if($userRole === 'diskominfo')
-                                <small class="text-muted">Pilih penanggung jawab, dinas akan otomatis terisi</small>
-                            @else
-                                <small class="text-muted">Penanggung jawab dari dinas Anda</small>
-                            @endif
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3">
                             <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
                             <select class="form-select @error('dinas_id') is-invalid @enderror" 
                                     id="dinas_id" 
                                     name="dinas_id" 
-                                    {{ $userRole !== 'diskominfo' ? 'readonly disabled' : '' }}
+                                    {{ in_array($userRole, ['admin dinas', 'opd']) ? 'readonly disabled' : '' }}
                                     required>
+                                <option value="">-- Pilih Dinas --</option>
                                 @foreach($dinas as $d)
                                     <option value="{{ $d->id }}" {{ old('dinas_id', $userDinasId) == $d->id ? 'selected' : '' }}>
                                         {{ $d->nama }}
                                     </option>
                                 @endforeach
                             </select>
-                            @if($userRole !== 'diskominfo')
+                            @if(in_array($userRole, ['admin dinas', 'opd']))
                                 <input type="hidden" name="dinas_id" value="{{ $userDinasId }}">
+                                <small class="text-muted">Dinas otomatis sesuai dengan OPD Anda</small>
+                            @else
+                                <small class="text-muted">Pilih dinas terlebih dahulu</small>
                             @endif
                             @error('dinas_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                            @if($userRole !== 'diskominfo')
-                                <small class="text-muted">Dinas otomatis sesuai dengan OPD Anda</small>
-                            @else
-                                <small class="text-muted">Untuk Diskominfo: Dinas akan otomatis terisi dari penanggung jawab</small>
-                            @endif
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="unit_kerja_id" class="form-label">Unit Kerja <span class="text-danger">*</span></label>
+                            <select class="form-select @error('unit_kerja_id') is-invalid @enderror" 
+                                    id="unit_kerja_id" 
+                                    name="unit_kerja_id" 
+                                    required>
+                                <option value="">Pilih dinas terlebih dahulu</option>
+                            </select>
+                            @error('unit_kerja_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <small class="text-muted">Unit kerja akan difilter berdasarkan dinas yang dipilih</small>
                         </div>
                     </div>
                 </div>
@@ -205,40 +164,6 @@
                                    disabled
                                    style="background-color: #e9ecef;">
                             <small class="text-muted">Status awal asset adalah pending, menunggu persetujuan verifikator</small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="mb-3">
-                            <label for="lokasi_id" class="form-label">Lokasi <span class="text-danger">*</span></label>
-                            <select class="form-select @error('lokasi_id') is-invalid @enderror" 
-                                    id="lokasi_id" 
-                                    name="lokasi_id" 
-                                    required>
-                                @foreach($lokasi as $l)
-                                    <option value="{{ $l->id }}" {{ old('lokasi_id') == $l->id ? 'selected' : '' }}>
-                                        {{ $l->nama }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('lokasi_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Map Container (Hidden by default) -->
-                <div class="row" id="mapContainer" style="display: none;">
-                    <div class="col-md-12">
-                        <div class="mb-3">
-                            <label class="form-label">Peta Lokasi</label>
-                            <div id="map" style="z-index: 0;"></div>
-                            <small class="text-muted d-block mt-2">
-                                <i class="ri-map-pin-line"></i> Lokasi ditampilkan berdasarkan koordinat yang tersimpan
-                            </small>
                         </div>
                     </div>
                 </div>
@@ -342,14 +267,33 @@ document.addEventListener('DOMContentLoaded', function() {
     let marker = null;
     
     // Data from backend
-    const lokasiData = @json($lokasi);
     const unitKerjaData = @json($unitKerjas);
     const userRole = @json($userRole);
     
     // Initialize Choices.js for select elements
     let choicesInstances = {};
+    let dinasChoiceInstance = null;
+    let unitKerjaChoiceInstance = null;
+    
     const selects = document.querySelectorAll('select');
+    const dinasSelectElement = document.getElementById('dinas_id');
+    const unitKerjaSelectElement = document.getElementById('unit_kerja_id');
+    
     selects.forEach(select => {
+        if (select.disabled) return;
+        
+        // Unit Kerja select - initialize with Choices
+        if (select.id === 'unit_kerja_id') {
+            unitKerjaChoiceInstance = new Choices(select, {
+                searchEnabled: true,
+                itemSelectText: '',
+                placeholder: true,
+                shouldSort: false,
+                placeholderValue: 'Pilih Unit Kerja'
+            });
+            return;
+        }
+        
         // Determine placeholder based on select field
         let placeholderText = 'Pilih...';
         const label = document.querySelector(`label[for="${select.id}"]`);
@@ -357,120 +301,79 @@ document.addEventListener('DOMContentLoaded', function() {
             placeholderText = label.textContent.replace('*', '').trim();
         }
         
-        choicesInstances[select.id] = new Choices(select, {
+        const choiceInstance = new Choices(select, {
             searchEnabled: true,
             itemSelectText: '',
             placeholder: true,
             placeholderValue: placeholderText,
             shouldSort: false
         });
+        
+        choicesInstances[select.id] = choiceInstance;
+        
+        // Store dinas choice instance for later use
+        if (select.id === 'dinas_id') {
+            dinasChoiceInstance = choiceInstance;
+        }
     });
     
-    // Handle Penanggung Jawab change for Diskominfo
-    const penanggungJawabSelect = document.getElementById('penanggung_jawab_id');
-    const dinasSelect = document.getElementById('dinas_id');
-    const unitKerjaSelect = document.getElementById('unit_kerja_id');
-    
-    if (penanggungJawabSelect && userRole === 'diskominfo') {
-        penanggungJawabSelect.addEventListener('change', function() {
-            const selectedOption = this.options[this.selectedIndex];
-            const dinasId = selectedOption.getAttribute('data-dinas-id');
-            
-            if (dinasId && choicesInstances['dinas_id']) {
-                choicesInstances['dinas_id'].setChoiceByValue(dinasId);
-                updateUnitKerjaOptions(dinasId);
+    // Handle Dinas change to filter Unit Kerja
+    if (dinasSelectElement && unitKerjaSelectElement && unitKerjaChoiceInstance) {
+        // Disable dinas for OPD roles
+        if (['admin dinas', 'opd'].includes(userRole)) {
+            if (dinasChoiceInstance) {
+                dinasChoiceInstance.disable();
             }
-        });
-    }
-    
-    // Handle Dinas change to update Unit Kerja options
-    if (dinasSelect) {
-        dinasSelect.addEventListener('change', function() {
+        }
+
+        // Filter unit kerja when dinas changes
+        dinasSelectElement.addEventListener('change', function() {
             updateUnitKerjaOptions(this.value);
         });
         
-        // Initial load
-        if (dinasSelect.value) {
-            updateUnitKerjaOptions(dinasSelect.value);
-        }
+        // Initial load - filter unit kerja if dinas is already selected
+        // Use setTimeout to ensure Choices.js is fully initialized
+        setTimeout(() => {
+            if (dinasSelectElement.value) {
+                updateUnitKerjaOptions(dinasSelectElement.value);
+            }
+        }, 100);
     }
     
     function updateUnitKerjaOptions(dinasId) {
-        if (!unitKerjaSelect || !choicesInstances['unit_kerja_id']) return;
-        
-        // Filter unit kerja by dinas
-        const filteredUnitKerja = unitKerjaData.filter(uk => uk.dinas_id == dinasId);
-        
-        // Clear and rebuild choices
-        choicesInstances['unit_kerja_id'].clearStore();
-        choicesInstances['unit_kerja_id'].setChoices(
-            filteredUnitKerja.map(uk => ({
-                value: uk.id,
-                label: uk.name || uk.nama,
-                selected: false
-            })),
-        'value', 'label', true);
-    }
-
-    // Handle location selection and show map
-    const lokasiSelect = document.getElementById('lokasi_id');
-    const mapContainer = document.getElementById('mapContainer');
-    const mapDiv = document.getElementById('map');
-    
-    lokasiSelect.addEventListener('change', function() {
-        const selectedLokasiId = this.value;
-        
-        if (!selectedLokasiId) {
-            // Hide map if no location selected
-            mapContainer.style.display = 'none';
-            if (map) {
-                map.remove();
-                map = null;
+        if (!unitKerjaChoiceInstance || !dinasId) {
+            // Clear unit kerja if no dinas selected
+            if (unitKerjaChoiceInstance) {
+                unitKerjaChoiceInstance.clearStore();
+                unitKerjaChoiceInstance.setChoices([
+                    { value: '', label: 'Pilih Dinas terlebih dahulu', selected: true, disabled: true }
+                ], 'value', 'label', true);
             }
             return;
         }
         
-        // Find selected location data
-        const selectedLokasi = lokasiData.find(l => l.id == selectedLokasiId);
+        // Filter unit kerja by dinas
+        const filteredUnitKerja = unitKerjaData.filter(uk => uk.dinas_id == dinasId);
         
-        if (selectedLokasi && selectedLokasi.latitude && selectedLokasi.longitude) {
-            // Show map container
-            mapContainer.style.display = 'block';
-            mapDiv.classList.add('show');
-            
-            // Initialize or update map
-            if (!map) {
-                map = L.map('map').setView([selectedLokasi.latitude, selectedLokasi.longitude], 16);
-                
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-                    maxZoom: 19
-                }).addTo(map);
-                
-                marker = L.marker([selectedLokasi.latitude, selectedLokasi.longitude]).addTo(map);
-                marker.bindPopup(`<b>${selectedLokasi.nama}</b><br>${selectedLokasi.alamat || ''}`).openPopup();
-            } else {
-                // Update existing map
-                map.setView([selectedLokasi.latitude, selectedLokasi.longitude], 16);
-                if (marker) {
-                    marker.setLatLng([selectedLokasi.latitude, selectedLokasi.longitude]);
-                    marker.bindPopup(`<b>${selectedLokasi.nama}</b><br>${selectedLokasi.alamat || ''}`).openPopup();
-                }
-            }
-            
-            // Invalidate size to fix display issues
-            setTimeout(() => {
-                map.invalidateSize();
-            }, 100);
-        } else {
-            // Hide map if location has no coordinates
-            mapContainer.style.display = 'none';
-            if (map) {
-                map.remove();
-                map = null;
-            }
+        // Get current value before clearing
+        const currentValue = unitKerjaSelectElement.value;
+        
+        // Clear and rebuild choices
+        unitKerjaChoiceInstance.clearStore();
+        unitKerjaChoiceInstance.setChoices([
+            { value: '', label: 'Pilih Unit Kerja', selected: true, disabled: false },
+            ...filteredUnitKerja.map(uk => ({
+                value: uk.id,
+                label: uk.name || uk.nama,
+                selected: false
+            }))
+        ], 'value', 'label', true);
+        
+        // Restore value if it's still valid
+        if (currentValue && filteredUnitKerja.some(uk => uk.id == currentValue)) {
+            unitKerjaChoiceInstance.setChoiceByValue(currentValue);
         }
-    });
+    }
 
     // Form submission with loading state
     const form = document.getElementById('createAssetSdmForm');

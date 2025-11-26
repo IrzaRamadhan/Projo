@@ -47,7 +47,10 @@ class AssetBarangController extends Controller
         // Diskominfo & Auditor: can see all assets from any dinas
         // Admin OPD, OPD Dinas, Verifikator: can only see assets from their dinas
         if (in_array($userRole, ['admin dinas', 'opd', 'verifikator']) && $user->dinas_id) {
-            $query->where('dinas_id', $user->dinas_id);
+            // Filter by unit_kerja that belongs to user's dinas
+            $query->whereHas('unitKerja', function($q) use ($user) {
+                $q->where('dinas_id', $user->dinas_id);
+            });
         }
 
         // Search functionality
@@ -124,11 +127,13 @@ class AssetBarangController extends Controller
         $user = Auth::user();
         $userRole = $user->role->name ?? null;
 
-        // Get dinas based on role
+        // Get dinas and unit_kerja based on role
         if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
             $dinas = Dinas::where('id', $user->dinas_id)->get();
+            $unitKerjas = \App\Models\UnitKerja::where('dinas_id', $user->dinas_id)->get();
         } else {
             $dinas = Dinas::all();
+            $unitKerjas = \App\Models\UnitKerja::all();
         }
 
         $lokasi = Lokasi::all();
@@ -151,6 +156,8 @@ class AssetBarangController extends Controller
 
         return view('admin.asset-barang.create', compact(
             'dinas', 
+            'unitKerjas',
+            'userRole',
             'lokasi', 
             'subKategoris', 
             'vendors', 
@@ -170,13 +177,13 @@ class AssetBarangController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'dinas_id' => 'nullable|exists:dinas,id',
+            'dinas_id' => 'required|exists:dinas,id',
+            'unit_kerja_id' => 'required|exists:unit_kerja,id',
             'lokasi_id' => 'required|exists:lokasis,id',
             'nama_asset' => 'required|string|max:255',
             'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd',
             'nomor_seri' => 'nullable|string|max:255',
             'kategori' => 'required|in:ti,non-ti',
-            'tanggal_pemeliharaan' => 'nullable|date',
             'periode_pemeliharaan' => 'nullable|in:3,6,12',
             
             // AssetBarang specific fields
@@ -220,13 +227,12 @@ class AssetBarangController extends Controller
 
             // Create Asset with PENDING status (SPRINT-2 Business Flow)
             $asset = Asset::create([
-                'dinas_id' => $request->dinas_id,
+                'unit_kerja_id' => $request->unit_kerja_id,
                 'lokasi_id' => $request->lokasi_id,
                 'nama_asset' => $request->nama_asset,
                 'kode_bmd' => $request->kode_bmd,
                 'nomor_seri' => $request->nomor_seri,
                 'kategori' => $request->kategori,
-                'tanggal_pemeliharaan' => $request->tanggal_pemeliharaan,
                 'periode_pemeliharaan' => $request->periode_pemeliharaan,
                 'status' => 'pending', // SPRINT-2: Always start as pending
                 'created_by' => $user->id,
@@ -344,11 +350,13 @@ class AssetBarangController extends Controller
         $user = Auth::user();
         $userRole = $user->role->name ?? null;
 
-        // Get dinas based on role
+        // Get dinas and unit_kerja based on role
         if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
             $dinas = Dinas::where('id', $user->dinas_id)->get();
+            $unitKerjas = \App\Models\UnitKerja::where('dinas_id', $user->dinas_id)->get();
         } else {
             $dinas = Dinas::all();
+            $unitKerjas = \App\Models\UnitKerja::all();
         }
 
         $lokasi = Lokasi::all();
@@ -379,7 +387,9 @@ class AssetBarangController extends Controller
 
         return view('admin.asset-barang.edit', compact(
             'assetBarang', 
-            'dinas', 
+            'dinas',
+            'unitKerjas',
+            'userRole',
             'lokasi', 
             'subKategoris', 
             'vendors', 
@@ -400,13 +410,13 @@ class AssetBarangController extends Controller
     public function update(Request $request, Asset $assetBarang): RedirectResponse
     {
         $request->validate([
-            'dinas_id' => 'nullable|exists:dinas,id',
+            'dinas_id' => 'required|exists:dinas,id',
+            'unit_kerja_id' => 'required|exists:unit_kerja,id',
             'lokasi_id' => 'required|exists:lokasis,id',
             'nama_asset' => 'required|string|max:255',
             'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $assetBarang->id,
             'nomor_seri' => 'nullable|string|max:255',
             'kategori' => 'required|in:ti,non-ti',
-            'tanggal_pemeliharaan' => 'nullable|date',
             'periode_pemeliharaan' => 'nullable|in:3,6,12',
             
             // AssetBarang specific fields
@@ -456,13 +466,12 @@ class AssetBarangController extends Controller
 
             // Update Asset (without changing status)
             $assetBarang->update([
-                'dinas_id' => $request->dinas_id,
+                'unit_kerja_id' => $request->unit_kerja_id,
                 'lokasi_id' => $request->lokasi_id,
                 'nama_asset' => $request->nama_asset,
                 'kode_bmd' => $request->kode_bmd,
                 'nomor_seri' => $request->nomor_seri,
                 'kategori' => $request->kategori,
-                'tanggal_pemeliharaan' => $request->tanggal_pemeliharaan,
                 'periode_pemeliharaan' => $request->periode_pemeliharaan,
                 'updated_by' => $user->id,
             ]);
@@ -660,10 +669,13 @@ class AssetBarangController extends Controller
             }
 
             $userRole = $user->role->name ?? null;
-            if ($userRole === 'verifikator' && $user->dinas_id !== $assetBarang->dinas_id) {
-                return redirect()
-                    ->back()
-                    ->with('error', 'Anda hanya dapat menyetujui asset dari dinas Anda');
+            if ($userRole === 'verifikator') {
+                $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
+                if ($user->dinas_id !== $assetDinasId) {
+                    return redirect()
+                        ->back()
+                        ->with('error', 'Anda hanya dapat menyetujui asset dari dinas Anda');
+                }
             }
 
             $assetBarang->update([
@@ -699,10 +711,13 @@ class AssetBarangController extends Controller
             }
 
             $userRole = $user->role->name ?? null;
-            if ($userRole === 'verifikator' && $user->dinas_id !== $assetBarang->dinas_id) {
-                return redirect()
-                    ->back()
-                    ->with('error', 'Anda hanya dapat menolak asset dari dinas Anda');
+            if ($userRole === 'verifikator') {
+                $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
+                if ($user->dinas_id !== $assetDinasId) {
+                    return redirect()
+                        ->back()
+                        ->with('error', 'Anda hanya dapat menolak asset dari dinas Anda');
+                }
             }
 
             $assetBarang->update([
@@ -775,19 +790,19 @@ class AssetBarangController extends Controller
                 'nama_asset' => 'required|string|max:255',
                 'kode_bmd' => 'nullable|string|max:100',
                 'nomor_seri' => 'nullable|string|max:100',
-                'kategori' => 'nullable|string|max:100',
-                'lokasi_id' => 'required|exists:lokasi,id',
                 'periode_pemeliharaan' => 'nullable|integer|min:1|max:120',
                 
                 // Riwayat Pemeliharaan (F2.2)
-                'tanggal_jadwal_pemeliharaan' => 'required|date',
-                'tanggal_realisasi_pemeliharaan' => 'required|date',
+                'tanggal_realisasi_pemeliharaan' => 'nullable|date', // Auto-filled dengan hari ini
                 'vendor_id' => 'nullable|exists:vendors,id',
                 'biaya_pemeliharaan' => 'nullable|numeric|min:0',
                 'catatan_teknis_pemeliharaan' => 'required|string',
                 'jenis_pemeliharaan' => 'required|in:terjadwal,insidental',
                 'bukti_pemeliharaan' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             ]);
+            
+            // Auto-set tanggal realisasi ke hari ini jika tidak diisi
+            $validated['tanggal_realisasi_pemeliharaan'] = $validated['tanggal_realisasi_pemeliharaan'] ?? now()->format('Y-m-d');
 
             // Handle file upload
             if ($request->hasFile('bukti_pemeliharaan')) {
@@ -805,8 +820,6 @@ class AssetBarangController extends Controller
                 'nama_asset' => $validated['nama_asset'],
                 'kode_bmd' => $validated['kode_bmd'],
                 'nomor_seri' => $validated['nomor_seri'],
-                'kategori' => $validated['kategori'],
-                'lokasi_id' => $validated['lokasi_id'],
                 'periode_pemeliharaan' => $validated['periode_pemeliharaan'],
                 
                 // Status back to aktif
@@ -824,7 +837,6 @@ class AssetBarangController extends Controller
             // Log riwayat pemeliharaan ke tabel terpisah
             AssetMaintenanceLog::create([
                 'asset_id' => $assetBarang->id,
-                'tanggal_jadwal' => $validated['tanggal_jadwal_pemeliharaan'],
                 'tanggal_realisasi' => $validated['tanggal_realisasi_pemeliharaan'],
                 'vendor_id' => $validated['vendor_id'],
                 'biaya' => $validated['biaya_pemeliharaan'] ?? 0,

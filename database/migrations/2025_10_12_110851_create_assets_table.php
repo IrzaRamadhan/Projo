@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('kode_bmd')->nullable()->comment('Kode Barang Milik Daerah');
             $table->string('nomor_seri')->nullable()->comment('Nomor seri perangkat');
             $table->string('nama_asset')->comment('Nama aset (misal: Laptop Lenovo ThinkPad X230)');
-            $table->foreignId('dinas_id')->constrained('dinas');
+            $table->foreignId('unit_kerja_id')->constrained('unit_kerja')->comment('Unit kerja yang memiliki asset (setiap unit_kerja memiliki dinas_id)');
             $table->enum('kategori', ['ti', 'non-ti'])->comment('Kategori: TI atau Non-TI');
             $table->foreignId('lokasi_id')->constrained('lokasis');
             $table->date('tanggal_pemeliharaan')->nullable()->comment('Tanggal pemeliharaan terakhir atau terjadwal');

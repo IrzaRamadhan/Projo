@@ -76,44 +76,11 @@
                     
                     <div class="col-md-6">
                         <div class="mb-3">
-                            <label for="kode_bmd" class="form-label">Kode BMD</label>
-                            <input type="text" 
-                                   class="form-control @error('kode_bmd') is-invalid @enderror" 
-                                   id="kode_bmd" 
-                                   name="kode_bmd" 
-                                   value="{{ old('kode_bmd', $assetSdm->kode_bmd) }}" 
-                                   placeholder="Masukkan kode BMD">
-                            @error('kode_bmd')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="nomor_seri" class="form-label">Nomor Seri</label>
-                            <input type="text" 
-                                   class="form-control @error('nomor_seri') is-invalid @enderror" 
-                                   id="nomor_seri" 
-                                   name="nomor_seri" 
-                                   value="{{ old('nomor_seri', $assetSdm->nomor_seri) }}" 
-                                   placeholder="Masukkan nomor seri">
-                            @error('nomor_seri')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <div class="mb-3">
                             <label for="kategori" class="form-label">Kategori <span class="text-danger">*</span></label>
                             <select class="form-select @error('kategori') is-invalid @enderror" 
                                     id="kategori" 
                                     name="kategori" 
                                     required>
-                                <option value="">Pilih Kategori</option>
                                 <option value="ti" {{ old('kategori', $assetSdm->kategori) == 'ti' ? 'selected' : '' }}>TI (Teknologi Informasi)</option>
                                 <option value="non-ti" {{ old('kategori', $assetSdm->kategori) == 'non-ti' ? 'selected' : '' }}>Non-TI</option>
                             </select>
@@ -127,28 +94,49 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="mb-3">
-                            <label for="penanggung_jawab_id" class="form-label">Penanggung Jawab <span class="text-danger">*</span></label>
-                            <select class="form-select @error('penanggung_jawab_id') is-invalid @enderror" 
-                                    id="penanggung_jawab_id" 
-                                    name="penanggung_jawab_id" 
+                            <label for="dinas_id" class="form-label">Dinas <span class="text-danger">*</span></label>
+                            <select class="form-select @error('dinas_id') is-invalid @enderror" 
+                                    id="dinas_id" 
+                                    name="dinas_id" 
+                                    {{ in_array($userRole, ['admin dinas', 'opd']) ? 'readonly disabled' : '' }}
                                     required>
-                                <option value="">Pilih Penanggung Jawab</option>
-                                @foreach($penanggungJawabOptions as $user)
-                                    <option value="{{ $user->id }}" data-dinas-id="{{ $user->dinas_id }}" {{ old('penanggung_jawab_id', $assetSdm->penanggung_jawab_id) == $user->id ? 'selected' : '' }}>
-                                        {{ $user->name }} @if($user->dinas) - {{ $user->dinas->nama }} @endif
+                                <option value="">-- Pilih Dinas --</option>
+                                @foreach($dinas as $d)
+                                    <option value="{{ $d->id }}" {{ old('dinas_id', $assetSdm->unitKerja->dinas_id ?? $userDinasId) == $d->id ? 'selected' : '' }}>
+                                        {{ $d->nama }}
                                     </option>
                                 @endforeach
                             </select>
-                            @error('penanggung_jawab_id')
+                            @if(in_array($userRole, ['admin dinas', 'opd']))
+                                <input type="hidden" name="dinas_id" value="{{ $userDinasId }}">
+                                <small class="text-muted">Dinas otomatis sesuai dengan OPD Anda</small>
+                            @else
+                                <small class="text-muted">Pilih dinas terlebih dahulu</small>
+                            @endif
+                            @error('dinas_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                            @if($userRole === 'diskominfo')
-                                <small class="text-muted">Pilih penanggung jawab, dinas akan otomatis terisi</small>
-                            @else
-                                <small class="text-muted">Penanggung jawab dari dinas Anda</small>
-                            @endif
                         </div>
                     </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="unit_kerja_id" class="form-label">Unit Kerja <span class="text-danger">*</span></label>
+                            <select class="form-select @error('unit_kerja_id') is-invalid @enderror" 
+                                    id="unit_kerja_id" 
+                                    name="unit_kerja_id" 
+                                    required>
+                                <option value="">Pilih dinas terlebih dahulu</option>
+                            </select>
+                            @error('unit_kerja_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <small class="text-muted">Unit kerja akan difilter berdasarkan dinas yang dipilih</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
 
                     <div class="col-md-6">
                         <div class="mb-3">
@@ -395,10 +383,12 @@ document.addEventListener('DOMContentLoaded', function() {
             updateUnitKerjaOptions(this.value);
         });
         
-        // Initial load
-        if (dinasSelect.value) {
-            updateUnitKerjaOptions(dinasSelect.value);
-        }
+        // Initial load - use setTimeout to ensure Choices.js is fully initialized
+        setTimeout(() => {
+            if (dinasSelect.value) {
+                updateUnitKerjaOptions(dinasSelect.value);
+            }
+        }, 100);
     }
     
     function updateUnitKerjaOptions(dinasId) {

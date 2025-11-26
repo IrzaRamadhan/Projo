@@ -81,45 +81,6 @@
                                 
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="kategori" class="form-label">Kategori <span class="text-danger">*</span></label>
-                                        <select class="form-select @error('kategori') is-invalid @enderror" 
-                                                id="kategori" 
-                                                name="kategori" 
-                                                required>
-                                            <option value="">-- Pilih Kategori --</option>
-                                            <option value="ti" {{ old('kategori', $asset->kategori) == 'ti' ? 'selected' : '' }}>TI</option>
-                                            <option value="non-ti" {{ old('kategori', $asset->kategori) == 'non-ti' ? 'selected' : '' }}>Non-TI</option>
-                                        </select>
-                                        @error('kategori')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label for="lokasi_id" class="form-label">Lokasi <span class="text-danger">*</span></label>
-                                        <select class="form-select @error('lokasi_id') is-invalid @enderror" 
-                                                id="lokasi_id" 
-                                                name="lokasi_id" 
-                                                required>
-                                            <option value="">-- Pilih Lokasi --</option>
-                                            @foreach(\App\Models\Lokasi::all() as $lokasi)
-                                                <option value="{{ $lokasi->id }}" {{ old('lokasi_id', $asset->lokasi_id) == $lokasi->id ? 'selected' : '' }}>
-                                                    {{ $lokasi->nama }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        @error('lokasi_id')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-                                
-                                <div class="col-md-6">
-                                    <div class="mb-3">
                                         <label for="periode_pemeliharaan" class="form-label">Periode Pemeliharaan (Bulan)</label>
                                         <input type="number" 
                                                class="form-control @error('periode_pemeliharaan') is-invalid @enderror" 
@@ -145,26 +106,8 @@
                             <h6 class="mb-0 text-primary"><i class="ri-tools-line me-2"></i>Riwayat Pemeliharaan</h6>
                         </div>
                         <div class="card-body">
-                            {{-- Jadwal Pemeliharaan --}}
+                            {{-- Tanggal Realisasi (Auto-set ke hari ini) --}}
                             <div class="row">
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label for="tanggal_jadwal_pemeliharaan" class="form-label">
-                                            Tanggal Jadwal <span class="text-danger">*</span>
-                                        </label>
-                                        <input type="date" 
-                                               class="form-control @error('tanggal_jadwal_pemeliharaan') is-invalid @enderror" 
-                                               id="tanggal_jadwal_pemeliharaan" 
-                                               name="tanggal_jadwal_pemeliharaan" 
-                                               value="{{ old('tanggal_jadwal_pemeliharaan') }}"
-                                               required>
-                                        @error('tanggal_jadwal_pemeliharaan')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                        <small class="text-muted">Tanggal kapan pemeliharaan ini dijadwalkan</small>
-                                    </div>
-                                </div>
-
                                 <div class="col-md-6">
                                     <div class="mb-3">
                                         <label for="tanggal_realisasi_pemeliharaan" class="form-label">
@@ -174,12 +117,13 @@
                                                class="form-control @error('tanggal_realisasi_pemeliharaan') is-invalid @enderror" 
                                                id="tanggal_realisasi_pemeliharaan" 
                                                name="tanggal_realisasi_pemeliharaan" 
-                                               value="{{ old('tanggal_realisasi_pemeliharaan', date('Y-m-d')) }}"
+                                               value="{{ date('Y-m-d') }}"
+                                               readonly
                                                required>
                                         @error('tanggal_realisasi_pemeliharaan')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                        <small class="text-muted">Tanggal kapan pemeliharaan ini selesai dilakukan</small>
+                                        <small class="text-muted">Otomatis terisi dengan tanggal hari ini</small>
                                     </div>
                                 </div>
                             </div>

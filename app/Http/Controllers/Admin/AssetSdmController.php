@@ -119,34 +119,11 @@ class AssetSdmController extends Controller
             $dinas = Dinas::all();
         }
 
-        $lokasi = Lokasi::all();
         $unitKerjas = UnitKerja::with('dinas')->get();
-        
-        // Get penanggung jawab options based on role
-        if ($userRole === 'diskominfo') {
-            // Diskominfo can select any user as penanggung jawab
-            $penanggungJawabOptions = User::with('dinas')
-                ->whereHas('role', function($q) {
-                    $q->whereIn('name', ['admin dinas', 'opd', 'verifikator']);
-                })
-                ->orderBy('name')
-                ->get();
-        } else {
-            // Other OPD can only select users from their own dinas
-            $penanggungJawabOptions = User::with('dinas')
-                ->where('dinas_id', $user->dinas_id)
-                ->whereHas('role', function($q) {
-                    $q->whereIn('name', ['admin dinas', 'opd', 'verifikator']);
-                })
-                ->orderBy('name')
-                ->get();
-        }
 
         return view('admin.asset-sdm.create', compact(
             'dinas', 
-            'lokasi', 
             'unitKerjas', 
-            'penanggungJawabOptions',
             'userRole',
             'userDinasId'
         ));
@@ -159,17 +136,12 @@ class AssetSdmController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'dinas_id' => 'required|exists:dinas,id',
-            'lokasi_id' => 'required|exists:lokasis,id',
-            'penanggung_jawab_id' => 'required|exists:users,id',
+            'unit_kerja_id' => 'required|exists:unit_kerja,id',
             'nama_asset' => 'required|string|max:255',
-            'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd',
-            'nomor_seri' => 'nullable|string|max:255',
             'kategori' => 'required|in:ti,non-ti',
             'periode_pemeliharaan' => 'nullable|in:3,6,12',
             
             // AssetSdm specific fields
-            'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
             'nip' => 'nullable|string|max:255',
             'jabatan' => 'nullable|string|max:255',
             'catatan' => 'nullable|string',
@@ -182,12 +154,8 @@ class AssetSdmController extends Controller
             
             // Create Asset with PENDING status (SPRINT-2 Business Flow)
             $asset = Asset::create([
-                'dinas_id' => $request->dinas_id,
-                'lokasi_id' => $request->lokasi_id,
-                'penanggung_jawab_id' => $request->penanggung_jawab_id,
+                'unit_kerja_id' => $request->unit_kerja_id,
                 'nama_asset' => $request->nama_asset,
-                'kode_bmd' => $request->kode_bmd,
-                'nomor_seri' => $request->nomor_seri,
                 'kategori' => $request->kategori,
                 'periode_pemeliharaan' => $request->periode_pemeliharaan ?? 12,
                 'status' => 'pending', // SPRINT-2: Always start as pending
@@ -245,7 +213,7 @@ class AssetSdmController extends Controller
      */
     public function edit(Asset $assetSdm)
     {
-        $assetSdm->load('assetSdm');
+        $assetSdm->load(['assetSdm', 'unitKerja.dinas']);
 
         $user = Auth::user();
         $userRole = $user->role->name ?? null;
@@ -258,35 +226,12 @@ class AssetSdmController extends Controller
             $dinas = Dinas::all();
         }
 
-        $lokasi = Lokasi::all();
         $unitKerjas = UnitKerja::with('dinas')->get();
-        
-        // Get penanggung jawab options based on role
-        if ($userRole === 'diskominfo') {
-            // Diskominfo can select any user as penanggung jawab
-            $penanggungJawabOptions = \App\Models\User::with('dinas')
-                ->whereHas('role', function($q) {
-                    $q->whereIn('name', ['admin dinas', 'opd', 'verifikator']);
-                })
-                ->orderBy('name')
-                ->get();
-        } else {
-            // Other OPD can only select users from their own dinas
-            $penanggungJawabOptions = \App\Models\User::with('dinas')
-                ->where('dinas_id', $user->dinas_id)
-                ->whereHas('role', function($q) {
-                    $q->whereIn('name', ['admin dinas', 'opd', 'verifikator']);
-                })
-                ->orderBy('name')
-                ->get();
-        }
 
         return view('admin.asset-sdm.edit', compact(
             'assetSdm', 
             'dinas', 
-            'lokasi', 
             'unitKerjas', 
-            'penanggungJawabOptions',
             'userRole',
             'userDinasId'
         ));
@@ -329,17 +274,12 @@ class AssetSdmController extends Controller
 
         // Regular update with validation
         $request->validate([
-            'dinas_id' => 'required|exists:dinas,id',
-            'lokasi_id' => 'required|exists:lokasis,id',
-            'penanggung_jawab_id' => 'required|exists:users,id',
+            'unit_kerja_id' => 'required|exists:unit_kerja,id',
             'nama_asset' => 'required|string|max:255',
-            'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $assetSdm->id,
-            'nomor_seri' => 'nullable|string|max:255',
             'kategori' => 'required|in:ti,non-ti',
             'periode_pemeliharaan' => 'nullable|in:3,6,12',
             
             // AssetSdm specific fields
-            'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
             'nip' => 'nullable|string|max:255',
             'jabatan' => 'nullable|string|max:255',
             'catatan' => 'nullable|string',
@@ -352,12 +292,8 @@ class AssetSdmController extends Controller
 
             // Update Asset (without changing status)
             $assetSdm->update([
-                'dinas_id' => $request->dinas_id,
-                'lokasi_id' => $request->lokasi_id,
-                'penanggung_jawab_id' => $request->penanggung_jawab_id,
+                'unit_kerja_id' => $request->unit_kerja_id,
                 'nama_asset' => $request->nama_asset,
-                'kode_bmd' => $request->kode_bmd,
-                'nomor_seri' => $request->nomor_seri,
                 'kategori' => $request->kategori,
                 'periode_pemeliharaan' => $request->periode_pemeliharaan ?? 12,
                 'updated_by' => $user->id,
@@ -808,35 +744,13 @@ class AssetSdmController extends Controller
 
     /**
      * Delete sertifikat
+     * NOTE: Deletion is prevented for SDM assets as per requirement #9
      */
     public function deleteSertifikat(Asset $assetSdm, AssetSdmSertifikat $sertifikat): RedirectResponse
     {
-        try {
-            DB::beginTransaction();
-
-            // Pastikan sertifikat milik asset SDM ini
-            if ($sertifikat->asset_sdm_id !== $assetSdm->assetSdm->id) {
-                return redirect()->back()->with('error', 'Sertifikat tidak ditemukan.');
-            }
-
-            $sertifikat->delete();
-
-            DB::commit();
-
-            return redirect()->route('asset-sdm.show', $assetSdm->id)
-                ->with('success', 'Sertifikat berhasil dihapus.');
-
-        } catch (Exception $e) {
-            DB::rollBack();
-
-            Log::error('Error deleting sertifikat: ' . $e->getMessage(), [
-                'asset_sdm_id' => $assetSdm->id,
-                'sertifikat_id' => $sertifikat->id,
-            ]);
-
-            return redirect()->back()
-                ->with('error', 'Terjadi kesalahan saat menghapus sertifikat.');
-        }
+        // REQUIREMENT #9: Prevent deletion of maintenance records for SDM assets
+        return redirect()->back()
+            ->with('error', 'Penghapusan sertifikat kompetensi (riwayat pemeliharaan) untuk Asset SDM tidak diperbolehkan.');
     }
 
     /**

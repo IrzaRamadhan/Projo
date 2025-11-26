@@ -16,7 +16,7 @@ class Asset extends Model
         'kategori',
         'jenis_asset',
         'lokasi_id',
-        'dinas_id',
+        'unit_kerja_id',
         'penanggung_jawab_id',
         'tanggal_pemeliharaan',
         'tanggal_pemeliharaan_selesai',
@@ -101,9 +101,19 @@ class Asset extends Model
         return $this->belongsTo(Lokasi::class);
     }
 
+    public function unitKerja(): BelongsTo
+    {
+        return $this->belongsTo(UnitKerja::class, 'unit_kerja_id');
+    }
+
+    /**
+     * Get dinas through unit kerja relationship
+     */
     public function dinas(): BelongsTo
     {
-        return $this->belongsTo(Dinas::class);
+        return $this->belongsTo(Dinas::class, 'unit_kerja_id')
+            ->join('unit_kerja', 'dinas.id', '=', 'unit_kerja.dinas_id')
+            ->where('unit_kerja.id', $this->unit_kerja_id);
     }
 
     public function penanggungJawab(): BelongsTo
