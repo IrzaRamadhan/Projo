@@ -37,7 +37,7 @@ class RiskPeraturanController extends Controller
             'amanat' => 'nullable|string',
         ]);
         
-        $validated['created_by'] = Auth::id();
+        // created_by field removed from migration
         
         PeraturanRisiko::create($validated);
         

@@ -17,44 +17,44 @@ class KompetensiSeeder extends Seeder
     {
         $kompetensis = [
             // Kompetensi Teknis IT
-            ['nama' => 'Administrasi Jaringan', 'deskripsi' => 'Kemampuan mengelola dan memelihara jaringan komputer'],
-            ['nama' => 'Keamanan Siber', 'deskripsi' => 'Kemampuan mengamankan sistem informasi dari ancaman siber'],
-            ['nama' => 'Administrasi Server', 'deskripsi' => 'Kemampuan mengelola dan memelihara server'],
-            ['nama' => 'Pemrograman Web', 'deskripsi' => 'Kemampuan mengembangkan aplikasi berbasis web'],
-            ['nama' => 'Pemrograman Mobile', 'deskripsi' => 'Kemampuan mengembangkan aplikasi mobile'],
-            ['nama' => 'Database Administration', 'deskripsi' => 'Kemampuan mengelola database'],
-            ['nama' => 'DevOps', 'deskripsi' => 'Kemampuan integrasi pengembangan dan operasional sistem'],
-            ['nama' => 'Cloud Computing', 'deskripsi' => 'Kemampuan mengelola infrastruktur cloud'],
-            ['nama' => 'Data Analytics', 'deskripsi' => 'Kemampuan analisis dan pengolahan data'],
-            ['nama' => 'UI/UX Design', 'deskripsi' => 'Kemampuan merancang antarmuka dan pengalaman pengguna'],
+            ['nama' => 'Administrasi Jaringan'],
+            ['nama' => 'Keamanan Siber'],
+            ['nama' => 'Administrasi Server'],
+            ['nama' => 'Pemrograman Web'],
+            ['nama' => 'Pemrograman Mobile'],
+            ['nama' => 'Database Administration'],
+            ['nama' => 'DevOps'],
+            ['nama' => 'Cloud Computing'],
+            ['nama' => 'Data Analytics'],
+            ['nama' => 'UI/UX Design'],
             
             // Kompetensi Manajerial
-            ['nama' => 'Manajemen Proyek', 'deskripsi' => 'Kemampuan mengelola proyek IT'],
-            ['nama' => 'Kepemimpinan', 'deskripsi' => 'Kemampuan memimpin tim'],
-            ['nama' => 'Manajemen Risiko', 'deskripsi' => 'Kemampuan mengidentifikasi dan mengelola risiko'],
-            ['nama' => 'Perencanaan Strategis', 'deskripsi' => 'Kemampuan menyusun strategi organisasi'],
+            ['nama' => 'Manajemen Proyek'],
+            ['nama' => 'Kepemimpinan'],
+            ['nama' => 'Manajemen Risiko'],
+            ['nama' => 'Perencanaan Strategis'],
             
             // Kompetensi Administrasi
-            ['nama' => 'Administrasi Perkantoran', 'deskripsi' => 'Kemampuan mengelola administrasi kantor'],
-            ['nama' => 'Pengelolaan Arsip', 'deskripsi' => 'Kemampuan mengelola arsip dan dokumentasi'],
-            ['nama' => 'Pelayanan Publik', 'deskripsi' => 'Kemampuan memberikan pelayanan kepada masyarakat'],
+            ['nama' => 'Administrasi Perkantoran'],
+            ['nama' => 'Pengelolaan Arsip'],
+            ['nama' => 'Pelayanan Publik'],
             
             // Kompetensi Soft Skills
-            ['nama' => 'Komunikasi', 'deskripsi' => 'Kemampuan berkomunikasi efektif'],
-            ['nama' => 'Kerja Sama Tim', 'deskripsi' => 'Kemampuan bekerja dalam tim'],
-            ['nama' => 'Pemecahan Masalah', 'deskripsi' => 'Kemampuan mengidentifikasi dan menyelesaikan masalah'],
+            ['nama' => 'Komunikasi'],
+            ['nama' => 'Kerja Sama Tim'],
+            ['nama' => 'Pemecahan Masalah'],
             
             // Kompetensi Khusus Pemerintahan
-            ['nama' => 'Tata Kelola Pemerintahan', 'deskripsi' => 'Kemampuan memahami tata kelola pemerintahan'],
-            ['nama' => 'Kebijakan Publik', 'deskripsi' => 'Kemampuan memahami dan mengimplementasikan kebijakan publik'],
-            ['nama' => 'Smart City', 'deskripsi' => 'Kemampuan implementasi konsep kota cerdas'],
-            ['nama' => 'E-Government', 'deskripsi' => 'Kemampuan implementasi pemerintahan elektronik'],
+            ['nama' => 'Tata Kelola Pemerintahan'],
+            ['nama' => 'Kebijakan Publik'],
+            ['nama' => 'Smart City'],
+            ['nama' => 'E-Government'],
             
             // Kompetensi Lainnya
-            ['nama' => 'Bahasa Inggris', 'deskripsi' => 'Kemampuan berbahasa Inggris'],
-            ['nama' => 'Microsoft Office', 'deskripsi' => 'Kemampuan menggunakan aplikasi Microsoft Office'],
-            ['nama' => 'Presentasi', 'deskripsi' => 'Kemampuan menyampaikan presentasi'],
-            ['nama' => 'Pelatihan dan Pengembangan', 'deskripsi' => 'Kemampuan melatih dan mengembangkan SDM'],
+            ['nama' => 'Bahasa Inggris'],
+            ['nama' => 'Microsoft Office'],
+            ['nama' => 'Presentasi'],
+            ['nama' => 'Pelatihan dan Pengembangan'],
         ];
 
         $timestamp = Carbon::now();
@@ -64,6 +64,6 @@ class KompetensiSeeder extends Seeder
             $kompetensi['updated_at'] = $timestamp;
         }
 
-        DB::table('kompetensis')->insert($kompetensis);
+        DB::table('kompetensi')->insert($kompetensis);
     }
 }

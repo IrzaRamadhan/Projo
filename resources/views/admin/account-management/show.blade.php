@@ -19,7 +19,7 @@
                     </div>
                     <div class="card-body">
                         @php
-                            $currentRole = strtolower(auth()->user()->role->name ?? '');
+                            $currentRole = strtolower(auth()->user()->role->nama ?? '');
                             $canEdit = false;
                             
                             // Diskominfo can edit all users
@@ -97,10 +97,10 @@
                                         @if($currentRole === 'diskominfo')
                                             @php $dinasList = \App\Models\Dinas::pluck('nama', 'id')->toArray(); @endphp
                                             @include('partials.searchable-select', [
-                                                'name' => 'dinas_id',
-                                                'id' => 'dinas_id',
+                                                // 'name' => 'dinas_id', // TODO: Field removed from migration
+                                                // 'id' => 'dinas_id', // TODO: Field removed from migration
                                                 'options' => $dinasList,
-                                                'selected' => old('dinas_id', $user->dinas_id ?? ''),
+                                                // 'selected' => old('dinas_id', $user->dinas_id ?? ''), // TODO: Field removed from migration
                                             ])
                                         @else
                                             <p class="form-control-plaintext">{{ $user->dinas ? $user->dinas->name : '-' }}</p>
@@ -174,7 +174,7 @@
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Role</label>
-                                    <p class="form-control-plaintext">{{ ucfirst($user->role->name) }}</p>
+                                    <p class="form-control-plaintext">{{ ucfirst($user->role->nama) }}</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -246,7 +246,7 @@
                                                 @endif
                                             </div>
                                             
-                                            @if(auth()->user()->role->name === 'diskominfo' && $user->status_verifikasi === 'menunggu_verifikasi')
+                                            @if(auth()->user()->role->nama === 'diskominfo' && $user->status_verifikasi === 'menunggu_verifikasi')
                                             <div class="row mt-4">
                                                 <div class="col-12">
                                                     <div class="d-flex gap-2">

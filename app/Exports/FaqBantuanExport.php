@@ -56,7 +56,7 @@ class FaqBantuanExport implements FromQuery, WithHeadings, WithMapping, ShouldAu
             $faq->id,
             $faq->judul,
             strip_tags($faq->jawaban), // Remove HTML tags for clean export
-            $faq->role->name ?? '-',
+            $faq->role->nama ?? '-',
             $faq->created_at ? \Carbon\Carbon::parse($faq->created_at)->format('d-m-Y H:i:s') : '-',
             $faq->updated_at ? \Carbon\Carbon::parse($faq->updated_at)->format('d-m-Y H:i:s') : '-',
         ];

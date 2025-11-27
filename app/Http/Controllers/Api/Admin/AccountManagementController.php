@@ -121,9 +121,9 @@ class AccountManagementController extends Controller
 
             // Role-based access: allow diskoninfo and auditor to view all; admin dinas only their dinas
             $current = Auth::user();
-            $currentRole = $current->role->name ?? '';
+            $currentRole = $current->role->nama ?? '';
             if (strtolower($currentRole) === 'admin dinas' && $current->dinas_id) {
-                $query->where('dinas_id', $current->dinas_id);
+                // $query->where('dinas_id', $current->dinas_id); // TODO: Field removed from migration
             } elseif (!in_array(strtolower($currentRole), ['diskominfo', 'admin dinas', 'auditor'])) {
                 return response()->json([
                     'status' => 'error',
@@ -217,7 +217,7 @@ class AccountManagementController extends Controller
             $user = User::with(['role', 'dinas'])->findOrFail($id);
 
             $current = Auth::user();
-            $currentRole = $current->role->name ?? '';
+            $currentRole = $current->role->nama ?? '';
 
             // Admin Dinas can only view users in their dinas
             if (strtolower($currentRole) === 'admin dinas' && $current->dinas_id && $user->dinas_id !== $current->dinas_id) {
@@ -314,7 +314,7 @@ class AccountManagementController extends Controller
 
             // Only Diskominfo and Admin Dinas can create accounts via API
             $current = Auth::user();
-            $currentRole = $current->role->name ?? '';
+            $currentRole = $current->role->nama ?? '';
             if (!in_array(strtolower($currentRole), ['diskominfo', 'admin dinas'])) {
                 return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
             }
@@ -326,7 +326,7 @@ class AccountManagementController extends Controller
                 $roleName = strtolower($selectedRole->name);
                 if (!in_array($roleName, ['diskominfo', 'auditor'])) {
                     $request->validate([
-                        'dinas_id' => 'required|exists:dinas,id'
+                        // 'dinas_id' => 'required|exists:dinas,id' // TODO: Field removed from migration
                     ]);
                     $dinasId = $request->dinas_id;
                 }
@@ -443,7 +443,7 @@ class AccountManagementController extends Controller
             $user = User::findOrFail($id);
 
             $current = Auth::user();
-            $currentRole = $current->role->name ?? '';
+            $currentRole = $current->role->nama ?? '';
             if (strtolower($currentRole) === 'admin dinas' && $current->dinas_id && $user->dinas_id !== $current->dinas_id) {
                 return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
             }
@@ -553,7 +553,7 @@ class AccountManagementController extends Controller
             }
 
             $current = Auth::user();
-            $currentRole = $current->role->name ?? '';
+            $currentRole = $current->role->nama ?? '';
             if (strtolower($currentRole) === 'admin dinas' && $current->dinas_id && $user->dinas_id !== $current->dinas_id) {
                 return response()->json(['status' => 'error', 'message' => 'Forbidden'], 403);
             }

@@ -50,36 +50,52 @@
                             @method('PUT')
                             <div class="row g-4">
                                 
-                                <!-- Pertanyaan/Judul -->
+                                <!-- Pertanyaan -->
                                 <div class="col-12">
-                                    <label for="judul" class="form-label">Pertanyaan <span class="text-danger">*</span></label>
+                                    <label for="pertanyaan" class="form-label">Pertanyaan <span class="text-danger">*</span></label>
                                     <input type="text" 
-                                           class="form-control @error('judul') is-invalid @enderror" 
-                                           id="judul" 
-                                           name="judul" 
-                                           value="{{ old('judul', $data->judul) }}" 
+                                           class="form-control @error('pertanyaan') is-invalid @enderror" 
+                                           id="pertanyaan" 
+                                           name="pertanyaan" 
+                                           value="{{ old('pertanyaan', $data->pertanyaan) }}" 
                                            placeholder="Masukkan pertanyaan FAQ..."
                                            required>
-                                    @error('judul')
+                                    @error('pertanyaan')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
 
-                                <!-- Role -->
-                                <div class="col-xl-12">
-                                    <label for="role_id" class="form-label">Role <span class="text-danger">*</span></label>
-                                    <select class="form-select @error('role_id') is-invalid @enderror" 
-                                            id="role_id" 
-                                            name="role_id" 
+                                <!-- Kategori -->
+                                <div class="col-xl-6">
+                                    <label for="kategori" class="form-label">Kategori <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('kategori') is-invalid @enderror" 
+                                            id="kategori" 
+                                            name="kategori" 
                                             required>
-                                        <option value="">Pilih Role</option>
-                                        @foreach($roles as $role)
-                                            <option value="{{ $role->id }}" {{ (old('role_id', $data->role_id) == $role->id) ? 'selected' : '' }}>
-                                                {{ $role->name }}
-                                            </option>
-                                        @endforeach
+                                        <option value="">Pilih Kategori</option>
+                                        <option value="Umum" {{ old('kategori', $data->kategori) == 'Umum' ? 'selected' : '' }}>Umum</option>
+                                        <option value="Akun" {{ old('kategori', $data->kategori) == 'Akun' ? 'selected' : '' }}>Akun</option>
+                                        <option value="Asset" {{ old('kategori', $data->kategori) == 'Asset' ? 'selected' : '' }}>Asset</option>
+                                        <option value="SDM" {{ old('kategori', $data->kategori) == 'SDM' ? 'selected' : '' }}>SDM</option>
+                                        <option value="Risiko" {{ old('kategori', $data->kategori) == 'Risiko' ? 'selected' : '' }}>Risiko</option>
+                                        <option value="Teknis" {{ old('kategori', $data->kategori) == 'Teknis' ? 'selected' : '' }}>Teknis</option>
                                     </select>
-                                    @error('role_id')
+                                    @error('kategori')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- Urutan -->
+                                <div class="col-xl-6">
+                                    <label for="urutan" class="form-label">Urutan Tampil</label>
+                                    <input type="number" 
+                                           class="form-control @error('urutan') is-invalid @enderror" 
+                                           id="urutan" 
+                                           name="urutan" 
+                                           value="{{ old('urutan', $data->urutan ?? 0) }}" 
+                                           min="0"
+                                           placeholder="0">
+                                    @error('urutan')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -184,13 +200,13 @@
 
         // Initialize Choices.js for select elements
         document.addEventListener('DOMContentLoaded', function() {
-            // Role select
-            const roleSelect = document.getElementById('role_id');
-            if (roleSelect) {
-                new Choices(roleSelect, {
+            // Kategori select
+            const kategoriSelect = document.getElementById('kategori');
+            if (kategoriSelect) {
+                new Choices(kategoriSelect, {
                     searchEnabled: true,
                     placeholder: true,
-                    placeholderValue: 'Pilih Role...',
+                    placeholderValue: 'Pilih Kategori...',
                     noResultsText: 'Tidak ada hasil ditemukan',
                     noChoicesText: 'Tidak ada pilihan tersedia',
                     itemSelectText: 'Tekan untuk memilih',
@@ -200,8 +216,8 @@
 
         // Form validation
         document.getElementById('faqEditForm').addEventListener('submit', function(e) {
-            const judul = document.getElementById('judul').value.trim();
-            const roleId = document.getElementById('role_id').value;
+            const pertanyaan = document.getElementById('pertanyaan').value.trim();
+            const kategori = document.getElementById('kategori').value;
             
             // Get CKEditor content and update the hidden textarea
             let jawaban = '';
@@ -219,18 +235,18 @@
             // Clear previous errors
             clearAllErrors();
 
-            // Validate judul
-            if (!judul) {
-                showFieldError('judul', 'Pertanyaan harus diisi');
+            // Validate pertanyaan
+            if (!pertanyaan) {
+                showFieldError('pertanyaan', 'Pertanyaan harus diisi');
                 hasError = true;
-            } else if (judul.length < 10) {
-                showFieldError('judul', 'Pertanyaan minimal 10 karakter');
+            } else if (pertanyaan.length < 10) {
+                showFieldError('pertanyaan', 'Pertanyaan minimal 10 karakter');
                 hasError = true;
             }
 
-            // Validate role
-            if (!roleId) {
-                showFieldError('role_id', 'Role harus dipilih');
+            // Validate kategori
+            if (!kategori) {
+                showFieldError('kategori', 'Kategori harus dipilih');
                 hasError = true;
             }
 

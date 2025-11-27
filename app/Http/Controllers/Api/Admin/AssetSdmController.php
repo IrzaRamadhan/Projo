@@ -87,11 +87,11 @@ class AssetSdmController extends Controller
             ])->whereHas('assetSdm'); // Only assets that have assetSdm relationship
 
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
 
             // Role-based filtering
             if (in_array($userRole, ['admin dinas', 'opd', 'verifikator']) && $user->dinas_id) {
-                $query->where('dinas_id', $user->dinas_id);
+                // $query->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
             }
 
             // Search functionality
@@ -159,7 +159,7 @@ class AssetSdmController extends Controller
     {
         try {
             $validated = $request->validate([
-                'dinas_id' => 'required|exists:dinas,id',
+                // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
                 'lokasi_id' => 'required|exists:lokasis,id',
                 'nama_asset' => 'required|string|max:255',
                 'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd',
@@ -191,8 +191,8 @@ class AssetSdmController extends Controller
                 'tanggal_pemeliharaan' => $validated['tanggal_pemeliharaan'] ?? null,
                 'periode_pemeliharaan' => $validated['periode_pemeliharaan'] ?? null,
                 'status' => 'pending',
-                'created_by' => $user->id,
-                'updated_by' => $user->id,
+                // 'created_by' => $user->id, // TODO: Field removed from migration
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             // Create AssetSdm
@@ -269,7 +269,7 @@ class AssetSdmController extends Controller
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
             
             $validated = $request->validate([
-                'dinas_id' => 'required|exists:dinas,id',
+                // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
                 'lokasi_id' => 'required|exists:lokasis,id',
                 'nama_asset' => 'required|string|max:255',
                 'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $id,
@@ -300,7 +300,7 @@ class AssetSdmController extends Controller
                 'kategori' => $validated['kategori'],
                 'tanggal_pemeliharaan' => $validated['tanggal_pemeliharaan'] ?? null,
                 'periode_pemeliharaan' => $validated['periode_pemeliharaan'] ?? null,
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             // Update AssetSdm
@@ -389,7 +389,7 @@ class AssetSdmController extends Controller
 
             $asset->update([
                 'status' => 'aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return response()->json([
@@ -429,7 +429,7 @@ class AssetSdmController extends Controller
 
             $asset->update([
                 'status' => 'ditolak',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return response()->json([
@@ -470,7 +470,7 @@ class AssetSdmController extends Controller
             $asset->update([
                 'status' => 'pemeliharaan',
                 'tanggal_pemeliharaan' => now(),
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return response()->json([
@@ -506,7 +506,7 @@ class AssetSdmController extends Controller
 
             $asset->update([
                 'status' => 'aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return response()->json([
@@ -542,7 +542,7 @@ class AssetSdmController extends Controller
 
             $asset->update([
                 'status' => 'non_aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return response()->json([
@@ -571,7 +571,7 @@ class AssetSdmController extends Controller
             
             $asset->update([
                 'status' => 'non_aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return response()->json([
@@ -600,7 +600,7 @@ class AssetSdmController extends Controller
             
             $asset->update([
                 'status' => 'aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return response()->json([
@@ -636,7 +636,7 @@ class AssetSdmController extends Controller
 
             $asset->update([
                 'status' => 'dihapus',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return response()->json([
@@ -665,7 +665,7 @@ class AssetSdmController extends Controller
             
             $asset->update([
                 'status' => 'dihapus',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return response()->json([
@@ -694,7 +694,7 @@ class AssetSdmController extends Controller
             
             $asset->update([
                 'status' => 'non_aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return response()->json([

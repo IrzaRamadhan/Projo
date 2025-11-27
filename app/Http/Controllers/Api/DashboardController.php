@@ -155,9 +155,9 @@ class DashboardController extends Controller
 
             // Build base asset query scoped by user role (same logic as web DashboardController)
             $assetQuery = \App\Models\Asset::query();
-            $userRole = strtolower($user->role->name ?? '');
+            $userRole = strtolower($user->role->nama ?? '');
             if (in_array($userRole, ['opd', 'verificator', 'verifikator']) && $user->dinas_id) {
-                $assetQuery->where('dinas_id', $user->dinas_id);
+                // $assetQuery->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
             }
 
             // Common stats (available to all roles but scoped where appropriate)
@@ -195,7 +195,7 @@ class DashboardController extends Controller
                 case 'opd':
                     // OPD sees scoped asset numbers and their profile status
                     $stats = [
-                        'my_faqs' => \App\Models\FaqBantuan::where('role_id', $user->role_id)->count(),
+                        'total_faqs' => \App\Models\FaqBantuan::count(),
                         'profile_status' => $user->status,
                         'assets' => [
                             'grand_total' => $assetGrandTotal,
@@ -256,7 +256,7 @@ class DashboardController extends Controller
     {
         $permissions = [];
 
-        $roleName = strtolower($user->role->name ?? '');
+        $roleName = strtolower($user->role->nama ?? '');
 
         switch ($roleName) {
             case 'diskominfo':

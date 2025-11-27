@@ -82,14 +82,14 @@
                                         <li><a class="dropdown-item" href="javascript:void(0)">A - Z</a></li>
                                     </ul>
                                 </div>
-                                @if(auth()->user()->role && in_array(strtolower(auth()->user()->role->name), ['diskominfo', 'admin dinas']))
+                                @if(auth()->user()->role && in_array(strtolower(auth()->user()->role->nama), ['diskominfo', 'admin dinas']))
                                 <button type="button" class="btn btn-light-primary" data-bs-toggle="modal"
                                     data-bs-target="#createContactModal">
                                     <i class="bi bi-plus-lg me-1"></i>Create Acccount
                                 </button>
                                 @endif
                                 
-                                @if(auth()->user()->role && strtolower(auth()->user()->role->name) === 'diskominfo')
+                                @if(auth()->user()->role && strtolower(auth()->user()->role->nama) === 'diskominfo')
                                 <button id="bulkDeleteBtn" type="button" class="btn btn-light-danger d-none">
                                     <i class="ri-delete-bin-line me-1"></i>Delete Selected
                                     <span class="badge bg-white text-danger rounded-pill ms-2 d-none" id="selectedCount">0</span>
@@ -207,7 +207,7 @@
                                 <div class="col-12" id="dinasSelectWrapper" style="display: none;">
                                     <label for="dinas_id" class="form-label">Dinas</label>
                                     @php 
-                                        $currentRole = strtolower(auth()->user()->role->name ?? '');
+                                        $currentRole = strtolower(auth()->user()->role->nama ?? '');
                                         $dinasOptions = $dinas->pluck('name','id')->toArray();
                                     @endphp
                                     
@@ -218,7 +218,7 @@
                                     @else
                                         {{-- Diskominfo can select any dinas --}}
                                         @include('partials.searchable-select', [
-                                            'name' => 'dinas_id',
+                                            // 'name' => 'dinas_id', // TODO: Field removed from migration
                                             'options' => array_merge(['' => 'Pilih Dinas'], $dinasOptions),
                                             'id' => 'dinas_id'
                                         ])
@@ -569,7 +569,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const roleSelect = document.getElementById('contactStatus');
             const dinasWrapper = document.getElementById('dinasSelectWrapper');
-            const currentUserRole = '{{ strtolower(auth()->user()->role->name ?? "") }}';
+            const currentUserRole = '{{ strtolower(auth()->user()->role->nama ?? "") }}';
             
             if (roleSelect && dinasWrapper) {
                 function updateDinasVisibility() {

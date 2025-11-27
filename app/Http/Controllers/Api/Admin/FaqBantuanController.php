@@ -84,9 +84,9 @@ class FaqBantuanController extends Controller
                 });
             }
 
-            // Filter by role
-            if ($request->filled('role_id')) {
-                $query->where('role_id', $request->get('role_id'));
+            // Filter by kategori
+            if ($request->filled('kategori')) {
+                $query->where('kategori', $request->get('kategori'));
             }
 
             $data = $query->paginate($perPage);
@@ -203,27 +203,27 @@ class FaqBantuanController extends Controller
         try {
             // Validate and store the new FAQ entry
             $request->validate([
-                'judul' => 'required|string|max:255',
+                'pertanyaan' => 'required|string|max:255',
                 'jawaban' => 'required|string|min:10',
-                'role_id' => 'required|exists:roles,id'
+                'kategori' => 'required|string|in:Umum,Akun,Asset,SDM,Risiko,Teknis',
+                'urutan' => 'nullable|integer|min:0'
             ]);
 
             // Debug: Log the request data to check CKEditor content
             Log::info('FAQ Store Request Data:', [
-                'judul' => $request->judul,
+                'pertanyaan' => $request->pertanyaan,
                 'jawaban' => $request->jawaban,
                 'jawaban_length' => strlen($request->jawaban),
-                'role_id' => $request->role_id
+                'kategori' => $request->kategori,
+                'urutan' => $request->urutan
             ]);
 
             $faq = FaqBantuan::create([
-                'judul' => $request->judul,
+                'pertanyaan' => $request->pertanyaan,
                 'jawaban' => $request->jawaban,
-                'role_id' => $request->role_id
+                'kategori' => $request->kategori,
+                'urutan' => $request->urutan ?? 0
             ]);
-
-            // Load the role relationship
-            $faq->load('role');
 
             Log::info('FAQ Created Successfully:', ['id' => $faq->id]);
 
@@ -301,16 +301,14 @@ class FaqBantuanController extends Controller
         try {
             // Validate and update the FAQ entry
             $request->validate([
-                'judul' => 'required|string|max:255',
+                'pertanyaan' => 'required|string|max:255',
                 'jawaban' => 'required|string',
-                'role_id' => 'required|exists:roles,id',
+                'kategori' => 'required|string|in:Umum,Akun,Asset,SDM,Risiko,Teknis',
+                'urutan' => 'nullable|integer|min:0'
             ]);
 
             $faq = FaqBantuan::findOrFail($id);
-            $faq->update($request->only(['judul', 'jawaban', 'role_id']));
-
-            // Load the role relationship
-            $faq->load('role');
+            $faq->update($request->only(['pertanyaan', 'jawaban', 'kategori', 'urutan']));
 
             return response()->json([
                 'status' => 'success',

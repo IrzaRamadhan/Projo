@@ -26,7 +26,7 @@
             <div class="d-flex align-items-center justify-content-between">
                 <h6 class="mb-0">Detail Asset Barang</h6>
                 <div class="btn-group">
-                    @if(in_array(auth()->user()->role->name, ['diskominfo', 'admin dinas', 'opd']))
+                    @if(in_array(auth()->user()->role->nama, ['diskominfo', 'admin dinas', 'opd']))
                     <a href="{{ route('asset-barang.edit', $assetBarang->id) }}" class="btn btn-warning">
                         <i class="ri-edit-line me-1"></i>Edit
                     </a>

@@ -13,26 +13,26 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
-
-        $this->call(RoleSeeder::class);
-        $this->call(DinasSeeder::class);
-        $this->call(UnitKerjaSeeder::class);
-        $this->call(FaqBantuanSeeder::class);
-        $this->call(UserSeeder::class);
-        $this->call(SubKategoriSeeder::class);
-        $this->call(LokasiSeeder::class);
-        $this->call(VendorSeeder::class);
-        $this->call(AssetSeeder::class);
-        $this->call(AssetBarangSeeder::class);
-        $this->call(AssetSdmSeeder::class);
-        $this->call(KompetensiSeeder::class);
-        $this->call(RiskManagementSeeder::class);
-        $this->call(RiskInformationSeeder::class);
+        // Seed master data
+        $this->call([
+            RoleSeeder::class,
+            DinasSeeder::class,
+            UnitKerjaSeeder::class,
+            UserSeeder::class,
+            LokasiSeeder::class,
+            VendorSeeder::class,
+            SubKategoriSeeder::class,
+            KompetensiSeeder::class,
+            FaqBantuanSeeder::class,
+            
+            // Risk management seeders
+            KategoriRisikoSeeder::class,
+            SasaranRisikoSeeder::class,
+            AreaDampakRisikoSeeder::class,
+            LevelDampakRisikoSeeder::class,
+            LevelKemungkinanRisikoSeeder::class,
+            RisikoMatrixSeeder::class,
+            RiskSettingSeeder::class, // Generic risk settings
+        ]);
     }
 }

@@ -13,7 +13,7 @@ class RiskAssessment extends Model
     protected $fillable = [
         'judul_risiko',
         'deskripsi_risiko',
-        'dinas_id',
+        // 'dinas_id', // TODO: Field removed from migration
         'user_id',
         'asset_id',
         'sasaran_spbe_id',
@@ -92,7 +92,7 @@ class RiskAssessment extends Model
     // Scopes untuk query filtering berdasarkan role
     public function scopeForDinas($query, $dinasId)
     {
-        return $query->where('dinas_id', $dinasId);
+        // return $query->where('dinas_id', $dinasId); // TODO: Field removed from migration
     }
 
     public function scopeForUser($query, $userId)
@@ -109,7 +109,7 @@ class RiskAssessment extends Model
         
         // Admin dinas dan OPD hanya bisa lihat data dinas mereka
         if ($user->hasRole(['admin dinas', 'opd'])) {
-            return $query->where('dinas_id', $user->dinas_id);
+            // return $query->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
         }
         
         // Default: hanya data yang dibuat user sendiri

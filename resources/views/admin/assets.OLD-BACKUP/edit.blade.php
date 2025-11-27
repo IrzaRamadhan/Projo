@@ -139,7 +139,7 @@
                                 <div id="dinas_static_display" class="form-control" style="background-color: #e9ecef; color: #212529;">
                                     {{ $asset->dinas->name ?? 'Tidak ada dinas' }}
                                 </div>
-                                <input type="hidden" id="dinas_id" name="dinas_id" value="{{ old('dinas_id', $asset->dinas_id) }}">
+                                // <input type="hidden" id="dinas_id" name="dinas_id" value="{{ old('dinas_id', $asset->dinas_id) }}"> // TODO: Field removed from migration
                                 @error('dinas_id')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror

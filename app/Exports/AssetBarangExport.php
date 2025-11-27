@@ -32,12 +32,12 @@ class AssetBarangExport implements FromQuery, WithHeadings, WithMapping, ShouldA
             ]);
 
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
 
         // Filter berdasarkan role
         if ($userRole === 'opd' && $user->dinas_id) {
             $query->whereHas('asset', function ($q) use ($user) {
-                $q->where('dinas_id', $user->dinas_id);
+                // $q->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
             });
         } elseif ($userRole === 'verifikator') {
             if (!$this->request->filled('status_verifikasi')) {

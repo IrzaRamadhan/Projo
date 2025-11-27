@@ -107,7 +107,7 @@
                                                    title="Detail">
                                                     <i class="ri-eye-line"></i>
                                                 </a>
-                                                @if(Auth::user()->role->name === 'diskominfo')
+                                                @if(Auth::user()->role->nama === 'diskominfo')
                                                 <form action="{{ route('risk-assessments.destroy', $assessment->id) }}" 
                                                       method="POST" 
                                                       class="d-inline"

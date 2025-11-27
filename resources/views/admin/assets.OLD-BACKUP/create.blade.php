@@ -300,7 +300,7 @@
 
                     <!-- Condition & Status -->
                     <div class="row">
-                        <div class="col-md-{{ auth()->user()->role && in_array(auth()->user()->role->name, ['diskominfo', 'opd']) ? '12' : '6' }}">
+                        <div class="col-md-{{ auth()->user()->role && in_array(auth()->user()->role->nama, ['diskominfo', 'opd']) ? '12' : '6' }}">
                             <div class="mb-3">
                                 <label for="kondisi" class="form-label">Kondisi <span class="text-danger">*</span></label>
                                 <select class="form-select @error('kondisi') is-invalid @enderror" id="kondisi" name="kondisi" required>
@@ -313,7 +313,7 @@
                                 @enderror
                             </div>
                         </div>
-                        @if(auth()->user()->role && !in_array(auth()->user()->role->name, ['diskominfo', 'opd']))
+                        @if(auth()->user()->role && !in_array(auth()->user()->role->nama, ['diskominfo', 'opd']))
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
@@ -406,7 +406,7 @@
             });
 
             // Map of userId => dinas_id generated server-side to ensure reliable lookup
-            const userDinasMap = @json($users->pluck('dinas_id', 'id')) || {};
+            // const userDinasMap = @json($users->pluck('dinas_id', 'id')) || {}; // TODO: Field removed from migration
 
             // Initialize map (hidden by default)
             map = L.map('map').setView([-6.9175, 107.6191], 13); // Default to Bandung

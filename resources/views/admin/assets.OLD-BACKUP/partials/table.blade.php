@@ -228,7 +228,7 @@
                     </td>
                     <td class="text-center">
                         @php
-                            $userRole = auth()->user()->role->name ?? null;
+                            $userRole = auth()->user()->role->nama ?? null;
                             $userDinasId = auth()->user()->dinas_id;
                             $assetDinasId = $asset->dinas_id;
                             
@@ -367,13 +367,13 @@
         </div>
         <h5 class="text-muted">Belum ada asset</h5>
         <p class="text-muted mb-4">
-            @if(auth()->user()->role->name === 'verifikator')
+            @if(auth()->user()->role->nama === 'verifikator')
                 Belum ada asset yang perlu diverifikasi
             @else
                 Mulai dengan menambahkan asset pertama Anda
             @endif
         </p>
-        @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
+        @if(in_array(auth()->user()->role->nama, ['opd', 'diskominfo']))
         <a href="{{ route('assets.create') }}" class="btn btn-primary">
             <i class="ri-add-line me-1"></i>Tambah Asset Pertama
         </a>

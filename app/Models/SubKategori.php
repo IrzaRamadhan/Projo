@@ -2,11 +2,21 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class SubKategori extends Model
 {
+    use HasFactory;
+
+    protected $table = 'sub_kategori';
+
     protected $fillable = [
-        'nama'
+        'nama',
     ];
+
+    public function assetBarangs()
+    {
+        return $this->hasMany(AssetBarang::class, 'sub_kategori_id');
+    }
 }

@@ -17,7 +17,7 @@ class NotificationComposer
     {
         if (Auth::check()) {
             $user = Auth::user();
-            $role = $user->role->name;
+            $role = $user->role->nama;
             
             $notifications = $this->getNotificationsByRole($role);
             

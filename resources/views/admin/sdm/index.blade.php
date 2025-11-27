@@ -67,7 +67,7 @@
                         <a href="{{ route('sdm.export', request()->query()) }}" class="btn btn-success">
                             <i class="ri-file-excel-2-line me-1"></i>Export Excel
                         </a>
-                        @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
+                        @if(in_array(auth()->user()->role->nama, ['opd', 'diskominfo']))
                         <a href="{{ route('sdm.create') }}" class="btn btn-primary">
                             <i class="ri-add-line me-1"></i>Tambah SDM
                         </a>

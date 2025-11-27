@@ -9,13 +9,13 @@ class AssetBarang extends Model
 {
     use HasFactory;
 
-    protected $table = 'asset_barangs';
+    protected $table = 'asset_barang';
 
     protected $fillable = [
         'asset_id',
         'sub_kategori_id',
-        'penanggung_jawab',
         'vendor_id',
+        'lokasi_id',
         'nilai_perolehan',
         'tanggal_perolehan',
         'kondisi',
@@ -28,37 +28,38 @@ class AssetBarang extends Model
     ];
 
     protected $casts = [
+        'tanggal_perolehan' => 'date',
         'is_parent' => 'boolean',
         'is_child' => 'boolean',
     ];
 
     public function asset()
     {
-        return $this->belongsTo(Asset::class);
+        return $this->belongsTo(Asset::class, 'asset_id');
     }
 
     public function subKategori()
     {
-        return $this->belongsTo(SubKategori::class);
-    }
-
-    public function penanggungJawab()
-    {
-        return $this->belongsTo(User::class, 'penanggung_jawab');
+        return $this->belongsTo(SubKategori::class, 'sub_kategori_id');
     }
 
     public function vendor()
     {
-        return $this->belongsTo(Vendor::class);
+        return $this->belongsTo(Vendor::class, 'vendor_id');
     }
 
-    public function parentAsset()
+    public function lokasi()
     {
-        return $this->belongsTo(Asset::class, 'asset_parent_id');
+        return $this->belongsTo(Lokasi::class, 'lokasi_id');
     }
 
-    public function childAssets()
+    public function parent()
     {
-        return $this->hasMany(AssetBarang::class, 'asset_parent_id', 'asset_id');
+        return $this->belongsTo(AssetBarang::class, 'asset_parent_id');
+    }
+
+    public function children()
+    {
+        return $this->hasMany(AssetBarang::class, 'asset_parent_id');
     }
 }

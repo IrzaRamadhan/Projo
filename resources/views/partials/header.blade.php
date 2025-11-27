@@ -434,8 +434,8 @@
                 <div class="dropdown pe-dropdown-mega d-none d-md-block">
                     <button class="header-profile-btn btn gap-1 text-start" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <span class="header-btn btn position-relative">
-                            @if(Auth::user()->avatar)
-                                <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="Avatar Image" class="img-fluid rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+                            @if(Auth::user()->profile)
+                                <img src="{{ asset('storage/' . Auth::user()->profile) }}" alt="Avatar Image" class="img-fluid rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
                             @else
                                 <i class="bi bi-person-circle" style="font-size: 1.8rem;"></i>
                             @endif
@@ -443,13 +443,13 @@
                         </span>
                         <div class="d-none d-lg-block pe-2">
                             <span class="d-block mb-0 fs-13 fw-semibold" id="headerUserName">{{ Auth::user()->name }}</span>
-                            <span class="d-block mb-0 fs-12 text-muted text-uppercase" id="headerUserRole">{{ Auth::user()->role->name }}</span>
+                            <span class="d-block mb-0 fs-12 text-muted text-uppercase" id="headerUserRole">{{ Auth::user()->role->nama }}</span>
                         </div>
                     </button>
                     <div class="dropdown-menu dropdown-mega-sm header-dropdown-menu p-3">
                         <div class="border-bottom pb-2 mb-2 d-flex align-items-center gap-2">
-                            @if(Auth::user()->avatar)
-                                <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="Avatar Image" class="avatar-md rounded-circle" style="width: 48px; height: 48px; object-fit: cover;">
+                            @if(Auth::user()->profile)
+                                <img src="{{ asset('storage/' . Auth::user()->profile) }}" alt="Avatar Image" class="avatar-md rounded-circle" style="width: 48px; height: 48px; object-fit: cover;">
                             @else
                                 <i class="bi bi-person-circle" style="font-size: 3rem;"></i>
                             @endif

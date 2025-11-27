@@ -13,14 +13,14 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        Role::create(['name' => 'diskominfo']);
-        Role::create(['name' => 'opd']);
-        Role::create(['name' => 'verifikator']);
-        Role::create(['name' => 'auditor']);
-        Role::create(['name' => 'admin dinas']);
+        Role::create(['nama' => 'diskominfo']);
+        Role::create(['nama' => 'opd']);
+        Role::create(['nama' => 'verifikator']);
+        Role::create(['nama' => 'auditor']);
+        Role::create(['nama' => 'admin dinas']);
         // Staff Dinas removed as per SPRINT-2 requirements
-        Role::create(['name' => 'teknisi']); // Read-only: Asset & Dashboard
-        Role::create(['name' => 'bidang']); // Read-only: Asset & Dashboard
-        Role::create(['name' => 'seksi']); // Read-only: Asset & Dashboard
+        Role::create(['nama' => 'teknisi']); // Read-only: Asset & Dashboard
+        Role::create(['nama' => 'bidang']); // Read-only: Asset & Dashboard
+        Role::create(['nama' => 'seksi']); // Read-only: Asset & Dashboard
     }
 }

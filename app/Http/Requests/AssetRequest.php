@@ -30,7 +30,7 @@ class AssetRequest extends FormRequest
             'sub_kategori_id' => 'required|exists:sub_kategoris,id',
             'lokasi_id' => 'required|exists:lokasis,id',
             'penanggungjawab' => 'required|exists:users,id',
-            'dinas_id' => 'required|exists:dinas,id',
+            // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'vendor_id' => 'required|exists:vendors,id',
             'tanggal_perolehan' => 'required|date|before_or_equal:today',
             // 'tanggal_pemeliharaan' => 'required|date|before_or_equal:today',

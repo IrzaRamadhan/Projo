@@ -13,19 +13,15 @@ class UnitKerja extends Model
 
     protected $fillable = [
         'nama',
-        'name',
-        'code',
-        'dinas_id',
-        'description',
     ];
 
-    public function dinas()
+    public function users()
     {
-        return $this->belongsTo(Dinas::class);
+        return $this->hasMany(User::class, 'unit_kerja_id');
     }
 
-    public function assetSdms()
+    public function assets()
     {
-        return $this->hasMany(AssetSdm::class, 'unit_kerja_id');
+        return $this->hasMany(Asset::class, 'unit_kerja_id');
     }
 }

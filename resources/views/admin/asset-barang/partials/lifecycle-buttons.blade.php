@@ -15,7 +15,7 @@
         <div class="row g-3">
             @php
                 $user = auth()->user();
-                $userRole = strtolower($user->role->name ?? '');
+                $userRole = strtolower($user->role->nama ?? '');
                 $isOPD = $userRole === 'opd';
                 $isAdminDinas = $userRole === 'admin dinas';
                 $isDiskominfo = $userRole === 'diskominfo';

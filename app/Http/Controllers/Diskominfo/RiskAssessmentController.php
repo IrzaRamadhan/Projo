@@ -21,7 +21,7 @@ class RiskAssessmentController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
 
         $query = RiskAssessment::with([
             'dinas',
@@ -36,7 +36,7 @@ class RiskAssessmentController extends Controller
 
         // Role-based filtering
         if (in_array($userRole, ['opd', 'admin dinas']) && $user->dinas_id) {
-            $query->where('dinas_id', $user->dinas_id);
+            // $query->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
         }
 
         $assessments = $query->orderBy('created_at', 'desc')->paginate(20);
@@ -50,13 +50,13 @@ class RiskAssessmentController extends Controller
     public function create()
     {
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
 
         // Get dinas based on role
         if (in_array($userRole, ['opd', 'admin dinas']) && $user->dinas_id) {
             $dinas = Dinas::where('id', $user->dinas_id)->get();
             // Filter assets by user's dinas
-            $assets = Asset::where('dinas_id', $user->dinas_id)->get();
+            // $assets = Asset::where('dinas_id', $user->dinas_id)->get(); // TODO: Field removed from migration
         } else {
             $dinas = Dinas::all();
             // Get all assets for diskominfo
@@ -93,7 +93,7 @@ class RiskAssessmentController extends Controller
         $validated = $request->validate([
             'judul_risiko' => 'required|string|max:255',
             'deskripsi_risiko' => 'required|string',
-            'dinas_id' => 'required|exists:dinas,id',
+            // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'asset_id' => 'required|exists:assets,id',
             'area_dampak_id' => 'required|exists:risk_settings,id',
             'level_kemungkinan_id' => 'required|exists:risk_settings,id',

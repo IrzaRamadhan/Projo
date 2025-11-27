@@ -12,7 +12,7 @@
             <div class="d-flex align-items-center justify-content-between">
                 <h5 class="mb-0">Detail SDM</h5>
                 <div>
-                    @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
+                    @if(in_array(auth()->user()->role->nama, ['opd', 'diskominfo']))
                     <a href="{{ route('sdm.edit', $sdm->sdm_id) }}" class="btn btn-primary me-2">
                         <i class="ri-pencil-line me-1"></i>Edit
                     </a>

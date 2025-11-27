@@ -9,18 +9,14 @@ class Kompetensi extends Model
 {
     use HasFactory;
 
-    protected $table = 'kompetensis';
+    protected $table = 'kompetensi';
 
     protected $fillable = [
         'nama',
-        'deskripsi',
     ];
 
-    /**
-     * Relasi ke sertifikat SDM
-     */
-    public function sertifikats()
+    public function maintenanceSdms()
     {
-        return $this->hasMany(AssetSdmSertifikat::class, 'kompetensi_id');
+        return $this->hasMany(MaintenanceSdm::class, 'kompetensi_id');
     }
 }

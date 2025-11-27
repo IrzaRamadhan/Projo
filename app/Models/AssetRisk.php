@@ -9,50 +9,25 @@ class AssetRisk extends Model
 {
     protected $fillable = [
         'asset_id',
-        'jenis_risiko',
+        'jenis',
         'kejadian',
         'penyebab',
-        'dampak',
-        'risk_setting_kategori_id',
-        'risk_setting_area_dampak_id',
-        'level_kemungkinan',
-        'level_dampak',
-        'besaran_risiko',
-        'keputusan_penanganan',
-        'prioritas',
-        'rencana_penanganan',
-        'target_penanganan',
-        'status_penanganan',
+        'kategori_risiko_id',
+        'area_dampak_id',
         'created_by',
         'updated_by',
     ];
 
     protected $casts = [
-        'level_kemungkinan' => 'integer',
-        'level_dampak' => 'integer',
-        'besaran_risiko' => 'integer',
-        'prioritas' => 'integer',
-        'target_penanganan' => 'date',
+        'created_by' => 'integer',
+        'updated_by' => 'integer',
     ];
 
     /**
-     * Konstanta jenis risiko
+     * Konstanta jenis
      */
     const JENIS_POSITIF = 'positif';
     const JENIS_NEGATIF = 'negatif';
-
-    /**
-     * Konstanta keputusan penanganan
-     */
-    const KEPUTUSAN_YA = 'ya';
-    const KEPUTUSAN_TIDAK = 'tidak';
-
-    /**
-     * Konstanta status penanganan
-     */
-    const STATUS_BELUM_DITANGANI = 'belum_ditangani';
-    const STATUS_DALAM_PROSES = 'dalam_proses';
-    const STATUS_SELESAI = 'selesai';
 
     /**
      * Relasi ke Asset
@@ -63,19 +38,19 @@ class AssetRisk extends Model
     }
 
     /**
-     * Relasi ke RiskSetting (Kategori)
+     * Relasi ke KategoriRisiko
      */
     public function kategori(): BelongsTo
     {
-        return $this->belongsTo(RiskSetting::class, 'risk_setting_kategori_id');
+        return $this->belongsTo(KategoriRisiko::class, 'kategori_risiko_id');
     }
 
     /**
-     * Relasi ke RiskSetting (Area Dampak)
+     * Relasi ke AreaDampakRisiko
      */
     public function areaDampak(): BelongsTo
     {
-        return $this->belongsTo(RiskSetting::class, 'risk_setting_area_dampak_id');
+        return $this->belongsTo(AreaDampakRisiko::class, 'area_dampak_id');
     }
 
     /**
@@ -99,83 +74,17 @@ class AssetRisk extends Model
      */
     public function scopeOfJenis($query, string $jenis)
     {
-        return $query->where('jenis_risiko', $jenis);
+        return $query->where('jenis', $jenis);
     }
 
     /**
-     * Scope untuk risiko yang perlu ditangani
+     * Accessor untuk mendapatkan label jenis
      */
-    public function scopePerluDitangani($query)
+    public function getJenisLabelAttribute(): string
     {
-        return $query->where('keputusan_penanganan', self::KEPUTUSAN_YA);
-    }
-
-    /**
-     * Scope untuk risiko yang belum ditangani
-     */
-    public function scopeBelumDitangani($query)
-    {
-        return $query->where('status_penanganan', self::STATUS_BELUM_DITANGANI);
-    }
-
-    /**
-     * Scope untuk sorting berdasarkan prioritas dan besaran risiko
-     */
-    public function scopeOrderByPriority($query)
-    {
-        return $query->orderBy('prioritas', 'desc')
-            ->orderBy('besaran_risiko', 'desc');
-    }
-
-    /**
-     * Accessor untuk mendapatkan kategori risiko berdasarkan besaran
-     */
-    public function getRiskCategoryAttribute(): string
-    {
-        return RiskMatrixConfig::getRiskCategory($this->besaran_risiko);
-    }
-
-    /**
-     * Accessor untuk mendapatkan warna risiko
-     */
-    public function getRiskColorAttribute(): string
-    {
-        return RiskMatrixConfig::getColorCode($this->besaran_risiko);
-    }
-
-    /**
-     * Accessor untuk mendapatkan label jenis risiko
-     */
-    public function getJenisRisikoLabelAttribute(): string
-    {
-        return match($this->jenis_risiko) {
-            self::JENIS_POSITIF => 'Risiko Positif (Peluang)',
-            self::JENIS_NEGATIF => 'Risiko Negatif (Ancaman)',
-            default => 'Tidak Terdefinisi',
-        };
-    }
-
-    /**
-     * Accessor untuk mendapatkan label keputusan penanganan
-     */
-    public function getKeputusanPenangananLabelAttribute(): string
-    {
-        return match($this->keputusan_penanganan) {
-            self::KEPUTUSAN_YA => 'Perlu Ditangani',
-            self::KEPUTUSAN_TIDAK => 'Tidak Perlu Ditangani',
-            default => 'Tidak Terdefinisi',
-        };
-    }
-
-    /**
-     * Accessor untuk mendapatkan label status penanganan
-     */
-    public function getStatusPenangananLabelAttribute(): string
-    {
-        return match($this->status_penanganan) {
-            self::STATUS_BELUM_DITANGANI => 'Belum Ditangani',
-            self::STATUS_DALAM_PROSES => 'Dalam Proses',
-            self::STATUS_SELESAI => 'Selesai',
+        return match($this->jenis) {
+            self::JENIS_POSITIF => 'Positif (Peluang)',
+            self::JENIS_NEGATIF => 'Negatif (Ancaman)',
             default => 'Tidak Terdefinisi',
         };
     }

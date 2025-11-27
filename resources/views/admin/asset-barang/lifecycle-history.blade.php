@@ -179,8 +179,8 @@
                                         </h6>
                                         <small class="text-muted">
                                             <i class="ri-user-line me-1"></i>{{ $log->user->name ?? 'System' }}
-                                            @if($log->user && $log->user->dinas)
-                                                <span class="badge bg-light text-dark ms-1">{{ $log->user->dinas->nama }}</span>
+                                            @if($log->user && $log->user->unitKerja)
+                                                <span class="badge bg-light text-dark ms-1">{{ $log->user->unitKerja->nama }}</span>
                                             @endif
                                         </small>
                                     </div>
