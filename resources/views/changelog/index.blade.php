@@ -20,7 +20,7 @@
                             <p class="text-muted mb-0 mt-1 small">
                                 @php
                                     $currentUser = Auth::user();
-                                    $roleName = $currentUser->role->name;
+                                    $roleName = $currentUser->role->nama;
                                 @endphp
                                 @if($currentUser->role_id == 1)
                                     Semua aktivitas dan perubahan yang terjadi dalam sistem
@@ -52,7 +52,7 @@
                         @if($currentUser->role_id == 1)
                             <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
                                 <i class="ri-checkbox-circle-line me-2"></i>
-                                <strong>Full Access:</strong> Sebagai {{ $currentUser->role->name }}, Anda dapat melihat semua aktivitas dari seluruh user dalam sistem.
+                                <strong>Full Access:</strong> Sebagai {{ $currentUser->role->nama }}, Anda dapat melihat semua aktivitas dari seluruh user dalam sistem.
                                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                             </div>
                         @else

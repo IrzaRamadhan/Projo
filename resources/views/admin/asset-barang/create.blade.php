@@ -211,7 +211,7 @@
                                 <option value="">Pilih Dinas</option>
                                 @foreach($dinas as $d)
                                     <option value="{{ $d->id }}" 
-                                        {{ old('dinas_id', (in_array($userRole ?? '', ['admin dinas', 'opd']) && isset(auth()->user()->dinas_id)) ? auth()->user()->dinas_id : '') == $d->id ? 'selected' : '' }}>
+                                        {{ old('dinas_id', (in_array($userRole ?? '', ['admin dinas', 'opd']) && auth()->user()->dinas_id) ? auth()->user()->dinas_id : '') == $d->id ? 'selected' : '' }}>
                                         {{ $d->nama }}
                                     </option>
                                 @endforeach
@@ -408,130 +408,69 @@
                 </div>
 
                 <hr class="my-4">
+                
+                {{-- Identifikasi Risiko Section --}}
                 <h6 class="mb-3 text-primary">
-                    <i class="ri-shield-check-line me-2"></i>Penilaian Risiko SPBE
+                    <i class="ri-shield-check-line me-2"></i>Identifikasi Risiko
                 </h6>
                 <div class="alert alert-info">
                     <i class="ri-information-line me-2"></i>
-                    <small>Penilaian risiko sesuai PermenPANRB No. 5/2020 untuk mengidentifikasi dan mengelola risiko asset TI.</small>
+                    <small>Identifikasi risiko yang mungkin terjadi pada asset ini, baik risiko positif (peluang) maupun risiko negatif (ancaman).</small>
                 </div>
-                
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="area_dampak_id" class="form-label">Area Dampak</label>
-                            <select class="form-select @error('area_dampak_id') is-invalid @enderror" 
-                                    id="area_dampak_id" 
-                                    name="area_dampak_id">
-                                <option value="">Pilih Area Dampak</option>
-                                @foreach($areaDampak as $area)
-                                <option value="{{ $area->id }}" {{ old('area_dampak_id') == $area->id ? 'selected' : '' }}>
-                                    {{ $area->name }}
-                                </option>
-                                @endforeach
-                            </select>
-                            @error('area_dampak_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            <small class="text-muted">Area yang akan terdampak jika terjadi risiko</small>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="level_kemungkinan_id" class="form-label">Level Kemungkinan</label>
-                            <select class="form-select @error('level_kemungkinan_id') is-invalid @enderror" 
-                                    id="level_kemungkinan_id" 
-                                    name="level_kemungkinan_id">
-                                <option value="">Pilih Level Kemungkinan</option>
-                                @foreach($levelPossibility as $level)
-                                <option value="{{ $level->id }}" 
-                                        data-value="{{ $level->value }}"
-                                        {{ old('level_kemungkinan_id') == $level->id ? 'selected' : '' }}>
-                                    {{ $level->name }} ({{ $level->value }})
-                                </option>
-                                @endforeach
-                            </select>
-                            @error('level_kemungkinan_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            <small class="text-muted">Seberapa sering risiko dapat terjadi</small>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="level_dampak_id" class="form-label">Level Dampak</label>
-                            <select class="form-select @error('level_dampak_id') is-invalid @enderror" 
-                                    id="level_dampak_id" 
-                                    name="level_dampak_id">
-                                <option value="">Pilih Level Dampak</option>
-                                @foreach($levelImpact as $level)
-                                <option value="{{ $level->id }}" 
-                                        data-value="{{ $level->value }}"
-                                        {{ old('level_dampak_id') == $level->id ? 'selected' : '' }}>
-                                    {{ $level->name }} ({{ $level->value }})
-                                </option>
-                                @endforeach
-                            </select>
-                            @error('level_dampak_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            <small class="text-muted">Seberapa besar dampak jika risiko terjadi</small>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">Besaran Risiko (Otomatis)</label>
-                            <div class="input-group">
-                                <input type="text" 
-                                       class="form-control" 
-                                       id="besaran_risiko_display" 
-                                       readonly 
-                                       placeholder="Akan dihitung otomatis">
-                                <span class="input-group-text" id="kategori_risiko_badge">
-                                    <span class="badge bg-secondary">Belum dinilai</span>
-                                </span>
+
+                <div id="risks-container">
+                    <div class="risk-item border rounded p-3 mb-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Jenis <span class="text-danger">*</span></label>
+                                    <select class="form-select" name="risk_assessments[0][jenis]" required>
+                                        <option value="">-- Pilih Jenis --</option>
+                                        <option value="negatif">Negatif (Ancaman)</option>
+                                        <option value="positif">Positif (Peluang)</option>
+                                    </select>
+                                </div>
                             </div>
-                            <small class="text-muted">Hasil perkalian kemungkinan × dampak</small>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Kategori Risiko <span class="text-danger">*</span></label>
+                                    <select class="form-select" name="risk_assessments[0][kategori_risiko_id]" required>
+                                        <option value="">-- Pilih Kategori --</option>
+                                        @foreach($kategoriRisiko as $kategori)
+                                            <option value="{{ $kategori->id }}">{{ $kategori->nama }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-12">
+
                         <div class="mb-3">
-                            <label for="identifikasi_risiko" class="form-label">Identifikasi Risiko</label>
-                            <textarea class="form-control @error('identifikasi_risiko') is-invalid @enderror" 
-                                      id="identifikasi_risiko" 
-                                      name="identifikasi_risiko" 
-                                      rows="2" 
-                                      placeholder="Jelaskan potensi risiko yang mungkin terjadi">{{ old('identifikasi_risiko') }}</textarea>
-                            @error('identifikasi_risiko')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                            <label class="form-label">Kejadian <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="risk_assessments[0][kejadian]" rows="3" 
+                                      placeholder="Jelaskan potensi risiko yang mungkin terjadi..." required></textarea>
                         </div>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-12">
+
                         <div class="mb-3">
-                            <label for="mitigasi_risiko" class="form-label">Rencana Mitigasi</label>
-                            <textarea class="form-control @error('mitigasi_risiko') is-invalid @enderror" 
-                                      id="mitigasi_risiko" 
-                                      name="mitigasi_risiko" 
-                                      rows="2" 
-                                      placeholder="Jelaskan langkah-langkah pencegahan dan penanganan risiko">{{ old('mitigasi_risiko') }}</textarea>
-                            @error('mitigasi_risiko')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                            <label class="form-label">Penyebab <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="risk_assessments[0][penyebab]" rows="3" 
+                                      placeholder="Jelaskan penyebab atau faktor pemicu risiko..." required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Area Dampak <span class="text-danger">*</span></label>
+                            <select class="form-select" name="risk_assessments[0][area_dampak_id]" required>
+                                <option value="">-- Pilih Area Dampak --</option>
+                                @foreach($areaDampak as $area)
+                                    <option value="{{ $area->id }}">{{ $area->nama }}</option>
+                                @endforeach
+                            </select>
                         </div>
                     </div>
                 </div>
+
+                <button type="button" class="btn btn-outline-primary btn-sm mb-3" onclick="addRisk()">
+                    <i class="ri-add-line me-1"></i>Tambah Risiko
+                </button>
 
                 <div class="d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-primary">
@@ -559,6 +498,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Pastikan variabel $unitKerjas dan $userRole tersedia dari controller
     const unitKerjaData = @json($unitKerjas);
     const userRole = '{{ $userRole ?? "" }}';
+    
+    console.log('=== INITIAL DATA ===');
+    console.log('Total Unit Kerja:', unitKerjaData.length);
+    console.log('Unit Kerja sample:', unitKerjaData.slice(0, 3));
+    console.log('User Role:', userRole);
     
     // --- Fungsi Peta ---
     function initMap(lat = -7.316350, lng = 112.725322) {
@@ -597,14 +541,24 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let lokasiChoiceInstance = null;
     let penanggungjawabChoiceInstance = null;
-    let dinasChoiceInstance = null;
+    let dinasChoiceInstance = null; // Tidak digunakan - Dinas pakai native select
     let unitKerjaChoiceInstance = null;
     let initialUserChoices = []; // Menyimpan semua user/PJ awal untuk filtering
+    let isUpdatingUnitKerja = false; // Flag untuk mencegah infinite loop di Unit Kerja
+    let isUpdatingPenanggungJawab = false; // Flag untuk mencegah infinite loop di Penanggung Jawab
+    
+    // TIDAK INISIALISASI Choices.js untuk Dinas - gunakan native select saja
+    // Dinas tidak perlu search karena jumlah opsi terbatas
     
     // --- Inisialisasi Choices.js dan Logic ---
     
     selects.forEach(select => {
         if (select.disabled) return;
+        
+        // Skip Dinas karena sudah diinisialisasi di atas
+        if (select.id === 'dinas_id') {
+            return;
+        }
         
         // Logic untuk Penanggung Jawab (PJ)
         if (select.id === 'penanggung_jawab') {
@@ -831,26 +785,24 @@ document.addEventListener('DOMContentLoaded', function() {
             shouldSort: false,
             placeholderValue: select.querySelector('option[value=""]')?.textContent || 'Pilih...'
         });
-
-        // Store dinas choice instance for later use
-        if (select.id === 'dinas_id') {
-            dinasChoiceInstance = choiceInstance;
-        }
     });
 
     // --- Logika Filter Unit Kerja dan Penanggung Jawab saat Dinas Berubah ---
     
-    // Nonaktifkan dinas untuk peran tertentu
-    if (dinasSelectElement && dinasChoiceInstance) {
-        if (['admin dinas', 'opd'].includes(userRole)) {
-            dinasChoiceInstance.disable();
-        }
-    }
+    // Dinas menggunakan native select, jadi disable via HTML attribute sudah dihandle di template
+    // Tidak perlu Choices.js untuk Dinas
 
-    // Listener utama untuk perubahan Dinas
+    // Listener UTAMA untuk perubahan Dinas - native change event
     if (dinasSelectElement) {
-        dinasSelectElement.addEventListener('change', function() {
+        dinasSelectElement.addEventListener('change', function(event) {
             const dinasId = this.value;
+            console.log('=== DINAS CHANGED ===');
+            console.log('Dinas ID:', dinasId);
+            console.log('Calling updateUnitKerjaOptions...');
+            
+            if (!dinasId) {
+                return;
+            }
             
             // 1. Update Unit Kerja
             updateUnitKerjaOptions(dinasId);
@@ -877,10 +829,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (pjManualInput) pjManualInput.value = '';
                 }
             }
-
-        });
+        }, false);
         
-        // Pemanggilan awal
+        // Pemanggilan awal untuk set nilai default jika ada
         setTimeout(() => {
             if (dinasSelectElement.value) {
                 updateUnitKerjaOptions(dinasSelectElement.value);
@@ -896,33 +847,48 @@ document.addEventListener('DOMContentLoaded', function() {
      * Memperbarui opsi Unit Kerja berdasarkan Dinas yang dipilih.
      */
     function updateUnitKerjaOptions(dinasId) {
-        if (!unitKerjaChoiceInstance) return;
-
-        if (!dinasId || dinasId === '') {
-            unitKerjaChoiceInstance.clearStore();
-            unitKerjaChoiceInstance.setChoices([
-                { value: '', label: 'Pilih dinas terlebih dahulu', selected: true, disabled: true }
-            ], 'value', 'label', true);
+        console.log('>>> updateUnitKerjaOptions called with:', dinasId);
+        console.log('>>> unitKerjaChoiceInstance exists?', !!unitKerjaChoiceInstance);
+        console.log('>>> isUpdatingUnitKerja flag:', isUpdatingUnitKerja);
+        
+        if (!unitKerjaChoiceInstance || isUpdatingUnitKerja) {
+            console.log('>>> Skipped - no instance or already updating');
             return;
         }
         
-        const filteredUnitKerja = unitKerjaData.filter(uk => uk.dinas_id == dinasId);
-        const currentValue = unitKerjaSelectElement.value;
+        isUpdatingUnitKerja = true;
         
-        unitKerjaChoiceInstance.clearStore();
-        unitKerjaChoiceInstance.setChoices([
-            { value: '', label: 'Pilih Unit Kerja', selected: true, disabled: false },
-            ...filteredUnitKerja.map(uk => ({
-                value: uk.id,
-                label: uk.name || uk.nama,
-                selected: false
-            }))
-        ], 'value', 'label', true);
-        
-        if (currentValue && filteredUnitKerja.some(uk => uk.id == currentValue)) {
-            unitKerjaChoiceInstance.setChoiceByValue(currentValue.toString());
-        } else {
-             unitKerjaChoiceInstance.setChoiceByValue('');
+        try {
+            if (!dinasId || dinasId === '') {
+                console.log('>>> Dinas ID kosong, set placeholder');
+                unitKerjaChoiceInstance.clearStore();
+                unitKerjaChoiceInstance.setChoices([
+                    { value: '', label: 'Pilih dinas terlebih dahulu', selected: true, disabled: true }
+                ], 'value', 'label', true);
+                return;
+            }
+            
+            const filteredUnitKerja = unitKerjaData.filter(uk => uk.dinas_id == dinasId);
+            console.log('>>> Filtered unit kerja:', filteredUnitKerja.length, 'items');
+            console.log('>>> Unit kerja data:', filteredUnitKerja);
+            
+            const currentValue = unitKerjaSelectElement.value;        unitKerjaChoiceInstance.clearStore();
+            unitKerjaChoiceInstance.setChoices([
+                { value: '', label: 'Pilih Unit Kerja', selected: true, disabled: false },
+                ...filteredUnitKerja.map(uk => ({
+                    value: uk.id,
+                    label: uk.name || uk.nama,
+                    selected: false
+                }))
+            ], 'value', 'label', true);
+            
+            if (currentValue && filteredUnitKerja.some(uk => uk.id == currentValue)) {
+                unitKerjaChoiceInstance.setChoiceByValue(currentValue.toString());
+            } else {
+                 unitKerjaChoiceInstance.setChoiceByValue('');
+            }
+        } finally {
+            isUpdatingUnitKerja = false;
         }
     }
     
@@ -930,31 +896,37 @@ document.addEventListener('DOMContentLoaded', function() {
      * Memperbarui opsi Penanggung Jawab berdasarkan Dinas yang dipilih.
      */
     function updatePenanggungJawabOptions(dinasId) {
-        if (!penanggungjawabChoiceInstance) return;
+        if (!penanggungjawabChoiceInstance || isUpdatingPenanggungJawab) return;
         
-        // 1. Filter pilihan user berdasarkan dinasId
-        const filteredUserChoices = initialUserChoices.filter(choice => 
-            // Tampilkan semua jika dinasId kosong, atau tampilkan yang dinasId-nya cocok
-            !dinasId || dinasId === '' || choice.customProperties.dinasId == dinasId
-        );
+        isUpdatingPenanggungJawab = true;
         
-        // Tambahkan placeholder kembali
-        const choices = [{ 
-            value: '', 
-            label: 'Pilih atau ketik nama penanggung jawab', 
-            selected: true, 
-            disabled: dinasId === '' 
-        }, ...filteredUserChoices];
-        
-        // 2. Set Choices baru
-        penanggungjawabChoiceInstance.clearStore();
-        penanggungjawabChoiceInstance.setChoices(choices, 'value', 'label', true);
-        
-        // 3. Jika dinasId kosong, disable field PJ
-        if (!dinasId || dinasId === '') {
-            penanggungjawabChoiceInstance.disable();
-        } else {
-            penanggungjawabChoiceInstance.enable();
+        try {
+            // 1. Filter pilihan user berdasarkan dinasId
+            const filteredUserChoices = initialUserChoices.filter(choice => 
+                // Tampilkan semua jika dinasId kosong, atau tampilkan yang dinasId-nya cocok
+                !dinasId || dinasId === '' || choice.customProperties.dinasId == dinasId
+            );
+            
+            // Tambahkan placeholder kembali
+            const choices = [{ 
+                value: '', 
+                label: 'Pilih atau ketik nama penanggung jawab', 
+                selected: true, 
+                disabled: dinasId === '' 
+            }, ...filteredUserChoices];
+            
+            // 2. Set Choices baru
+            penanggungjawabChoiceInstance.clearStore();
+            penanggungjawabChoiceInstance.setChoices(choices, 'value', 'label', true);
+            
+            // 3. Jika dinasId kosong, disable field PJ
+            if (!dinasId || dinasId === '') {
+                penanggungjawabChoiceInstance.disable();
+            } else {
+                penanggungjawabChoiceInstance.enable();
+            }
+        } finally {
+            isUpdatingPenanggungJawab = false;
         }
     }
     
@@ -1017,60 +989,69 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // --- Logika Perhitungan Risiko ---
+    // --- Logika Tambah/Hapus Risiko ---
+    let riskCount = 1;
     
-    const levelKemungkinanSelect = document.getElementById('level_kemungkinan_id');
-    const levelDampakSelect = document.getElementById('level_dampak_id');
-    const besaranRisikoDisplay = document.getElementById('besaran_risiko_display');
-    const kategoriRisikoBadge = document.getElementById('kategori_risiko_badge');
-    
-    function calculateRisk() {
-        if (!levelKemungkinanSelect || !levelDampakSelect) return;
+    function addRisk() {
+        const container = document.getElementById('risks-container');
+        const riskHtml = `
+            <div class="risk-item border rounded p-3 mb-3 position-relative">
+                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2" 
+                        onclick="this.closest('.risk-item').remove()">
+                    <i class="ri-close-line"></i>
+                </button>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Jenis <span class="text-danger">*</span></label>
+                            <select class="form-select" name="risk_assessments[${riskCount}][jenis]" required>
+                                <option value="">-- Pilih Jenis --</option>
+                                <option value="negatif">Negatif (Ancaman)</option>
+                                <option value="positif">Positif (Peluang)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Kategori Risiko <span class="text-danger">*</span></label>
+                            <select class="form-select" name="risk_assessments[${riskCount}][kategori_risiko_id]" required>
+                                <option value="">-- Pilih Kategori --</option>
+                                @foreach($kategoriRisiko as $kategori)
+                                    <option value="{{ $kategori->id }}">{{ $kategori->nama }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Kejadian <span class="text-danger">*</span></label>
+                    <textarea class="form-control" name="risk_assessments[${riskCount}][kejadian]" rows="3" 
+                              placeholder="Jelaskan potensi risiko yang mungkin terjadi..." required></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Penyebab <span class="text-danger">*</span></label>
+                    <textarea class="form-control" name="risk_assessments[${riskCount}][penyebab]" rows="3" 
+                              placeholder="Jelaskan penyebab atau faktor pemicu risiko..." required></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Area Dampak <span class="text-danger">*</span></label>
+                    <select class="form-select" name="risk_assessments[${riskCount}][area_dampak_id]" required>
+                        <option value="">-- Pilih Area Dampak --</option>
+                        @foreach($areaDampak as $area)
+                            <option value="{{ $area->id }}">{{ $area->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+        `;
         
-        const kemungkinanOption = levelKemungkinanSelect.options[levelKemungkinanSelect.selectedIndex];
-        const dampakOption = levelDampakSelect.options[levelDampakSelect.selectedIndex];
-        
-        if (!kemungkinanOption || !dampakOption || !kemungkinanOption.value || !dampakOption.value) {
-            besaranRisikoDisplay.value = '';
-            kategoriRisikoBadge.innerHTML = '<span class="badge bg-secondary">Belum dinilai</span>';
-            return;
-        }
-        
-        const nilaiKemungkinan = parseInt(kemungkinanOption.getAttribute('data-value') || 0);
-        const nilaiDampak = parseInt(dampakOption.getAttribute('data-value') || 0);
-        const besaranRisiko = nilaiKemungkinan * nilaiDampak;
-        
-        besaranRisikoDisplay.value = besaranRisiko;
-        
-        // Tentukan kategori risiko berdasarkan skor
-        let kategori = 'Belum dinilai';
-        let badgeClass = 'bg-secondary';
-        
-        if (besaranRisiko >= 1 && besaranRisiko <= 4) {
-            kategori = 'Rendah';
-            badgeClass = 'bg-success';
-        } else if (besaranRisiko >= 5 && besaranRisiko <= 9) {
-            kategori = 'Sedang';
-            badgeClass = 'bg-warning';
-        } else if (besaranRisiko >= 10 && besaranRisiko <= 16) {
-            kategori = 'Tinggi';
-            badgeClass = 'bg-danger';
-        } else if (besaranRisiko >= 17) {
-            kategori = 'Sangat Tinggi';
-            badgeClass = 'bg-dark';
-        }
-        
-        kategoriRisikoBadge.innerHTML = `<span class="badge ${badgeClass}">${kategori}</span>`;
+        container.insertAdjacentHTML('beforeend', riskHtml);
+        riskCount++;
     }
-    
-    if (levelKemungkinanSelect) {
-        levelKemungkinanSelect.addEventListener('change', calculateRisk);
-    }
-    if (levelDampakSelect) {
-        levelDampakSelect.addEventListener('change', calculateRisk);
-    }
-    
-    calculateRisk(); 
 
     // --- Logika Submit Form ---
     const form = document.getElementById('createAssetBarangForm');

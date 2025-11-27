@@ -69,7 +69,7 @@
             </th>
             <td>{{ $user->name }}</td>
             <td><i class="bi bi-envelope me-2 text-muted"></i>{{ $user->email }}</td>
-            <td class="font-uppercase">{{ $user->role->name }}</td>
+            <td class="font-uppercase">{{ $user->role->nama }}</td>
             <td>
                 <span @class([
                     'badge', 
@@ -82,12 +82,12 @@
                 </span>
             </td>
             <td>
-                {{ $user->dinas ? $user->dinas->name : '-' }}
+                {{ $user->unitKerja ? $user->unitKerja->nama : '-' }}
             </td>
             <td>
                 <div class="hstack gap-2">
                     @php
-                        $currentRole = strtolower(auth()->user()->role->name ?? '');
+                        $currentRole = strtolower(auth()->user()->role->nama ?? '');
                         $canEdit = false;
                         $canDelete = false;
                         $canView = false;

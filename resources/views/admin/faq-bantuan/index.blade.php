@@ -120,11 +120,11 @@
                             </div>
                             
                             <div class="col-md-3">
-                                <select id="roleFilter" name="role" class="form-select">
-                                    <option value="">Semua Role</option>
-                                    @foreach($roles as $role)
-                                        <option value="{{ $role->id }}" {{ request('role') == $role->id ? 'selected' : '' }}>
-                                            {{ $role->name }}
+                                <select id="kategoriFilter" name="kategori" class="form-select">
+                                    <option value="">Semua Kategori</option>
+                                    @foreach($categories as $kategori)
+                                        <option value="{{ $kategori }}" {{ request('kategori') == $kategori ? 'selected' : '' }}>
+                                            {{ $kategori }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -165,8 +165,8 @@
                         <div class="modal-body">
                             <div class="row g-3">
                                 <div class="col-12">
-                                    <label for="contactName" class="form-label">FAQ Question</label>
-                                    <input name="judul" type="text" class="form-control" id="contactName"
+                                    <label for="pertanyaan_modal" class="form-label">FAQ Question</label>
+                                    <input name="pertanyaan" type="text" class="form-control" id="pertanyaan_modal"
                                         placeholder="Enter FAQ question" required>
                                 </div>
                                 <div class="col-12">
@@ -176,12 +176,21 @@
                                     <small class="text-muted">Untuk editor lengkap, gunakan form Create yang terpisah.</small>
                                 </div>
                                 <div class="col-12">
-                                    <label for="contactStatus" class="form-label">Role</label>
-                                    <select name="role_id" class="form-select" id="contactStatus" required>
-                                        @foreach ($roles as $role)
-                                            <option value="{{ $role->id }}" style="text-transform: capitalize!important;">{{ $role->name }}</option>
-                                        @endforeach
+                                    <label for="kategori_modal" class="form-label">Kategori</label>
+                                    <select name="kategori" class="form-select" id="kategori_modal" required>
+                                        <option value="">Pilih Kategori</option>
+                                        <option value="Umum">Umum</option>
+                                        <option value="Akun">Akun</option>
+                                        <option value="Asset">Asset</option>
+                                        <option value="SDM">SDM</option>
+                                        <option value="Risiko">Risiko</option>
+                                        <option value="Teknis">Teknis</option>
                                     </select>
+                                </div>
+                                <div class="col-12">
+                                    <label for="urutan_modal" class="form-label">Urutan Tampil</label>
+                                    <input type="number" class="form-control" id="urutan_modal" name="urutan" 
+                                        placeholder="0" value="0" min="0">
                                 </div>
                             </div>
                         </div>

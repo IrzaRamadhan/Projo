@@ -117,18 +117,18 @@
                                             $cell = $matrixGrid[$index];
                                         @endphp
                                         <td class="matrix-cell {{ $cell['risk_class'] }}">
-                                            <input type="hidden" name="matrix[{{ $index }}][level_possibility]" value="{{ $possibility }}">
-                                            <input type="hidden" name="matrix[{{ $index }}][level_impact]" value="{{ $impact }}">
+                                            <input type="hidden" name="matrix[{{ $index }}][level_kemungkinan_id]" value="{{ $possibility }}">
+                                            <input type="hidden" name="matrix[{{ $index }}][level_dampak_id]" value="{{ $impact }}">
                                             <input type="number" 
-                                                   name="matrix[{{ $index }}][besaran_risiko]" 
+                                                   name="matrix[{{ $index }}][besaran]" 
                                                    class="form-control form-control-sm matrix-input mx-auto" 
-                                                   value="{{ $cell['besaran_risiko'] }}" 
+                                                   value="{{ $cell['besaran'] }}" 
                                                    min="1" 
                                                    max="25" 
                                                    required
                                                    onchange="updateRiskCategory(this, {{ $index }})">
                                             <small class="text-dark d-block mt-1 fw-semibold" id="risk-category-{{ $index }}">
-                                                {{ $cell['risk_category'] }}
+                                                {{ $cell['klasifikasi'] }}
                                             </small>
                                         </td>
                                     @endfor

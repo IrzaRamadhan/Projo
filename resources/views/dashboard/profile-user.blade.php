@@ -38,9 +38,9 @@
                                     @endif -->
                                 </h5>
                                 <p class="text-muted fs-12 mb-0">
-                                    {{ $user->role ? $user->role->name : 'User' }} 
-                                    @if($user->dinas)
-                                        - {{ $user->dinas->name }}
+                                    {{ $user->role ? $user->role->nama : 'User' }} 
+                                    @if($user->unitKerja)
+                                        - {{ $user->unitKerja->nama }}
                                     @endif
                                 </p>
                             </div>
@@ -64,7 +64,7 @@
                                         <i class="bi bi-building fs-16"></i>
                                         <p class="text-muted mb-0 small">Dinas</p>
                                     </div>
-                                    <h6 class="mb-0">{{ $user->dinas ? $user->dinas->name : '-' }}</h6>
+                                    <h6 class="mb-0">{{ $user->unitKerja ? $user->unitKerja->nama : '-' }}</h6>
                                 </div>
                                 <div class="col-md-4 col-xl-3">
                                     <div class="d-flex gap-2 align-items-center">
@@ -156,7 +156,7 @@
                                         <option value="">Pilih Dinas</option>
                                         @foreach(\App\Models\Dinas::all() as $dinas)
                                             <option value="{{ $dinas->id }}" 
-                                                {{ old('dinas_id', $user->dinas_id) == $dinas->id ? 'selected' : '' }}>
+                                                // {{ old('dinas_id', $user->dinas_id) == $dinas->id ? 'selected' : '' }}> // TODO: Field removed from migration
                                                 {{ $dinas->name }}
                                             </option>
                                         @endforeach

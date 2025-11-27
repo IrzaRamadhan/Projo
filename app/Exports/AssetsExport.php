@@ -33,11 +33,11 @@ class AssetsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
             ]);
 
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
 
         // Filter berdasarkan role
         if ($userRole === 'opd' && $user->dinas_id) {
-            $query->where('dinas_id', $user->dinas_id);
+            // $query->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
         } elseif ($userRole === 'verifikator') {
             if (!$this->request->filled('status_verifikasi')) {
                 $query->whereIn('status_verifikasi', ['disetujui', 'ditolak']);

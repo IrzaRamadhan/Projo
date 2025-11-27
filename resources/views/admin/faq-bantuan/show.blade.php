@@ -82,7 +82,7 @@
                                         <label class="form-label fw-semibold">Role Target:</label>
                                         <p class="text-muted">
                                             <span class="badge bg-primary-subtle text-primary px-2 py-1">
-                                                {{ $data->role->name }}
+                                                {{ $data->role->nama }}
                                             </span>
                                         </p>
                                     </div>

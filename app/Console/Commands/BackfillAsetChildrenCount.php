@@ -69,7 +69,7 @@ class BackfillAsetChildrenCount extends Command
                         'relation_type' => 'contains',
                         'metadata' => null,
                         'status' => 'active',
-                        'created_by' => 0,
+                        // 'created_by' => 0, // TODO: Field removed from migration
                         'created_at' => $now,
                         'updated_at' => $now,
                     ]);

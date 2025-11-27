@@ -14,57 +14,57 @@ class FaqBantuanController extends Controller
 {
     public function index(Request $request)
     {
-        $query = FaqBantuan::with('role');
+        $query = FaqBantuan::query();
 
         // Search functionality
         if ($search = $request->get('search')) {
             $query->where(function($q) use ($search) {
-                $q->where('judul', 'like', "%{$search}%")
-                  ->orWhere('jawaban', 'like', "%{$search}%");
+                $q->where('pertanyaan', 'like', "%{$search}%")
+                  ->orWhere('jawaban', 'like', "%{$search}%")
+                  ->orWhere('kategori', 'like', "%{$search}%");
             });
         }
 
-        // Role filter
-        if ($roleId = $request->get('role')) {
-            $query->where('role_id', $roleId);
+        // Category filter
+        if ($kategori = $request->get('kategori')) {
+            $query->where('kategori', $kategori);
         }
 
         // Sorting functionality
-        $sortField = $request->get('sort', 'created_at');
-        $sortDirection = $request->get('direction', 'desc');
+        $sortField = $request->get('sort', 'urutan');
+        $sortDirection = $request->get('direction', 'asc');
 
         // Define allowed sort fields to prevent SQL injection
         $allowedSortFields = [
-            'judul',
+            'pertanyaan',
+            'kategori',
+            'urutan',
             'created_at'
         ];
 
         if (in_array($sortField, $allowedSortFields)) {
             $query->orderBy($sortField, $sortDirection);
-        } elseif ($sortField === 'role') {
-            // Special handling for role sorting (join with roles table)
-            $query->join('roles', 'faq_bantuans.role_id', '=', 'roles.id')
-                  ->select('faq_bantuans.*')
-                  ->orderBy('roles.name', $sortDirection);
         } else {
-            $query->orderBy('created_at', 'desc');
+            $query->orderBy('urutan', 'asc');
         }
 
         $data = $query->paginate(10);
-        $roles = Role::all();
+        
+        // Get unique categories for filter
+        $categories = FaqBantuan::select('kategori')->distinct()->pluck('kategori');
         
         // If the request is AJAX, return only the table partial
         if ($request->ajax()) {
             return view('admin.faq-bantuan.partials.table', compact('data'));
         }
         
-        return view('admin.faq-bantuan.index', compact('data', 'roles'));
+        return view('admin.faq-bantuan.index', compact('data', 'categories'));
     }
 
     public function create()
     {
-        $roles = Role::all();
-        return view('admin.faq-bantuan.create', compact('roles'));
+        $categories = ['Umum', 'Akun', 'Asset', 'SDM', 'Risiko', 'Teknis'];
+        return view('admin.faq-bantuan.create', compact('categories'));
     }
 
     public function show($id)
@@ -76,32 +76,35 @@ class FaqBantuanController extends Controller
     public function edit($id)
     {
         $data = FaqBantuan::findOrFail($id);
-        $roles = Role::all();
-        return view('admin.faq-bantuan.edit', compact('data', 'roles'));
+        $categories = ['Umum', 'Akun', 'Asset', 'SDM', 'Risiko', 'Teknis'];
+        return view('admin.faq-bantuan.edit', compact('data', 'categories'));
     }
 
     public function store(Request $request)
     {
         // Validate and store the new FAQ entry
         $request->validate([
-            'judul' => 'required|string|max:255',
+            'pertanyaan' => 'required|string|max:255',
             'jawaban' => 'required|string|min:10',
-            'role_id' => 'required|exists:roles,id'
+            'kategori' => 'required|string|in:Umum,Akun,Asset,SDM,Risiko,Teknis',
+            'urutan' => 'nullable|integer|min:0'
         ]);
 
         // Debug: Log the request data to check CKEditor content
         Log::info('FAQ Store Request Data:', [
-            'judul' => $request->judul,
+            'pertanyaan' => $request->pertanyaan,
             'jawaban' => $request->jawaban,
             'jawaban_length' => strlen($request->jawaban),
-            'role_id' => $request->role_id
+            'kategori' => $request->kategori,
+            'urutan' => $request->urutan
         ]);
 
         try {
             $faq = FaqBantuan::create([
-                'judul' => $request->judul,
+                'pertanyaan' => $request->pertanyaan,
                 'jawaban' => $request->jawaban,
-                'role_id' => $request->role_id
+                'kategori' => $request->kategori,
+                'urutan' => $request->urutan ?? 0
             ]);
 
             Log::info('FAQ Created Successfully:', ['id' => $faq->id]);
@@ -121,13 +124,14 @@ class FaqBantuanController extends Controller
     {
         // Validate and update the FAQ entry
         $request->validate([
-            'judul' => 'required|string|max:255',
+            'pertanyaan' => 'required|string|max:255',
             'jawaban' => 'required|string',
-            'role_id' => 'required|exists:roles,id',
+            'kategori' => 'required|string|in:Umum,Akun,Asset,SDM,Risiko,Teknis',
+            'urutan' => 'nullable|integer|min:0'
         ]);
 
         $faq = FaqBantuan::findOrFail($id);
-        $faq->update($request->only(['judul', 'jawaban', 'role_id']));
+        $faq->update($request->only(['pertanyaan', 'jawaban', 'kategori', 'urutan']));
 
         return redirect()->route('admin.faq-bantuan.index')->with('success', 'FAQ Bantuan berhasil diperbarui.');
     }
@@ -136,7 +140,7 @@ class FaqBantuanController extends Controller
     {
         try {
             $faq = FaqBantuan::findOrFail($id);
-            $faqTitle = $faq->judul;
+            $faqTitle = $faq->pertanyaan;
             
             $faq->delete();
             

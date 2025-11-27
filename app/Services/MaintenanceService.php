@@ -42,7 +42,7 @@ class MaintenanceService
                 'status' => 'pemeliharaan',
                 'fase_siklus_hidup' => 'pemeliharaan',
                 'is_scheduled_maintenance' => $isScheduled,
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ];
 
             $asset->update($updateData);
@@ -98,7 +98,7 @@ class MaintenanceService
                 'status' => 'aktif',
                 'fase_siklus_hidup' => 'operasional',
                 'tanggal_pemeliharaan_selesai' => now(),
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ];
 
             // Update data dari form
@@ -130,7 +130,7 @@ class MaintenanceService
             // Sesuai requirement: "seluruh data sebelumnya dapat diupdate"
             $allowedFields = [
                 'nama_asset', 'kode_bmd', 'nomor_seri', 'kategori',
-                'lokasi_id', 'dinas_id', 'periode_pemeliharaan'
+                // 'lokasi_id', 'dinas_id', 'periode_pemeliharaan' // TODO: Field removed from migration
             ];
             foreach ($allowedFields as $field) {
                 if (isset($data[$field]) && !empty($data[$field])) {
@@ -185,7 +185,7 @@ class MaintenanceService
                 'status' => 'pemeliharaan',
                 'fase_siklus_hidup' => 'pemeliharaan',
                 'is_scheduled_maintenance' => $isScheduled,
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             // Log lifecycle untuk child
@@ -225,7 +225,7 @@ class MaintenanceService
                 'status' => 'aktif',
                 'fase_siklus_hidup' => 'operasional',
                 'tanggal_pemeliharaan_selesai' => now(),
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             // Hitung next maintenance untuk child
@@ -305,10 +305,10 @@ class MaintenanceService
                 $query->whereIn('name', ['opd', 'admin dinas', 'diskominfo']);
             })
             ->where(function ($query) use ($asset) {
-                $query->where('dinas_id', $asset->dinas_id) // OPD & Admin dinas terkait
-                    ->orWhereHas('role', function ($q) {
-                        $q->where('name', 'diskominfo'); // Semua diskominfo
-                    });
+                // dinas_id field removed - filtering by unit_kerja_id or role instead
+                $query->whereHas('role', function ($q) {
+                    $q->where('nama', 'diskominfo'); // Semua diskominfo
+                });
             })
             ->get();
 

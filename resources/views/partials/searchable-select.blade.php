@@ -9,7 +9,7 @@
  * - $class (optional) : extra classes
  */
 ?>
-<select name="{{ $name }}" id="{{ $id ?? $name }}" class="form-select choices-select {{ $class ?? '' }}">
+<select name="{{ $name ?? 'select' }}" id="{{ $id ?? $name ?? 'select' }}" class="form-select choices-select {{ $class ?? '' }}">
     @if(isset($placeholder))
         <option value="">{{ $placeholder }}</option>
     @endif

@@ -60,7 +60,8 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>Nama</th>
-                                            <th>Selera Risiko Min</th>
+                                            <th width="120">Selera Positif</th>
+                                            <th width="120">Selera Negatif</th>
                                             <th>Deskripsi</th>
                                             <th>Status</th>
                                             <th class="text-center">Aksi</th>
@@ -69,9 +70,10 @@
                                     <tbody>
                                         @forelse($kategoriRisiko as $item)
                                             <tr>
-                                                <td class="fw-semibold">{{ $item->name }}</td>
-                                                <td><span class="badge bg-primary-subtle text-primary">{{ $item->selera_risiko_min ?? 'N/A' }}</span></td>
-                                                <td>{{ Str::limit($item->description, 60) }}</td>
+                                                <td class="fw-semibold">{{ $item->nama }}</td>
+                                                <td><span class="badge bg-success-subtle text-success">{{ $item->selera_positif ?? 'N/A' }}</span></td>
+                                                <td><span class="badge bg-danger-subtle text-danger">{{ $item->selera_negatif ?? 'N/A' }}</span></td>
+                                                <td>{{ Str::limit($item->deskripsi, 60) }}</td>
                                                 <td>
                                                     <span class="badge {{ $item->is_active ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
                                                         {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
@@ -92,7 +94,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="5" class="text-center text-muted py-4">
+                                                <td colspan="6" class="text-center text-muted py-4">
                                                     <i class="ri-inbox-line fs-3 d-block mb-2"></i>
                                                     Belum ada data kategori risiko
                                                 </td>
@@ -121,8 +123,8 @@
                                     <tbody>
                                         @forelse($areaDampak as $item)
                                             <tr>
-                                                <td class="fw-semibold">{{ $item->name }}</td>
-                                                <td>{{ Str::limit($item->description, 80) }}</td>
+                                                <td class="fw-semibold">{{ $item->nama }}</td>
+                                                <td>{{ Str::limit($item->deskripsi, 80) }}</td>
                                                 <td>
                                                     <span class="badge {{ $item->is_active ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
                                                         {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
@@ -177,8 +179,8 @@
                                                 <tbody>
                                                     @forelse($levelPossibility as $item)
                                                         <tr>
-                                                            <td><span class="badge bg-info-subtle text-info">{{ $item->value }}</span></td>
-                                                            <td>{{ $item->name }}</td>
+                                                            <td><span class="badge bg-info-subtle text-info">{{ $item->nilai }}</span></td>
+                                                            <td>{{ $item->nama }}</td>
                                                             <td class="text-center">
                                                                 <a href="{{ route('diskominfo.risk-settings.edit', $item) }}" class="btn btn-sm btn-light-warning" title="Edit">
                                                                     <i class="ri-edit-line"></i>
@@ -218,8 +220,8 @@
                                                 <tbody>
                                                     @forelse($levelImpact as $item)
                                                         <tr>
-                                                            <td><span class="badge bg-danger-subtle text-danger">{{ $item->value }}</span></td>
-                                                            <td>{{ $item->name }}</td>
+                                                            <td><span class="badge bg-danger-subtle text-danger">{{ $item->nilai }}</span></td>
+                                                            <td>{{ $item->nama }}</td>
                                                             <td class="text-center">
                                                                 <a href="{{ route('diskominfo.risk-settings.edit', $item) }}" class="btn btn-sm btn-light-warning" title="Edit">
                                                                     <i class="ri-edit-line"></i>

@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Models\AssetBarang;
 use App\Models\AssetRisk;
-use App\Models\RiskSetting;
+use App\Models\KategoriRisiko;
+use App\Models\AreaDampakRisiko;
 use App\Models\AssetMaintenanceLog;
 use App\Models\Dinas;
 use App\Models\Lokasi;
@@ -41,7 +42,7 @@ class AssetBarangController extends Controller
         ])->whereHas('assetBarang'); // Only assets that have assetBarang relationship
 
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
 
         // Role-based filtering
         // Diskominfo & Auditor: can see all assets from any dinas
@@ -49,7 +50,7 @@ class AssetBarangController extends Controller
         if (in_array($userRole, ['admin dinas', 'opd', 'verifikator']) && $user->dinas_id) {
             // Filter by unit_kerja that belongs to user's dinas
             $query->whereHas('unitKerja', function($q) use ($user) {
-                $q->where('dinas_id', $user->dinas_id);
+                // $q->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
             });
         }
 
@@ -125,12 +126,12 @@ class AssetBarangController extends Controller
     public function create()
     {
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
 
         // Get dinas and unit_kerja based on role
         if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
             $dinas = Dinas::where('id', $user->dinas_id)->get();
-            $unitKerjas = \App\Models\UnitKerja::where('dinas_id', $user->dinas_id)->get();
+            // $unitKerjas = \App\Models\UnitKerja::where('dinas_id', $user->dinas_id)->get(); // TODO: Field removed from migration
         } else {
             $dinas = Dinas::all();
             $unitKerjas = \App\Models\UnitKerja::all();
@@ -149,10 +150,8 @@ class AssetBarangController extends Controller
         $assetBarangs = Asset::whereHas('assetBarang')->get();
 
         // Get risk settings for form
-        $kategoriRisiko = RiskSetting::kategoriRisiko()->get();
-        $areaDampak = RiskSetting::areaDampak()->get();
-        $levelPossibility = RiskSetting::levelPossibility()->get();
-        $levelImpact = RiskSetting::levelImpact()->get();
+        $kategoriRisiko = KategoriRisiko::where('is_active', true)->get();
+        $areaDampak = AreaDampakRisiko::where('is_active', true)->get();
 
         return view('admin.asset-barang.create', compact(
             'dinas', 
@@ -164,9 +163,7 @@ class AssetBarangController extends Controller
             'users', 
             'assetBarangs',
             'kategoriRisiko',
-            'areaDampak',
-            'levelPossibility',
-            'levelImpact'
+            'areaDampak'
         ));
     }
 
@@ -177,7 +174,7 @@ class AssetBarangController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'dinas_id' => 'required|exists:dinas,id',
+            // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'unit_kerja_id' => 'required|exists:unit_kerja,id',
             'lokasi_id' => 'required|exists:lokasis,id',
             'nama_asset' => 'required|string|max:255',
@@ -198,16 +195,11 @@ class AssetBarangController extends Controller
             
             // Risk assessment fields
             'risk_assessments' => 'nullable|array',
-            'risk_assessments.*.jenis_risiko' => 'required|in:positif,negatif',
-            'risk_assessments.*.kejadian' => 'required|string|max:1000',
-            'risk_assessments.*.penyebab' => 'nullable|string|max:1000',
-            'risk_assessments.*.dampak' => 'nullable|string|max:1000',
-            'risk_assessments.*.risk_setting_kategori_id' => 'required|exists:risk_settings,id',
-            'risk_assessments.*.risk_setting_area_dampak_id' => 'nullable|exists:risk_settings,id',
-            'risk_assessments.*.level_kemungkinan' => 'required|integer|min:1|max:5',
-            'risk_assessments.*.level_dampak' => 'required|integer|min:1|max:5',
-            'risk_assessments.*.rencana_penanganan' => 'nullable|string|max:1000',
-            'risk_assessments.*.target_penanganan' => 'nullable|date',
+            'risk_assessments.*.jenis' => 'required|in:positif,negatif',
+            'risk_assessments.*.kejadian' => 'required|string',
+            'risk_assessments.*.penyebab' => 'required|string',
+            'risk_assessments.*.kategori_risiko_id' => 'required|exists:kategori_risiko,id',
+            'risk_assessments.*.area_dampak_id' => 'required|exists:area_dampak_risiko,id',
         ]);
 
         try {
@@ -235,8 +227,8 @@ class AssetBarangController extends Controller
                 'kategori' => $request->kategori,
                 'periode_pemeliharaan' => $request->periode_pemeliharaan,
                 'status' => 'pending', // SPRINT-2: Always start as pending
-                'created_by' => $user->id,
-                'updated_by' => $user->id,
+                // 'created_by' => $user->id, // TODO: Field removed from migration
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             // Create AssetBarang
@@ -265,36 +257,14 @@ class AssetBarangController extends Controller
 
             // Handle Risk Assessments
             if ($request->has('risk_assessments') && is_array($request->risk_assessments)) {
-                $riskService = new RiskCalculationService();
-                
                 foreach ($request->risk_assessments as $riskData) {
-                    // Calculate besaran risiko and keputusan penanganan
-                    $calculation = $riskService->calculateRisk(
-                        $riskData['level_kemungkinan'],
-                        $riskData['level_dampak'],
-                        $riskData['risk_setting_kategori_id']
-                    );
-                    
-                    // Calculate priority
-                    $prioritas = $riskService->calculatePriority($calculation['besaran_risiko']);
-                    
-                    // Create risk assessment
                     AssetRisk::create([
                         'asset_id' => $asset->id,
-                        'jenis_risiko' => $riskData['jenis_risiko'],
+                        'jenis' => $riskData['jenis'],
                         'kejadian' => $riskData['kejadian'],
-                        'penyebab' => $riskData['penyebab'] ?? null,
-                        'dampak' => $riskData['dampak'] ?? null,
-                        'risk_setting_kategori_id' => $riskData['risk_setting_kategori_id'],
-                        'risk_setting_area_dampak_id' => $riskData['risk_setting_area_dampak_id'] ?? null,
-                        'level_kemungkinan' => $riskData['level_kemungkinan'],
-                        'level_dampak' => $riskData['level_dampak'],
-                        'besaran_risiko' => $calculation['besaran_risiko'],
-                        'keputusan_penanganan' => $calculation['keputusan_penanganan'],
-                        'prioritas' => $prioritas,
-                        'rencana_penanganan' => $riskData['rencana_penanganan'] ?? null,
-                        'target_penanganan' => $riskData['target_penanganan'] ?? null,
-                        'status_penanganan' => 'belum_ditangani',
+                        'penyebab' => $riskData['penyebab'],
+                        'kategori_risiko_id' => $riskData['kategori_risiko_id'],
+                        'area_dampak_id' => $riskData['area_dampak_id'],
                         'created_by' => $user->id,
                     ]);
                 }
@@ -348,12 +318,12 @@ class AssetBarangController extends Controller
         $assetBarang->load('assetBarang');
 
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
 
         // Get dinas and unit_kerja based on role
         if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
             $dinas = Dinas::where('id', $user->dinas_id)->get();
-            $unitKerjas = \App\Models\UnitKerja::where('dinas_id', $user->dinas_id)->get();
+            // $unitKerjas = \App\Models\UnitKerja::where('dinas_id', $user->dinas_id)->get(); // TODO: Field removed from migration
         } else {
             $dinas = Dinas::all();
             $unitKerjas = \App\Models\UnitKerja::all();
@@ -374,10 +344,8 @@ class AssetBarangController extends Controller
             ->get();
 
         // Get risk settings for form
-        $kategoriRisiko = RiskSetting::kategoriRisiko()->get();
-        $areaDampak = RiskSetting::areaDampak()->get();
-        $levelPossibility = RiskSetting::levelPossibility()->get();
-        $levelImpact = RiskSetting::levelImpact()->get();
+        $kategoriRisiko = KategoriRisiko::where('is_active', true)->get();
+        $areaDampak = AreaDampakRisiko::where('is_active', true)->get();
 
         // Get existing risk assessments
         $existingRisks = AssetRisk::where('asset_id', $assetBarang->id)
@@ -397,8 +365,6 @@ class AssetBarangController extends Controller
             'assetBarangs',
             'kategoriRisiko',
             'areaDampak',
-            'levelPossibility',
-            'levelImpact',
             'existingRisks'
         ));
     }
@@ -410,7 +376,7 @@ class AssetBarangController extends Controller
     public function update(Request $request, Asset $assetBarang): RedirectResponse
     {
         $request->validate([
-            'dinas_id' => 'required|exists:dinas,id',
+            // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'unit_kerja_id' => 'required|exists:unit_kerja,id',
             'lokasi_id' => 'required|exists:lokasis,id',
             'nama_asset' => 'required|string|max:255',
@@ -432,16 +398,11 @@ class AssetBarangController extends Controller
             // Risk assessment fields
             'risk_assessments' => 'nullable|array',
             'risk_assessments.*.id' => 'nullable|exists:asset_risks,id',
-            'risk_assessments.*.jenis_risiko' => 'required|in:positif,negatif',
-            'risk_assessments.*.kejadian' => 'required|string|max:1000',
-            'risk_assessments.*.penyebab' => 'nullable|string|max:1000',
-            'risk_assessments.*.dampak' => 'nullable|string|max:1000',
-            'risk_assessments.*.risk_setting_kategori_id' => 'required|exists:risk_settings,id',
-            'risk_assessments.*.risk_setting_area_dampak_id' => 'nullable|exists:risk_settings,id',
-            'risk_assessments.*.level_kemungkinan' => 'required|integer|min:1|max:5',
-            'risk_assessments.*.level_dampak' => 'required|integer|min:1|max:5',
-            'risk_assessments.*.rencana_penanganan' => 'nullable|string|max:1000',
-            'risk_assessments.*.target_penanganan' => 'nullable|date',
+            'risk_assessments.*.jenis' => 'required|in:positif,negatif',
+            'risk_assessments.*.kejadian' => 'required|string',
+            'risk_assessments.*.penyebab' => 'required|string',
+            'risk_assessments.*.kategori_risiko_id' => 'required|exists:kategori_risiko,id',
+            'risk_assessments.*.area_dampak_id' => 'required|exists:area_dampak_risiko,id',
             'risk_assessments.*.status_penanganan' => 'nullable|in:belum_ditangani,dalam_proses,selesai',
         ]);
 
@@ -473,7 +434,7 @@ class AssetBarangController extends Controller
                 'nomor_seri' => $request->nomor_seri,
                 'kategori' => $request->kategori,
                 'periode_pemeliharaan' => $request->periode_pemeliharaan,
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             // Update AssetBarang
@@ -545,7 +506,7 @@ class AssetBarangController extends Controller
                         'rencana_penanganan' => $riskData['rencana_penanganan'] ?? null,
                         'target_penanganan' => $riskData['target_penanganan'] ?? null,
                         'status_penanganan' => $riskData['status_penanganan'] ?? 'belum_ditangani',
-                        'updated_by' => $user->id,
+                        // 'updated_by' => $user->id, // TODO: Field removed from migration
                     ];
                     
                     // Update or create risk assessment
@@ -563,7 +524,7 @@ class AssetBarangController extends Controller
                         // Create new
                         $newRisk = AssetRisk::create(array_merge($riskPayload, [
                             'asset_id' => $assetBarang->id,
-                            'created_by' => $user->id,
+                            // 'created_by' => $user->id, // TODO: Field removed from migration
                         ]));
                         $submittedRiskIds[] = $newRisk->id;
                     }
@@ -668,7 +629,7 @@ class AssetBarangController extends Controller
                     ->with('error', 'Hanya asset dengan status pending yang dapat disetujui');
             }
 
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             if ($userRole === 'verifikator') {
                 $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
                 if ($user->dinas_id !== $assetDinasId) {
@@ -680,7 +641,7 @@ class AssetBarangController extends Controller
 
             $assetBarang->update([
                 'status' => 'aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -710,7 +671,7 @@ class AssetBarangController extends Controller
                     ->with('error', 'Hanya asset dengan status pending yang dapat ditolak');
             }
 
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             if ($userRole === 'verifikator') {
                 $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
                 if ($user->dinas_id !== $assetDinasId) {
@@ -722,7 +683,7 @@ class AssetBarangController extends Controller
 
             $assetBarang->update([
                 'status' => 'ditolak',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -754,7 +715,7 @@ class AssetBarangController extends Controller
             $assetBarang->update([
                 'status' => 'pemeliharaan',
                 'tanggal_pemeliharaan' => now(),
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -831,7 +792,7 @@ class AssetBarangController extends Controller
                 'harga_pemeliharaan' => $validated['biaya_pemeliharaan'],
                 'bukti_pemeliharaan' => $validated['bukti_pemeliharaan'] ?? $assetBarang->bukti_pemeliharaan,
                 
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             // Log riwayat pemeliharaan ke tabel terpisah
@@ -844,7 +805,7 @@ class AssetBarangController extends Controller
                 'jenis_pemeliharaan' => $validated['jenis_pemeliharaan'],
                 'bukti' => $validated['bukti_pemeliharaan'] ?? $assetBarang->bukti_pemeliharaan,
                 'status' => 'selesai',
-                'created_by' => $user->id,
+                // 'created_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -873,7 +834,7 @@ class AssetBarangController extends Controller
 
             $assetBarang->update([
                 'status' => 'non_aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -898,7 +859,7 @@ class AssetBarangController extends Controller
             
             $assetBarang->update([
                 'status' => 'non_aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -923,7 +884,7 @@ class AssetBarangController extends Controller
             
             $assetBarang->update([
                 'status' => 'aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -968,7 +929,7 @@ class AssetBarangController extends Controller
 
             $assetBarang->update([
                 'status' => 'dihapus',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -993,7 +954,7 @@ class AssetBarangController extends Controller
             
             $assetBarang->update([
                 'status' => 'dihapus',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -1018,7 +979,7 @@ class AssetBarangController extends Controller
             
             $assetBarang->update([
                 'status' => 'non_aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()

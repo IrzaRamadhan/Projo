@@ -18,7 +18,7 @@ class UnitKerjaController extends Controller
      *      summary="Get list of all work units",
      *      description="Returns list of all registered work units. Optional filter by dinas_id.",
      *      @OA\Parameter(
-     *          name="dinas_id",
+     // *          name="dinas_id", // TODO: Field removed from migration
      *          in="query",
      *          description="Filter by dinas_id",
      *          @OA\Schema(type="integer", example=1)
@@ -34,7 +34,7 @@ class UnitKerjaController extends Controller
      *                  @OA\Items(
      *                      @OA\Property(property="id", type="integer", example=1),
      *                      @OA\Property(property="name", type="string", example="Bidang Infrastruktur"),
-     *                      @OA\Property(property="dinas_id", type="integer", example=1),
+     // *                      @OA\Property(property="dinas_id", type="integer", example=1), // TODO: Field removed from migration
      *                      @OA\Property(property="created_at", type="string", format="date-time"),
      *                      @OA\Property(property="updated_at", type="string", format="date-time"),
      *                      @OA\Property(
@@ -62,7 +62,7 @@ class UnitKerjaController extends Controller
             $query = UnitKerja::with('dinas');
 
             if ($request->has('dinas_id')) {
-                $query->where('dinas_id', $request->query('dinas_id'));
+                // $query->where('dinas_id', $request->query('dinas_id')); // TODO: Field removed from migration
             }
 
             $unitKerja = $query->get();
@@ -106,7 +106,7 @@ class UnitKerjaController extends Controller
      *                  type="object",
      *                  @OA\Property(property="id", type="integer", example=1),
      *                  @OA\Property(property="name", type="string", example="Bidang Infrastruktur"),
-     *                  @OA\Property(property="dinas_id", type="integer", example=1),
+     // *                  @OA\Property(property="dinas_id", type="integer", example=1), // TODO: Field removed from migration
      *                  @OA\Property(property="created_at", type="string", format="date-time"),
      *                  @OA\Property(property="updated_at", type="string", format="date-time"),
      *                  @OA\Property(

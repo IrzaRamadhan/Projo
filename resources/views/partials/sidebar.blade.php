@@ -60,7 +60,7 @@
                 </ul> -->
             </li>
 
-            @if(Auth::check() && Auth::user()->role->name === 'diskominfo')
+            @if(Auth::check() && Auth::user()->role->nama === 'diskominfo')
             <li class="pe-menu-title">
                 Asset Management
             </li>
@@ -133,7 +133,7 @@
             </li>
             @endif
 
-            @if(Auth::check() && Auth::user()->role->name === 'verifikator')
+            @if(Auth::check() && Auth::user()->role->nama === 'verifikator')
             <li class="pe-menu-title">
                 Asset Management
             </li>
@@ -187,7 +187,7 @@
             </li>
             @endif
 
-            @if(Auth::check() && in_array(Auth::user()->role->name, ['auditor', 'opd']))
+            @if(Auth::check() && in_array(Auth::user()->role->nama, ['auditor', 'opd']))
             <li class="pe-menu-title">
                 Asset Management
             </li>
@@ -195,7 +195,7 @@
                 <a href="{{ route('asset-barang.index') }}" class="pe-nav-link {{ request()->routeIs('asset-barang.*') ? 'active' : '' }}">
                     <i class="bi bi-box-seam pe-nav-icon"></i>
                     <span class="pe-nav-content">
-                        @if(Auth::user()->role->name === 'auditor')
+                        @if(Auth::user()->role->nama === 'auditor')
                             Audit Asset Barang
                         @else
                             Asset Barang
@@ -207,7 +207,7 @@
                 <a href="{{ route('asset-sdm.index') }}" class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}">
                     <i class="bi bi-people pe-nav-icon"></i>
                     <span class="pe-nav-content">
-                        @if(Auth::user()->role->name === 'auditor')
+                        @if(Auth::user()->role->nama === 'auditor')
                             Audit Asset SDM
                         @else
                             Asset SDM
@@ -243,7 +243,7 @@
             </li>
             @endif
             
-            @if(Auth::check() && in_array(Auth::user()->role->name, ['teknisi', 'bidang', 'seksi']))
+            @if(Auth::check() && in_array(Auth::user()->role->nama, ['teknisi', 'bidang', 'seksi']))
             <li class="pe-menu-title">
                 Asset Management
             </li>
@@ -261,7 +261,7 @@
             </li>
             @endif
             
-            @if(Auth::check() && Auth::user()->role->name === 'admin dinas')
+            @if(Auth::check() && Auth::user()->role->nama === 'admin dinas')
             <li class="pe-menu-title">
                 Asset Management
             </li>
@@ -305,7 +305,7 @@
             </li>
             @endif
             
-            @if(Auth::check() && in_array(Auth::user()->role->name, ['diskominfo', 'admin dinas', 'auditor']))
+            @if(Auth::check() && in_array(Auth::user()->role->nama, ['diskominfo', 'admin dinas', 'auditor']))
             <li class="pe-menu-title">
                 Account Management
             </li>

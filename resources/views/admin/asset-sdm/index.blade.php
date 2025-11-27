@@ -107,7 +107,7 @@
                         <a href="{{ route('asset-sdm.export', request()->query()) }}" class="btn btn-success">
                             <i class="ri-file-excel-2-line me-1"></i>Export Excel
                         </a>
-                        @if(in_array(auth()->user()->role->name, ['diskominfo', 'admin dinas', 'opd']))
+                        @if(in_array(auth()->user()->role->nama, ['diskominfo', 'admin dinas', 'opd']))
                         <a href="{{ route('asset-sdm.create') }}" class="btn btn-primary">
                             <i class="ri-add-line me-1"></i>Tambah Asset SDM
                         </a>
@@ -225,7 +225,7 @@
                                                 <i class="ri-eye-line me-2"></i>Detail
                                             </a>
                                         </li>
-                                        @if(in_array(auth()->user()->role->name, ['diskominfo', 'admin dinas', 'opd']))
+                                        @if(in_array(auth()->user()->role->nama, ['diskominfo', 'admin dinas', 'opd']))
                                         <li>
                                             <a class="dropdown-item" href="{{ route('asset-sdm.edit', $asset->id) }}">
                                                 <i class="ri-edit-line me-2"></i>Edit

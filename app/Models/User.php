@@ -23,24 +23,11 @@ class User extends Authenticatable implements JWTSubject
         'username',
         'email',
         'password',
-        'google_id',
-        'avatar',
         'profile',
         'alamat',
-        'dinas_id',
+        'unit_kerja_id',
         'role_id',
         'status',
-        'otp_code',
-        'otp_expires_at',
-        'otp_last_sent_at',
-        'otp_attempts',
-        'status_verifikasi',
-        'aksi_type',
-        'verifikator_id',
-        'tanggal_verifikasi',
-        'catatan_verifikasi',
-        'created_by',
-        'updated_by',
     ];
 
     /**
@@ -51,7 +38,6 @@ class User extends Authenticatable implements JWTSubject
     protected $hidden = [
         'password',
         'remember_token',
-        'otp_code',
     ];
 
     /**
@@ -64,9 +50,6 @@ class User extends Authenticatable implements JWTSubject
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'otp_expires_at' => 'datetime',
-            'otp_last_sent_at' => 'datetime',
-            'tanggal_verifikasi' => 'datetime',
         ];
     }
 
@@ -92,42 +75,42 @@ class User extends Authenticatable implements JWTSubject
 
     public function role()
     {
-        return $this->belongsTo(Role::class);
-    }
-    
-    public function dinas()
-    {
-        return $this->belongsTo(Dinas::class);
+        return $this->belongsTo(Role::class, 'role_id');
     }
 
-    public function verifikator()
+    public function unitKerja()
     {
-        return $this->belongsTo(User::class, 'verifikator_id');
+        return $this->belongsTo(UnitKerja::class, 'unit_kerja_id');
     }
 
-    public function verifikasiUsers()
+    public function otp()
     {
-        return $this->hasMany(User::class, 'verifikator_id');
+        return $this->hasOne(Otp::class, 'user_id');
     }
 
-    public function creator()
+    public function assetsAsPenanggungJawab()
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->hasMany(Asset::class, 'penanggung_jawab_id');
     }
 
-    public function updater()
+    public function decommissionsAsPengusul()
     {
-        return $this->belongsTo(User::class, 'updated_by');
+        return $this->hasMany(Decommission::class, 'pengusul_id');
     }
 
-    public function createdUsers()
+    public function decommissionsAsVerifikator()
     {
-        return $this->hasMany(User::class, 'created_by');
+        return $this->hasMany(Decommission::class, 'verifikator_id');
     }
 
-    public function updatedUsers()
+    public function disposalsAsPengusul()
     {
-        return $this->hasMany(User::class, 'updated_by');
+        return $this->hasMany(Disposal::class, 'pengusul_id');
+    }
+
+    public function disposalsAsVerifikator()
+    {
+        return $this->hasMany(Disposal::class, 'verifikator_id');
     }
 
     /**
@@ -148,7 +131,7 @@ class User extends Authenticatable implements JWTSubject
         }
 
         foreach ($roleNames as $roleName) {
-            if (strtolower($this->role->name) === strtolower($roleName)) {
+            if (strtolower($this->role->nama) === strtolower($roleName)) {
                 return true;
             }
         }

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Diskominfo;
 
 use App\Http\Controllers\Controller;
-use App\Models\RiskStakeholder;
+use App\Models\RisikoPemangkuKebijakan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,8 +14,8 @@ class RiskStakeholderController extends Controller
      */
     public function index()
     {
-        $stakeholders = RiskStakeholder::orderBy('peran')->orderBy('nama')->paginate(15);
-        $peranOptions = RiskStakeholder::getPeranOptions();
+        $stakeholders = RisikoPemangkuKebijakan::orderBy('peran')->orderBy('nama')->paginate(15);
+        $peranOptions = ['Pemilik Risiko', 'Pengelola Risiko', 'Tim Manajemen Risiko', 'Auditor Internal'];
         
         return view('diskominfo.risk_stakeholder.index', compact('stakeholders', 'peranOptions'));
     }
@@ -25,7 +25,7 @@ class RiskStakeholderController extends Controller
      */
     public function create()
     {
-        $peranOptions = RiskStakeholder::getPeranOptions();
+        $peranOptions = ['Pemilik Risiko', 'Pengelola Risiko', 'Tim Manajemen Risiko', 'Auditor Internal'];
         
         return view('diskominfo.risk_stakeholder.create', compact('peranOptions'));
     }
@@ -46,10 +46,9 @@ class RiskStakeholderController extends Controller
             'is_active' => 'boolean',
         ]);
         
-        $validated['created_by'] = Auth::id();
         $validated['is_active'] = $request->has('is_active');
         
-        RiskStakeholder::create($validated);
+        RisikoPemangkuKebijakan::create($validated);
         
         return redirect()->route('diskominfo.risk-stakeholder.index')
             ->with('success', 'Stakeholder berhasil ditambahkan');
@@ -58,9 +57,9 @@ class RiskStakeholderController extends Controller
     /**
      * Show the form for editing the specified stakeholder
      */
-    public function edit(RiskStakeholder $stakeholder)
+    public function edit(RisikoPemangkuKebijakan $stakeholder)
     {
-        $peranOptions = RiskStakeholder::getPeranOptions();
+        $peranOptions = ['Pemilik Risiko', 'Pengelola Risiko', 'Tim Manajemen Risiko', 'Auditor Internal'];
         
         return view('diskominfo.risk_stakeholder.edit', compact('stakeholder', 'peranOptions'));
     }
@@ -68,7 +67,7 @@ class RiskStakeholderController extends Controller
     /**
      * Update the specified stakeholder
      */
-    public function update(Request $request, RiskStakeholder $stakeholder)
+    public function update(Request $request, RisikoPemangkuKebijakan $stakeholder)
     {
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
@@ -81,7 +80,6 @@ class RiskStakeholderController extends Controller
             'is_active' => 'boolean',
         ]);
         
-        $validated['updated_by'] = Auth::id();
         $validated['is_active'] = $request->has('is_active');
         
         $stakeholder->update($validated);
@@ -93,7 +91,7 @@ class RiskStakeholderController extends Controller
     /**
      * Remove the specified stakeholder
      */
-    public function destroy(RiskStakeholder $stakeholder)
+    public function destroy(RisikoPemangkuKebijakan $stakeholder)
     {
         $stakeholder->delete();
         

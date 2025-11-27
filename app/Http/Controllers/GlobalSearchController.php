@@ -90,7 +90,7 @@ class GlobalSearchController extends Controller
                     'username' => $user->username,
                     'role' => [
                         'id' => $user->role->id ?? null,
-                        'name' => $user->role->name ?? 'N/A'
+                        'name' => $user->role->nama ?? 'N/A'
                     ]
                 ];
             })->toArray();
@@ -114,12 +114,9 @@ class GlobalSearchController extends Controller
             return $faqs->map(function($faq) {
                 return [
                     'id' => $faq->id,
-                    'judul' => $faq->judul,
+                    'judul' => $faq->pertanyaan,
                     'jawaban' => $faq->jawaban,
-                    'role' => [
-                        'id' => $faq->role->id ?? null,
-                        'name' => $faq->role->name ?? 'N/A'
-                    ]
+                    'kategori' => $faq->kategori ?? 'N/A'
                 ];
             })->toArray();
         } catch (\Exception $e) {

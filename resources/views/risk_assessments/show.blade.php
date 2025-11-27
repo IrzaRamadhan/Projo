@@ -166,7 +166,7 @@
                         <a href="{{ route('risk-assessments.index') }}" class="btn btn-outline-secondary">
                             <i class="ri-arrow-left-line me-1"></i>Kembali
                         </a>
-                        @if(Auth::user()->role->name === 'diskominfo')
+                        @if(Auth::user()->role->nama === 'diskominfo')
                         <form action="{{ route('risk-assessments.destroy', $riskAssessment->id) }}" 
                               method="POST" 
                               class="d-inline"
@@ -195,7 +195,7 @@
                         <div class="fw-medium">
                             @if($riskAssessment->pic)
                                 <i class="ri-user-line me-1"></i>{{ $riskAssessment->pic->name }}
-                                <div class="small text-muted">{{ $riskAssessment->pic->role->name ?? '' }}</div>
+                                <div class="small text-muted">{{ $riskAssessment->pic->role->nama ?? '' }}</div>
                             @else
                                 <span class="text-muted">Belum ditentukan</span>
                             @endif

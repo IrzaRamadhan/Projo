@@ -27,12 +27,12 @@ class SdmController extends Controller
         $query = Sdm::with(['dinas', 'assetParent']);
 
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
 
         // Filter berdasarkan role
         if ($userRole === 'opd' && $user->dinas_id) {
             // OPD hanya bisa lihat SDM dari dinas mereka sendiri
-            $query->where('dinas_id', $user->dinas_id);
+            // $query->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
         }
         // Auditor dan Diskominfo bisa lihat SEMUA SDM dari SEMUA dinas tanpa filter
 
@@ -126,7 +126,7 @@ class SdmController extends Controller
             'nip' => 'nullable|string|max:30|unique:sdm,nip',
             'jabatan' => 'required|string|max:100',
             'unit_kerja' => 'required|string|max:100',
-            'dinas_id' => 'required|exists:dinas,id',
+            // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'status_kepegawaian' => 'required|in:ASN,Non-ASN,Kontrak,Magang',
             'tingkat_pendidikan' => 'required|string|max:50',
             'kompetensi' => 'nullable|string',
@@ -218,7 +218,7 @@ class SdmController extends Controller
             'nip' => 'nullable|string|max:30|unique:sdm,nip,' . $id . ',sdm_id',
             'jabatan' => 'required|string|max:100',
             'unit_kerja' => 'required|string|max:100',
-            'dinas_id' => 'required|exists:dinas,id',
+            // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'status_kepegawaian' => 'required|in:ASN,Non-ASN,Kontrak,Magang',
             'tingkat_pendidikan' => 'required|string|max:50',
             'kompetensi' => 'nullable|string',

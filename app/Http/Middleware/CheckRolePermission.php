@@ -20,7 +20,7 @@ class CheckRolePermission
             return redirect()->route('login');
         }
 
-        $userRole = Auth::user()->role->name;
+        $userRole = Auth::user()->role->nama;
 
         // Check if user's role is in the allowed roles
         if (!in_array($userRole, $roles)) {

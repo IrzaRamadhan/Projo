@@ -50,7 +50,7 @@ class AssetController extends Controller
         ]);
 
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
 
         // SPRINT-2 Role-based filtering
         // Diskominfo: Full access all dinas
@@ -61,7 +61,7 @@ class AssetController extends Controller
         
         if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
             // Admin Dinas and OPD: scoped to their dinas only
-            $query->where('dinas_id', $user->dinas_id);
+            // $query->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
         }
         // Diskominfo, Verifikator, Auditor, Teknisi, Bidang, Seksi: can view all assets from all dinas
 
@@ -205,7 +205,7 @@ class AssetController extends Controller
             
             // SPRINT-2: Enforce dinas_id for admin dinas and opd
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 // Admin Dinas and OPD can only create assets for their own dinas
@@ -335,7 +335,7 @@ class AssetController extends Controller
             
             // SPRINT-2: Authorization check
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             // Admin Dinas and OPD can only update assets from their dinas
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
@@ -409,7 +409,7 @@ class AssetController extends Controller
             
             // SPRINT-2: Authorization check
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             // Admin Dinas and OPD can only delete assets from their dinas
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
@@ -423,7 +423,7 @@ class AssetController extends Controller
             
             // Soft delete: Change status to 'akan-dihapus' instead of deleting
             $asset->status = 'akan-dihapus';
-            $asset->updated_by = Auth::id();
+            // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
 
             DB::commit();
@@ -493,7 +493,7 @@ class AssetController extends Controller
             
             // SPRINT-2: Authorization - check dinas scope for admin dinas
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -512,7 +512,7 @@ class AssetController extends Controller
 
             // SPRINT-2: Change status from pending to aktif
             $asset->status = 'aktif';
-            $asset->updated_by = Auth::id();
+            // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
 
             // Kirim notifikasi ke user yang membuat asset (created_by)
@@ -556,7 +556,7 @@ class AssetController extends Controller
             
             // SPRINT-2: Authorization - check dinas scope for admin dinas
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -576,7 +576,7 @@ class AssetController extends Controller
             // SPRINT-2: Change status to ditolak
             $asset->status = 'ditolak';
             $asset->catatan_verifikasi = $request->catatan_verifikasi;
-            $asset->updated_by = Auth::id();
+            // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
 
             // Kirim notifikasi ke user yang membuat asset (created_by)
@@ -610,19 +610,19 @@ class AssetController extends Controller
      */
     private function sendAssetVerificationNotification(Asset $asset)
     {
-        // Cari user dengan role Verifikator dari dinas yang sama
-        $verifikators = User::where('dinas_id', $asset->dinas_id)
+        // Find verifikators from same unit kerja
+        $verifikators = User::where('unit_kerja_id', $asset->unit_kerja_id)
             ->whereHas('role', function($query) {
-                $query->where('name', 'verifikator');
+                $query->where('nama', 'verifikator');
             })->get();
 
         if ($verifikators->count() > 0) {
-            // Kirim notifikasi ke semua verifikator di dinas tersebut
+            // Kirim notifikasi ke semua verifikator di unit kerja tersebut
             Notification::send($verifikators, new AssetVerificationRequested($asset, 'asset_baru'));
             
             Log::info('Asset verification notification sent', [
                 'asset_id' => $asset->id,
-                'dinas_id' => $asset->dinas_id,
+                'unit_kerja_id' => $asset->unit_kerja_id,
                 'verifikator_count' => $verifikators->count(),
                 'status_verifikasi' => $asset->status_verifikasi
             ]);
@@ -662,7 +662,7 @@ class AssetController extends Controller
             
             // Authorization check
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -706,7 +706,7 @@ class AssetController extends Controller
             
             // Authorization check
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -757,7 +757,7 @@ class AssetController extends Controller
             
             // Authorization check
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -775,7 +775,7 @@ class AssetController extends Controller
             DB::beginTransaction();
             
             $asset->status = 'non_aktif'; // Waiting for approval
-            $asset->updated_by = Auth::id();
+            // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
             
             // TODO: Send notification to verifikator/admin for approval
@@ -804,7 +804,7 @@ class AssetController extends Controller
             
             // Authorization check
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -821,7 +821,7 @@ class AssetController extends Controller
             DB::beginTransaction();
             
             // Status remains non_aktif after decommission approval
-            $asset->updated_by = Auth::id();
+            // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
             
             DB::commit();
@@ -848,7 +848,7 @@ class AssetController extends Controller
             
             // Authorization check
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -866,7 +866,7 @@ class AssetController extends Controller
             
             // Return to aktif status
             $asset->status = 'aktif';
-            $asset->updated_by = Auth::id();
+            // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
             
             DB::commit();
@@ -893,7 +893,7 @@ class AssetController extends Controller
             
             // Authorization check
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -911,7 +911,7 @@ class AssetController extends Controller
             DB::beginTransaction();
             
             // Keep non_aktif, waiting for disposal approval
-            $asset->updated_by = Auth::id();
+            // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
             
             // TODO: Send notification to verifikator/admin for disposal approval
@@ -940,7 +940,7 @@ class AssetController extends Controller
             
             // Authorization check
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -957,7 +957,7 @@ class AssetController extends Controller
             DB::beginTransaction();
             
             $asset->status = 'dihapus';
-            $asset->updated_by = Auth::id();
+            // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
             
             DB::commit();
@@ -984,7 +984,7 @@ class AssetController extends Controller
             
             // Authorization check
             $user = Auth::user();
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -996,7 +996,7 @@ class AssetController extends Controller
             DB::beginTransaction();
             
             // Keep as non_aktif
-            $asset->updated_by = Auth::id();
+            // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
             
             DB::commit();

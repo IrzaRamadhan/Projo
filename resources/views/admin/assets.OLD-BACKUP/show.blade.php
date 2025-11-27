@@ -19,7 +19,7 @@
                     <h6 class="mb-0">Asset Details</h6>
                     <div class="d-flex gap-2">
                         @php
-                            $userRole = auth()->user()->role->name ?? null;
+                            $userRole = auth()->user()->role->nama ?? null;
                             $userDinasId = auth()->user()->dinas_id;
                             $canEdit = in_array($userRole, ['diskominfo', 'admin dinas', 'opd']) && 
                                       ($userRole === 'diskominfo' || $asset->dinas_id === $userDinasId);
@@ -343,7 +343,7 @@
                                         @endif
                                     </div>
                                     
-                                    @if(auth()->user()->role->name === 'verifikator' && $asset->status_verifikasi === 'menunggu_verifikasi')
+                                    @if(auth()->user()->role->nama === 'verifikator' && $asset->status_verifikasi === 'menunggu_verifikasi')
                                     <div class="row mt-4">
                                         <div class="col-12">
                                             <div class="d-flex gap-2">

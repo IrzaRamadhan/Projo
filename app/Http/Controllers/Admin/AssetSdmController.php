@@ -36,13 +36,13 @@ class AssetSdmController extends Controller
         ])->whereHas('assetSdm'); // Only assets that have assetSdm relationship
 
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
 
         // Role-based filtering
         // Diskominfo & Auditor: can see all assets from any dinas
         // Admin OPD, OPD Dinas, Verifikator: can only see assets from their dinas
         if (in_array($userRole, ['admin dinas', 'opd', 'verifikator']) && $user->dinas_id) {
-            $query->where('dinas_id', $user->dinas_id);
+            // $query->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
         }
 
         // Search functionality
@@ -109,7 +109,7 @@ class AssetSdmController extends Controller
     public function create()
     {
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
         $userDinasId = $user->dinas_id;
 
         // Get dinas based on role
@@ -159,8 +159,8 @@ class AssetSdmController extends Controller
                 'kategori' => $request->kategori,
                 'periode_pemeliharaan' => $request->periode_pemeliharaan ?? 12,
                 'status' => 'pending', // SPRINT-2: Always start as pending
-                'created_by' => $user->id,
-                'updated_by' => $user->id,
+                // 'created_by' => $user->id, // TODO: Field removed from migration
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             // Create AssetSdm
@@ -216,7 +216,7 @@ class AssetSdmController extends Controller
         $assetSdm->load(['assetSdm', 'unitKerja.dinas']);
 
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
         $userDinasId = $user->dinas_id;
 
         // Get dinas based on role
@@ -252,7 +252,7 @@ class AssetSdmController extends Controller
             try {
                 $assetSdm->update([
                     'status' => $request->status,
-                    'updated_by' => Auth::id(),
+                    // 'updated_by' => Auth::id(), // TODO: Field removed from migration
                 ]);
 
                 $message = $request->status === 'pemeliharaan' 
@@ -296,7 +296,7 @@ class AssetSdmController extends Controller
                 'nama_asset' => $request->nama_asset,
                 'kategori' => $request->kategori,
                 'periode_pemeliharaan' => $request->periode_pemeliharaan ?? 12,
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             // Update AssetSdm
@@ -372,7 +372,7 @@ class AssetSdmController extends Controller
             }
 
             // Verify user is verifikator for this dinas
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             if ($userRole === 'verifikator' && $user->dinas_id !== $assetSdm->dinas_id) {
                 return redirect()
                     ->back()
@@ -381,7 +381,7 @@ class AssetSdmController extends Controller
 
             $assetSdm->update([
                 'status' => 'aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -413,7 +413,7 @@ class AssetSdmController extends Controller
             }
 
             // Verify user is verifikator for this dinas
-            $userRole = $user->role->name ?? null;
+            $userRole = $user->role->nama ?? null;
             if ($userRole === 'verifikator' && $user->dinas_id !== $assetSdm->dinas_id) {
                 return redirect()
                     ->back()
@@ -422,7 +422,7 @@ class AssetSdmController extends Controller
 
             $assetSdm->update([
                 'status' => 'ditolak',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -456,7 +456,7 @@ class AssetSdmController extends Controller
             $assetSdm->update([
                 'status' => 'pemeliharaan',
                 'tanggal_pemeliharaan' => now(),
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -489,7 +489,7 @@ class AssetSdmController extends Controller
 
             $assetSdm->update([
                 'status' => 'aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -524,7 +524,7 @@ class AssetSdmController extends Controller
             // In production, you might want to add a 'pending_decommission' status
             $assetSdm->update([
                 'status' => 'non_aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -550,7 +550,7 @@ class AssetSdmController extends Controller
             
             $assetSdm->update([
                 'status' => 'non_aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -575,7 +575,7 @@ class AssetSdmController extends Controller
             
             $assetSdm->update([
                 'status' => 'aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -608,7 +608,7 @@ class AssetSdmController extends Controller
 
             $assetSdm->update([
                 'status' => 'dihapus',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -633,7 +633,7 @@ class AssetSdmController extends Controller
             
             $assetSdm->update([
                 'status' => 'dihapus',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
@@ -658,7 +658,7 @@ class AssetSdmController extends Controller
             
             $assetSdm->update([
                 'status' => 'non_aktif',
-                'updated_by' => $user->id,
+                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()

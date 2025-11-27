@@ -55,7 +55,7 @@
                                     <div class="d-flex justify-content-between align-items-start mb-3">
                                         <h5 class="mb-0">{{ $faq->judul }}</h5>
                                         @if($faq->role)
-                                            <span class="badge bg-primary">{{ $faq->role->name }}</span>
+                                            <span class="badge bg-primary">{{ $faq->role->nama }}</span>
                                         @endif
                                     </div>
                                     <div class="accordion accordion-primary accordion-border-box" id="accordion{{ $faq->id }}">

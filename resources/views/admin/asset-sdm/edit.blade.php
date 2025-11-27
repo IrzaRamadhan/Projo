@@ -102,7 +102,7 @@
                                     required>
                                 <option value="">-- Pilih Dinas --</option>
                                 @foreach($dinas as $d)
-                                    <option value="{{ $d->id }}" {{ old('dinas_id', $assetSdm->unitKerja->dinas_id ?? $userDinasId) == $d->id ? 'selected' : '' }}>
+                                    // <option value="{{ $d->id }}" {{ old('dinas_id', $assetSdm->unitKerja->dinas_id ?? $userDinasId) == $d->id ? 'selected' : '' }}> // TODO: Field removed from migration
                                         {{ $d->nama }}
                                     </option>
                                 @endforeach
@@ -148,7 +148,7 @@
                                     required>
                                 <option value="">Pilih Dinas</option>
                                 @foreach($dinas as $d)
-                                    <option value="{{ $d->id }}" {{ old('dinas_id', $assetSdm->dinas_id) == $d->id ? 'selected' : '' }}>
+                                    // <option value="{{ $d->id }}" {{ old('dinas_id', $assetSdm->dinas_id) == $d->id ? 'selected' : '' }}> // TODO: Field removed from migration
                                         {{ $d->nama }}
                                     </option>
                                 @endforeach

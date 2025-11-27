@@ -16,8 +16,8 @@ class AssetBarangSeeder extends Seeder
      */
     public function run(): void
     {
-        // Get assets with jenis_asset = 'barang'
-        $barangAssets = Asset::where('jenis_asset', 'barang')->get();
+        // Get assets with jenis = 'barang'
+        $barangAssets = Asset::where('jenis', 'barang')->get();
 
         if ($barangAssets->isEmpty()) {
             $this->command->info('No barang assets found. Please run AssetSeeder first.');
@@ -81,7 +81,6 @@ class AssetBarangSeeder extends Seeder
             AssetBarang::create([
                 'asset_id' => $asset->id,
                 'sub_kategori_id' => $subKategori?->id,
-                'penanggung_jawab' => $user?->id,
                 'vendor_id' => $vendor?->id,
                 'nilai_perolehan' => $detail['nilai_perolehan'] ?? null,
                 'tanggal_perolehan' => $detail['tanggal_perolehan'] ?? null,

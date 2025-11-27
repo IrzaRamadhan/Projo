@@ -8,20 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class Dinas extends Model
 {
     use HasFactory;
+
     protected $table = 'dinas';
 
     protected $fillable = [
-        'nama'
+        'nama',
     ];
-
-    // Accessor untuk compatibility dengan code yang menggunakan 'name'
-    public function getNameAttribute()
-    {
-        return $this->nama;
-    }
-
-    public function users()
-    {
-        return $this->hasMany(User::class, 'dinas_id');
-    }
 }

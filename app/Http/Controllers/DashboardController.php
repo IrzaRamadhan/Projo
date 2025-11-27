@@ -24,15 +24,15 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role->nama ?? null;
 
         // Build query based on user role
         $assetQuery = Asset::query();
         
         // Auditor dan Diskominfo bisa lihat semua aset
-        // OPD dan Verifikator hanya bisa lihat aset dari dinas mereka
-        if (in_array($userRole, ['opd', 'verifikator']) && $user->dinas_id) {
-            $assetQuery->where('dinas_id', $user->dinas_id);
+        // OPD dan Verifikator hanya bisa lihat aset dari unit kerja mereka
+        if (in_array($userRole, ['opd', 'verifikator']) && $user->unit_kerja_id) {
+            $assetQuery->where('unit_kerja_id', $user->unit_kerja_id);
         }
 
         // Define what counts as "aktif" (active) based on the enum in migration
@@ -78,23 +78,10 @@ class DashboardController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', Rule::unique('users')->ignore($user->id)],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'dinas_id' => ['nullable', 'exists:dinas,id'],
-            'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'unit_kerja_id' => ['nullable', 'exists:unit_kerja,id'],
             'profile' => ['nullable', 'string'],
             'alamat' => ['nullable', 'string'],
         ]);
-
-        // Handle avatar upload
-        if ($request->hasFile('avatar')) {
-            // Delete old avatar if exists
-            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-                Storage::disk('public')->delete($user->avatar);
-            }
-
-            // Store new avatar
-            $avatarPath = $request->file('avatar')->store('avatars', 'public');
-            $validated['avatar'] = $avatarPath;
-        }
 
         // Update user
         $user->update($validated);

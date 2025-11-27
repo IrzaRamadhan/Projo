@@ -14,113 +14,114 @@ class LokasiSeeder extends Seeder
     public function run(): void
     {
         $lokasis = [
+            // Gedung Utama
             [
-                'nama' => 'Lantai 1 - Ruang Utama',
-                'alamat' => 'Gedung A, Lantai 1, Jl. Sudirman No. 123, Jakarta Pusat',
+                'nama' => 'Gedung Utama Lantai 1 - Lobby & Front Office',
                 'latitude' => '-6.200000',
                 'longitude' => '106.816666'
             ],
             [
-                'nama' => 'Lantai 1 - Ruang Rapat',
-                'alamat' => 'Gedung A, Lantai 1, Jl. Sudirman No. 123, Jakarta Pusat',
+                'nama' => 'Gedung Utama Lantai 2 - Ruang Kerja Sekretariat',
                 'latitude' => '-6.200100',
                 'longitude' => '106.816700'
             ],
             [
-                'nama' => 'Lantai 1 - Ruang Arsip',
-                'alamat' => 'Gedung A, Lantai 1, Jl. Sudirman No. 123, Jakarta Pusat',
+                'nama' => 'Gedung Utama Lantai 3 - Ruang Kepala Dinas',
                 'latitude' => '-6.200200',
                 'longitude' => '106.816800'
             ],
             [
-                'nama' => 'Lantai 2 - Ruang Direktur',
-                'alamat' => 'Gedung A, Lantai 2, Jl. Sudirman No. 123, Jakarta Pusat',
+                'nama' => 'Gedung Utama Lantai 4 - Bidang Infrastruktur TI',
+                'latitude' => '-6.200250',
+                'longitude' => '106.816850'
+            ],
+            [
+                'nama' => 'Gedung Utama Lantai 5 - Bidang Aplikasi',
                 'latitude' => '-6.200300',
                 'longitude' => '106.816900'
             ],
+            
+            // Gedung B - Teknologi
             [
-                'nama' => 'Lantai 2 - Ruang Manager',
-                'alamat' => 'Gedung A, Lantai 2, Jl. Sudirman No. 123, Jakarta Pusat',
+                'nama' => 'Gedung B - Ruang Server Utama',
                 'latitude' => '-6.200400',
                 'longitude' => '106.817000'
             ],
             [
-                'nama' => 'Lantai 2 - Ruang IT',
-                'alamat' => 'Gedung A, Lantai 2, Jl. Sudirman No. 123, Jakarta Pusat',
+                'nama' => 'Gedung B - Ruang Network Operations Center (NOC)',
+                'latitude' => '-6.200450',
+                'longitude' => '106.817050'
+            ],
+            [
+                'nama' => 'Gedung B - Ruang Data Center',
                 'latitude' => '-6.200500',
                 'longitude' => '106.817100'
             ],
             [
-                'nama' => 'Lantai 2 - Ruang Keuangan',
-                'alamat' => 'Gedung A, Lantai 2, Jl. Sudirman No. 123, Jakarta Pusat',
+                'nama' => 'Gedung B - Ruang Disaster Recovery Center',
+                'latitude' => '-6.200550',
+                'longitude' => '106.817150'
+            ],
+            [
+                'nama' => 'Gedung B - Ruang Keamanan Siber',
                 'latitude' => '-6.200600',
                 'longitude' => '106.817200'
             ],
+            
+            // Gedung C - Layanan
             [
-                'nama' => 'Lantai 3 - Ruang Operasional',
-                'alamat' => 'Gedung A, Lantai 3, Jl. Sudirman No. 123, Jakarta Pusat',
+                'nama' => 'Gedung C - Ruang Customer Service',
+                'latitude' => '-6.200650',
+                'longitude' => '106.817250'
+            ],
+            [
+                'nama' => 'Gedung C - Ruang Pelatihan',
                 'latitude' => '-6.200700',
                 'longitude' => '106.817300'
             ],
             [
-                'nama' => 'Lantai 3 - Ruang HRD',
-                'alamat' => 'Gedung A, Lantai 3, Jl. Sudirman No. 123, Jakarta Pusat',
+                'nama' => 'Gedung C - Ruang Meeting',
+                'latitude' => '-6.200750',
+                'longitude' => '106.817350'
+            ],
+            
+            // Lokasi Eksternal
+            [
+                'nama' => 'Kantor Cabang Jakarta Selatan',
+                'latitude' => '-6.261493',
+                'longitude' => '106.810600'
+            ],
+            [
+                'nama' => 'Kantor Cabang Jakarta Barat',
+                'latitude' => '-6.168270',
+                'longitude' => '106.759370'
+            ],
+            [
+                'nama' => 'Kantor Cabang Jakarta Timur',
+                'latitude' => '-6.225014',
+                'longitude' => '106.900447'
+            ],
+            [
+                'nama' => 'Kantor Cabang Jakarta Utara',
+                'latitude' => '-6.138414',
+                'longitude' => '106.863956'
+            ],
+            
+            // Fasilitas Khusus
+            [
+                'nama' => 'Gudang Penyimpanan Aset',
                 'latitude' => '-6.200800',
                 'longitude' => '106.817400'
             ],
             [
-                'nama' => 'Lantai 3 - Ruang Training',
-                'alamat' => 'Gedung A, Lantai 3, Jl. Sudirman No. 123, Jakarta Pusat',
+                'nama' => 'Workshop & Maintenance',
+                'latitude' => '-6.200850',
+                'longitude' => '106.817450'
+            ],
+            [
+                'nama' => 'Ruang Arsip',
                 'latitude' => '-6.200900',
                 'longitude' => '106.817500'
-            ],
-            [
-                'nama' => 'Gudang A',
-                'alamat' => 'Gedung B, Jl. Sudirman No. 125, Jakarta Pusat',
-                'latitude' => '-6.201000',
-                'longitude' => '106.817600'
-            ],
-            [
-                'nama' => 'Gudang B',
-                'alamat' => 'Gedung B, Jl. Sudirman No. 125, Jakarta Pusat',
-                'latitude' => '-6.201100',
-                'longitude' => '106.817700'
-            ],
-            [
-                'nama' => 'Area Parkir',
-                'alamat' => 'Basement Gedung A, Jl. Sudirman No. 123, Jakarta Pusat',
-                'latitude' => '-6.201200',
-                'longitude' => '106.817800'
-            ],
-            [
-                'nama' => 'Kantin',
-                'alamat' => 'Gedung C, Jl. Sudirman No. 123, Jakarta Pusat',
-                'latitude' => '-6.201300',
-                'longitude' => '106.817900'
-            ],
-            [
-                'nama' => 'Mushola',
-                'alamat' => 'Gedung C, Lantai 1, Jl. Sudirman No. 123, Jakarta Pusat',
-                'latitude' => '-6.201400',
-                'longitude' => '106.818000'
-            ],
-            [
-                'nama' => 'Ruang Server',
-                'alamat' => 'Gedung A, Basement, Jl. Sudirman No. 123, Jakarta Pusat',
-                'latitude' => '-6.201500',
-                'longitude' => '106.818100'
-            ],
-            [
-                'nama' => 'Basement',
-                'alamat' => 'Gedung A, Basement, Jl. Sudirman No. 123, Jakarta Pusat',
-                'latitude' => '-6.201600',
-                'longitude' => '106.818200'
-            ],
-            [
-                'nama' => 'Rooftop',
-                'alamat' => 'Gedung A, Rooftop, Jl. Sudirman No. 123, Jakarta Pusat',
-                'latitude' => '-6.201700',
-                'longitude' => '106.818300'
             ],
         ];
 

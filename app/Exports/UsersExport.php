@@ -67,7 +67,7 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSiz
             $user->name,
             $user->username,
             $user->email,
-            $user->role->name ?? '-',
+            $user->role->nama ?? '-',
             $user->dinas->name ?? '-',
             $user->status,
             ucfirst(str_replace('_', ' ', $user->status_verifikasi ?? '-')),

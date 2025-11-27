@@ -2,26 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\RiskAssessment;
-use App\Models\RiskSetting;
-use App\Models\AssetBarang;
-use App\Models\Dinas;
-use App\Models\User;
-use App\Services\RiskCalculationService;
+use App\Models\RisikoPenilaian;
+use App\Models\KategoriRisiko;
+use App\Models\AreaDampakRisiko;
+use App\Models\LevelDampakRisiko;
+use App\Models\LevelKemungkinanRisiko;
+use App\Models\Asset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 
 class RiskAssessmentController extends Controller
 {
-    protected $riskService;
-
-    public function __construct(RiskCalculationService $riskService)
-    {
-        $this->riskService = $riskService;
-    }
-
     /**
      * Display a listing of the resource with role-based scoping.
      */
@@ -30,32 +22,21 @@ class RiskAssessmentController extends Controller
         $user = Auth::user();
         
         // Query dengan scoping berdasarkan role
-        $query = RiskAssessment::with([
-            'dinas', 
-            'user', 
+        $query = RisikoPenilaian::with([
             'asset', 
-            'sasaranSpbe',
-            'levelKemungkinan', 
-            'levelDampak', 
             'kategoriRisiko',
-            'pic'
-        ])->byRole($user);
+            'areaDampak',
+            'levelKemungkinan', 
+            'levelDampak'
+        ]);
 
         // Filter berdasarkan parameter
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        if ($request->filled('jenis')) {
+            $query->where('jenis', $request->jenis);
         }
 
-        if ($request->filled('jenis_risiko')) {
-            $query->where('jenis_risiko', $request->jenis_risiko);
-        }
-
-        if ($request->filled('dinas_id') && $user->hasRole(['diskominfo', 'auditor'])) {
-            $query->where('dinas_id', $request->dinas_id);
-        }
-
-        if ($request->filled('keputusan_penanganan')) {
-            $query->where('keputusan_penanganan', $request->keputusan_penanganan);
+        if ($request->filled('kategori_risiko_id')) {
+            $query->where('kategori_risiko_id', $request->kategori_risiko_id);
         }
 
         // Sorting
@@ -65,17 +46,7 @@ class RiskAssessmentController extends Controller
 
         $assessments = $query->paginate(20);
 
-        // Hitung statistik
-        $allAssessments = RiskAssessment::byRole($user)->get();
-        $statistics = $this->riskService->calculateRiskStatistics($allAssessments);
-
-        // Data untuk filter
-        $dinasOptions = [];
-        if ($user->hasRole(['diskominfo', 'auditor'])) {
-            $dinasOptions = Dinas::orderBy('nama')->pluck('nama', 'id');
-        }
-
-        return view('risk_assessments.index', compact('assessments', 'statistics', 'dinasOptions'));
+        return view('risk_assessments.index', compact('assessments'));
     }
 
     /**
@@ -96,14 +67,14 @@ class RiskAssessmentController extends Controller
         $levelDampak = RiskSetting::levelImpact()->get();
         $kategoriRisiko = RiskSetting::kategoriRisiko()->get();
 
-        // PIC options (users dari dinas yang sama)
-        $picOptions = User::where('dinas_id', $user->dinas_id)
+        // PIC options (users dari unit kerja yang sama)
+        $picOptions = User::where('unit_kerja_id', $user->unit_kerja_id)
             ->orderBy('name')
             ->pluck('name', 'id');
 
         // Asset options (aset dari dinas yang sama)
         $assetOptions = AssetBarang::whereHas('asset', function($query) use ($user) {
-                $query->where('dinas_id', $user->dinas_id);
+                // $query->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
             })
             ->with('asset')
             ->get()
@@ -246,13 +217,20 @@ class RiskAssessmentController extends Controller
         $levelDampak = RiskSetting::levelImpact()->get();
         $kategoriRisiko = RiskSetting::kategoriRisiko()->get();
 
-        // PIC options
-        $picOptions = User::where('dinas_id', $riskAssessment->dinas_id)
+        // PIC options - get users from same unit kerja as risk assessment
+        $unitKerjaId = $riskAssessment->user->unit_kerja_id ?? null;
+        $picOptions = User::when($unitKerjaId, function($q) use ($unitKerjaId) {
+                $q->where('unit_kerja_id', $unitKerjaId);
+            })
             ->orderBy('name')
             ->pluck('name', 'id');
 
-        // Asset options
-        $assetOptions = AssetBarang::where('dinas_id', $riskAssessment->dinas_id)
+        // Asset options - get assets from same unit kerja
+        $assetOptions = AssetBarang::when($unitKerjaId, function($q) use ($unitKerjaId) {
+                $q->whereHas('asset', function($query) use ($unitKerjaId) {
+                    $query->where('unit_kerja_id', $unitKerjaId);
+                });
+            })
             ->orderBy('nama_barang')
             ->get()
             ->pluck('display_name', 'id');

@@ -101,7 +101,7 @@
                                     required>
                                 <option value="">-- Pilih Dinas --</option>
                                 @foreach($dinas as $d)
-                                    <option value="{{ $d->id }}" {{ old('dinas_id', $userDinasId) == $d->id ? 'selected' : '' }}>
+                                    // <option value="{{ $d->id }}" {{ old('dinas_id', $userDinasId) == $d->id ? 'selected' : '' }}> // TODO: Field removed from migration
                                         {{ $d->nama }}
                                     </option>
                                 @endforeach

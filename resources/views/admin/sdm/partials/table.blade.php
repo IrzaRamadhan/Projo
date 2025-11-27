@@ -91,7 +91,7 @@
                                         <i class="ri-eye-line me-2"></i>Detail
                                     </a>
                                 </li>
-                                @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
+                                @if(in_array(auth()->user()->role->nama, ['opd', 'diskominfo']))
                                 <li>
                                     <a class="dropdown-item" href="{{ route('sdm.edit', $sdm->sdm_id) }}">
                                         <i class="ri-pencil-line me-2"></i>Edit
@@ -143,13 +143,13 @@
         </div>
         <h5 class="text-muted">Belum ada SDM</h5>
         <p class="text-muted mb-4">
-            @if(auth()->user()->role->name === 'verifikator')
+            @if(auth()->user()->role->nama === 'verifikator')
                 Belum ada SDM yang perlu diverifikasi
             @else
                 Mulai dengan menambahkan SDM pertama Anda
             @endif
         </p>
-        @if(in_array(auth()->user()->role->name, ['opd', 'diskominfo']))
+        @if(in_array(auth()->user()->role->nama, ['opd', 'diskominfo']))
         <a href="{{ route('sdm.create') }}" class="btn btn-primary">
             <i class="ri-add-line me-1"></i>Tambah SDM Pertama
         </a>

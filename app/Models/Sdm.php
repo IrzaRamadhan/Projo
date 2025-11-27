@@ -19,7 +19,7 @@ class Sdm extends Model
         'nip',
         'jabatan',
         'unit_kerja',
-        'dinas_id',
+        // 'dinas_id', // TODO: Field removed from migration
         'status_kepegawaian',
         'tingkat_pendidikan',
         'kompetensi',

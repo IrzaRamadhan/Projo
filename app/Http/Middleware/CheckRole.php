@@ -37,7 +37,7 @@ class CheckRole
                     'status' => 'error',
                     'message' => 'Forbidden - Insufficient permissions',
                     'required_roles' => $roles,
-                    'your_role' => $user->role ? $user->role->name : null
+                    'your_role' => $user->role ? $user->role->nama : null
                 ], 403);
             }
             abort(403, 'Anda tidak memiliki akses ke halaman ini');

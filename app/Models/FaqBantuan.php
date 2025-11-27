@@ -8,16 +8,27 @@ use Illuminate\Database\Eloquent\Model;
 class FaqBantuan extends Model
 {
     use HasFactory;
-    protected $table = 'faq_bantuans';
+
+    protected $table = 'faq_bantuan';
 
     protected $fillable = [
-        'judul',
+        'pertanyaan',
         'jawaban',
-        'role_id',
+        'kategori',
+        'urutan',
+        'is_active',
     ];
 
-    public function role()
+    protected $casts = [
+        'is_active' => 'boolean',
+        'urutan' => 'integer',
+    ];
+
+    /**
+     * Scope to get active FAQ items
+     */
+    public function scopeActive($query)
     {
-        return $this->belongsTo(Role::class);
+        return $query->where('is_active', true);
     }
 }
