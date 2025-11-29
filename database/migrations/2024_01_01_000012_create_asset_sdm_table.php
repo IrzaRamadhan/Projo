@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('asset_id')->constrained('assets')->onDelete('cascade');
             $table->string('nip')->unique();
-            $table->string('jabatan')->nullable();
+            $table->foreignId('jabatan_id')->nullable()->constrained('jabatan')->onDelete('set null');
             $table->text('catatan')->nullable();
             $table->timestamps();
         });

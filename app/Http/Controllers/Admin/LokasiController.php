@@ -83,6 +83,7 @@ class LokasiController extends Controller
                 'alamat' => 'required|string',
                 'latitude' => 'required|numeric|between:-90,90',
                 'longitude' => 'required|numeric|between:-180,180',
+                'alamat' => 'required|string',
             ]);
 
             if ($validator->fails()) {
@@ -120,6 +121,7 @@ class LokasiController extends Controller
             'alamat' => 'required|string',
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
+            'alamat' => 'required|string',
         ]);
 
         try {
@@ -146,6 +148,7 @@ class LokasiController extends Controller
             'alamat' => 'required|string',
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
+            'alamat' => 'required|string',
         ]);
 
         try {

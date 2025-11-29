@@ -112,18 +112,18 @@ class AssetBarangController extends Controller
                 $search = $request->get('search');
                 $query->where(function ($q) use ($search) {
                     $q->where('kode_bmd', 'like', "%{$search}%")
-                    ->orWhere('nomor_seri', 'like', "%{$search}%")
-                    ->orWhere('nama_asset', 'like', "%{$search}%")
-                    ->orWhere('kategori', 'like', "%{$search}%")
-                    ->orWhereHas('lokasi', function ($lokQ) use ($search) {
-                        $lokQ->where('nama', 'like', "%{$search}%");
-                    })
-                    ->orWhereHas('dinas', function ($dinQ) use ($search) {
-                        $dinQ->where('name', 'like', "%{$search}%");
-                    })
-                    ->orWhereHas('assetBarang.penanggungJawab', function ($userQ) use ($search) {
-                        $userQ->where('name', 'like', "%{$search}%");
-                    });
+                        ->orWhere('nomor_seri', 'like', "%{$search}%")
+                        ->orWhere('nama_asset', 'like', "%{$search}%")
+                        ->orWhere('kategori', 'like', "%{$search}%")
+                        ->orWhereHas('lokasi', function ($lokQ) use ($search) {
+                            $lokQ->where('nama', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('dinas', function ($dinQ) use ($search) {
+                            $dinQ->where('name', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('assetBarang.penanggungJawab', function ($userQ) use ($search) {
+                            $userQ->where('name', 'like', "%{$search}%");
+                        });
                 });
             }
 
@@ -140,7 +140,7 @@ class AssetBarangController extends Controller
             // Sorting functionality
             $sortField = $request->get('sort', 'created_at');
             $sortOrder = $request->get('order', 'desc');
-            
+
             $allowedSorts = [
                 'kode_bmd' => 'kode_bmd',
                 'nama_asset' => 'nama_asset',
@@ -148,7 +148,7 @@ class AssetBarangController extends Controller
                 'status' => 'status',
                 'created_at' => 'created_at'
             ];
-            
+
             if (array_key_exists($sortField, $allowedSorts)) {
                 $query->orderBy($allowedSorts[$sortField], $sortOrder);
             } else {
@@ -180,14 +180,14 @@ class AssetBarangController extends Controller
         try {
             $validated = $request->validate([
                 // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
-                'lokasi_id' => 'required|exists:lokasis,id',
+                'lokasi_id' => 'required|exists:lokasi,id',
                 'nama_asset' => 'required|string|max:255',
                 'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd',
                 'nomor_seri' => 'nullable|string|max:255',
                 'kategori' => 'required|in:ti,non-ti',
                 'tanggal_pemeliharaan' => 'nullable|date',
                 'periode_pemeliharaan' => 'nullable|in:3,6,12',
-                
+
                 // AssetBarang specific fields
                 'sub_kategori_id' => 'nullable|exists:sub_kategoris,id',
                 'penanggung_jawab' => 'nullable|exists:users,id',
@@ -257,11 +257,11 @@ class AssetBarangController extends Controller
             ], 422);
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             if (isset($lampiranFilePath) && Storage::disk('public')->exists($lampiranFilePath)) {
                 Storage::disk('public')->delete($lampiranFilePath);
             }
-            
+
             Log::error('Failed to create asset barang: ' . $e->getMessage());
             return response()->json([
                 'status' => 'error',
@@ -306,17 +306,17 @@ class AssetBarangController extends Controller
     {
         try {
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
-            
+
             $validated = $request->validate([
                 // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
-                'lokasi_id' => 'required|exists:lokasis,id',
+                'lokasi_id' => 'required|exists:lokasi,id',
                 'nama_asset' => 'required|string|max:255',
                 'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $id,
                 'nomor_seri' => 'nullable|string|max:255',
                 'kategori' => 'required|in:ti,non-ti',
                 'tanggal_pemeliharaan' => 'nullable|date',
                 'periode_pemeliharaan' => 'nullable|in:3,6,12',
-                
+
                 // AssetBarang specific fields
                 'sub_kategori_id' => 'nullable|exists:sub_kategoris,id',
                 'penanggung_jawab' => 'nullable|exists:users,id',
@@ -386,11 +386,11 @@ class AssetBarangController extends Controller
             ], 422);
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             if ($request->hasFile('lampiran_file') && isset($lampiranFilePath) && Storage::disk('public')->exists($lampiranFilePath)) {
                 Storage::disk('public')->delete($lampiranFilePath);
             }
-            
+
             Log::error('Failed to update asset barang: ' . $e->getMessage());
             return response()->json([
                 'status' => 'error',
@@ -446,7 +446,7 @@ class AssetBarangController extends Controller
         try {
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'pending') {
                 return response()->json([
                     'status' => 'error',
@@ -488,7 +488,7 @@ class AssetBarangController extends Controller
         try {
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'pending') {
                 return response()->json([
                     'status' => 'error',
@@ -530,7 +530,7 @@ class AssetBarangController extends Controller
         try {
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'aktif') {
                 return response()->json([
                     'status' => 'error',
@@ -567,7 +567,7 @@ class AssetBarangController extends Controller
         try {
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'pemeliharaan') {
                 return response()->json([
                     'status' => 'error',
@@ -603,7 +603,7 @@ class AssetBarangController extends Controller
         try {
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'aktif') {
                 return response()->json([
                     'status' => 'error',
@@ -639,7 +639,7 @@ class AssetBarangController extends Controller
         try {
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
             $user = Auth::user();
-            
+
             $asset->update([
                 'status' => 'non_aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -668,7 +668,7 @@ class AssetBarangController extends Controller
         try {
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
             $user = Auth::user();
-            
+
             $asset->update([
                 'status' => 'aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -697,7 +697,7 @@ class AssetBarangController extends Controller
         try {
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'non_aktif') {
                 return response()->json([
                     'status' => 'error',
@@ -733,7 +733,7 @@ class AssetBarangController extends Controller
         try {
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
             $user = Auth::user();
-            
+
             $asset->update([
                 'status' => 'dihapus',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -762,7 +762,7 @@ class AssetBarangController extends Controller
         try {
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
             $user = Auth::user();
-            
+
             $asset->update([
                 'status' => 'non_aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration

@@ -33,8 +33,7 @@ class AssetController extends Controller
     public function __construct(
         private AssetFileService $fileService,
         private MaintenanceService $maintenanceService
-    ) {
-    }
+    ) {}
     /**
      * Display a listing of assets with pagination and search functionality
      */
@@ -46,7 +45,7 @@ class AssetController extends Controller
             'assetBarang.penanggungJawab',
             'assetBarang.vendor',
             'assetBarang.subKategori',
-            'assetSdm.unitKerja'
+            'assetSdm'
         ]);
 
         $user = Auth::user();
@@ -58,7 +57,7 @@ class AssetController extends Controller
         // OPD Dinas: Own dinas only
         // Verifikator: All dinas (for approval purposes)
         // Auditor, Teknisi, Bidang, Seksi: Read-only all dinas
-        
+
         if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
             // Admin Dinas and OPD: scoped to their dinas only
             // $query->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
@@ -70,26 +69,26 @@ class AssetController extends Controller
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
                 $q->where('kode_bmd', 'like', "%{$search}%")
-                ->orWhere('nomor_seri', 'like', "%{$search}%")
-                ->orWhere('nama_asset', 'like', "%{$search}%")
-                ->orWhere('kategori', 'like', "%{$search}%")
-                ->orWhere('status', 'like', "%{$search}%")
-                ->orWhereHas('lokasi', function ($lokQ) use ($search) {
-                    $lokQ->where('nama', 'like', "%{$search}%");
-                })
-                ->orWhereHas('dinas', function ($dinQ) use ($search) {
-                    $dinQ->where('name', 'like', "%{$search}%");
-                })
-                ->orWhereHas('assetBarang', function ($barangQ) use ($search) {
-                    $barangQ->where('kondisi', 'like', "%{$search}%")
-                        ->orWhereHas('penanggungJawab', function ($userQ) use ($search) {
-                            $userQ->where('name', 'like', "%{$search}%");
-                        });
-                })
-                ->orWhereHas('assetSdm', function ($sdmQ) use ($search) {
-                    $sdmQ->where('nip', 'like', "%{$search}%")
-                        ->orWhere('jabatan', 'like', "%{$search}%");
-                });
+                    ->orWhere('nomor_seri', 'like', "%{$search}%")
+                    ->orWhere('nama_asset', 'like', "%{$search}%")
+                    ->orWhere('kategori', 'like', "%{$search}%")
+                    ->orWhere('status', 'like', "%{$search}%")
+                    ->orWhereHas('lokasi', function ($lokQ) use ($search) {
+                        $lokQ->where('nama', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('dinas', function ($dinQ) use ($search) {
+                        $dinQ->where('name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('assetBarang', function ($barangQ) use ($search) {
+                        $barangQ->where('kondisi', 'like', "%{$search}%")
+                            ->orWhereHas('penanggungJawab', function ($userQ) use ($search) {
+                                $userQ->where('name', 'like', "%{$search}%");
+                            });
+                    })
+                    ->orWhereHas('assetSdm', function ($sdmQ) use ($search) {
+                        $sdmQ->where('nip', 'like', "%{$search}%")
+                            ->orWhere('jabatan', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -127,7 +126,7 @@ class AssetController extends Controller
         // Define allowed sort fields to prevent SQL injection
         $allowedSortFields = [
             'kode_bmd',
-            'nomor_seri', 
+            'nomor_seri',
             'nama_asset',
             'created_at'
         ];
@@ -158,10 +157,10 @@ class AssetController extends Controller
             $lokasis = Lokasi::orderBy('nama')->get();
             $dinas = Dinas::orderBy('nama')->get();
             $vendors = Vendor::orderBy('nama')->get();
-            
+
             // Get users (exclude diskominfo and auditor from penanggung jawab options)
             $users = User::with(['role', 'dinas'])
-                ->whereHas('role', function($query) {
+                ->whereHas('role', function ($query) {
                     $query->whereNotIn('name', ['diskominfo', 'auditor']);
                 })
                 ->orderBy('name')
@@ -186,12 +185,12 @@ class AssetController extends Controller
         ]);
 
         $validated = $request->validated();
-        
+
         Log::info('Validation passed', ['validated_keys' => array_keys($validated)]);
 
         try {
             DB::beginTransaction();
-            
+
             Log::info('Transaction started');
 
             // Handle file upload
@@ -202,11 +201,11 @@ class AssetController extends Controller
             }
 
             Log::info('Creating asset...', ['data' => $validated]);
-            
+
             // SPRINT-2: Enforce dinas_id for admin dinas and opd
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 // Admin Dinas and OPD can only create assets for their own dinas
                 $validated['dinas_id'] = $user->dinas_id;
@@ -214,19 +213,19 @@ class AssetController extends Controller
                 // Diskominfo can create for any dinas (use form input)
                 // $validated['dinas_id'] already set from form
             }
-            
+
             // Calculate next maintenance date if periode_pemeliharaan is set
             if (isset($validated['periode_pemeliharaan'])) {
                 $validated['tanggal_pemeliharaan'] = now()->addMonths((int)$validated['periode_pemeliharaan']);
             }
-            
+
             $validated['created_by'] = Auth::id();
             $validated['updated_by'] = Auth::id();
-            
+
             // SPRINT-2: All assets start with "pending" status and require approval
             // Status workflow: pending → (approved) → aktif → pemeliharaan → non_aktif → dihapus
             $validated['status'] = 'pending';
-            
+
             $asset = Asset::create($validated);
             Log::info('Asset created', ['id' => $asset->id, 'status' => 'pending']);
 
@@ -238,17 +237,16 @@ class AssetController extends Controller
 
             return redirect()->route('assets.index')
                 ->with('success', 'Asset berhasil dibuat. Menunggu persetujuan dari Verifikator/Admin.');
-
         } catch (Exception $e) {
             DB::rollBack();
-            
+
             Log::error('Transaction rolled back');
-            
+
             // Delete uploaded file if exists
             if (isset($validated['lampiran_file'])) {
                 $this->fileService->deleteFile($validated['lampiran_file']);
             }
-            
+
             Log::error('Error creating asset: ' . $e->getMessage(), [
                 'exception_class' => get_class($e),
                 'file' => $e->getFile(),
@@ -271,22 +269,21 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::with([
-                'lokasi', 
+                'lokasi',
                 'dinas',
                 'assetBarang.penanggungJawab',
                 'assetBarang.vendor',
                 'assetBarang.subKategori',
-                'assetSdm.unitKerja'
+                'assetSdm'
             ])->findOrFail($id);
 
             return view('admin.assets.show', compact('asset'));
-
         } catch (Exception $e) {
             Log::error('Error loading asset details: ' . $e->getMessage(), ['asset_id' => $id]);
 
             // Keep the previous query parameters
             $queryParams = $request->query();
-            
+
             return redirect()->route('assets.index', $queryParams)
                 ->with('error', 'Asset tidak ditemukan atau terjadi kesalahan.');
         }
@@ -303,23 +300,22 @@ class AssetController extends Controller
             $lokasis = Lokasi::orderBy('nama')->get();
             $dinas = Dinas::orderBy('name')->get();
             $vendors = Vendor::orderBy('nama')->get();
-            
+
             // Get users (exclude diskominfo and auditor from penanggung jawab options)
             $users = User::with(['role', 'dinas'])
-                ->whereHas('role', function($query) {
+                ->whereHas('role', function ($query) {
                     $query->whereNotIn('name', ['diskominfo', 'auditor']);
                 })
                 ->orderBy('name')
                 ->get();
 
             return view('admin.assets.edit', compact('asset', 'subKategoris', 'lokasis', 'dinas', 'vendors', 'users'));
-
         } catch (Exception $e) {
             Log::error('Error loading asset edit form: ' . $e->getMessage(), ['asset_id' => $id]);
-            
+
             // Keep the previous query parameters
             $queryParams = $request->query();
-            
+
             return redirect()->route('assets.index', $queryParams)
                 ->with('error', 'Asset tidak ditemukan atau terjadi kesalahan saat memuat form edit.');
         }
@@ -332,11 +328,11 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::findOrFail($id);
-            
+
             // SPRINT-2: Authorization check
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             // Admin Dinas and OPD can only update assets from their dinas
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -363,7 +359,7 @@ class AssetController extends Controller
 
             // Remove the remove_file flag from validated data
             unset($validated['remove_file']);
-            
+
             // SPRINT-2: Admin Dinas and OPD cannot change dinas_id
             if (in_array($userRole, ['admin dinas', 'opd'])) {
                 unset($validated['dinas_id']); // Prevent dinas_id change
@@ -375,18 +371,19 @@ class AssetController extends Controller
 
             DB::commit();
 
-        return redirect()->route('assets.index', ['jenis_asset' => $asset->jenis_asset])
+            return redirect()->route('assets.index', ['jenis_asset' => $asset->jenis_asset])
                 ->with('success', 'Asset berhasil diupdate.');
-
         } catch (Exception $e) {
             DB::rollBack();
-            
+
             // Delete newly uploaded file if exists and there was an error
-            if (isset($validated['lampiran_file']) && $validated['lampiran_file'] && 
-                $validated['lampiran_file'] !== $asset->lampiran_file) {
+            if (
+                isset($validated['lampiran_file']) && $validated['lampiran_file'] &&
+                $validated['lampiran_file'] !== $asset->lampiran_file
+            ) {
                 $this->fileService->deleteFile($validated['lampiran_file']);
             }
-            
+
             Log::error('Error updating asset: ' . $e->getMessage(), [
                 'asset_id' => $id,
                 'request_data' => $request->except(['lampiran_file']),
@@ -406,11 +403,11 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::findOrFail($id);
-            
+
             // SPRINT-2: Authorization check
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             // Admin Dinas and OPD can only delete assets from their dinas
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
@@ -418,9 +415,9 @@ class AssetController extends Controller
                         ->with('error', 'Anda tidak memiliki akses untuk menghapus asset ini.');
                 }
             }
-            
+
             DB::beginTransaction();
-            
+
             // Soft delete: Change status to 'akan-dihapus' instead of deleting
             $asset->status = 'akan-dihapus';
             // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
@@ -430,10 +427,9 @@ class AssetController extends Controller
 
             return redirect()->route('assets.index', ['jenis_asset' => $asset->jenis_asset])
                 ->with('success', 'Asset berhasil ditandai untuk dihapus. Status diubah menjadi "Akan Dihapus".');
-
         } catch (Exception $e) {
             DB::rollBack();
-            
+
             Log::error('Error soft deleting asset: ' . $e->getMessage(), [
                 'asset_id' => $id,
                 'user_id' => Auth::id()
@@ -453,12 +449,12 @@ class AssetController extends Controller
         try {
             $asset = Asset::findOrFail($id);
             $fileName = $asset->lampiran_file;
-            
+
             DB::beginTransaction();
-            
+
             // Permanently delete the asset
             $asset->delete();
-            
+
             // Then delete file if exists
             if ($fileName) {
                 $this->fileService->deleteFile($fileName);
@@ -468,10 +464,9 @@ class AssetController extends Controller
 
             return redirect()->route('assets.index')
                 ->with('success', 'Asset berhasil dihapus permanen dari database.');
-
         } catch (Exception $e) {
             DB::rollBack();
-            
+
             Log::error('Error permanently deleting asset: ' . $e->getMessage(), [
                 'asset_id' => $id,
                 'user_id' => Auth::id()
@@ -490,24 +485,24 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::findOrFail($id);
-            
+
             // SPRINT-2: Authorization - check dinas scope for admin dinas
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
                     return redirect()->back()
                         ->with('error', 'Anda tidak memiliki akses untuk menyetujui asset ini.');
                 }
             }
-            
+
             // Check if asset is in pending status
             if ($asset->status !== 'pending') {
                 return redirect()->back()
                     ->with('error', 'Hanya asset dengan status "pending" yang dapat disetujui.');
             }
-            
+
             DB::beginTransaction();
 
             // SPRINT-2: Change status from pending to aktif
@@ -527,10 +522,9 @@ class AssetController extends Controller
 
             return redirect()->back()
                 ->with('success', 'Asset berhasil disetujui dan status diubah menjadi aktif.');
-                
         } catch (Exception $e) {
             DB::rollBack();
-            
+
             Log::error('Error approving asset: ' . $e->getMessage(), [
                 'asset_id' => $id,
                 'user_id' => Auth::id()
@@ -553,24 +547,24 @@ class AssetController extends Controller
             ]);
 
             $asset = Asset::findOrFail($id);
-            
+
             // SPRINT-2: Authorization - check dinas scope for admin dinas
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
                     return redirect()->back()
                         ->with('error', 'Anda tidak memiliki akses untuk menolak asset ini.');
                 }
             }
-            
+
             // Check if asset is in pending status
             if ($asset->status !== 'pending') {
                 return redirect()->back()
                     ->with('error', 'Hanya asset dengan status "pending" yang dapat ditolak.');
             }
-            
+
             DB::beginTransaction();
 
             // SPRINT-2: Change status to ditolak
@@ -591,10 +585,9 @@ class AssetController extends Controller
 
             return redirect()->back()
                 ->with('success', 'Asset telah ditolak.');
-                
         } catch (Exception $e) {
             DB::rollBack();
-            
+
             Log::error('Error rejecting asset: ' . $e->getMessage(), [
                 'asset_id' => $id,
                 'user_id' => Auth::id()
@@ -612,14 +605,14 @@ class AssetController extends Controller
     {
         // Find verifikators from same unit kerja
         $verifikators = User::where('unit_kerja_id', $asset->unit_kerja_id)
-            ->whereHas('role', function($query) {
+            ->whereHas('role', function ($query) {
                 $query->where('nama', 'verifikator');
             })->get();
 
         if ($verifikators->count() > 0) {
             // Kirim notifikasi ke semua verifikator di unit kerja tersebut
             Notification::send($verifikators, new AssetVerificationRequested($asset, 'asset_baru'));
-            
+
             Log::info('Asset verification notification sent', [
                 'asset_id' => $asset->id,
                 'unit_kerja_id' => $asset->unit_kerja_id,
@@ -659,29 +652,28 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::findOrFail($id);
-            
+
             // Authorization check
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
                     return redirect()->back()
                         ->with('error', 'Anda tidak memiliki akses untuk asset ini.');
                 }
             }
-            
+
             // Use MaintenanceService
             $this->maintenanceService->startMaintenance($asset, $user, [], false);
-            
+
             $message = 'Asset berhasil masuk status pemeliharaan.';
             if ($asset->hasChildren()) {
                 $childCount = $asset->children()->count();
                 $message .= " {$childCount} child asset juga ikut maintenance.";
             }
-            
+
             return redirect()->back()->with('success', $message);
-                
         } catch (Exception $e) {
             Log::error('Error starting maintenance: ' . $e->getMessage());
             return redirect()->back()
@@ -703,42 +695,41 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::findOrFail($id);
-            
+
             // Authorization check
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
                     return redirect()->back()
                         ->with('error', 'Anda tidak memiliki akses untuk asset ini.');
                 }
             }
-            
+
             // Validate data from request
             $data = $request->validated();
-            
+
             // Handle file upload jika ada
             if ($request->hasFile('bukti_pemeliharaan')) {
                 $data['bukti_pemeliharaan'] = $request->file('bukti_pemeliharaan');
             }
-            
+
             // Use MaintenanceService
             $this->maintenanceService->completeMaintenance($asset, $user, $data);
-            
+
             $message = 'Pemeliharaan asset selesai. Status kembali ke aktif.';
             if ($asset->hasChildren()) {
                 $childCount = $asset->children()->count();
                 $message .= " {$childCount} child asset juga kembali aktif.";
             }
-            
+
             if ($asset->tanggal_pemeliharaan) {
                 $nextDate = $asset->tanggal_pemeliharaan->format('d F Y');
                 $message .= " Next maintenance: {$nextDate}.";
             }
-            
+
             return redirect()->back()->with('success', $message);
-                
         } catch (Exception $e) {
             Log::error('Error completing maintenance: ' . $e->getMessage());
             return redirect()->back()
@@ -754,37 +745,36 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::findOrFail($id);
-            
+
             // Authorization check
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
                     return redirect()->back()
                         ->with('error', 'Anda tidak memiliki akses untuk asset ini.');
                 }
             }
-            
+
             // Can only propose decommission if aktif or pemeliharaan
             if (!in_array($asset->status, ['aktif', 'pemeliharaan'])) {
                 return redirect()->back()
                     ->with('error', 'Hanya asset dengan status "aktif" atau "pemeliharaan" yang dapat diusulkan decommission.');
             }
-            
+
             DB::beginTransaction();
-            
+
             $asset->status = 'non_aktif'; // Waiting for approval
             // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
-            
+
             // TODO: Send notification to verifikator/admin for approval
-            
+
             DB::commit();
-            
+
             return redirect()->back()
                 ->with('success', 'Usulan decommission asset berhasil diajukan. Menunggu persetujuan.');
-                
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error proposing decommission: ' . $e->getMessage());
@@ -801,34 +791,33 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::findOrFail($id);
-            
+
             // Authorization check
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
                     return redirect()->back()
                         ->with('error', 'Anda tidak memiliki akses untuk menyetujui asset ini.');
                 }
             }
-            
+
             if ($asset->status !== 'non_aktif') {
                 return redirect()->back()
                     ->with('error', 'Hanya asset dengan status "non_aktif" yang dapat disetujui decommission-nya.');
             }
-            
+
             DB::beginTransaction();
-            
+
             // Status remains non_aktif after decommission approval
             // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
-            
+
             DB::commit();
-            
+
             return redirect()->back()
                 ->with('success', 'Decommission asset berhasil disetujui.');
-                
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error approving decommission: ' . $e->getMessage());
@@ -845,35 +834,34 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::findOrFail($id);
-            
+
             // Authorization check
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
                     return redirect()->back()
                         ->with('error', 'Anda tidak memiliki akses untuk menolak asset ini.');
                 }
             }
-            
+
             if ($asset->status !== 'non_aktif') {
                 return redirect()->back()
                     ->with('error', 'Hanya asset dengan status "non_aktif" yang dapat ditolak decommission-nya.');
             }
-            
+
             DB::beginTransaction();
-            
+
             // Return to aktif status
             $asset->status = 'aktif';
             // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
-            
+
             DB::commit();
-            
+
             return redirect()->back()
                 ->with('success', 'Decommission asset ditolak. Status kembali ke aktif.');
-                
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error rejecting decommission: ' . $e->getMessage());
@@ -890,37 +878,36 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::findOrFail($id);
-            
+
             // Authorization check
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
                     return redirect()->back()
                         ->with('error', 'Anda tidak memiliki akses untuk asset ini.');
                 }
             }
-            
+
             // Can only propose disposal if non_aktif
             if ($asset->status !== 'non_aktif') {
                 return redirect()->back()
                     ->with('error', 'Hanya asset dengan status "non_aktif" yang dapat diusulkan disposal.');
             }
-            
+
             DB::beginTransaction();
-            
+
             // Keep non_aktif, waiting for disposal approval
             // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
-            
+
             // TODO: Send notification to verifikator/admin for disposal approval
-            
+
             DB::commit();
-            
+
             return redirect()->back()
                 ->with('success', 'Usulan disposal asset berhasil diajukan. Menunggu persetujuan.');
-                
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error proposing disposal: ' . $e->getMessage());
@@ -937,34 +924,33 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::findOrFail($id);
-            
+
             // Authorization check
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
                     return redirect()->back()
                         ->with('error', 'Anda tidak memiliki akses untuk menyetujui asset ini.');
                 }
             }
-            
+
             if ($asset->status !== 'non_aktif') {
                 return redirect()->back()
                     ->with('error', 'Hanya asset dengan status "non_aktif" yang dapat disetujui disposal-nya.');
             }
-            
+
             DB::beginTransaction();
-            
+
             $asset->status = 'dihapus';
             // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
-            
+
             DB::commit();
-            
+
             return redirect()->back()
                 ->with('success', 'Disposal asset berhasil disetujui. Status diubah menjadi "dihapus".');
-                
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error approving disposal: ' . $e->getMessage());
@@ -981,29 +967,28 @@ class AssetController extends Controller
     {
         try {
             $asset = Asset::findOrFail($id);
-            
+
             // Authorization check
             $user = Auth::user();
             $userRole = $user->role->nama ?? null;
-            
+
             if ($userRole === 'admin dinas' && $user->dinas_id) {
                 if ($asset->dinas_id !== $user->dinas_id) {
                     return redirect()->back()
                         ->with('error', 'Anda tidak memiliki akses untuk menolak asset ini.');
                 }
             }
-            
+
             DB::beginTransaction();
-            
+
             // Keep as non_aktif
             // $asset->updated_by = Auth::id(); // TODO: Field removed from migration
             $asset->save();
-            
+
             DB::commit();
-            
+
             return redirect()->back()
                 ->with('success', 'Disposal asset ditolak. Status tetap "non_aktif".');
-                
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error rejecting disposal: ' . $e->getMessage());

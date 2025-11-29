@@ -29,7 +29,7 @@ class AssetsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
                 'assetBarang.subKategori',
                 'assetBarang.penanggungJawab',
                 'assetBarang.vendor',
-                'assetSdm.unitKerja'
+                'assetSdm'
             ]);
 
         $user = Auth::user();
@@ -49,10 +49,10 @@ class AssetsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
             $search = $this->request->get('search');
             $query->where(function ($q) use ($search) {
                 $q->where('kode_bmd', 'like', "%{$search}%")
-                ->orWhere('nomor_seri', 'like', "%{$search}%")
-                ->orWhere('nama_asset', 'like', "%{$search}%")
-                ->orWhere('kategori', 'like', "%{$search}%")
-                ->orWhere('status', 'like', "%{$search}%");
+                    ->orWhere('nomor_seri', 'like', "%{$search}%")
+                    ->orWhere('nama_asset', 'like', "%{$search}%")
+                    ->orWhere('kategori', 'like', "%{$search}%")
+                    ->orWhere('status', 'like', "%{$search}%");
             });
         }
 
@@ -106,7 +106,7 @@ class AssetsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
         $penanggungJawab = '-';
         $vendor = '-';
         $kondisi = '-';
-        
+
         if ($asset->assetBarang) {
             $subKategori = $asset->assetBarang->subKategori->nama ?? '-';
             $penanggungJawab = $asset->assetBarang->penanggungJawab->name ?? '-';
@@ -115,7 +115,7 @@ class AssetsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
         } elseif ($asset->assetSdm) {
             $penanggungJawab = $asset->assetSdm->jabatan ?? '-';
         }
-        
+
         return [
             $asset->id,
             $asset->kode_bmd ?? '-',

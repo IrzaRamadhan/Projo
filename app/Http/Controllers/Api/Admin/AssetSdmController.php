@@ -83,7 +83,7 @@ class AssetSdmController extends Controller
             $query = Asset::with([
                 'lokasi',
                 'dinas',
-                'assetSdm.unitKerja'
+                'assetSdm'
             ])->whereHas('assetSdm'); // Only assets that have assetSdm relationship
 
             $user = Auth::user();
@@ -99,17 +99,17 @@ class AssetSdmController extends Controller
                 $search = $request->get('search');
                 $query->where(function ($q) use ($search) {
                     $q->where('kode_bmd', 'like', "%{$search}%")
-                    ->orWhere('nama_asset', 'like', "%{$search}%")
-                    ->orWhereHas('lokasi', function ($lokQ) use ($search) {
-                        $lokQ->where('nama', 'like', "%{$search}%");
-                    })
-                    ->orWhereHas('dinas', function ($dinQ) use ($search) {
-                        $dinQ->where('name', 'like', "%{$search}%");
-                    })
-                    ->orWhereHas('assetSdm', function ($sdmQ) use ($search) {
-                        $sdmQ->where('nip', 'like', "%{$search}%")
-                            ->orWhere('jabatan', 'like', "%{$search}%");
-                    });
+                        ->orWhere('nama_asset', 'like', "%{$search}%")
+                        ->orWhereHas('lokasi', function ($lokQ) use ($search) {
+                            $lokQ->where('nama', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('dinas', function ($dinQ) use ($search) {
+                            $dinQ->where('name', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('assetSdm', function ($sdmQ) use ($search) {
+                            $sdmQ->where('nip', 'like', "%{$search}%")
+                                ->orWhere('jabatan', 'like', "%{$search}%");
+                        });
                 });
             }
 
@@ -121,14 +121,14 @@ class AssetSdmController extends Controller
             // Sorting functionality
             $sortField = $request->get('sort', 'created_at');
             $sortOrder = $request->get('order', 'desc');
-            
+
             $allowedSorts = [
                 'kode_bmd' => 'kode_bmd',
                 'nama_asset' => 'nama_asset',
                 'status' => 'status',
                 'created_at' => 'created_at'
             ];
-            
+
             if (array_key_exists($sortField, $allowedSorts)) {
                 $query->orderBy($allowedSorts[$sortField], $sortOrder);
             } else {
@@ -160,14 +160,14 @@ class AssetSdmController extends Controller
         try {
             $validated = $request->validate([
                 // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
-                'lokasi_id' => 'required|exists:lokasis,id',
+                'lokasi_id' => 'required|exists:lokasi,id',
                 'nama_asset' => 'required|string|max:255',
                 'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd',
                 'nomor_seri' => 'nullable|string|max:255',
                 'kategori' => 'required|in:ti,non-ti',
                 'tanggal_pemeliharaan' => 'nullable|date',
                 'periode_pemeliharaan' => 'nullable|in:3,6,12',
-                
+
                 // AssetSdm specific fields
                 'unit_kerja_id' => 'nullable|exists:unit_kerjas,id',
                 'nip' => 'nullable|string|max:255',
@@ -179,7 +179,7 @@ class AssetSdmController extends Controller
             DB::beginTransaction();
 
             $user = Auth::user();
-            
+
             // Create Asset with PENDING status
             $asset = Asset::create([
                 'dinas_id' => $validated['dinas_id'],
@@ -213,7 +213,7 @@ class AssetSdmController extends Controller
                 'data' => $asset->load([
                     'lokasi',
                     'dinas',
-                    'assetSdm.unitKerja'
+                    'assetSdm'
                 ])
             ], 201);
         } catch (ValidationException $e) {
@@ -243,7 +243,7 @@ class AssetSdmController extends Controller
             $asset = Asset::with([
                 'lokasi',
                 'dinas',
-                'assetSdm.unitKerja'
+                'assetSdm'
             ])->whereHas('assetSdm')->findOrFail($id);
 
             return response()->json([
@@ -267,17 +267,17 @@ class AssetSdmController extends Controller
     {
         try {
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
-            
+
             $validated = $request->validate([
                 // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
-                'lokasi_id' => 'required|exists:lokasis,id',
+                'lokasi_id' => 'required|exists:lokasi,id',
                 'nama_asset' => 'required|string|max:255',
                 'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $id,
                 'nomor_seri' => 'nullable|string|max:255',
                 'kategori' => 'required|in:ti,non-ti',
                 'tanggal_pemeliharaan' => 'nullable|date',
                 'periode_pemeliharaan' => 'nullable|in:3,6,12',
-                
+
                 // AssetSdm specific fields
                 'unit_kerja_id' => 'nullable|exists:unit_kerjas,id',
                 'nip' => 'nullable|string|max:255',
@@ -320,7 +320,7 @@ class AssetSdmController extends Controller
                 'data' => $asset->load([
                     'lokasi',
                     'dinas',
-                    'assetSdm.unitKerja'
+                    'assetSdm'
                 ])
             ], 200);
         } catch (ValidationException $e) {
@@ -379,7 +379,7 @@ class AssetSdmController extends Controller
         try {
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'pending') {
                 return response()->json([
                     'status' => 'error',
@@ -398,7 +398,7 @@ class AssetSdmController extends Controller
                 'data' => $asset->load([
                     'lokasi',
                     'dinas',
-                    'assetSdm.unitKerja'
+                    'assetSdm'
                 ])
             ], 200);
         } catch (\Exception $e) {
@@ -419,7 +419,7 @@ class AssetSdmController extends Controller
         try {
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'pending') {
                 return response()->json([
                     'status' => 'error',
@@ -459,7 +459,7 @@ class AssetSdmController extends Controller
         try {
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'aktif') {
                 return response()->json([
                     'status' => 'error',
@@ -496,7 +496,7 @@ class AssetSdmController extends Controller
         try {
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'pemeliharaan') {
                 return response()->json([
                     'status' => 'error',
@@ -532,7 +532,7 @@ class AssetSdmController extends Controller
         try {
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'aktif') {
                 return response()->json([
                     'status' => 'error',
@@ -568,7 +568,7 @@ class AssetSdmController extends Controller
         try {
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
             $user = Auth::user();
-            
+
             $asset->update([
                 'status' => 'non_aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -597,7 +597,7 @@ class AssetSdmController extends Controller
         try {
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
             $user = Auth::user();
-            
+
             $asset->update([
                 'status' => 'aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -626,7 +626,7 @@ class AssetSdmController extends Controller
         try {
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
             $user = Auth::user();
-            
+
             if ($asset->status !== 'non_aktif') {
                 return response()->json([
                     'status' => 'error',
@@ -662,7 +662,7 @@ class AssetSdmController extends Controller
         try {
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
             $user = Auth::user();
-            
+
             $asset->update([
                 'status' => 'dihapus',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -691,7 +691,7 @@ class AssetSdmController extends Controller
         try {
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
             $user = Auth::user();
-            
+
             $asset->update([
                 'status' => 'non_aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration

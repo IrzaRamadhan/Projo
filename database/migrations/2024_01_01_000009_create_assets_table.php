@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('assets', function (Blueprint $table) {
             $table->id();
-            $table->string('kode_bmd')->unique();
-            $table->string('nomor_seri')->nullable();
+            $table->string('kode_bmd')->unique()->nullable();
+            $table->string('nomor_seri')->unique()->nullable();
             $table->string('nama_asset');
             $table->foreignId('unit_kerja_id')->nullable()->constrained('unit_kerja')->onDelete('set null');
             $table->string('penanggung_jawab')->nullable();

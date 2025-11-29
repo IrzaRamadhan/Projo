@@ -10,7 +10,7 @@ class AssetSdmSertifikat extends Model
 {
     use HasFactory;
 
-    protected $table = 'asset_sdm_sertifikats';
+    protected $table = 'asset_sdm_sertif';
 
     protected $fillable = [
         'asset_sdm_id',

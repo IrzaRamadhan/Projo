@@ -12,6 +12,7 @@ use App\Models\Lokasi;
 use App\Models\UnitKerja;
 use App\Models\User;
 use App\Exports\AssetSdmExport;
+use App\Models\Jabatan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -30,9 +31,11 @@ class AssetSdmController extends Controller
     public function index(Request $request)
     {
         $query = Asset::with([
-            'lokasi',
-            'dinas',
-            'assetSdm.unitKerja'
+            // 'lokasi',
+            'unitKerja.dinas',
+            'assetSdm',
+            'assetSdm.jabatan'
+
         ])->whereHas('assetSdm'); // Only assets that have assetSdm relationship
 
         $user = Auth::user();
@@ -50,17 +53,17 @@ class AssetSdmController extends Controller
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
                 $q->where('kode_bmd', 'like', "%{$search}%")
-                ->orWhere('nama_asset', 'like', "%{$search}%")
-                ->orWhereHas('lokasi', function ($lokQ) use ($search) {
-                    $lokQ->where('nama', 'like', "%{$search}%");
-                })
-                ->orWhereHas('dinas', function ($dinQ) use ($search) {
-                    $dinQ->where('name', 'like', "%{$search}%");
-                })
-                ->orWhereHas('assetSdm', function ($sdmQ) use ($search) {
-                    $sdmQ->where('nip', 'like', "%{$search}%")
-                        ->orWhere('jabatan', 'like', "%{$search}%");
-                });
+                    ->orWhere('nama_asset', 'like', "%{$search}%")
+                    // ->orWhereHas('lokasi', function ($lokQ) use ($search) {
+                    //     $lokQ->where('nama', 'like', "%{$search}%");
+                    // })
+                    ->orWhereHas('dinas', function ($dinQ) use ($search) {
+                        $dinQ->where('name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('assetSdm', function ($sdmQ) use ($search) {
+                        $sdmQ->where('nip', 'like', "%{$search}%")
+                            ->orWhere('jabatan', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -72,7 +75,7 @@ class AssetSdmController extends Controller
         // Sorting functionality
         $sortField = $request->get('sort', 'created_at');
         $sortOrder = $request->get('order', 'desc');
-        
+
         // Define allowed sort fields with their actual column names
         $allowedSorts = [
             'kode_bmd' => 'kode_bmd',
@@ -81,16 +84,16 @@ class AssetSdmController extends Controller
             'status' => 'status',
             'created_at' => 'created_at'
         ];
-        
+
         // Validate sort field
         if (array_key_exists($sortField, $allowedSorts)) {
             $actualSortField = $allowedSorts[$sortField];
-            
+
             // Handle related table sorting
             if ($sortField === 'nip') {
                 $query->leftJoin('asset_sdms', 'assets.id', '=', 'asset_sdms.asset_id')
-                      ->orderBy('asset_sdms.nip', $sortOrder)
-                      ->select('assets.*');
+                    ->orderBy('asset_sdms.nip', $sortOrder)
+                    ->select('assets.*');
             } else {
                 $query->orderBy($actualSortField, $sortOrder);
             }
@@ -120,12 +123,14 @@ class AssetSdmController extends Controller
         }
 
         $unitKerjas = UnitKerja::with('dinas')->get();
+        $jabatans = Jabatan::orderBy('nama')->get();
 
         return view('admin.asset-sdm.create', compact(
-            'dinas', 
-            'unitKerjas', 
+            'dinas',
+            'unitKerjas',
             'userRole',
-            'userDinasId'
+            'userDinasId',
+            'jabatans'
         ));
     }
 
@@ -140,7 +145,7 @@ class AssetSdmController extends Controller
             'nama_asset' => 'required|string|max:255',
             'kategori' => 'required|in:ti,non-ti',
             'periode_pemeliharaan' => 'nullable|in:3,6,12',
-            
+
             // AssetSdm specific fields
             'nip' => 'nullable|string|max:255',
             'jabatan' => 'nullable|string|max:255',
@@ -151,7 +156,7 @@ class AssetSdmController extends Controller
             DB::beginTransaction();
 
             $user = Auth::user();
-            
+
             // Create Asset with PENDING status (SPRINT-2 Business Flow)
             $asset = Asset::create([
                 'unit_kerja_id' => $request->unit_kerja_id,
@@ -168,7 +173,7 @@ class AssetSdmController extends Controller
                 'asset_id' => $asset->id,
                 'unit_kerja_id' => $request->unit_kerja_id,
                 'nip' => $request->nip,
-                'jabatan' => $request->jabatan,
+                'jabatan_id' => $request->jabatan_id,
                 'catatan' => $request->catatan,
             ]);
 
@@ -177,11 +182,10 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Pengajuan Asset SDM berhasil dibuat. Menunggu persetujuan dari Verifikator Dinas.');
-
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error creating asset SDM: ' . $e->getMessage());
-            
+
             return redirect()
                 ->back()
                 ->withInput()
@@ -195,11 +199,11 @@ class AssetSdmController extends Controller
     public function show(Asset $assetSdm)
     {
         $assetSdm->load([
-            'lokasi',
-            'dinas',
-            'assetSdm.unitKerja',
-            'assetSdm.sertifikats.kompetensi',
-            'assetSdm'
+            // 'lokasi',
+            'unitKerja.dinas',
+            'assetSdm.sertifikat.kompetensi',
+            'assetSdm',
+            'assetSdm.jabatan'
         ]);
 
         // Load all kompetensis for dropdown
@@ -227,13 +231,15 @@ class AssetSdmController extends Controller
         }
 
         $unitKerjas = UnitKerja::with('dinas')->get();
+        $jabatans = Jabatan::orderBy('nama')->get();
 
         return view('admin.asset-sdm.edit', compact(
-            'assetSdm', 
-            'dinas', 
-            'unitKerjas', 
+            'assetSdm',
+            'dinas',
+            'unitKerjas',
             'userRole',
-            'userDinasId'
+            'userDinasId',
+            'jabatans'
         ));
     }
 
@@ -255,17 +261,16 @@ class AssetSdmController extends Controller
                     // 'updated_by' => Auth::id(), // TODO: Field removed from migration
                 ]);
 
-                $message = $request->status === 'pemeliharaan' 
+                $message = $request->status === 'pemeliharaan'
                     ? 'Mode pemeliharaan diaktifkan. Silakan upload sertifikat kompetensi.'
                     : 'Pemeliharaan selesai. Status kembali ke Aktif.';
 
                 return redirect()
                     ->back()
                     ->with('success', $message);
-
             } catch (Exception $e) {
                 Log::error('Error updating asset SDM status: ' . $e->getMessage());
-                
+
                 return redirect()
                     ->back()
                     ->with('error', 'Gagal mengubah status: ' . $e->getMessage());
@@ -278,7 +283,7 @@ class AssetSdmController extends Controller
             'nama_asset' => 'required|string|max:255',
             'kategori' => 'required|in:ti,non-ti',
             'periode_pemeliharaan' => 'nullable|in:3,6,12',
-            
+
             // AssetSdm specific fields
             'nip' => 'nullable|string|max:255',
             'jabatan' => 'nullable|string|max:255',
@@ -303,7 +308,7 @@ class AssetSdmController extends Controller
             $assetSdm->assetSdm->update([
                 'unit_kerja_id' => $request->unit_kerja_id,
                 'nip' => $request->nip,
-                'jabatan' => $request->jabatan,
+                'jabatan_id' => $request->jabatan_id,
                 'catatan' => $request->catatan,
             ]);
 
@@ -312,11 +317,10 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Asset SDM berhasil diperbarui');
-
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error updating asset SDM: ' . $e->getMessage());
-            
+
             return redirect()
                 ->back()
                 ->withInput()
@@ -340,11 +344,10 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Asset SDM berhasil dihapus');
-
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error deleting asset SDM: ' . $e->getMessage());
-            
+
             return redirect()
                 ->back()
                 ->with('error', 'Gagal menghapus asset SDM: ' . $e->getMessage());
@@ -363,7 +366,7 @@ class AssetSdmController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             // Verify status is pending
             if ($assetSdm->status !== 'pending') {
                 return redirect()
@@ -387,7 +390,6 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Pengajuan asset berhasil disetujui');
-
         } catch (Exception $e) {
             Log::error('Error approving asset SDM: ' . $e->getMessage());
             return redirect()
@@ -404,7 +406,7 @@ class AssetSdmController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             // Verify status is pending
             if ($assetSdm->status !== 'pending') {
                 return redirect()
@@ -428,7 +430,6 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Pengajuan asset ditolak');
-
         } catch (Exception $e) {
             Log::error('Error rejecting asset SDM: ' . $e->getMessage());
             return redirect()
@@ -445,7 +446,7 @@ class AssetSdmController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             // Verify status is aktif
             if ($assetSdm->status !== 'aktif') {
                 return redirect()
@@ -462,7 +463,6 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Asset berhasil masuk status pemeliharaan');
-
         } catch (Exception $e) {
             Log::error('Error starting maintenance for asset SDM: ' . $e->getMessage());
             return redirect()
@@ -479,7 +479,7 @@ class AssetSdmController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             // Verify status is pemeliharaan
             if ($assetSdm->status !== 'pemeliharaan') {
                 return redirect()
@@ -495,7 +495,6 @@ class AssetSdmController extends Controller
             return redirect()
                 ->back()
                 ->with('success', 'Pemeliharaan asset berhasil diselesaikan');
-
         } catch (Exception $e) {
             Log::error('Error completing maintenance for asset SDM: ' . $e->getMessage());
             return redirect()
@@ -512,7 +511,7 @@ class AssetSdmController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             // Verify status is aktif
             if ($assetSdm->status !== 'aktif') {
                 return redirect()
@@ -530,7 +529,6 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Pengajuan decommission berhasil. Status asset diubah menjadi non-aktif.');
-
         } catch (Exception $e) {
             Log::error('Error proposing decommission for asset SDM: ' . $e->getMessage());
             return redirect()
@@ -547,7 +545,7 @@ class AssetSdmController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             $assetSdm->update([
                 'status' => 'non_aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -556,7 +554,6 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Decommission asset disetujui');
-
         } catch (Exception $e) {
             Log::error('Error approving decommission for asset SDM: ' . $e->getMessage());
             return redirect()
@@ -572,7 +569,7 @@ class AssetSdmController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             $assetSdm->update([
                 'status' => 'aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -581,7 +578,6 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Pengajuan decommission ditolak. Asset kembali aktif.');
-
         } catch (Exception $e) {
             Log::error('Error rejecting decommission for asset SDM: ' . $e->getMessage());
             return redirect()
@@ -598,7 +594,7 @@ class AssetSdmController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             // Verify status is non_aktif
             if ($assetSdm->status !== 'non_aktif') {
                 return redirect()
@@ -614,7 +610,6 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Pengajuan disposal berhasil. Asset akan dihapus setelah disetujui.');
-
         } catch (Exception $e) {
             Log::error('Error proposing disposal for asset SDM: ' . $e->getMessage());
             return redirect()
@@ -630,7 +625,7 @@ class AssetSdmController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             $assetSdm->update([
                 'status' => 'dihapus',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -639,7 +634,6 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Disposal asset disetujui. Asset telah dihapus dari inventaris.');
-
         } catch (Exception $e) {
             Log::error('Error approving disposal for asset SDM: ' . $e->getMessage());
             return redirect()
@@ -655,7 +649,7 @@ class AssetSdmController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             $assetSdm->update([
                 'status' => 'non_aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -664,7 +658,6 @@ class AssetSdmController extends Controller
             return redirect()
                 ->route('asset-sdm.index')
                 ->with('success', 'Pengajuan disposal ditolak. Asset tetap non-aktif.');
-
         } catch (Exception $e) {
             Log::error('Error rejecting disposal for asset SDM: ' . $e->getMessage());
             return redirect()
@@ -721,7 +714,6 @@ class AssetSdmController extends Controller
 
             return redirect()->route('asset-sdm.show', $assetSdm->id)
                 ->with('success', 'Sertifikat berhasil diupload.');
-
         } catch (Exception $e) {
             DB::rollBack();
 
@@ -770,7 +762,6 @@ class AssetSdmController extends Controller
 
             $filePath = Storage::disk('public')->path($sertifikat->lampiran);
             return response()->download($filePath, $sertifikat->nama);
-
         } catch (Exception $e) {
             Log::error('Error downloading sertifikat: ' . $e->getMessage(), [
                 'asset_sdm_id' => $assetSdm->id,
