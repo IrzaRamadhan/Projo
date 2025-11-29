@@ -15,6 +15,7 @@ class Lokasi extends Model
         'nama',
         'latitude',
         'longitude',
+        'alamat',
     ];
 
     public function assetBarangs()

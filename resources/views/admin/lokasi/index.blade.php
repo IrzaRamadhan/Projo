@@ -6,18 +6,41 @@
 @section('pagetitle', 'Lokasi')
 @section('css')
     <!-- Picker CSS -->
-    <link rel="stylesheet" href="{{  asset('assets/libs/air-datepicker/air-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/libs/air-datepicker/air-datepicker.css') }}">
     <!-- Selector Css -->
-    <link rel="stylesheet" href="{{  asset('assets/libs/choices.js/public/assets/styles/choices.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/libs/choices.js/public/assets/styles/choices.min.css') }}">
     <!-- Sweet Alert css-->
-    <link href="{{  asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
     <style>
-        .sortable a { cursor: pointer; user-select: none; white-space: nowrap; }
-        .sortable a:hover { color: #0d6efd !important; }
-        .sort-icon { font-size: 0.875rem; transition: color 0.2s; display: inline-flex; align-items: center; }
-        .sortable a:hover .sort-icon { color: #0d6efd !important; }
-        #lokasi-table-container { transition: opacity 0.3s ease; }
-        #lokasi-table-container.opacity-50 { opacity: 0.5; pointer-events: none; }
+        .sortable a {
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .sortable a:hover {
+            color: #0d6efd !important;
+        }
+
+        .sort-icon {
+            font-size: 0.875rem;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .sortable a:hover .sort-icon {
+            color: #0d6efd !important;
+        }
+
+        #lokasi-table-container {
+            transition: opacity 0.3s ease;
+        }
+
+        #lokasi-table-container.opacity-50 {
+            opacity: 0.5;
+            pointer-events: none;
+        }
     </style>
 @endsection
 
@@ -44,7 +67,8 @@
                     <div class="card-header">
                         <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center">
                             <h6 class="card-title mb-0 fw-semibold">
-                                Lokasi <span class="badge bg-secondary-subtle text-secondary ms-1" id="total-lokasi">{{ $lokasis->total() }}</span>
+                                Lokasi <span class="badge bg-secondary-subtle text-secondary ms-1"
+                                    id="total-lokasi">{{ $lokasis->total() }}</span>
                             </h6>
                             <div class="d-flex flex-wrap gap-3 align-items-center">
                                 <a href="{{ route('admin.lokasi.export', request()->all()) }}" class="btn btn-success">
@@ -55,7 +79,8 @@
                                 </a>
                                 <button id="bulkDeleteBtn" type="button" class="btn btn-light-danger d-none">
                                     <i class="ri-delete-bin-line me-1"></i>Delete Selected
-                                    <span class="badge bg-white text-danger rounded-pill ms-2 d-none" id="selectedCount">0</span>
+                                    <span class="badge bg-white text-danger rounded-pill ms-2 d-none"
+                                        id="selectedCount">0</span>
                                 </button>
                             </div>
                         </div>
@@ -63,14 +88,14 @@
 
                     <!-- Search & Filter -->
                     <div class="card-body border-bottom">
-                        <form id="lokasi-filter-form" method="GET" action="{{ route('admin.lokasi.index') }}" class="row g-3">
+                        <form id="lokasi-filter-form" method="GET" action="{{ route('admin.lokasi.index') }}"
+                            class="row g-3">
                             <input type="hidden" name="sort" value="{{ request('sort', '') }}">
                             <input type="hidden" name="direction" value="{{ request('direction', '') }}">
                             <div class="col-md-6">
                                 <div class="position-relative">
-                                    <input type="text" name="search" class="form-control pe-5" 
-                                           placeholder="Cari nama atau alamat lokasi..." 
-                                           value="{{ request('search') }}">
+                                    <input type="text" name="search" class="form-control pe-5"
+                                        placeholder="Cari nama atau alamat lokasi..." value="{{ request('search') }}">
                                     <div class="position-absolute top-50 end-0 translate-middle-y me-3">
                                         <i class="ri-search-2-line text-muted"></i>
                                     </div>
@@ -97,8 +122,7 @@
                 </div>
             </div>
         </div>
-        <div id="flash-data" style="display:none" 
-            data-success="{{ session('success') }}" 
+        <div id="flash-data" style="display:none" data-success="{{ session('success') }}"
             data-error="{{ session('error') }}">
         </div>
     </div>
@@ -115,14 +139,14 @@
     <!-- Sweet Alerts js -->
     <script src="{{ asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
     <!-- App js -->
-    <script type="module" src="{{  asset('assets/js/app.js') }}"></script>
-    
+    <script type="module" src="{{ asset('assets/js/app.js') }}"></script>
+
     <!-- Password Toggle Script -->
     <script>
         function togglePassword(inputId, button) {
             const input = document.getElementById(inputId);
             const icon = button.querySelector('i');
-            
+
             if (input.type === 'password') {
                 input.type = 'text';
                 icon.classList.remove('bi-eye');
@@ -160,10 +184,18 @@
                 const count = selected.length;
                 if (bulkDeleteBtn) {
                     bulkDeleteBtn.classList.toggle('d-none', count === 0);
-                    if (count > 0) { bulkDeleteBtn.classList.add('btn-danger'); bulkDeleteBtn.classList.remove('btn-light-danger'); }
-                    else { bulkDeleteBtn.classList.add('btn-light-danger'); bulkDeleteBtn.classList.remove('btn-danger'); }
+                    if (count > 0) {
+                        bulkDeleteBtn.classList.add('btn-danger');
+                        bulkDeleteBtn.classList.remove('btn-light-danger');
+                    } else {
+                        bulkDeleteBtn.classList.add('btn-light-danger');
+                        bulkDeleteBtn.classList.remove('btn-danger');
+                    }
                 }
-                if (selectedCount) { selectedCount.textContent = count; selectedCount.classList.toggle('d-none', count === 0); }
+                if (selectedCount) {
+                    selectedCount.textContent = count;
+                    selectedCount.classList.toggle('d-none', count === 0);
+                }
                 if (rowCheckboxes.length) {
                     selectAllCheckbox.checked = count === rowCheckboxes.length;
                     selectAllCheckbox.indeterminate = count > 0 && count < rowCheckboxes.length;
@@ -180,7 +212,8 @@
 
             if (bulkDeleteBtn) {
                 bulkDeleteBtn.addEventListener('click', function() {
-                    const ids = Array.from(rowCheckboxes).filter(cb => cb.checked).map(cb => cb.getAttribute('data-id'));
+                    const ids = Array.from(rowCheckboxes).filter(cb => cb.checked).map(cb => cb
+                        .getAttribute('data-id'));
                     if (ids.length === 0) return;
                     Swal.fire({
                         title: 'Hapus lokasi terpilih?',
@@ -191,30 +224,47 @@
                         cancelButtonColor: '#6c757d',
                         confirmButtonText: '<i class="ri-delete-bin-line me-1"></i>Ya, Hapus!',
                         cancelButtonText: '<i class="ri-close-line me-1"></i>Batal',
-                        customClass: { confirmButton: 'btn btn-danger', cancelButton: 'btn btn-secondary' },
+                        customClass: {
+                            confirmButton: 'btn btn-danger',
+                            cancelButton: 'btn btn-secondary'
+                        },
                         focusCancel: true
                     }).then((result) => {
                         if (result.isConfirmed) {
                             const form = document.createElement('form');
                             form.method = 'POST';
                             form.action = `{{ route('admin.lokasi.bulk-destroy') }}`;
-                            const csrf = document.createElement('input'); csrf.type='hidden'; csrf.name='_token'; csrf.value='{{ csrf_token() }}';
-                            const method = document.createElement('input'); method.type='hidden'; method.name='_method'; method.value='DELETE';
-                            form.appendChild(csrf); form.appendChild(method);
-                            ids.forEach(id => { const input = document.createElement('input'); input.type='hidden'; input.name='ids[]'; input.value=id; form.appendChild(input); });
-                            document.body.appendChild(form); form.submit();
+                            const csrf = document.createElement('input');
+                            csrf.type = 'hidden';
+                            csrf.name = '_token';
+                            csrf.value = '{{ csrf_token() }}';
+                            const method = document.createElement('input');
+                            method.type = 'hidden';
+                            method.name = '_method';
+                            method.value = 'DELETE';
+                            form.appendChild(csrf);
+                            form.appendChild(method);
+                            ids.forEach(id => {
+                                const input = document.createElement('input');
+                                input.type = 'hidden';
+                                input.name = 'ids[]';
+                                input.value = id;
+                                form.appendChild(input);
+                            });
+                            document.body.appendChild(form);
+                            form.submit();
                         }
                     });
                 });
             }
-            
+
             deleteButtons.forEach(button => {
                 button.addEventListener('click', function(e) {
                     e.preventDefault();
-                    
+
                     const formId = this.getAttribute('data-form-id');
                     const lokasiName = this.getAttribute('data-lokasi-name');
-                    
+
                     // Show SweetAlert confirmation
                     Swal.fire({
                         title: 'Yakin hapus?',
@@ -245,8 +295,14 @@
         if (flashEl) {
             const successMessage = flashEl.getAttribute('data-success');
             const errorMessage = flashEl.getAttribute('data-error');
-            if (successMessage) ToastMixin.fire({ icon: 'success', title: successMessage });
-            if (errorMessage) ToastMixin.fire({ icon: 'error', title: errorMessage });
+            if (successMessage) ToastMixin.fire({
+                icon: 'success',
+                title: successMessage
+            });
+            if (errorMessage) ToastMixin.fire({
+                icon: 'error',
+                title: errorMessage
+            });
         }
 
         // AJAX Search, Sort, and Pagination
@@ -266,21 +322,23 @@
         }
 
         async function fetchTable(params) {
-            const url = buildUrl('{{ route("admin.lokasi.index") }}', params);
+            const url = buildUrl('{{ route('admin.lokasi.index') }}', params);
             window.history.replaceState({}, '', url.toString());
             container.classList.add('opacity-50');
             try {
-                const res = await fetch(url.toString(), { 
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' } 
+                const res = await fetch(url.toString(), {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
                 });
                 const html = await res.text();
                 container.innerHTML = html;
-                
+
                 const tooltipTriggerList = [].slice.call(container.querySelectorAll('[data-bs-toggle="tooltip"]'));
-                tooltipTriggerList.map(function (tooltipTriggerEl) {
+                tooltipTriggerList.map(function(tooltipTriggerEl) {
                     return new bootstrap.Tooltip(tooltipTriggerEl);
                 });
-                
+
                 initializeTableHandlers();
             } catch (e) {
                 console.error('Gagal memuat data:', e);
@@ -301,10 +359,18 @@
                 const count = selected.length;
                 if (bulkDeleteBtn) {
                     bulkDeleteBtn.classList.toggle('d-none', count === 0);
-                    if (count > 0) { bulkDeleteBtn.classList.add('btn-danger'); bulkDeleteBtn.classList.remove('btn-light-danger'); }
-                    else { bulkDeleteBtn.classList.add('btn-light-danger'); bulkDeleteBtn.classList.remove('btn-danger'); }
+                    if (count > 0) {
+                        bulkDeleteBtn.classList.add('btn-danger');
+                        bulkDeleteBtn.classList.remove('btn-light-danger');
+                    } else {
+                        bulkDeleteBtn.classList.add('btn-light-danger');
+                        bulkDeleteBtn.classList.remove('btn-danger');
+                    }
                 }
-                if (selectedCount) { selectedCount.textContent = count; selectedCount.classList.toggle('d-none', count === 0); }
+                if (selectedCount) {
+                    selectedCount.textContent = count;
+                    selectedCount.classList.toggle('d-none', count === 0);
+                }
                 if (rowCheckboxes.length && selectAllCheckbox) {
                     selectAllCheckbox.checked = count === rowCheckboxes.length;
                     selectAllCheckbox.indeterminate = count > 0 && count < rowCheckboxes.length;
@@ -333,7 +399,10 @@
                         cancelButtonColor: '#6c757d',
                         confirmButtonText: '<i class="ri-delete-bin-line me-1"></i>Ya, Hapus!',
                         cancelButtonText: '<i class="ri-close-line me-1"></i>Batal',
-                        customClass: { confirmButton: 'btn btn-danger', cancelButton: 'btn btn-secondary' },
+                        customClass: {
+                            confirmButton: 'btn btn-danger',
+                            cancelButton: 'btn btn-secondary'
+                        },
                         focusCancel: true
                     }).then((result) => {
                         if (result.isConfirmed) {
@@ -379,7 +448,7 @@
                 const currentSort = urlParams.get('sort');
                 const currentDirection = urlParams.get('direction') || 'desc';
                 const params = Object.fromEntries(new FormData(form).entries());
-                
+
                 if (currentSort === sortField) {
                     params.direction = currentDirection === 'asc' ? 'desc' : 'asc';
                 } else {

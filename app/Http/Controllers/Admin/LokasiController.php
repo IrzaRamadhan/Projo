@@ -19,9 +19,9 @@ class LokasiController extends Controller
         // Search functionality
         if ($request->filled('search')) {
             $search = $request->get('search');
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
-                  ->orWhere('alamat', 'like', "%{$search}%");
+                    ->orWhere('alamat', 'like', "%{$search}%");
             });
         }
 
@@ -126,7 +126,7 @@ class LokasiController extends Controller
             $lokasi = Lokasi::create($validated);
 
             // Redirect back to the form that opened this page with lokasi_id in session
-            return redirect()->route('assets.create')
+            return redirect()->route('admin.lokasi.index')
                 ->with('success', 'Lokasi berhasil ditambahkan!')
                 ->with('new_lokasi_id', $lokasi->id);
         } catch (\Exception $e) {
@@ -182,7 +182,7 @@ class LokasiController extends Controller
     {
         $validated = $request->validate([
             'ids' => 'required|array|min:1',
-            'ids.*' => 'integer|exists:lokasis,id',
+            'ids.*' => 'integer|exists:lokasi,id',
         ]);
 
         $count = Lokasi::whereIn('id', $validated['ids'])->count();
