@@ -125,12 +125,26 @@ class AssetSdmController extends Controller
         $unitKerjas = UnitKerja::with('dinas')->get();
         $jabatans = Jabatan::orderBy('nama')->get();
 
+        // Get risk management settings
+        $kategoriRisiko = \App\Models\KategoriRisiko::where('is_active', true)->get();
+        $areaDampak = \App\Models\AreaDampakRisiko::where('is_active', true)->get();
+        $levelDampak = \App\Models\LevelDampakRisiko::where('is_active', true)->orderBy('nilai', 'asc')->get();
+        $levelKemungkinan = \App\Models\LevelKemungkinanRisiko::where('is_active', true)->orderBy('nilai', 'asc')->get();
+        
+        // Get kompetensi for certificates
+        $kompetensis = \App\Models\Kompetensi::orderBy('nama')->get();
+
         return view('admin.asset-sdm.create', compact(
             'dinas',
             'unitKerjas',
             'userRole',
             'userDinasId',
-            'jabatans'
+            'jabatans',
+            'kategoriRisiko',
+            'areaDampak',
+            'levelDampak',
+            'levelKemungkinan',
+            'kompetensis'
         ));
     }
 
@@ -148,8 +162,23 @@ class AssetSdmController extends Controller
 
             // AssetSdm specific fields
             'nip' => 'nullable|string|max:255',
-            'jabatan' => 'nullable|string|max:255',
+            'jabatan_id' => 'nullable|exists:jabatan,id',
             'catatan' => 'nullable|string',
+
+            // Certificates validation
+            'certificates' => 'nullable|array',
+            'certificates.*.kompetensi_id' => 'required_with:certificates.*|exists:kompetensi,id',
+            'certificates.*.nama' => 'required_with:certificates.*|string|max:255',
+            'certificates.*.lampiran' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:2048',
+
+            // Risk assessments validation
+            'risk_assessments' => 'nullable|array',
+            'risk_assessments.*.kategori_risiko_id' => 'nullable|exists:kategori_risiko,id',
+            'risk_assessments.*.kejadian' => 'nullable|string',
+            'risk_assessments.*.penyebab' => 'nullable|string',
+            'risk_assessments.*.area_dampak_id' => 'nullable|exists:area_dampak_risiko,id',
+            'risk_assessments.*.level_dampak_id' => 'nullable|exists:level_dampak_risiko,id',
+            'risk_assessments.*.level_kemungkinan_id' => 'nullable|exists:level_kemungkinan_risiko,id',
         ]);
 
         try {
@@ -169,13 +198,49 @@ class AssetSdmController extends Controller
             ]);
 
             // Create AssetSdm
-            AssetSdm::create([
+            $assetSdm = AssetSdm::create([
                 'asset_id' => $asset->id,
                 'unit_kerja_id' => $request->unit_kerja_id,
                 'nip' => $request->nip,
                 'jabatan_id' => $request->jabatan_id,
                 'catatan' => $request->catatan,
             ]);
+
+            // Save certificates if provided
+            if ($request->has('certificates') && is_array($request->certificates)) {
+                foreach ($request->certificates as $index => $certData) {
+                    $lampiranPath = null;
+                    
+                    // Handle file upload
+                    if ($request->hasFile("certificates.{$index}.lampiran")) {
+                        $file = $request->file("certificates.{$index}.lampiran");
+                        $lampiranPath = $file->store('certificates', 'public');
+                    }
+                    
+                    \App\Models\AssetSdmSertifikat::create([
+                        'asset_sdm_id' => $assetSdm->id,
+                        'kompetensi_id' => $certData['kompetensi_id'],
+                        'nama' => $certData['nama'],
+                        'lampiran' => $lampiranPath,
+                    ]);
+                }
+            }
+
+            // Save risk assessments if provided
+            if ($request->has('risk_assessments') && is_array($request->risk_assessments)) {
+                foreach ($request->risk_assessments as $riskData) {
+                    \App\Models\RisikoPenilaian::create([
+                        'asset_id' => $asset->id,
+                        'jenis' => 'asset_sdm',
+                        'kategori_risiko_id' => $riskData['kategori_risiko_id'],
+                        'kejadian' => $riskData['kejadian'],
+                        'penyebab' => $riskData['penyebab'],
+                        'area_dampak_id' => $riskData['area_dampak_id'],
+                        'level_dampak_id' => $riskData['level_dampak_id'],
+                        'level_kemungkinan_id' => $riskData['level_kemungkinan_id'],
+                    ]);
+                }
+            }
 
             DB::commit();
 
@@ -203,7 +268,11 @@ class AssetSdmController extends Controller
             'unitKerja.dinas',
             'assetSdm.sertifikat.kompetensi',
             'assetSdm',
-            'assetSdm.jabatan'
+            'assetSdm.jabatan',
+            'risikoPenilaians.kategoriRisiko',
+            'risikoPenilaians.areaDampak',
+            'risikoPenilaians.levelDampak',
+            'risikoPenilaians.levelKemungkinan'
         ]);
 
         // Load all kompetensis for dropdown
@@ -217,7 +286,7 @@ class AssetSdmController extends Controller
      */
     public function edit(Asset $assetSdm)
     {
-        $assetSdm->load(['assetSdm', 'unitKerja.dinas']);
+        $assetSdm->load(['assetSdm.sertifikat', 'unitKerja.dinas', 'risikoPenilaians']);
 
         $user = Auth::user();
         $userRole = $user->role->nama ?? null;
@@ -233,13 +302,27 @@ class AssetSdmController extends Controller
         $unitKerjas = UnitKerja::with('dinas')->get();
         $jabatans = Jabatan::orderBy('nama')->get();
 
+        // Get risk management settings
+        $kategoriRisiko = \App\Models\KategoriRisiko::where('is_active', true)->get();
+        $areaDampak = \App\Models\AreaDampakRisiko::where('is_active', true)->get();
+        $levelDampak = \App\Models\LevelDampakRisiko::where('is_active', true)->orderBy('nilai', 'asc')->get();
+        $levelKemungkinan = \App\Models\LevelKemungkinanRisiko::where('is_active', true)->orderBy('nilai', 'asc')->get();
+        
+        // Get kompetensi for certificates
+        $kompetensis = \App\Models\Kompetensi::orderBy('nama')->get();
+
         return view('admin.asset-sdm.edit', compact(
             'assetSdm',
             'dinas',
             'unitKerjas',
             'userRole',
             'userDinasId',
-            'jabatans'
+            'jabatans',
+            'kategoriRisiko',
+            'areaDampak',
+            'levelDampak',
+            'levelKemungkinan',
+            'kompetensis'
         ));
     }
 
@@ -249,6 +332,12 @@ class AssetSdmController extends Controller
      */
     public function update(Request $request, Asset $assetSdm): RedirectResponse
     {
+        // Debug: Log request data
+        Log::info('Update Asset SDM Request:', [
+            'certificates' => $request->certificates,
+            'risk_assessments' => $request->risk_assessments,
+        ]);
+        
         // Handle status-only update (for maintenance mode toggle)
         if ($request->has('status_only') && $request->status_only == '1') {
             $request->validate([
@@ -286,8 +375,23 @@ class AssetSdmController extends Controller
 
             // AssetSdm specific fields
             'nip' => 'nullable|string|max:255',
-            'jabatan' => 'nullable|string|max:255',
+            'jabatan_id' => 'nullable|exists:jabatan,id',
             'catatan' => 'nullable|string',
+            
+            // Certificates validation
+            'certificates' => 'nullable|array',
+            'certificates.*.kompetensi_id' => 'required_with:certificates.*|exists:kompetensi,id',
+            'certificates.*.nama' => 'required_with:certificates.*|string|max:255',
+            'certificates.*.lampiran' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:2048',
+
+            // Risk assessments validation
+            'risk_assessments' => 'nullable|array',
+            'risk_assessments.*.kategori_risiko_id' => 'nullable|exists:kategori_risiko,id',
+            'risk_assessments.*.kejadian' => 'nullable|string',
+            'risk_assessments.*.penyebab' => 'nullable|string',
+            'risk_assessments.*.area_dampak_id' => 'nullable|exists:area_dampak_risiko,id',
+            'risk_assessments.*.level_dampak_id' => 'nullable|exists:level_dampak_risiko,id',
+            'risk_assessments.*.level_kemungkinan_id' => 'nullable|exists:level_kemungkinan_risiko,id',
         ]);
 
         try {
@@ -311,6 +415,52 @@ class AssetSdmController extends Controller
                 'jabatan_id' => $request->jabatan_id,
                 'catatan' => $request->catatan,
             ]);
+
+            // Update certificates if provided
+            if ($request->has('certificates') && is_array($request->certificates)) {
+                // Delete existing certificates
+                $assetSdm->assetSdm->sertifikat()->delete();
+                
+                // Add new certificates
+                foreach ($request->certificates as $index => $certData) {
+                    $lampiranPath = null;
+                    
+                    // Handle file upload
+                    if ($request->hasFile("certificates.{$index}.lampiran")) {
+                        $file = $request->file("certificates.{$index}.lampiran");
+                        $lampiranPath = $file->store('certificates', 'public');
+                    }
+                    
+                    \App\Models\AssetSdmSertifikat::create([
+                        'asset_sdm_id' => $assetSdm->assetSdm->id,
+                        'kompetensi_id' => $certData['kompetensi_id'],
+                        'nama' => $certData['nama'],
+                        'lampiran' => $lampiranPath,
+                    ]);
+                }
+            }
+
+            // Update risk assessments if provided
+            if ($request->has('risk_assessments') && is_array($request->risk_assessments)) {
+                // Delete existing risks for this asset
+                \App\Models\RisikoPenilaian::where('asset_id', $assetSdm->id)
+                    ->where('jenis', 'asset_sdm')
+                    ->delete();
+                
+                // Add new risks
+                foreach ($request->risk_assessments as $riskData) {
+                    \App\Models\RisikoPenilaian::create([
+                        'asset_id' => $assetSdm->id,
+                        'jenis' => 'asset_sdm',
+                        'kategori_risiko_id' => $riskData['kategori_risiko_id'],
+                        'kejadian' => $riskData['kejadian'],
+                        'penyebab' => $riskData['penyebab'],
+                        'area_dampak_id' => $riskData['area_dampak_id'],
+                        'level_dampak_id' => $riskData['level_dampak_id'],
+                        'level_kemungkinan_id' => $riskData['level_kemungkinan_id'],
+                    ]);
+                }
+            }
 
             DB::commit();
 

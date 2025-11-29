@@ -108,7 +108,12 @@ class SdmController extends Controller
             $dinas = Dinas::orderBy('name')->get();
             $assets = Asset::orderBy('nama_aset')->get();
 
-            return view('admin.sdm.create', compact('dinas', 'assets'));
+            // Get risk settings for form (same as AssetBarang)
+            $kategoriRisiko = \App\Models\KategoriRisiko::where('is_active', true)->get();
+            $areaDampak = \App\Models\AreaDampakRisiko::where('is_active', true)->get();
+            $levelDampak = \App\Models\LevelDampakRisiko::where('is_active', true)->orderBy('nilai', 'asc')->get();
+
+            return view('admin.sdm.create', compact('dinas', 'assets', 'kategoriRisiko', 'areaDampak', 'levelDampak'));
         } catch (Exception $e) {
             Log::error('Error loading SDM create form: ' . $e->getMessage());
             return redirect()->route('sdm.index')

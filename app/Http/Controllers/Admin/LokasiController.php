@@ -81,9 +81,9 @@ class LokasiController extends Controller
             $validator = Validator::make($request->all(), [
                 'nama' => 'required|string|max:255',
                 'alamat' => 'required|string',
-                'latitude' => 'required|numeric|between:-90,90',
-                'longitude' => 'required|numeric|between:-180,180',
-                'alamat' => 'required|string',
+                'latitude' => 'nullable|numeric|between:-90,90',
+                'longitude' => 'nullable|numeric|between:-180,180',
+                'keterangan' => 'nullable|string',
             ]);
 
             if ($validator->fails()) {
@@ -100,6 +100,7 @@ class LokasiController extends Controller
                     'alamat' => $request->alamat,
                     'latitude' => $request->latitude,
                     'longitude' => $request->longitude,
+                    'keterangan' => $request->keterangan,
                 ]);
 
                 return response()->json([

@@ -100,6 +100,9 @@ Route::group(['prefix' => 'asset-barang', 'middleware' => ['auth', 'log.action']
 
     // 2. APPROVAL/REJECTION - Verifikator Dinas
     Route::middleware('check.role:verifikator')->group(function () {
+        // Halaman verifikasi (daftar permohonan yang butuh verifikasi)
+        Route::get('/verification-queue', [AssetBarangController::class, 'verificationQueue'])->name('asset-barang.verification-queue');
+        
         Route::post('/{assetBarang}/approve', [AssetBarangController::class, 'approve'])->name('asset-barang.approve'); // Status: pending → aktif
         Route::post('/{assetBarang}/reject', [AssetBarangController::class, 'reject'])->name('asset-barang.reject'); // Status: pending → ditolak
     });

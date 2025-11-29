@@ -19,6 +19,25 @@
             height: 400px;
         }
 
+        #modalMap {
+            height: 350px;
+            z-index: 1;
+        }
+
+        /* Fix modal z-index issues with Leaflet */
+        .modal {
+            z-index: 1050;
+        }
+
+        .modal-backdrop {
+            z-index: 1040;
+        }
+
+        /* Make modal map clickable */
+        #modalMap .leaflet-container {
+            cursor: crosshair;
+        }
+
         /* Choices.js custom styling */
         .choices {
             margin-bottom: 0;
@@ -167,10 +186,10 @@
                                 @enderror
                                 <small class="text-muted">
                                     Belum ada lokasi yang sesuai?
-                                    <a href="{{ route('lokasi.create') }}" target="_blank"
-                                        class="badge bg-primary text-decoration-none">
+                                    <button type="button" class="badge bg-primary text-decoration-none border-0"
+                                        data-bs-toggle="modal" data-bs-target="#modalTambahLokasi">
                                         <i class="ri-add-line"></i> Tambah Lokasi Baru
-                                    </a>
+                                    </button>
                                 </small>
                             </div>
                         </div>
@@ -287,10 +306,10 @@
                                 @enderror
                                 <small class="text-muted">
                                     Belum ada vendor yang sesuai?
-                                    <a href="{{ route('vendor.create') }}" target="_blank"
-                                        class="badge bg-primary text-decoration-none">
+                                    <button type="button" class="badge bg-primary text-decoration-none border-0"
+                                        data-bs-toggle="modal" data-bs-target="#modalTambahVendor">
                                         <i class="ri-add-line"></i> Tambah Vendor Baru
-                                    </a>
+                                    </button>
                                 </small>
                             </div>
                         </div>
@@ -510,6 +529,131 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal Tambah Lokasi -->
+    <div class="modal fade" id="modalTambahLokasi" tabindex="-1" aria-labelledby="modalTambahLokasiLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTambahLokasiLabel">
+                        <i class="ri-map-pin-line me-2"></i>Tambah Lokasi Baru
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="formTambahLokasi">
+                    @csrf
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <i class="ri-information-line me-2"></i>
+                            <small>Lokasi yang ditambahkan akan langsung tersedia di dropdown tanpa reload halaman.</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="modal_lokasi_nama" class="form-label">Nama Lokasi <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="modal_lokasi_nama" name="nama" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modal_lokasi_alamat" class="form-label">Alamat <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="modal_lokasi_alamat" name="alamat" rows="3" required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label mb-0">Peta Lokasi</label>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="btnUseMyLocation">
+                                    <i class="ri-map-pin-user-line me-1"></i>Gunakan Lokasi Saya
+                                </button>
+                            </div>
+                            <small class="text-muted d-block mb-2">Klik pada peta untuk menentukan lokasi, atau drag marker untuk mengubah posisi</small>
+                            <div id="modalMap" style="height: 350px; border-radius: 8px; border: 1px solid #ddd;"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="modal_lokasi_latitude" class="form-label">Latitude</label>
+                                    <input type="text" class="form-control" id="modal_lokasi_latitude" name="latitude" placeholder="-7.316350" readonly>
+                                    <small class="text-muted">Klik pada peta untuk mengisi</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="modal_lokasi_longitude" class="form-label">Longitude</label>
+                                    <input type="text" class="form-control" id="modal_lokasi_longitude" name="longitude" placeholder="112.725322" readonly>
+                                    <small class="text-muted">Klik pada peta untuk mengisi</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modal_lokasi_keterangan" class="form-label">Keterangan</label>
+                            <textarea class="form-control" id="modal_lokasi_keterangan" name="keterangan" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="ri-close-line me-1"></i>Batal
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="btnSimpanLokasi">
+                            <i class="ri-save-line me-1"></i>Simpan Lokasi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Vendor -->
+    <div class="modal fade" id="modalTambahVendor" tabindex="-1" aria-labelledby="modalTambahVendorLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTambahVendorLabel">
+                        <i class="ri-store-2-line me-2"></i>Tambah Vendor Baru
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="formTambahVendor">
+                    @csrf
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <i class="ri-information-line me-2"></i>
+                            <small>Vendor yang ditambahkan akan langsung tersedia di dropdown tanpa reload halaman.</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="modal_vendor_nama" class="form-label">Nama Vendor <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="modal_vendor_nama" name="nama" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modal_vendor_kontak" class="form-label">Kontak</label>
+                            <input type="text" class="form-control" id="modal_vendor_kontak" name="kontak" placeholder="Nomor telepon atau email">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modal_vendor_alamat" class="form-label">Alamat</label>
+                            <textarea class="form-control" id="modal_vendor_alamat" name="alamat" rows="3"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modal_vendor_keterangan" class="form-label">Keterangan</label>
+                            <textarea class="form-control" id="modal_vendor_keterangan" name="keterangan" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="ri-close-line me-1"></i>Batal
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="btnSimpanVendor">
+                            <i class="ri-save-line me-1"></i>Simpan Vendor
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
     </main>
 @endsection
 
@@ -604,6 +748,7 @@
             let penanggungjawabChoiceInstance = null;
             let dinasChoiceInstance = null; // Tidak digunakan - Dinas pakai native select
             let unitKerjaChoiceInstance = null;
+            let vendorChoiceInstance = null; // Instance untuk vendor select
             let initialUserChoices = []; // Menyimpan semua user/PJ awal untuk filtering
             let isUpdatingUnitKerja = false; // Flag untuk mencegah infinite loop di Unit Kerja
             let isUpdatingPenanggungJawab = false; // Flag untuk mencegah infinite loop di Penanggung Jawab
@@ -1060,6 +1205,18 @@
                     } catch (e) {
                         /* ignore for older Choices versions */
                     }
+                    return;
+                }
+
+                // Logic untuk Vendor - simpan instance
+                if (select.id === 'vendor_id') {
+                    vendorChoiceInstance = new Choices(select, {
+                        searchEnabled: true,
+                        itemSelectText: '',
+                        placeholder: true,
+                        shouldSort: false,
+                        placeholderValue: 'Pilih Vendor'
+                    });
                     return;
                 }
 
@@ -1720,6 +1877,350 @@
                 submitBtn.innerHTML =
                     '<i class="ri-loader-4-line spinner-border spinner-border-sm me-1"></i>Menyimpan...';
             });
+
+            // --- Handle Modal Tambah Lokasi ---
+            const formTambahLokasi = document.getElementById('formTambahLokasi');
+            const btnSimpanLokasi = document.getElementById('btnSimpanLokasi');
+            const modalTambahLokasi = document.getElementById('modalTambahLokasi');
+            let modalMap = null;
+            let modalMarker = null;
+
+            // Initialize modal map when modal is shown
+            if (modalTambahLokasi) {
+                modalTambahLokasi.addEventListener('shown.bs.modal', function() {
+                    if (!modalMap) {
+                        // Initialize map centered on Surabaya
+                        modalMap = L.map('modalMap').setView([-7.316350, 112.725322], 13);
+                        
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '© OpenStreetMap contributors',
+                            maxZoom: 19
+                        }).addTo(modalMap);
+
+                        // Add click event to map
+                        modalMap.on('click', function(e) {
+                            const lat = e.latlng.lat.toFixed(6);
+                            const lng = e.latlng.lng.toFixed(6);
+
+                            // Update input fields
+                            document.getElementById('modal_lokasi_latitude').value = lat;
+                            document.getElementById('modal_lokasi_longitude').value = lng;
+
+                            // Remove existing marker if any
+                            if (modalMarker) {
+                                modalMap.removeLayer(modalMarker);
+                            }
+
+                            // Add new marker
+                            modalMarker = L.marker([lat, lng], {
+                                draggable: true
+                            }).addTo(modalMap);
+
+                            modalMarker.bindPopup(`<b>Lokasi Dipilih</b><br>Lat: ${lat}<br>Lng: ${lng}`).openPopup();
+
+                            // Update coordinates when marker is dragged
+                            modalMarker.on('dragend', function(event) {
+                                const position = modalMarker.getLatLng();
+                                const newLat = position.lat.toFixed(6);
+                                const newLng = position.lng.toFixed(6);
+                                
+                                document.getElementById('modal_lokasi_latitude').value = newLat;
+                                document.getElementById('modal_lokasi_longitude').value = newLng;
+                                
+                                modalMarker.setPopupContent(`<b>Lokasi Dipilih</b><br>Lat: ${newLat}<br>Lng: ${newLng}`);
+                            });
+                        });
+                    } else {
+                        // Invalidate size to fix map display issues
+                        setTimeout(() => {
+                            modalMap.invalidateSize();
+                        }, 100);
+                    }
+                });
+
+                // Reset map when modal is hidden
+                modalTambahLokasi.addEventListener('hidden.bs.modal', function() {
+                    if (modalMarker) {
+                        modalMap.removeLayer(modalMarker);
+                        modalMarker = null;
+                    }
+                    // Reset to default center
+                    if (modalMap) {
+                        modalMap.setView([-7.316350, 112.725322], 13);
+                    }
+                });
+            }
+
+            // Handle "Gunakan Lokasi Saya" button
+            const btnUseMyLocation = document.getElementById('btnUseMyLocation');
+            if (btnUseMyLocation) {
+                btnUseMyLocation.addEventListener('click', function() {
+                    if (!navigator.geolocation) {
+                        showNotification('error', 'Geolocation tidak didukung oleh browser Anda');
+                        return;
+                    }
+
+                    // Disable button and show loading
+                    btnUseMyLocation.disabled = true;
+                    btnUseMyLocation.innerHTML = '<i class="ri-loader-4-line spinner-border spinner-border-sm me-1"></i>Mencari lokasi...';
+
+                    navigator.geolocation.getCurrentPosition(
+                        function(position) {
+                            const lat = position.coords.latitude.toFixed(6);
+                            const lng = position.coords.longitude.toFixed(6);
+
+                            // Update input fields
+                            document.getElementById('modal_lokasi_latitude').value = lat;
+                            document.getElementById('modal_lokasi_longitude').value = lng;
+
+                            // Update map
+                            if (modalMap) {
+                                modalMap.setView([lat, lng], 16);
+
+                                // Remove existing marker if any
+                                if (modalMarker) {
+                                    modalMap.removeLayer(modalMarker);
+                                }
+
+                                // Add new marker
+                                modalMarker = L.marker([lat, lng], {
+                                    draggable: true
+                                }).addTo(modalMap);
+
+                                modalMarker.bindPopup(`<b>Lokasi Anda</b><br>Lat: ${lat}<br>Lng: ${lng}`).openPopup();
+
+                                // Update coordinates when marker is dragged
+                                modalMarker.on('dragend', function(event) {
+                                    const position = modalMarker.getLatLng();
+                                    const newLat = position.lat.toFixed(6);
+                                    const newLng = position.lng.toFixed(6);
+                                    
+                                    document.getElementById('modal_lokasi_latitude').value = newLat;
+                                    document.getElementById('modal_lokasi_longitude').value = newLng;
+                                    
+                                    modalMarker.setPopupContent(`<b>Lokasi Dipilih</b><br>Lat: ${newLat}<br>Lng: ${newLng}`);
+                                });
+                            }
+
+                            // Re-enable button
+                            btnUseMyLocation.disabled = false;
+                            btnUseMyLocation.innerHTML = '<i class="ri-map-pin-user-line me-1"></i>Gunakan Lokasi Saya';
+
+                            showNotification('success', 'Lokasi Anda berhasil terdeteksi');
+                        },
+                        function(error) {
+                            let errorMsg = 'Gagal mendapatkan lokasi';
+                            switch(error.code) {
+                                case error.PERMISSION_DENIED:
+                                    errorMsg = 'Izin akses lokasi ditolak. Silakan izinkan akses lokasi di browser Anda.';
+                                    break;
+                                case error.POSITION_UNAVAILABLE:
+                                    errorMsg = 'Informasi lokasi tidak tersedia';
+                                    break;
+                                case error.TIMEOUT:
+                                    errorMsg = 'Waktu permintaan lokasi habis';
+                                    break;
+                            }
+                            showNotification('error', errorMsg);
+
+                            // Re-enable button
+                            btnUseMyLocation.disabled = false;
+                            btnUseMyLocation.innerHTML = '<i class="ri-map-pin-user-line me-1"></i>Gunakan Lokasi Saya';
+                        },
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 10000,
+                            maximumAge: 0
+                        }
+                    );
+                });
+            }
+
+            if (formTambahLokasi) {
+                formTambahLokasi.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    btnSimpanLokasi.disabled = true;
+                    btnSimpanLokasi.innerHTML = '<i class="ri-loader-4-line spinner-border spinner-border-sm me-1"></i>Menyimpan...';
+
+                    const formData = new FormData(formTambahLokasi);
+
+                    fetch('{{ route("lokasi.store") }}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                        },
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Reload lokasi options
+                            reloadLokasiOptions(data.lokasi);
+                            
+                            // Reset form and clear map
+                            formTambahLokasi.reset();
+                            document.getElementById('modal_lokasi_latitude').value = '';
+                            document.getElementById('modal_lokasi_longitude').value = '';
+                            
+                            // Clear marker from map
+                            if (modalMarker) {
+                                modalMap.removeLayer(modalMarker);
+                                modalMarker = null;
+                            }
+                            
+                            // Close modal
+                            const modal = bootstrap.Modal.getInstance(modalTambahLokasi);
+                            if (modal) modal.hide();
+                            
+                            // Show success message
+                            showNotification('success', 'Lokasi berhasil ditambahkan!');
+                        } else {
+                            showNotification('error', data.message || 'Gagal menambahkan lokasi');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('error', 'Terjadi kesalahan saat menambahkan lokasi');
+                    })
+                    .finally(() => {
+                        btnSimpanLokasi.disabled = false;
+                        btnSimpanLokasi.innerHTML = '<i class="ri-save-line me-1"></i>Simpan Lokasi';
+                    });
+                });
+            }
+
+            // --- Handle Modal Tambah Vendor ---
+            const formTambahVendor = document.getElementById('formTambahVendor');
+            const btnSimpanVendor = document.getElementById('btnSimpanVendor');
+            const modalTambahVendor = document.getElementById('modalTambahVendor');
+
+            if (formTambahVendor) {
+                formTambahVendor.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    btnSimpanVendor.disabled = true;
+                    btnSimpanVendor.innerHTML = '<i class="ri-loader-4-line spinner-border spinner-border-sm me-1"></i>Menyimpan...';
+
+                    const formData = new FormData(formTambahVendor);
+
+                    fetch('{{ route("vendor.store") }}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                        },
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Reload vendor options
+                            reloadVendorOptions(data.vendor);
+                            
+                            // Reset form
+                            formTambahVendor.reset();
+                            
+                            // Close modal
+                            const modal = bootstrap.Modal.getInstance(modalTambahVendor);
+                            if (modal) modal.hide();
+                            
+                            // Show success message
+                            showNotification('success', 'Vendor berhasil ditambahkan!');
+                        } else {
+                            showNotification('error', data.message || 'Gagal menambahkan vendor');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('error', 'Terjadi kesalahan saat menambahkan vendor');
+                    })
+                    .finally(() => {
+                        btnSimpanVendor.disabled = false;
+                        btnSimpanVendor.innerHTML = '<i class="ri-save-line me-1"></i>Simpan Vendor';
+                    });
+                });
+            }
+
+            // --- Function to reload Lokasi options ---
+            function reloadLokasiOptions(newLokasi) {
+                if (!lokasiChoiceInstance) return;
+
+                // Get current value
+                const currentValue = document.getElementById('lokasi_id').value;
+
+                // Add new lokasi to Choices.js
+                lokasiChoiceInstance.setChoices([{
+                    value: newLokasi.id,
+                    label: newLokasi.nama,
+                    selected: true,
+                    customProperties: {
+                        lat: newLokasi.latitude,
+                        lng: newLokasi.longitude
+                    }
+                }], 'value', 'label', false);
+
+                // Set the new lokasi as selected
+                lokasiChoiceInstance.setChoiceByValue(newLokasi.id.toString());
+
+                // Update map if coordinates available
+                if (newLokasi.latitude && newLokasi.longitude) {
+                    initMap(parseFloat(newLokasi.latitude), parseFloat(newLokasi.longitude));
+                }
+            }
+
+            // --- Function to reload Vendor options ---
+            function reloadVendorOptions(newVendor) {
+                if (!vendorChoiceInstance) return;
+
+                // Add new vendor to Choices.js
+                vendorChoiceInstance.setChoices([{
+                    value: newVendor.id,
+                    label: newVendor.nama,
+                    selected: true
+                }], 'value', 'label', false);
+
+                // Set the new vendor as selected
+                vendorChoiceInstance.setChoiceByValue(newVendor.id.toString());
+            }
+
+            // --- Notification helper function ---
+            function showNotification(type, message) {
+                // Create a simple notification
+                const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+                const iconClass = type === 'success' ? 'ri-checkbox-circle-line' : 'ri-error-warning-line';
+                
+                const alertHtml = `
+                    <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                        <i class="${iconClass} me-2"></i>${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `;
+                
+                // Find alert container or create one
+                let alertContainer = document.querySelector('.alert-container');
+                if (!alertContainer) {
+                    alertContainer = document.createElement('div');
+                    alertContainer.className = 'alert-container';
+                    const cardBody = document.querySelector('.card-body');
+                    if (cardBody) {
+                        cardBody.insertBefore(alertContainer, cardBody.firstChild);
+                    }
+                }
+                
+                alertContainer.innerHTML = alertHtml;
+                
+                // Auto dismiss after 5 seconds
+                setTimeout(() => {
+                    const alert = alertContainer.querySelector('.alert');
+                    if (alert) {
+                        alert.classList.remove('show');
+                        setTimeout(() => alert.remove(), 150);
+                    }
+                }, 5000);
+            }
+
         });
     </script>
 @endpush

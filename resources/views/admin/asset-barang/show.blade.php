@@ -32,6 +32,42 @@
                                 <i class="ri-edit-line me-1"></i>Edit
                             </a>
                         @endif
+                        
+                        {{-- Tombol Verifikasi untuk Verifikator --}}
+                        @if (auth()->user()->role->nama === 'verifikator')
+                            @if ($assetBarang->status === 'pending')
+                                <form action="{{ route('asset-barang.approve', $assetBarang->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Apakah Anda yakin ingin menyetujui permohonan asset ini?');">
+                                    @csrf
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="ri-check-line me-1"></i>Setujui
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-danger" onclick="showRejectModal('{{ route('asset-barang.reject', $assetBarang->id) }}')">
+                                    <i class="ri-close-line me-1"></i>Tolak
+                                </button>
+                            @elseif ($assetBarang->status === 'pending_decommission')
+                                <form action="{{ route('asset-barang.decommission.approve', $assetBarang->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Apakah Anda yakin ingin menyetujui penonaktifan asset ini?');">
+                                    @csrf
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="ri-check-line me-1"></i>Setujui Penonaktifan
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-danger" onclick="showRejectModal('{{ route('asset-barang.decommission.reject', $assetBarang->id) }}')">
+                                    <i class="ri-close-line me-1"></i>Tolak Penonaktifan
+                                </button>
+                            @elseif ($assetBarang->status === 'pending_disposal')
+                                <form action="{{ route('asset-barang.disposal.approve', $assetBarang->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Apakah Anda yakin ingin menyetujui penghapusan asset ini?');">
+                                    @csrf
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="ri-check-line me-1"></i>Setujui Penghapusan
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-danger" onclick="showRejectModal('{{ route('asset-barang.disposal.reject', $assetBarang->id) }}')">
+                                    <i class="ri-close-line me-1"></i>Tolak Penghapusan
+                                </button>
+                            @endif
+                        @endif
+                        
                         <a href="{{ route('asset-barang.index') }}" class="btn btn-outline-secondary">
                             <i class="ri-arrow-left-line me-1"></i>Kembali
                         </a>
@@ -76,15 +112,31 @@
                                 <td>
                                     @php
                                         $statusColors = [
+                                            'pending' => 'warning',
                                             'aktif' => 'success',
-                                            'non-aktif' => 'secondary',
-                                            'dalam-perbaikan' => 'warning',
-                                            'decommissioned' => 'danger',
-                                            'disposed' => 'dark',
+                                            'non_aktif' => 'secondary',
+                                            'pending_decommission' => 'warning',
+                                            'pending_disposal' => 'danger',
+                                            'pemeliharaan' => 'info',
+                                            'rusak' => 'danger',
+                                            'ditolak' => 'danger',
+                                            'dihapus' => 'dark',
+                                        ];
+                                        $statusLabels = [
+                                            'pending' => 'Pending',
+                                            'aktif' => 'Aktif',
+                                            'non_aktif' => 'Non-Aktif',
+                                            'pending_decommission' => 'Pending Penonaktifan',
+                                            'pending_disposal' => 'Pending Penghapusan',
+                                            'pemeliharaan' => 'Pemeliharaan',
+                                            'rusak' => 'Rusak',
+                                            'ditolak' => 'Ditolak',
+                                            'dihapus' => 'Dihapus',
                                         ];
                                         $color = $statusColors[$assetBarang->status] ?? 'secondary';
+                                        $label = $statusLabels[$assetBarang->status] ?? ucfirst($assetBarang->status);
                                     @endphp
-                                    <span class="badge bg-{{ $color }}">{{ ucfirst($assetBarang->status) }}</span>
+                                    <span class="badge bg-{{ $color }}">{{ $label }}</span>
                                 </td>
                             </tr>
                             <tr>
@@ -211,5 +263,42 @@
         {{-- Lifecycle Management Section --}}
         @include('admin.asset-barang.partials.lifecycle-buttons')
     </div>
-    </main>
+
+    <!-- Reject Modal -->
+    <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="rejectModalLabel">Tolak Permohonan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="rejectForm" method="POST">
+                    @csrf
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="rejection_reason" class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="rejection_reason" name="rejection_reason" rows="4" required placeholder="Masukkan alasan penolakan..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="ri-close-line me-1"></i>Tolak Permohonan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+<script>
+function showRejectModal(actionUrl) {
+    const modal = new bootstrap.Modal(document.getElementById('rejectModal'));
+    const form = document.getElementById('rejectForm');
+    form.action = actionUrl;
+    modal.show();
+}
+</script>
+@endpush

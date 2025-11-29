@@ -145,13 +145,13 @@
                 </a>
                 <ul class="pe-slide-menu collapse {{ request()->routeIs('asset-barang.*') ? 'show' : '' }}" id="collapseAssetBarang">
                     <li class="pe-slide-item">
-                        <a href="{{ route('asset-barang.index', ['status' => 'pending']) }}" class="pe-nav-link {{ request()->get('status') === 'pending' ? 'active' : '' }}">
+                        <a href="{{ route('asset-barang.verification-queue') }}" class="pe-nav-link {{ request()->routeIs('asset-barang.verification-queue') ? 'active' : '' }}">
                             <i class="bi bi-clock-history me-2"></i>
                             Butuh Verifikasi
                         </a>
                     </li>
                     <li class="pe-slide-item">
-                        <a href="{{ route('asset-barang.index') }}" class="pe-nav-link {{ !request()->filled('status') ? 'active' : '' }}">
+                        <a href="{{ route('asset-barang.index') }}" class="pe-nav-link {{ request()->routeIs('asset-barang.index') && !request()->filled('status') ? 'active' : '' }}">
                             <i class="bi bi-check-circle me-2"></i>
                             Semua Asset
                         </a>
@@ -166,13 +166,13 @@
                 </a>
                 <ul class="pe-slide-menu collapse {{ request()->routeIs('asset-sdm.*') ? 'show' : '' }}" id="collapseAssetSDM">
                     <li class="pe-slide-item">
-                        <a href="{{ route('asset-sdm.index', ['status' => 'pending']) }}" class="pe-nav-link {{ request()->get('status') === 'pending' ? 'active' : '' }}">
+                        <a href="{{ route('asset-sdm.index', ['status' => 'pending']) }}" class="pe-nav-link {{ request()->routeIs('asset-sdm.index') && request()->get('status') === 'pending' ? 'active' : '' }}">
                             <i class="bi bi-clock-history me-2"></i>
                             Butuh Verifikasi
                         </a>
                     </li>
                     <li class="pe-slide-item">
-                        <a href="{{ route('asset-sdm.index') }}" class="pe-nav-link {{ !request()->filled('status') ? 'active' : '' }}">
+                        <a href="{{ route('asset-sdm.index') }}" class="pe-nav-link {{ request()->routeIs('asset-sdm.index') && !request()->filled('status') ? 'active' : '' }}">
                             <i class="bi bi-check-circle me-2"></i>
                             Semua Asset
                         </a>

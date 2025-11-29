@@ -284,14 +284,14 @@
                 @endif
 
                 <!-- Sertifikat List -->
-                <div class="card">
+                <div class="card mb-4">
                     <div class="card-header">
                         <h6 class="mb-0">Daftar Sertifikat
-                            ({{ $assetSdm->assetSdm && $assetSdm->assetSdm->sertifikats ? $assetSdm->assetSdm->sertifikats->count() : 0 }})
+                            ({{ $assetSdm->assetSdm && $assetSdm->assetSdm->sertifikat ? $assetSdm->assetSdm->sertifikat->count() : 0 }})
                         </h6>
                     </div>
                     <div class="card-body">
-                        @if ($assetSdm->assetSdm && $assetSdm->assetSdm->sertifikats && $assetSdm->assetSdm->sertifikats->count() > 0)
+                        @if ($assetSdm->assetSdm && $assetSdm->assetSdm->sertifikat && $assetSdm->assetSdm->sertifikat->count() > 0)
                             <div class="table-responsive">
                                 <table class="table table-hover">
                                     <thead>
@@ -305,7 +305,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach ($assetSdm->assetSdm->sertifikats as $index => $sertifikat)
+                                        @foreach ($assetSdm->assetSdm->sertifikat as $index => $sertifikat)
                                             <tr>
                                                 <td>{{ $index + 1 }}</td>
                                                 <td>
@@ -351,6 +351,101 @@
                             <div class="text-center py-5">
                                 <i class="ri-file-list-3-line fs-1 text-muted"></i>
                                 <p class="text-muted mt-2">Belum ada sertifikat yang diupload</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Identifikasi Risiko Section -->
+                <hr>
+                <h6 class="text-primary mb-3">
+                    <i class="ri-shield-check-line me-2"></i>Identifikasi Risiko
+                </h6>
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Daftar Risiko Asset
+                            ({{ $assetSdm->risikoPenilaians ? $assetSdm->risikoPenilaians->count() : 0 }})
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        @if ($assetSdm->risikoPenilaians && $assetSdm->risikoPenilaians->count() > 0)
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th width="5%">#</th>
+                                            <th width="15%">Kategori Risiko</th>
+                                            <th width="20%">Kejadian</th>
+                                            <th width="20%">Penyebab</th>
+                                            <th width="12%">Area Dampak</th>
+                                            <th width="10%">Level Dampak</th>
+                                            <th width="10%">Level Kemungkinan</th>
+                                            <th width="8%" class="text-center">Besaran Risiko</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($assetSdm->risikoPenilaians as $index => $risiko)
+                                            <tr>
+                                                <td>{{ $index + 1 }}</td>
+                                                <td>
+                                                    <span class="badge bg-secondary">{{ $risiko->kategoriRisiko->nama ?? '-' }}</span>
+                                                </td>
+                                                <td>
+                                                    <small>{{ Str::limit($risiko->kejadian, 50) }}</small>
+                                                </td>
+                                                <td>
+                                                    <small>{{ Str::limit($risiko->penyebab, 50) }}</small>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-info">{{ $risiko->areaDampak->nama ?? '-' }}</span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-warning text-dark">{{ $risiko->levelDampak->nama ?? '-' }}</span>
+                                                    <small class="d-block text-muted">({{ $risiko->levelDampak->nilai ?? 0 }})</small>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-warning text-dark">{{ $risiko->levelKemungkinan->nama ?? '-' }}</span>
+                                                    <small class="d-block text-muted">({{ $risiko->levelKemungkinan->nilai ?? 0 }})</small>
+                                                </td>
+                                                <td class="text-center">
+                                                    @php
+                                                        $besaran = ($risiko->levelDampak->nilai ?? 0) * ($risiko->levelKemungkinan->nilai ?? 0);
+                                                        if ($besaran <= 4) {
+                                                            $kategori = 'Sangat Rendah';
+                                                            $bgColor = 'success';
+                                                        } elseif ($besaran <= 8) {
+                                                            $kategori = 'Rendah';
+                                                            $bgColor = 'info';
+                                                        } elseif ($besaran <= 12) {
+                                                            $kategori = 'Sedang';
+                                                            $bgColor = 'warning';
+                                                        } elseif ($besaran <= 16) {
+                                                            $kategori = 'Tinggi';
+                                                            $bgColor = 'danger';
+                                                        } else {
+                                                            $kategori = 'Sangat Tinggi';
+                                                            $bgColor = 'danger';
+                                                        }
+                                                    @endphp
+                                                    <strong class="fs-5">{{ $besaran }}</strong>
+                                                    <div>
+                                                        <span class="badge bg-{{ $bgColor }}">{{ $kategori }}</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @else
+                            <div class="text-center py-5">
+                                <i class="ri-shield-line fs-1 text-muted"></i>
+                                <p class="text-muted mt-2">Belum ada identifikasi risiko untuk asset ini</p>
+                                @if (in_array(auth()->user()->role->nama, ['diskominfo', 'admin dinas', 'opd']))
+                                    <a href="{{ route('asset-sdm.edit', $assetSdm->id) }}" class="btn btn-sm btn-outline-primary mt-2">
+                                        <i class="ri-add-line me-1"></i>Tambah Risiko di Halaman Edit
+                                    </a>
+                                @endif
                             </div>
                         @endif
                     </div>

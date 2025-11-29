@@ -148,31 +148,192 @@
                 </div>
 
                 <!-- Kompetensi -->
-                <h6 class="mb-3 mt-4 text-primary"><i class="ri-award-line me-2"></i>Kompetensi & Sertifikasi</h6>
+                <h6 class="mb-3 mt-4 text-primary"><i class="ri-award-line me-2"></i>Kompetensi</h6>
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <div class="mb-3">
                             <label for="kompetensi" class="form-label">Kompetensi</label>
                             <textarea class="form-control @error('kompetensi') is-invalid @enderror" 
                                       id="kompetensi" name="kompetensi" rows="3" 
-                                      placeholder="Misal: Administrasi Server, Keamanan Data">{{ old('kompetensi') }}</textarea>
+                                      placeholder="Misal: Administrasi Server, Keamanan Data, Network Management">{{ old('kompetensi') }}</textarea>
                             @error('kompetensi')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="sertifikasi" class="form-label">Sertifikasi</label>
-                            <textarea class="form-control @error('sertifikasi') is-invalid @enderror" 
-                                      id="sertifikasi" name="sertifikasi" rows="3" 
-                                      placeholder="Misal: CompTIA Security+, CCNA">{{ old('sertifikasi') }}</textarea>
-                            @error('sertifikasi')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                </div>
+
+                <!-- Sertifikat -->
+                <h6 class="mb-3 mt-4 text-primary"><i class="ri-medal-line me-2"></i>Sertifikat</h6>
+                <div class="alert alert-info">
+                    <i class="ri-information-line me-2"></i>
+                    <small>Tambahkan sertifikat yang dimiliki oleh SDM ini. Sertifikat akan membantu dalam identifikasi kompetensi dan penilaian risiko.</small>
+                </div>
+
+                <div id="certificates-container">
+                    <div class="certificate-item border rounded p-3 mb-3">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Nama Sertifikat</label>
+                                    <input type="text" class="form-control" name="certificates[0][nama]" 
+                                           placeholder="Misal: CompTIA Security+">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label class="form-label">Lembaga Penerbit</label>
+                                    <input type="text" class="form-control" name="certificates[0][lembaga]" 
+                                           placeholder="Misal: CompTIA">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="mb-3">
+                                    <label class="form-label">Tahun Terbit</label>
+                                    <input type="number" class="form-control" name="certificates[0][tahun_terbit]" 
+                                           placeholder="2023" min="1990" max="2099">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="mb-3">
+                                    <label class="form-label">Masa Berlaku</label>
+                                    <input type="date" class="form-control" name="certificates[0][masa_berlaku]">
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <div class="mb-3">
+                                    <label class="form-label">&nbsp;</label>
+                                    <button type="button" class="btn btn-sm btn-danger w-100" 
+                                            onclick="this.closest('.certificate-item').remove()">
+                                        <i class="ri-delete-bin-line"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label class="form-label">Keterangan</label>
+                                    <textarea class="form-control" name="certificates[0][keterangan]" rows="2" 
+                                              placeholder="Keterangan tambahan tentang sertifikat (opsional)"></textarea>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
+
+                <button type="button" class="btn btn-outline-primary btn-sm mb-3" onclick="addCertificate()">
+                    <i class="ri-add-line me-1"></i>Tambah Sertifikat
+                </button>
+
+                <hr class="my-4">
+
+                <!-- Identifikasi Risiko -->
+                <h6 class="mb-3 text-primary">
+                    <i class="ri-shield-check-line me-2"></i>Identifikasi Risiko SDM
+                </h6>
+                <div class="alert alert-info">
+                    <i class="ri-information-line me-2"></i>
+                    <small>Identifikasi risiko yang mungkin terjadi terkait dengan SDM ini, seperti risiko kehilangan kompetensi kunci, risiko keamanan data, atau risiko operasional lainnya.</small>
+                </div>
+
+                <div id="risks-container">
+                    <div class="risk-item border rounded p-3 mb-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Jenis</label>
+                                    <select class="form-select" name="risk_assessments[0][jenis]">
+                                        <option value="">-- Pilih Jenis --</option>
+                                        <option value="Negatif">Negatif (Ancaman)</option>
+                                        <option value="Positif">Positif (Peluang)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Kategori Risiko</label>
+                                    <select class="form-select" name="risk_assessments[0][kategori_risiko_id]">
+                                        <option value="">-- Pilih Kategori Risiko --</option>
+                                        @if(isset($kategoriRisiko))
+                                            @foreach ($kategoriRisiko as $kat)
+                                                <option value="{{ $kat->id }}">{{ $kat->nama }}</option>
+                                            @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Kejadian</label>
+                            <textarea class="form-control" name="risk_assessments[0][kejadian]" rows="3" 
+                                      placeholder="Jelaskan potensi risiko yang mungkin terjadi..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Penyebab</label>
+                            <textarea class="form-control" name="risk_assessments[0][penyebab]" rows="3" 
+                                      placeholder="Jelaskan penyebab atau faktor pemicu risiko..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Area Dampak</label>
+                            <select class="form-select" name="risk_assessments[0][area_dampak_id]">
+                                <option value="">-- Pilih Area Dampak --</option>
+                                @if(isset($areaDampak))
+                                    @foreach ($areaDampak as $area)
+                                        <option value="{{ $area->id }}">{{ $area->nama }}</option>
+                                    @endforeach
+                                @endif
+                            </select>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Level Dampak</label>
+                                <select class="form-select level-dampak-select" name="risk_assessments[0][level_dampak_id]" data-risk-index="0">
+                                    <option value="">-- Pilih Level Dampak --</option>
+                                    @if(isset($levelDampak))
+                                        @foreach ($levelDampak as $dampak)
+                                            <option value="{{ $dampak->id }}" data-nilai="{{ $dampak->nilai }}">{{ $dampak->nama }}</option>
+                                        @endforeach
+                                    @endif
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Level Kemungkinan</label>
+                                <input type="number" class="form-control level-kemungkinan-input" 
+                                       name="risk_assessments[0][level_kemungkinan_id]" readonly value="1" data-risk-index="0">
+                                <small class="text-muted">Default: 1</small>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Besaran Risiko</label>
+                                <input type="number" class="form-control besaran-input" 
+                                       name="risk_assessments[0][besaran]" readonly value="0" data-risk-index="0">
+                                <small class="text-muted">Otomatis dihitung</small>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Klasifikasi Risiko</label>
+                                <div class="d-flex align-items-center" style="height: 38px;">
+                                    <span class="badge klasifikasi-badge" data-risk-index="0" 
+                                          style="background-color: #6c757d; color: #fff; padding: 8px 12px;">
+                                        Tidak Terdefinisi
+                                    </span>
+                                </div>
+                                <input type="hidden" class="klasifikasi-input" 
+                                       name="risk_assessments[0][klasifikasi]" value="" data-risk-index="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-outline-primary btn-sm mb-3" onclick="addRisk()">
+                    <i class="ri-add-line me-1"></i>Tambah Risiko
+                </button>
+
+                <hr class="my-4">
 
                 <!-- Status Sistem -->
                 <h6 class="mb-3 mt-4 text-primary"><i class="ri-settings-line me-2"></i>Status Sistem</h6>
@@ -267,3 +428,241 @@
 </div>
 </main>
 @endsection
+
+@push('js')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        let certificateCount = 1;
+        let riskCount = 1;
+
+        // Risk calculation matrix
+        const riskMatrix = {
+            1: { 1: 1, 2: 3, 3: 5, 4: 8, 5: 20 },
+            2: { 1: 2, 2: 7, 3: 11, 4: 13, 5: 21 },
+            3: { 1: 4, 2: 10, 3: 14, 4: 17, 5: 22 },
+            4: { 1: 6, 2: 12, 3: 16, 4: 19, 5: 24 },
+            5: { 1: 9, 2: 15, 3: 18, 4: 23, 5: 25 }
+        };
+
+        function calculateBesaran(possibility, impact) {
+            if (riskMatrix[possibility] && riskMatrix[possibility][impact]) {
+                return riskMatrix[possibility][impact];
+            }
+            return 0;
+        }
+
+        function getKlasifikasi(besaran) {
+            if (besaran >= 1 && besaran <= 5) return 'Sangat Rendah';
+            if (besaran >= 6 && besaran <= 10) return 'Rendah';
+            if (besaran >= 11 && besaran <= 15) return 'Sedang';
+            if (besaran >= 16 && besaran <= 20) return 'Tinggi';
+            if (besaran >= 21 && besaran <= 25) return 'Sangat Tinggi';
+            return 'Tidak Terdefinisi';
+        }
+
+        function getBadgeColor(klasifikasi) {
+            switch (klasifikasi) {
+                case 'Sangat Rendah': return '#17a2b8';
+                case 'Rendah': return '#28a745';
+                case 'Sedang': return '#ffc107';
+                case 'Tinggi': return '#fd7e14';
+                case 'Sangat Tinggi': return '#dc3545';
+                default: return '#6c757d';
+            }
+        }
+
+        // Event delegation for level dampak change
+        document.addEventListener('change', function(e) {
+            if (e.target.classList.contains('level-dampak-select')) {
+                const riskIndex = e.target.dataset.riskIndex;
+                const selectedOption = e.target.options[e.target.selectedIndex];
+                const impactValue = parseInt(selectedOption.dataset.nilai || 0);
+
+                const kemungkinanInput = document.querySelector(
+                    `.level-kemungkinan-input[data-risk-index="${riskIndex}"]`);
+                const possibilityValue = parseInt(kemungkinanInput.value || 1);
+
+                const besaran = calculateBesaran(possibilityValue, impactValue);
+                const klasifikasi = getKlasifikasi(besaran);
+                const badgeColor = getBadgeColor(klasifikasi);
+
+                const besaranInput = document.querySelector(
+                    `.besaran-input[data-risk-index="${riskIndex}"]`);
+                if (besaranInput) besaranInput.value = besaran;
+
+                const klasifikasiBadge = document.querySelector(
+                    `.klasifikasi-badge[data-risk-index="${riskIndex}"]`);
+                if (klasifikasiBadge) {
+                    klasifikasiBadge.textContent = klasifikasi;
+                    klasifikasiBadge.style.backgroundColor = badgeColor;
+                    klasifikasiBadge.style.color = '#fff';
+                }
+
+                const klasifikasiInput = document.querySelector(
+                    `.klasifikasi-input[data-risk-index="${riskIndex}"]`);
+                if (klasifikasiInput) klasifikasiInput.value = klasifikasi;
+            }
+        });
+
+        // Add Certificate function
+        window.addCertificate = function() {
+            const container = document.getElementById('certificates-container');
+            const certificateHtml = `
+                <div class="certificate-item border rounded p-3 mb-3">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Sertifikat</label>
+                                <input type="text" class="form-control" name="certificates[${certificateCount}][nama]" 
+                                       placeholder="Misal: CompTIA Security+">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Lembaga Penerbit</label>
+                                <input type="text" class="form-control" name="certificates[${certificateCount}][lembaga]" 
+                                       placeholder="Misal: CompTIA">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="mb-3">
+                                <label class="form-label">Tahun Terbit</label>
+                                <input type="number" class="form-control" name="certificates[${certificateCount}][tahun_terbit]" 
+                                       placeholder="2023" min="1990" max="2099">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="mb-3">
+                                <label class="form-label">Masa Berlaku</label>
+                                <input type="date" class="form-control" name="certificates[${certificateCount}][masa_berlaku]">
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="mb-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="button" class="btn btn-sm btn-danger w-100" 
+                                        onclick="this.closest('.certificate-item').remove()">
+                                    <i class="ri-delete-bin-line"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Keterangan</label>
+                                <textarea class="form-control" name="certificates[${certificateCount}][keterangan]" rows="2" 
+                                          placeholder="Keterangan tambahan tentang sertifikat (opsional)"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', certificateHtml);
+            certificateCount++;
+        };
+
+        // Add Risk function
+        window.addRisk = function() {
+            const container = document.getElementById('risks-container');
+            const riskHtml = `
+                <div class="risk-item border rounded p-3 mb-3 position-relative">
+                    <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2" 
+                            onclick="this.closest('.risk-item').remove()">
+                        <i class="ri-close-line"></i>
+                    </button>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Jenis</label>
+                                <select class="form-select" name="risk_assessments[${riskCount}][jenis]">
+                                    <option value="">-- Pilih Jenis --</option>
+                                    <option value="Negatif">Negatif (Ancaman)</option>
+                                    <option value="Positif">Positif (Peluang)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Kategori Risiko</label>
+                                <select class="form-select" name="risk_assessments[${riskCount}][kategori_risiko_id]">
+                                    <option value="">-- Pilih Kategori Risiko --</option>
+                                    @if(isset($kategoriRisiko))
+                                        @foreach ($kategoriRisiko as $kat)
+                                            <option value="{{ $kat->id }}">{{ $kat->nama }}</option>
+                                        @endforeach
+                                    @endif
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Kejadian</label>
+                        <textarea class="form-control" name="risk_assessments[${riskCount}][kejadian]" rows="3" 
+                                  placeholder="Jelaskan potensi risiko yang mungkin terjadi..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Penyebab</label>
+                        <textarea class="form-control" name="risk_assessments[${riskCount}][penyebab]" rows="3" 
+                                  placeholder="Jelaskan penyebab atau faktor pemicu risiko..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Area Dampak</label>
+                        <select class="form-select" name="risk_assessments[${riskCount}][area_dampak_id]">
+                            <option value="">-- Pilih Area Dampak --</option>
+                            @if(isset($areaDampak))
+                                @foreach ($areaDampak as $area)
+                                    <option value="{{ $area->id }}">{{ $area->nama }}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Level Dampak</label>
+                            <select class="form-select level-dampak-select" name="risk_assessments[${riskCount}][level_dampak_id]" data-risk-index="${riskCount}">
+                                <option value="">-- Pilih Level Dampak --</option>
+                                @if(isset($levelDampak))
+                                    @foreach ($levelDampak as $dampak)
+                                        <option value="{{ $dampak->id }}" data-nilai="{{ $dampak->nilai }}">{{ $dampak->nama }}</option>
+                                    @endforeach
+                                @endif
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Level Kemungkinan</label>
+                            <input type="number" class="form-control level-kemungkinan-input" 
+                                   name="risk_assessments[${riskCount}][level_kemungkinan_id]" readonly value="1" data-risk-index="${riskCount}">
+                            <small class="text-muted">Default: 1</small>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Besaran Risiko</label>
+                            <input type="number" class="form-control besaran-input" 
+                                   name="risk_assessments[${riskCount}][besaran]" readonly value="0" data-risk-index="${riskCount}">
+                            <small class="text-muted">Otomatis dihitung</small>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Klasifikasi Risiko</label>
+                            <div class="d-flex align-items-center" style="height: 38px;">
+                                <span class="badge klasifikasi-badge" data-risk-index="${riskCount}" 
+                                      style="background-color: #6c757d; color: #fff; padding: 8px 12px;">
+                                    Tidak Terdefinisi
+                                </span>
+                            </div>
+                            <input type="hidden" class="klasifikasi-input" 
+                                   name="risk_assessments[${riskCount}][klasifikasi]" value="" data-risk-index="${riskCount}">
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', riskHtml);
+            riskCount++;
+        };
+    });
+</script>
+@endpush

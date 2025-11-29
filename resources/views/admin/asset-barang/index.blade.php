@@ -239,10 +239,13 @@
                         <option value="">Semua Status</option>
                         <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
                         <option value="aktif" {{ request('status') == 'aktif' ? 'selected' : '' }}>Aktif</option>
-                        <option value="non-aktif" {{ request('status') == 'non-aktif' ? 'selected' : '' }}>Non-Aktif</option>
+                        <option value="non_aktif" {{ request('status') == 'non_aktif' ? 'selected' : '' }}>Non-Aktif</option>
+                        <option value="pending_decommission" {{ request('status') == 'pending_decommission' ? 'selected' : '' }}>Pending Penonaktifan</option>
+                        <option value="pending_disposal" {{ request('status') == 'pending_disposal' ? 'selected' : '' }}>Pending Penghapusan</option>
                         <option value="pemeliharaan" {{ request('status') == 'pemeliharaan' ? 'selected' : '' }}>Pemeliharaan</option>
                         <option value="rusak" {{ request('status') == 'rusak' ? 'selected' : '' }}>Rusak</option>
                         <option value="ditolak" {{ request('status') == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
+                        <option value="dihapus" {{ request('status') == 'dihapus' ? 'selected' : '' }}>Dihapus</option>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -338,14 +341,29 @@
                                     $statusColors = [
                                         'pending' => 'warning',
                                         'aktif' => 'success',
-                                        'non-aktif' => 'secondary',
+                                        'non_aktif' => 'secondary',
+                                        'pending_decommission' => 'warning',
+                                        'pending_disposal' => 'danger',
                                         'pemeliharaan' => 'info',
                                         'rusak' => 'danger',
-                                        'ditolak' => 'dark'
+                                        'ditolak' => 'dark',
+                                        'dihapus' => 'dark'
+                                    ];
+                                    $statusLabels = [
+                                        'pending' => 'Pending',
+                                        'aktif' => 'Aktif',
+                                        'non_aktif' => 'Non-Aktif',
+                                        'pending_decommission' => 'Pending Penonaktifan',
+                                        'pending_disposal' => 'Pending Penghapusan',
+                                        'pemeliharaan' => 'Pemeliharaan',
+                                        'rusak' => 'Rusak',
+                                        'ditolak' => 'Ditolak',
+                                        'dihapus' => 'Dihapus'
                                     ];
                                     $color = $statusColors[$asset->status] ?? 'secondary';
+                                    $label = $statusLabels[$asset->status] ?? ucfirst($asset->status);
                                 @endphp
-                                <span class="badge bg-{{ $color }}">{{ ucfirst($asset->status) }}</span>
+                                <span class="badge bg-{{ $color }}">{{ $label }}</span>
                             </td>
                             <td>
                                 @php

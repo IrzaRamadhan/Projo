@@ -79,6 +79,9 @@ class VendorController extends Controller
         if ($request->expectsJson()) {
             $validator = Validator::make($request->all(), [
                 'nama' => 'required|string|max:255',
+                'kontak' => 'nullable|string|max:255',
+                'alamat' => 'nullable|string',
+                'keterangan' => 'nullable|string',
             ]);
 
             if ($validator->fails()) {
@@ -92,6 +95,9 @@ class VendorController extends Controller
             try {
                 $vendor = Vendor::create([
                     'nama' => $request->nama,
+                    'kontak' => $request->kontak,
+                    'alamat' => $request->alamat,
+                    'keterangan' => $request->keterangan,
                 ]);
 
                 return response()->json([

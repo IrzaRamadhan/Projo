@@ -8,6 +8,8 @@ use App\Models\AreaDampakRisiko;
 use App\Models\LevelDampakRisiko;
 use App\Models\LevelKemungkinanRisiko;
 use App\Models\Asset;
+use App\Models\AssetBarang;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;

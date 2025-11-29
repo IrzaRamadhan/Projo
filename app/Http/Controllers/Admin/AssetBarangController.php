@@ -31,6 +31,71 @@ use Exception;
 class AssetBarangController extends Controller
 {
     /**
+     * Display verification queue for verifikator
+     */
+    public function verificationQueue()
+    {
+        $user = Auth::user();
+        $userRole = $user->role->nama ?? null;
+
+        // Only verifikator can access this page
+        if ($userRole !== 'verifikator') {
+            return redirect()->route('asset-barang.index')
+                ->with('error', 'Anda tidak memiliki akses ke halaman ini');
+        }
+
+        // Get pending approvals (new asset requests)
+        $pendingApprovals = Asset::with([
+            'unitKerja.dinas',
+            'assetBarang.vendor',
+            'assetBarang.subKategori'
+        ])
+        ->whereHas('assetBarang')
+        ->where('status', 'pending');
+
+        // Get pending decommissions
+        $pendingDecommissions = Asset::with([
+            'unitKerja.dinas',
+            'assetBarang.vendor',
+            'assetBarang.subKategori'
+        ])
+        ->whereHas('assetBarang')
+        ->where('status', 'pending_decommission');
+
+        // Get pending disposals
+        $pendingDisposals = Asset::with([
+            'unitKerja.dinas',
+            'assetBarang.vendor',
+            'assetBarang.subKategori'
+        ])
+        ->whereHas('assetBarang')
+        ->where('status', 'pending_disposal');
+
+        // Filter by dinas for verifikator
+        if ($user->dinas_id) {
+            $pendingApprovals->whereHas('unitKerja', function ($q) use ($user) {
+                // Filter by dinas if needed
+            });
+            $pendingDecommissions->whereHas('unitKerja', function ($q) use ($user) {
+                // Filter by dinas if needed
+            });
+            $pendingDisposals->whereHas('unitKerja', function ($q) use ($user) {
+                // Filter by dinas if needed
+            });
+        }
+
+        $pendingApprovals = $pendingApprovals->get();
+        $pendingDecommissions = $pendingDecommissions->get();
+        $pendingDisposals = $pendingDisposals->get();
+
+        return view('admin.asset-barang.verification-queue', compact(
+            'pendingApprovals',
+            'pendingDecommissions',
+            'pendingDisposals'
+        ));
+    }
+
+    /**
      * Display a listing of Barang assets
      */
     public function index(Request $request)
@@ -864,6 +929,7 @@ class AssetBarangController extends Controller
     }
     /**
      * PROPOSE DECOMMISSION
+     * Changed to use pending_decommission status for verification flow
      */
     public function proposeDecommission(Request $request, Asset $assetBarang): RedirectResponse
     {
@@ -877,13 +943,13 @@ class AssetBarangController extends Controller
             }
 
             $assetBarang->update([
-                'status' => 'non_aktif',
+                'status' => 'pending_decommission',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
                 ->route('asset-barang.index')
-                ->with('success', 'Pengajuan decommission berhasil. Status asset diubah menjadi non-aktif.');
+                ->with('success', 'Pengajuan decommission berhasil. Asset akan dinonaktifkan setelah disetujui verifikator.');
         } catch (Exception $e) {
             Log::error('Error proposing decommission for asset barang: ' . $e->getMessage());
             return redirect()
@@ -894,11 +960,29 @@ class AssetBarangController extends Controller
 
     /**
      * APPROVE DECOMMISSION
+     * Verifikator approves decommission: pending_decommission -> non_aktif
      */
     public function approveDecommission(Asset $assetBarang): RedirectResponse
     {
         try {
             $user = Auth::user();
+
+            if ($assetBarang->status !== 'pending_decommission') {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Hanya asset dengan status pending decommission yang dapat disetujui');
+            }
+
+            // Check if verifikator has access to this dinas
+            $userRole = $user->role->nama ?? null;
+            if ($userRole === 'verifikator') {
+                $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
+                if ($user->dinas_id !== $assetDinasId) {
+                    return redirect()
+                        ->back()
+                        ->with('error', 'Anda hanya dapat menyetujui asset dari dinas Anda');
+                }
+            }
 
             $assetBarang->update([
                 'status' => 'non_aktif',
@@ -906,8 +990,8 @@ class AssetBarangController extends Controller
             ]);
 
             return redirect()
-                ->route('asset-barang.index')
-                ->with('success', 'Decommission asset disetujui');
+                ->back()
+                ->with('success', 'Decommission asset disetujui. Status asset diubah menjadi non-aktif.');
         } catch (Exception $e) {
             Log::error('Error approving decommission for asset barang: ' . $e->getMessage());
             return redirect()
@@ -918,11 +1002,29 @@ class AssetBarangController extends Controller
 
     /**
      * REJECT DECOMMISSION
+     * Verifikator rejects decommission: pending_decommission -> aktif
      */
-    public function rejectDecommission(Asset $assetBarang): RedirectResponse
+    public function rejectDecommission(Request $request, Asset $assetBarang): RedirectResponse
     {
         try {
             $user = Auth::user();
+
+            if ($assetBarang->status !== 'pending_decommission') {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Hanya asset dengan status pending decommission yang dapat ditolak');
+            }
+
+            // Check if verifikator has access to this dinas
+            $userRole = $user->role->nama ?? null;
+            if ($userRole === 'verifikator') {
+                $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
+                if ($user->dinas_id !== $assetDinasId) {
+                    return redirect()
+                        ->back()
+                        ->with('error', 'Anda hanya dapat menolak asset dari dinas Anda');
+                }
+            }
 
             $assetBarang->update([
                 'status' => 'aktif',
@@ -930,7 +1032,7 @@ class AssetBarangController extends Controller
             ]);
 
             return redirect()
-                ->route('asset-barang.index')
+                ->back()
                 ->with('success', 'Pengajuan decommission ditolak. Asset kembali aktif.');
         } catch (Exception $e) {
             Log::error('Error rejecting decommission for asset barang: ' . $e->getMessage());
@@ -950,12 +1052,13 @@ class AssetBarangController extends Controller
         if ($approved == '1' || $approved === true) {
             return $this->approveDecommission($assetBarang);
         } else {
-            return $this->rejectDecommission($assetBarang);
+            return $this->rejectDecommission($request, $assetBarang);
         }
     }
 
     /**
      * PROPOSE DISPOSAL
+     * Changed to use pending_disposal status for verification flow
      */
     public function proposeDisposal(Request $request, Asset $assetBarang): RedirectResponse
     {
@@ -969,13 +1072,13 @@ class AssetBarangController extends Controller
             }
 
             $assetBarang->update([
-                'status' => 'dihapus',
+                'status' => 'pending_disposal',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()
                 ->route('asset-barang.index')
-                ->with('success', 'Pengajuan disposal berhasil. Asset akan dihapus setelah disetujui.');
+                ->with('success', 'Pengajuan disposal berhasil. Asset akan dihapus setelah disetujui verifikator.');
         } catch (Exception $e) {
             Log::error('Error proposing disposal for asset barang: ' . $e->getMessage());
             return redirect()
@@ -986,11 +1089,29 @@ class AssetBarangController extends Controller
 
     /**
      * APPROVE DISPOSAL
+     * Verifikator approves disposal: pending_disposal -> dihapus
      */
     public function approveDisposal(Asset $assetBarang): RedirectResponse
     {
         try {
             $user = Auth::user();
+
+            if ($assetBarang->status !== 'pending_disposal') {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Hanya asset dengan status pending disposal yang dapat disetujui');
+            }
+
+            // Check if verifikator has access to this dinas
+            $userRole = $user->role->nama ?? null;
+            if ($userRole === 'verifikator') {
+                $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
+                if ($user->dinas_id !== $assetDinasId) {
+                    return redirect()
+                        ->back()
+                        ->with('error', 'Anda hanya dapat menyetujui asset dari dinas Anda');
+                }
+            }
 
             $assetBarang->update([
                 'status' => 'dihapus',
@@ -998,7 +1119,7 @@ class AssetBarangController extends Controller
             ]);
 
             return redirect()
-                ->route('asset-barang.index')
+                ->back()
                 ->with('success', 'Disposal asset disetujui. Asset telah dihapus dari inventaris.');
         } catch (Exception $e) {
             Log::error('Error approving disposal for asset barang: ' . $e->getMessage());
@@ -1010,11 +1131,29 @@ class AssetBarangController extends Controller
 
     /**
      * REJECT DISPOSAL
+     * Verifikator rejects disposal: pending_disposal -> non_aktif
      */
-    public function rejectDisposal(Asset $assetBarang): RedirectResponse
+    public function rejectDisposal(Request $request, Asset $assetBarang): RedirectResponse
     {
         try {
             $user = Auth::user();
+
+            if ($assetBarang->status !== 'pending_disposal') {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Hanya asset dengan status pending disposal yang dapat ditolak');
+            }
+
+            // Check if verifikator has access to this dinas
+            $userRole = $user->role->nama ?? null;
+            if ($userRole === 'verifikator') {
+                $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
+                if ($user->dinas_id !== $assetDinasId) {
+                    return redirect()
+                        ->back()
+                        ->with('error', 'Anda hanya dapat menolak asset dari dinas Anda');
+                }
+            }
 
             $assetBarang->update([
                 'status' => 'non_aktif',
@@ -1022,7 +1161,7 @@ class AssetBarangController extends Controller
             ]);
 
             return redirect()
-                ->route('asset-barang.index')
+                ->back()
                 ->with('success', 'Pengajuan disposal ditolak. Asset tetap non-aktif.');
         } catch (Exception $e) {
             Log::error('Error rejecting disposal for asset barang: ' . $e->getMessage());
@@ -1042,7 +1181,7 @@ class AssetBarangController extends Controller
         if ($approved == '1' || $approved === true) {
             return $this->approveDisposal($assetBarang);
         } else {
-            return $this->rejectDisposal($assetBarang);
+            return $this->rejectDisposal($request, $assetBarang);
         }
     }
 
