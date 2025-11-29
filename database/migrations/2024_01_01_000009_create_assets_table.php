@@ -12,13 +12,14 @@ return new class extends Migration
             $table->id();
             $table->string('kode_bmd')->unique();
             $table->string('nomor_seri')->nullable();
-            $table->string('nama');
+            $table->string('nama_asset');
             $table->foreignId('unit_kerja_id')->nullable()->constrained('unit_kerja')->onDelete('set null');
-            $table->foreignId('penanggung_jawab_id')->nullable()->constrained('users')->onDelete('set null');
+            $table->string('penanggung_jawab')->nullable();
             $table->enum('kategori', ['ti', 'non-ti']);
             $table->enum('jenis', ['barang', 'sdm']);
             $table->dateTime('tanggal_pemeliharaan')->nullable();
-            $table->dateTime('periode_pemeliharaan')->nullable();
+            // Periode pemeliharaan in months (integer)
+            $table->integer('periode_pemeliharaan')->nullable();
             $table->enum('status', ['pending', 'ditolak', 'aktif', 'pemeliharaan', 'non_aktif', 'dihapus'])->default('pending');
             $table->timestamps();
         });

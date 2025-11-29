@@ -31,13 +31,13 @@ class MaintenanceRequest extends FormRequest
                 'harga_pemeliharaan' => 'required|numeric|min:0',
                 'keterangan_pemeliharaan' => 'required|string|max:1000',
                 'bukti_pemeliharaan' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120', // max 5MB
-                
+
                 // Data asset yang dapat diupdate (sesuai requirement)
                 'nama_asset' => 'sometimes|string|max:255',
                 'kode_bmd' => 'sometimes|string|max:100',
                 'nomor_seri' => 'sometimes|string|max:100',
                 'kategori' => 'sometimes|in:ti,non-ti',
-                'lokasi_id' => 'sometimes|exists:lokasis,id',
+                'lokasi_id' => 'sometimes|exists:lokasi,id',
                 'dinas_id' => 'sometimes|exists:dinas,id',
                 'periode_pemeliharaan' => 'sometimes|in:3,6,12',
             ];

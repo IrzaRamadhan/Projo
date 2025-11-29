@@ -443,7 +443,7 @@
                                     placeholder="Jelaskan penyebab atau faktor pemicu risiko..." required></textarea>
                             </div>
 
-                            <div class="mb-3">
+                            <div class="mb-4">
                                 <label class="form-label">Area Dampak <span class="text-danger">*</span></label>
                                 <select class="form-select" name="risk_assessments[0][area_dampak_id]" required>
                                     <option value="">-- Pilih Area Dampak --</option>
@@ -451,6 +451,45 @@
                                         <option value="{{ $area->id }}">{{ $area->nama }}</option>
                                     @endforeach
                                 </select>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Level Dampak <span class="text-danger">*</span></label>
+                                    <select class="form-select level-dampak-select"
+                                        name="risk_assessments[0][level_dampak_id]" required data-risk-index="0">
+                                        <option value="">-- Pilih Level Dampak --</option>
+                                        @foreach ($levelDampak as $dampak)
+                                            <option value="{{ $dampak->id }}" data-nilai="{{ $dampak->nilai }}">
+                                                {{ $dampak->nama }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Level Kemungkinan <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control level-kemungkinan-input"
+                                        name="risk_assessments[0][level_kemungkinan_id]" required readonly value="1"
+                                        data-risk-index="0">
+                                    <small class="text-muted">Default: 1 (Asset Baru)</small>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Besaran Risiko<span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control besaran-input"
+                                        name="risk_assessments[0][besaran]" required readonly value="0"
+                                        data-risk-index="0">
+                                    <small class="text-muted">Otomatis dihitung</small>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Klasifikasi Risiko <span
+                                            class="text-danger">*</span></label>
+                                    <div class="d-flex align-items-center" style="height: 38px;">
+                                        <span class="badge klasifikasi-badge" data-risk-index="0"
+                                            style="font-size: 0.875rem; padding: 0.5rem 1rem; background-color: #6c757d;">
+                                            Belum Dihitung
+                                        </span>
+                                    </div>
+                                    <input type="hidden" class="klasifikasi-input"
+                                        name="risk_assessments[0][klasifikasi]" value="" data-risk-index="0">
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -489,10 +528,7 @@
             // current user's unit_kerja_id (used to derive dinas for OPD role filtering)
             const currentUserUnitKerjaId = '{{ auth()->user()->unit_kerja_id ?? '' }}';
 
-            console.log('=== INITIAL DATA ===');
-            console.log('Total Unit Kerja:', unitKerjaData.length);
-            console.log('Unit Kerja sample:', unitKerjaData.slice(0, 3));
-            console.log('User Role:', userRole);
+            // initial data logged only when needed (removed verbose logs)
 
             // --- Fungsi Peta ---
             function initMap(lat = -7.316350, lng = 112.725322) {
@@ -535,17 +571,17 @@
                                             'TRACE: dinasSelectElement.value being set to empty');
                                         console.trace();
                                     } else {
-                                        console.log('TRACE: dinasSelectElement.value set to', v);
+                                        // instrumented trace removed
                                     }
                                 } catch (e) {
-                                    console.log('TRACE: dinas instrumentation error', e);
+                                    // instrumentation error ignored
                                 }
                                 return originalSetter.call(this, v);
                             }
                         });
                     }
                 } catch (e) {
-                    console.log('Could not instrument dinas select:', e);
+                    // Could not instrument dinas select (silent)
                 }
             }
 
@@ -724,15 +760,15 @@
 
                         // Debug: log selection event details for PJ
                         try {
-                            console.log('PJ addItem event:', {
-                                eventDetail: event.detail,
-                                value: value,
-                                isNumeric: isNumeric,
-                                nativeSelectValue: penanggungJawabSelectElement ?
-                                    penanggungJawabSelectElement.value : null,
-                                pjManualInputValue: pjManualInput ? pjManualInput.value :
-                                    null
-                            });
+                            // Log only penanggung_jawab and penanggung_jawab_manual for debugging
+                            try {
+                                console.log('PJ values:', {
+                                    penanggung_jawab: penanggungJawabSelectElement ?
+                                        penanggungJawabSelectElement.value : null,
+                                    penanggung_jawab_manual: pjManualInput ? pjManualInput
+                                        .value : null
+                                });
+                            } catch (e) {}
                         } catch (e) {
                             console.warn('PJ addItem logging failed', e);
                         }
@@ -778,6 +814,7 @@
                                     /* ignore if not ready */
                                 }
 
+                                // For manual input: set native select to the typed value and keep hidden manual input
                                 try {
                                     if (penanggungJawabSelectElement) penanggungJawabSelectElement
                                         .value = value;
@@ -788,7 +825,12 @@
                                 console.warn('Failed to add/display manual PJ choice', e);
                             }
 
-                            console.log('PJ selected as manual input:', value);
+                            try {
+                                console.log('PJ values:', {
+                                    penanggung_jawab: '',
+                                    penanggung_jawab_manual: value
+                                });
+                            } catch (e) {}
                             return;
                         }
 
@@ -841,10 +883,12 @@
                                 }
                             }
 
-                            console.log('PJ selection details:', {
-                                unit_kerja_id: unit_kerja_id,
-                                dinas_id: derived_dinas_id
-                            });
+                            try {
+                                console.log('PJ values:', {
+                                    penanggung_jawab: value,
+                                    penanggung_jawab_manual: ''
+                                });
+                            } catch (e) {}
 
                             // If PJ has a dinas_id (derived via unit_kerja), auto-select that dinas
                             if (derived_dinas_id !== null && derived_dinas_id !== '') {
@@ -875,7 +919,7 @@
                                         /* ignore dispatch errors */
                                     }
 
-                                    console.log('PJ-driven dinas auto-selected:', derived_dinas_id);
+                                    // PJ-driven dinas auto-selected (silent)
                                 } catch (e) {
                                     console.warn('Failed to auto-select dinas from PJ', e);
                                 }
@@ -883,7 +927,12 @@
                         } catch (e) {
                             console.warn('Failed to compute PJ unit/dinas ids', e);
                         }
-                        console.log('PJ selected existing user data:', selectedChoiceData);
+                        try {
+                            console.log('PJ values:', {
+                                penanggung_jawab: value,
+                                penanggung_jawab_manual: ''
+                            });
+                        } catch (e) {}
                     }, false);
 
                     // 5. Logika RemoveItem (Penanggung Jawab dihapus)
@@ -893,14 +942,14 @@
 
                         // Debug: log removal details
                         try {
-                            console.log('PJ removeItem event:', {
-                                removedValue: removedValue,
-                                isNumeric: isNumeric,
-                                nativeSelectValue: penanggungJawabSelectElement ?
-                                    penanggungJawabSelectElement.value : null,
-                                pjManualInputValue: pjManualInput ? pjManualInput.value :
-                                    null
-                            });
+                            try {
+                                console.log('PJ values after remove:', {
+                                    penanggung_jawab: penanggungJawabSelectElement ?
+                                        penanggungJawabSelectElement.value : null,
+                                    penanggung_jawab_manual: pjManualInput ? pjManualInput
+                                        .value : null
+                                });
+                            } catch (e) {}
                         } catch (e) {
                             console.warn('PJ removeItem logging failed', e);
                         }
@@ -921,7 +970,7 @@
                             if (!hasAny) {
                                 // If user is OPD, keep the auto-selected dinas (it's disabled and should not be reset).
                                 if (userRole && userRole.toLowerCase() === 'opd') {
-                                    console.log('OPD user - keeping dinas after PJ removal');
+                                    // OPD user - keeping dinas after PJ removal
                                     // Ensure hidden input exists so submission remains correct
                                     if (!dinasHiddenInput && dinasSelectElement) {
                                         const hidden = document.createElement('input');
@@ -1059,14 +1108,11 @@
             if (dinasSelectElement) {
                 dinasSelectElement.addEventListener('change', function(event) {
                     const dinasId = this.value;
-                    console.log('=== DINAS CHANGED ===');
-                    console.log('Dinas ID:', dinasId);
-                    console.log('Calling updateUnitKerjaOptions...');
+                    // Dinas changed (silent)
                     // Track user-triggered selection so we can ignore spurious clears immediately after
                     if (event && event.isTrusted && dinasId) {
                         lastUserDinasSelection.id = dinasId;
                         lastUserDinasSelection.time = Date.now();
-                        console.log('>>> user-selected dinas tracked:', lastUserDinasSelection);
                     }
 
                     // Always refresh unit kerja and PJ choices. If dinasId is empty the update functions will disable/reset unit kerja.
@@ -1140,7 +1186,7 @@
                                         cancelable: true
                                     });
                                     dinasSelectElement.dispatchEvent(evt);
-                                    console.log('OPD auto-selected dinas:', currentDinasId);
+                                    // OPD auto-selected dinas (silent)
                                 }
                             } catch (e) {
                                 console.warn('Failed to auto-select/disable dinas for OPD user', e);
@@ -1167,25 +1213,21 @@
              * Memperbarui opsi Unit Kerja berdasarkan Dinas yang dipilih.
              */
             function updateUnitKerjaOptions(dinasId) {
-                console.log('>>> updateUnitKerjaOptions called with:', dinasId);
-                console.log('>>> unitKerjaChoiceInstance exists?', !!unitKerjaChoiceInstance);
-                console.log('>>> isUpdatingUnitKerja flag:', isUpdatingUnitKerja);
+                // updateUnitKerjaOptions called (silent)
                 // Guard: ignore spurious empty calls that happen right after a valid dinas selection
                 const now = Date.now();
                 if ((!dinasId || dinasId === '') && lastUserDinasSelection.id && (now - lastUserDinasSelection
                         .time) < 2000) {
-                    console.log(
-                        '>>> Ignored spurious empty updateUnitKerjaOptions call (recent USER selection exists)');
+                    // Ignored spurious empty updateUnitKerjaOptions call (recent USER selection exists)
                     return;
                 }
                 if ((!dinasId || dinasId === '') && lastUnitKerjaUpdate.id && (now - lastUnitKerjaUpdate.time) <
                     600) {
-                    console.log(
-                        '>>> Ignored spurious empty updateUnitKerjaOptions call (recent successful update)');
+                    // Ignored spurious empty updateUnitKerjaOptions call (recent successful update)
                     return;
                 }
                 if (!unitKerjaChoiceInstance || isUpdatingUnitKerja) {
-                    console.log('>>> Skipped - no instance or already updating');
+                    // Skipped - no instance or already updating
                     return;
                 }
 
@@ -1193,7 +1235,7 @@
 
                 try {
                     if (!dinasId || dinasId === '') {
-                        console.log('>>> Dinas ID kosong, set placeholder');
+                        // Dinas ID kosong, set placeholder
                         unitKerjaChoiceInstance.clearStore();
                         unitKerjaChoiceInstance.setChoices([{
                             value: '',
@@ -1214,8 +1256,7 @@
                     }
 
                     const filteredUnitKerja = unitKerjaData.filter(uk => uk.dinas_id == dinasId);
-                    console.log('>>> Filtered unit kerja:', filteredUnitKerja.length, 'items');
-                    console.log('>>> Unit kerja data:', filteredUnitKerja);
+                    // Filtered unit kerja: (debug suppressed)
 
                     const currentValue = unitKerjaSelectElement.value;
                     unitKerjaChoiceInstance.clearStore();
@@ -1283,6 +1324,8 @@
                         if (isNumeric) {
                             try {
                                 penanggungjawabChoiceInstance.setChoiceByValue(currentValue.toString());
+                                // ensure hidden manual input is cleared when numeric id selected
+                                if (pjManualInput) pjManualInput.value = '';
                             } catch (e) {
                                 // ignore if not present
                             }
@@ -1301,6 +1344,12 @@
                                 true);
                             try {
                                 penanggungjawabChoiceInstance.setChoiceByValue(currentValue);
+                            } catch (e) {}
+
+                            // For manual input: set hidden manual input and keep native select value
+                            if (pjManualInput) pjManualInput.value = currentValue;
+                            try {
+                                if (penanggungJawabSelectElement) penanggungJawabSelectElement.value = currentValue;
                             } catch (e) {}
                         }
                     }
@@ -1378,6 +1427,128 @@
             // --- Logika Tambah/Hapus Risiko ---
             let riskCount = 1;
 
+            // Risk calculation matrix (from RisikoMatrix.php getBesaranRisiko)
+            const riskMatrix = {
+                1: {
+                    1: 1,
+                    2: 3,
+                    3: 5,
+                    4: 8,
+                    5: 20
+                },
+                2: {
+                    1: 2,
+                    2: 7,
+                    3: 11,
+                    4: 13,
+                    5: 21
+                },
+                3: {
+                    1: 4,
+                    2: 10,
+                    3: 14,
+                    4: 17,
+                    5: 22
+                },
+                4: {
+                    1: 6,
+                    2: 12,
+                    3: 16,
+                    4: 19,
+                    5: 24
+                },
+                5: {
+                    1: 9,
+                    2: 15,
+                    3: 18,
+                    4: 23,
+                    5: 25
+                }
+            };
+
+            function calculateBesaran(possibility, impact) {
+                if (riskMatrix[possibility] && riskMatrix[possibility][impact]) {
+                    return riskMatrix[possibility][impact];
+                }
+                return 0;
+            }
+
+            // Get risk classification based on besaran (from RisikoMatrix.php getKlasifikasi)
+            function getKlasifikasi(besaran) {
+                if (besaran >= 1 && besaran <= 5) return 'Sangat Rendah';
+                if (besaran >= 6 && besaran <= 10) return 'Rendah';
+                if (besaran >= 11 && besaran <= 15) return 'Sedang';
+                if (besaran >= 16 && besaran <= 20) return 'Tinggi';
+                if (besaran >= 21 && besaran <= 25) return 'Sangat Tinggi';
+                return 'Tidak Terdefinisi';
+            }
+
+            // Get badge color based on classification
+            function getBadgeColor(klasifikasi) {
+                switch (klasifikasi) {
+                    case 'Sangat Rendah':
+                        return '#17a2b8'; // blue (info)
+                    case 'Rendah':
+                        return '#28a745'; // green (success)
+                    case 'Sedang':
+                        return '#ffc107'; // yellow (warning)
+                    case 'Tinggi':
+                        return '#fd7e14'; // orange
+                    case 'Sangat Tinggi':
+                        return '#dc3545'; // red (danger)
+                    default:
+                        return '#6c757d'; // gray (secondary)
+                }
+            }
+
+            // Event delegation for level dampak change
+            document.addEventListener('change', function(e) {
+                if (e.target.classList.contains('level-dampak-select')) {
+                    const riskIndex = e.target.dataset.riskIndex;
+                    const selectedOption = e.target.options[e.target.selectedIndex];
+                    const impactValue = parseInt(selectedOption.dataset.nilai || 0);
+
+                    // Get corresponding kemungkinan input
+                    const kemungkinanInput = document.querySelector(
+                        `.level-kemungkinan-input[data-risk-index="${riskIndex}"]`);
+                    const possibilityValue = parseInt(kemungkinanInput.value || 1);
+
+                    // Calculate besaran
+                    const besaran = calculateBesaran(possibilityValue, impactValue);
+
+                    // Get klasifikasi
+                    const klasifikasi = getKlasifikasi(besaran);
+                    const badgeColor = getBadgeColor(klasifikasi);
+
+                    // Update besaran input
+                    const besaranInput = document.querySelector(
+                        `.besaran-input[data-risk-index="${riskIndex}"]`);
+                    if (besaranInput) {
+                        besaranInput.value = besaran;
+                    }
+
+                    // Update klasifikasi badge
+                    const klasifikasiBadge = document.querySelector(
+                        `.klasifikasi-badge[data-risk-index="${riskIndex}"]`);
+                    if (klasifikasiBadge) {
+                        klasifikasiBadge.textContent = klasifikasi;
+                        klasifikasiBadge.style.backgroundColor = badgeColor;
+                        klasifikasiBadge.style.color = '#fff';
+                    }
+
+                    // Update hidden klasifikasi input
+                    const klasifikasiInput = document.querySelector(
+                        `.klasifikasi-input[data-risk-index="${riskIndex}"]`);
+                    if (klasifikasiInput) {
+                        klasifikasiInput.value = klasifikasi;
+                    }
+
+                    console.log(
+                        `Risk ${riskIndex} - Possibility: ${possibilityValue}, Impact: ${impactValue}, Besaran: ${besaran}, Klasifikasi: ${klasifikasi}`
+                    );
+                }
+            });
+
             function addRisk() {
                 const container = document.getElementById('risks-container');
                 const riskHtml = `
@@ -1432,6 +1603,40 @@
                         @endforeach
                     </select>
                 </div>
+
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Level Dampak <span class="text-danger">*</span></label>
+                        <select class="form-select level-dampak-select" name="risk_assessments[${riskCount}][level_dampak_id]" required data-risk-index="${riskCount}">
+                            <option value="">-- Pilih Level Dampak --</option>
+                            @foreach ($levelDampak as $dampak)
+                                <option value="{{ $dampak->id }}" data-nilai="{{ $dampak->nilai }}">{{ $dampak->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Level Kemungkinan <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control level-kemungkinan-input" name="risk_assessments[${riskCount}][level_kemungkinan_id]" required readonly value="1" data-risk-index="${riskCount}">
+                        <small class="text-muted">Default: 1 (Asset Baru)</small>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Besaran Risiko <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control besaran-input" name="risk_assessments[${riskCount}][besaran]" required readonly value="0" data-risk-index="${riskCount}">
+                        <small class="text-muted">Otomatis dihitung</small>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Klasifikasi Risiko <span class="text-danger">*</span></label>
+                        <div class="d-flex align-items-center" style="height: 38px;">
+                            <span class="badge klasifikasi-badge" data-risk-index="${riskCount}" 
+                                  style="font-size: 0.875rem; padding: 0.5rem 1rem; background-color: #6c757d;">
+                                Belum Dihitung
+                            </span>
+                        </div>
+                        <input type="hidden" class="klasifikasi-input" 
+                               name="risk_assessments[${riskCount}][klasifikasi]" 
+                               value="" data-risk-index="${riskCount}">
+                    </div>
+                </div>
             </div>
         `;
 
@@ -1443,7 +1648,74 @@
             const form = document.getElementById('createAssetBarangForm');
             const submitBtn = form.querySelector('button[type="submit"]');
 
-            form.addEventListener('submit', function() {
+            form.addEventListener('submit', function(event) {
+                // Normalize Penanggung Jawab values before submit by inspecting the Choices instance.
+                try {
+                    if (penanggungjawabChoiceInstance) {
+                        let selectedValues = null;
+                        let selectedItems = null;
+                        try {
+                            const v = penanggungjawabChoiceInstance.getValue(true);
+                            selectedValues = Array.isArray(v) ? v : [v];
+                        } catch (e) {
+                            try {
+                                const items = penanggungjawabChoiceInstance.getValue();
+                                selectedItems = Array.isArray(items) ? items : [items];
+                                selectedValues = selectedItems.map(i => i.value);
+                            } catch (ee) {
+                                selectedValues = null;
+                            }
+                        }
+
+                        let isCustom = false;
+                        let activeValue = null;
+                        if (selectedItems && selectedItems.length) {
+                            activeValue = selectedItems[0].value;
+                            if (selectedItems[0].customProperties && selectedItems[0].customProperties
+                                .isCustom) {
+                                isCustom = true;
+                            }
+                        } else if (selectedValues && selectedValues.length) {
+                            activeValue = selectedValues[0];
+                            if (!/^\d+$/.test(String(activeValue))) {
+                                isCustom = true;
+                            }
+                        }
+
+                        if (isCustom && activeValue) {
+                            // Manual/custom value: set both hidden input and native select to the text
+                            if (pjManualInput) pjManualInput.value = String(activeValue);
+                            try {
+                                if (penanggungJawabSelectElement) penanggungJawabSelectElement.value =
+                                    String(activeValue);
+                            } catch (e) {}
+                        } else {
+                            if (pjManualInput) pjManualInput.value = '';
+                        }
+                    } else if (penanggungJawabSelectElement) {
+                        const pv = penanggungJawabSelectElement.value || '';
+                        if (pv && !/^\d+$/.test(String(pv))) {
+                            if (pjManualInput) pjManualInput.value = pv;
+                            try {
+                                penanggungJawabSelectElement.value = pv;
+                            } catch (e) {}
+                        } else {
+                            if (pjManualInput) pjManualInput.value = '';
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Failed to normalize penanggung jawab before submit', e);
+                }
+
+                // Log final penanggung_jawab values for debugging
+                try {
+                    console.log('PJ final values before submit:', {
+                        penanggung_jawab: penanggungJawabSelectElement ?
+                            penanggungJawabSelectElement.value : null,
+                        penanggung_jawab_manual: pjManualInput ? pjManualInput.value : null
+                    });
+                } catch (e) {}
+
                 submitBtn.disabled = true;
                 submitBtn.innerHTML =
                     '<i class="ri-loader-4-line spinner-border spinner-border-sm me-1"></i>Menyimpan...';

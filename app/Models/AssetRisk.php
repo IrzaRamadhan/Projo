@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AssetRisk extends Model
 {
+
+    protected $table = 'risiko_penilaian';
     protected $fillable = [
         'asset_id',
         'jenis',
@@ -14,6 +16,10 @@ class AssetRisk extends Model
         'penyebab',
         'kategori_risiko_id',
         'area_dampak_id',
+        'level_dampak_id',
+        'level_kemungkinan_id',
+        'nilai_resiko',
+        'label_klasifikasi',
         'created_by',
         'updated_by',
     ];
@@ -82,7 +88,7 @@ class AssetRisk extends Model
      */
     public function getJenisLabelAttribute(): string
     {
-        return match($this->jenis) {
+        return match ($this->jenis) {
             self::JENIS_POSITIF => 'Positif (Peluang)',
             self::JENIS_NEGATIF => 'Negatif (Ancaman)',
             default => 'Tidak Terdefinisi',

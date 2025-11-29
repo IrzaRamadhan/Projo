@@ -24,4 +24,9 @@ class UnitKerja extends Model
     {
         return $this->hasMany(Asset::class, 'unit_kerja_id');
     }
+
+    public function dinas()
+    {
+        return $this->belongsTo(Dinas::class, 'dinas_id');
+    }
 }

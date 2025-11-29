@@ -11,9 +11,9 @@ class Asset extends Model
     protected $fillable = [
         'kode_bmd',
         'nomor_seri',
-        'nama',
+        'nama_asset',
         'unit_kerja_id',
-        'penanggung_jawab_id',
+        'penanggung_jawab',
         'kategori',
         'jenis',
         'tanggal_pemeliharaan',
@@ -23,7 +23,7 @@ class Asset extends Model
 
     protected $casts = [
         'tanggal_pemeliharaan' => 'datetime',
-        'periode_pemeliharaan' => 'datetime',
+        // 'periode_pemeliharaan' => 'datetime',
     ];
 
     /**
@@ -53,10 +53,10 @@ class Asset extends Model
         return $this->belongsTo(UnitKerja::class, 'unit_kerja_id');
     }
 
-    public function penanggungJawab(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'penanggung_jawab_id');
-    }
+    // public function penanggungJawab(): BelongsTo
+    // {
+    //     return $this->belongsTo(User::class, 'penanggung_jawab_id');
+    // }
 
     public function assetBarang()
     {
@@ -92,5 +92,4 @@ class Asset extends Model
     {
         return $this->hasMany(RisikoPenilaian::class, 'asset_id');
     }
-
 }

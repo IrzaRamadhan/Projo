@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('alamat')->nullable();
             $table->foreignId('unit_kerja_id')->nullable()->constrained('unit_kerja')->onDelete('set null');
             $table->foreignId('role_id')->nullable()->constrained('roles')->onDelete('set null');
-            $table->integer('status')->default(1);
+            $table->enum('status', ['Active', 'Inactive', 'Suspended'])->default('Active');
             $table->rememberToken();
             $table->timestamps();
         });

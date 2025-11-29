@@ -28,7 +28,7 @@ class AssetRequest extends FormRequest
             'nama_aset' => 'required|string|max:255',
             'kategori' => ['required', Rule::in(['ti', 'non-ti'])],
             'sub_kategori_id' => 'required|exists:sub_kategoris,id',
-            'lokasi_id' => 'required|exists:lokasis,id',
+            'lokasi_id' => 'required|exists:lokasi,id',
             'penanggungjawab' => 'required|exists:users,id',
             // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'vendor_id' => 'required|exists:vendors,id',

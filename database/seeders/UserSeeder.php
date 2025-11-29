@@ -24,7 +24,7 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. Sudirman No. 1, Jakarta Pusat',
             'unit_kerja_id' => 1, // Sekretariat
             'role_id' => 1, // Admin
-            'status' => 1,
+            'status' => 'Active',
         ]);
 
         // User - OPD Dinas Kominfo
@@ -37,7 +37,7 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. Gatot Subroto No. 45, Jakarta Selatan',
             'unit_kerja_id' => 5, // Bidang Infrastruktur TI
             'role_id' => 2, // User
-            'status' => 1,
+            'status' => 'Active',
         ]);
 
         // User - OPD Dinas Kesehatan
@@ -50,7 +50,7 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. HR Rasuna Said No. 10, Jakarta Selatan',
             'unit_kerja_id' => 9, // Bidang Aplikasi dan Layanan
             'role_id' => 2, // User
-            'status' => 1,
+            'status' => 'Active',
         ]);
 
         // Verifikator - Dinas Kominfo
@@ -63,7 +63,7 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. Thamrin No. 20, Jakarta Pusat',
             'unit_kerja_id' => 5, // Bidang Infrastruktur TI
             'role_id' => 3, // Verifikator
-            'status' => 1,
+            'status' => 'Active',
         ]);
 
         // Verifikator - Dinas Kesehatan
@@ -76,9 +76,37 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. Kuningan No. 15, Jakarta Selatan',
             'unit_kerja_id' => 9, // Bidang Aplikasi dan Layanan
             'role_id' => 3, // Verifikator
-            'status' => 1,
+            'status' => 'Active',
         ]);
 
+        // Create user for Admin Dinas role (Admin Dinas - punya dinas) // Dinas Kominfo (id: 7)
+        // Admin Dinas - Kominfo (id: 7)
+        User::create([
+            'name' => 'Admin Dinas Kominfo',
+            'username' => 'admin_kominfo',
+            'email' => 'admin@dinkominfo.go.id',
+            'role_id' => 5, // admin dinas
+            'unit_kerja_id' => 9, // Bidang Aplikasi dan Layanan
+            'status' => 'Active',
+            'password' => Hash::make('password'),
+            'profile' => null,
+            'alamat' => 'Jl. Kuningan No. 15, Jakarta Selatan',
+
+        ]);
+
+        // Admin Dinas - Kesehatan (id: 1)
+        User::create([
+            'name' => 'Admin Dinas Kesehatan',
+            'username' => 'admin_kesehatan',
+            'email' => 'admin@dinkes.go.id',
+            'role_id' => 5, // admin dinas
+            'unit_kerja_id' => 9, // Bidang Aplikasi dan Layanan
+            'status' => 'Active',
+            'password' => Hash::make('password'),
+            'profile' => null,
+            'alamat' => 'Jl. Kuningan No. 15, Jakarta Selatan',
+
+        ]);
         // Auditor - Bisa audit semua unit
         User::create([
             'name' => 'Auditor System',
@@ -89,7 +117,7 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. Merdeka No. 100, Jakarta Pusat',
             'unit_kerja_id' => 1, // Sekretariat
             'role_id' => 4, // Auditor
-            'status' => 1,
+            'status' => 'Active',
         ]);
 
         // Teknisi - Dinas Kominfo
@@ -102,7 +130,7 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. Senopati No. 25, Jakarta Selatan',
             'unit_kerja_id' => 5, // Bidang Infrastruktur TI
             'role_id' => 5, // Teknisi
-            'status' => 1,
+            'status' => 'Active',
         ]);
 
         // Teknisi - Dinas Kesehatan
@@ -115,7 +143,7 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. Casablanca No. 88, Jakarta Selatan',
             'unit_kerja_id' => 9, // Bidang Aplikasi dan Layanan
             'role_id' => 5, // Teknisi
-            'status' => 1,
+            'status' => 'Active',
         ]);
 
         // Bidang - Dinas Kominfo
@@ -128,7 +156,7 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. Sisingamangaraja No. 12, Jakarta Selatan',
             'unit_kerja_id' => 5, // Bidang Infrastruktur TI
             'role_id' => 6, // Bidang
-            'status' => 1,
+            'status' => 'Active',
         ]);
 
         // Bidang - Keamanan Informasi
@@ -141,7 +169,7 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. Pattimura No. 5, Jakarta Selatan',
             'unit_kerja_id' => 13, // Bidang Keamanan Informasi
             'role_id' => 6, // Bidang
-            'status' => 1,
+            'status' => 'Active',
         ]);
 
         // Seksi - Jaringan dan Komunikasi Data
@@ -154,7 +182,7 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. Rasuna Said Kav C-22, Jakarta Selatan',
             'unit_kerja_id' => 6, // Seksi Jaringan dan Komunikasi Data
             'role_id' => 7, // Seksi
-            'status' => 1,
+            'status' => 'Active',
         ]);
 
         // Seksi - Pengembangan Aplikasi
@@ -167,7 +195,7 @@ class UserSeeder extends Seeder
             'alamat' => 'Jl. Jenderal Sudirman Kav 52-53, Jakarta Selatan',
             'unit_kerja_id' => 10, // Seksi Pengembangan Aplikasi
             'role_id' => 7, // Seksi
-            'status' => 1,
+            'status' => 'Active',
         ]);
     }
 }

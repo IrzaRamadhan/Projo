@@ -15,12 +15,14 @@ use App\Models\SubKategori;
 use App\Models\Vendor;
 use App\Models\User;
 use App\Exports\AssetBarangExport;
+use App\Models\LevelDampakRisiko;
 use App\Services\RiskCalculationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -34,9 +36,9 @@ class AssetBarangController extends Controller
     public function index(Request $request)
     {
         $query = Asset::with([
-            'lokasi',
-            'dinas',
-            'assetBarang.penanggungJawab',
+            // 'lokasi',
+            'unitKerja.dinas',
+            // 'penanggung_jawab',
             'assetBarang.vendor',
             'assetBarang.subKategori'
         ])->whereHas('assetBarang'); // Only assets that have assetBarang relationship
@@ -49,28 +51,28 @@ class AssetBarangController extends Controller
         // Admin OPD, OPD Dinas, Verifikator: can only see assets from their dinas
         if (in_array($userRole, ['admin dinas', 'opd', 'verifikator']) && $user->dinas_id) {
             // Filter by unit_kerja that belongs to user's dinas
-            $query->whereHas('unitKerja', function($q) use ($user) {
+            $query->whereHas('unitKerja', function ($q) use ($user) {
                 // $q->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
             });
         }
-
+        // dd($query->toSql());
         // Search functionality
         if ($request->filled('search')) {
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
                 $q->where('kode_bmd', 'like', "%{$search}%")
-                ->orWhere('nomor_seri', 'like', "%{$search}%")
-                ->orWhere('nama_asset', 'like', "%{$search}%")
-                ->orWhere('kategori', 'like', "%{$search}%")
-                ->orWhereHas('lokasi', function ($lokQ) use ($search) {
-                    $lokQ->where('nama', 'like', "%{$search}%");
-                })
-                ->orWhereHas('dinas', function ($dinQ) use ($search) {
-                    $dinQ->where('name', 'like', "%{$search}%");
-                })
-                ->orWhereHas('assetBarang.penanggungJawab', function ($userQ) use ($search) {
-                    $userQ->where('name', 'like', "%{$search}%");
-                });
+                    ->orWhere('nomor_seri', 'like', "%{$search}%")
+                    ->orWhere('nama_asset', 'like', "%{$search}%")
+                    ->orWhere('kategori', 'like', "%{$search}%")
+                    ->orWhereHas('lokasi', function ($lokQ) use ($search) {
+                        $lokQ->where('nama', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('dinas', function ($dinQ) use ($search) {
+                        $dinQ->where('name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('penanggung_jawab', function ($userQ) use ($search) {
+                        $userQ->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -87,7 +89,7 @@ class AssetBarangController extends Controller
         // Sorting functionality
         $sortField = $request->get('sort', 'created_at');
         $sortOrder = $request->get('order', 'desc');
-        
+
         // Define allowed sort fields with their actual column names
         $allowedSorts = [
             'kode_bmd' => 'kode_bmd',
@@ -98,16 +100,16 @@ class AssetBarangController extends Controller
             'nilai_perolehan' => 'nilai_perolehan',
             'created_at' => 'created_at'
         ];
-        
+
         // Validate sort field
         if (array_key_exists($sortField, $allowedSorts)) {
             $actualSortField = $allowedSorts[$sortField];
-            
+
             // Handle related table sorting
             if ($sortField === 'nilai_perolehan') {
                 $query->leftJoin('asset_barangs', 'assets.id', '=', 'asset_barangs.asset_id')
-                      ->orderBy('asset_barangs.nilai_perolehan', $sortOrder)
-                      ->select('assets.*');
+                    ->orderBy('asset_barangs.nilai_perolehan', $sortOrder)
+                    ->select('assets.*');
             } else {
                 $query->orderBy($actualSortField, $sortOrder);
             }
@@ -116,6 +118,8 @@ class AssetBarangController extends Controller
         }
 
         $assets = $query->paginate(10)->appends($request->except('page'));
+
+        // dd($assets);
 
         return view('admin.asset-barang.index', compact('assets'));
     }
@@ -140,30 +144,32 @@ class AssetBarangController extends Controller
         $lokasi = Lokasi::all();
         $subKategoris = SubKategori::all();
         $vendors = Vendor::all();
-        
+
         // Get users for penanggung jawab (exclude diskominfo and auditor roles)
-        $users = User::whereHas('role', function($query) {
+        $users = User::whereHas('role', function ($query) {
             $query->whereNotIn('name', ['diskominfo', 'auditor']);
         })->get();
-        
+
         // Get parent assets (only barang type)
         $assetBarangs = Asset::whereHas('assetBarang')->get();
 
         // Get risk settings for form
         $kategoriRisiko = KategoriRisiko::where('is_active', true)->get();
         $areaDampak = AreaDampakRisiko::where('is_active', true)->get();
+        $levelDampak = LevelDampakRisiko::where('is_active', true)->orderBy('nilai', 'asc')->get();
 
         return view('admin.asset-barang.create', compact(
-            'dinas', 
+            'dinas',
             'unitKerjas',
             'userRole',
-            'lokasi', 
-            'subKategoris', 
-            'vendors', 
-            'users', 
+            'lokasi',
+            'subKategoris',
+            'vendors',
+            'users',
             'assetBarangs',
             'kategoriRisiko',
-            'areaDampak'
+            'areaDampak',
+            'levelDampak'
         ));
     }
 
@@ -176,23 +182,25 @@ class AssetBarangController extends Controller
         $request->validate([
             // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'unit_kerja_id' => 'required|exists:unit_kerja,id',
-            'lokasi_id' => 'required|exists:lokasis,id',
+            'lokasi_id' => 'required|exists:lokasi,id',
             'nama_asset' => 'required|string|max:255',
             'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd',
             'nomor_seri' => 'nullable|string|max:255',
             'kategori' => 'required|in:ti,non-ti',
             'periode_pemeliharaan' => 'nullable|in:3,6,12',
-            
+
             // AssetBarang specific fields
-            'sub_kategori_id' => 'nullable|exists:sub_kategoris,id',
+            'sub_kategori_id' => 'nullable|exists:sub_kategori,id',
             'penanggung_jawab' => 'nullable', // Can be user ID or manual string
             'penanggung_jawab_manual' => 'nullable|string|max:255',
-            'vendor_id' => 'nullable|exists:vendors,id',
+            'vendor_id' => 'nullable|exists:vendor,id',
             'nilai_perolehan' => 'nullable|integer|min:0',
+            'tanggal_perolehan' => 'nullable|date',
             'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'lampiran_link' => 'nullable|url',
             'asset_parent_id' => 'nullable|exists:assets,id',
-            
+            'keterangan' => 'nullable|string',
+
             // Risk assessment fields
             'risk_assessments' => 'nullable|array',
             'risk_assessments.*.jenis' => 'required|in:positif,negatif',
@@ -200,16 +208,28 @@ class AssetBarangController extends Controller
             'risk_assessments.*.penyebab' => 'required|string',
             'risk_assessments.*.kategori_risiko_id' => 'required|exists:kategori_risiko,id',
             'risk_assessments.*.area_dampak_id' => 'required|exists:area_dampak_risiko,id',
+            'risk_assessments.*.level_dampak_id' => 'required|exists:level_dampak_risiko,id',
+            'risk_assessments.*.level_kemungkinan_id' => 'required|exists:level_kemungkinan_risiko,id',
+            'risk_assessments.*.besaran' => 'required|numeric|min:0',
+            'risk_assessments.*.klasifikasi' => 'required|string|in:Sangat Rendah,Rendah,Sedang,Tinggi,Sangat Tinggi',
         ]);
 
         try {
             DB::beginTransaction();
 
             $user = Auth::user();
-            
+
+            // dd($request->all());
             // Determine penanggung jawab value
             // If penanggung_jawab_manual is filled, use that, otherwise use penanggung_jawab
-            $penanggungJawabValue = $request->penanggung_jawab_manual ?: $request->penanggung_jawab;
+            $penanggungJawabValue = null;
+            if ($request->penanggung_jawab !== "" && $request->penanggung_jawab_manual == "") {
+                $dataPenanggungJawab = User::find($request->penanggung_jawab);
+                $penanggungJawabValue = $dataPenanggungJawab->name;
+            } else {
+                $penanggungJawabValue = $request->penanggung_jawab_manual;
+            }
+            // $penanggungJawabValue = $request->penanggung_jawab_manual ?: $request->penanggung_jawab;
 
             // Handle file upload
             $lampiranFilePath = null;
@@ -218,15 +238,31 @@ class AssetBarangController extends Controller
             }
 
             // Create Asset with PENDING status (SPRINT-2 Business Flow)
+            // Calculate initial `tanggal_pemeliharaan` based on periode_pemeliharaan (months)
+            $calculatedTanggalPemeliharaan = null;
+            if ($request->filled('periode_pemeliharaan') && is_numeric($request->periode_pemeliharaan)) {
+                try {
+                    $months = (int) $request->periode_pemeliharaan;
+                    if ($months > 0) {
+                        $calculatedTanggalPemeliharaan = Carbon::now()->addMonths($months)->toDateTimeString();
+                    }
+                } catch (\Exception $e) {
+                    // fallback to null on any error
+                    $calculatedTanggalPemeliharaan = null;
+                }
+            }
+
             $asset = Asset::create([
                 'unit_kerja_id' => $request->unit_kerja_id,
-                'lokasi_id' => $request->lokasi_id,
                 'nama_asset' => $request->nama_asset,
                 'kode_bmd' => $request->kode_bmd,
                 'nomor_seri' => $request->nomor_seri,
                 'kategori' => $request->kategori,
                 'periode_pemeliharaan' => $request->periode_pemeliharaan,
+                'tanggal_pemeliharaan' => $calculatedTanggalPemeliharaan,
                 'status' => 'pending', // SPRINT-2: Always start as pending
+                'penanggung_jawab' => $penanggungJawabValue,
+
                 // 'created_by' => $user->id, // TODO: Field removed from migration
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
@@ -234,16 +270,19 @@ class AssetBarangController extends Controller
             // Create AssetBarang
             $assetBarangData = [
                 'asset_id' => $asset->id,
+                'lokasi_id' => $request->lokasi_id,
                 'sub_kategori_id' => $request->sub_kategori_id,
-                'penanggung_jawab' => $penanggungJawabValue,
                 'vendor_id' => $request->vendor_id,
                 'nilai_perolehan' => $request->nilai_perolehan,
+                'tanggal_perolehan' => $request->tanggal_perolehan,
+                'keterangan' => $request->keterangan,
                 'lampiran_file' => $lampiranFilePath,
                 'lampiran_link' => $request->lampiran_link,
                 'asset_parent_id' => $request->asset_parent_id,
                 'is_parent' => false,
                 'is_child' => $request->asset_parent_id ? true : false,
             ];
+
 
             $assetBarang = AssetBarang::create($assetBarangData);
 
@@ -256,6 +295,9 @@ class AssetBarangController extends Controller
             }
 
             // Handle Risk Assessments
+
+            // dd($request->risk_assessments);
+
             if ($request->has('risk_assessments') && is_array($request->risk_assessments)) {
                 foreach ($request->risk_assessments as $riskData) {
                     AssetRisk::create([
@@ -265,6 +307,10 @@ class AssetBarangController extends Controller
                         'penyebab' => $riskData['penyebab'],
                         'kategori_risiko_id' => $riskData['kategori_risiko_id'],
                         'area_dampak_id' => $riskData['area_dampak_id'],
+                        'level_dampak_id' => $riskData['level_dampak_id'],
+                        'level_kemungkinan_id' => $riskData['level_kemungkinan_id'],
+                        'nilai_resiko' => $riskData['besaran'],
+                        'label_klasifikasi' => $riskData['klasifikasi'],
                         'created_by' => $user->id,
                     ]);
                 }
@@ -275,17 +321,16 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Pengajuan Asset Barang berhasil dibuat. Menunggu persetujuan dari Verifikator Dinas.');
-
         } catch (Exception $e) {
             DB::rollBack();
-            
+
             // Delete uploaded file if transaction fails
             if (isset($lampiranFilePath) && Storage::disk('public')->exists($lampiranFilePath)) {
                 Storage::disk('public')->delete($lampiranFilePath);
             }
-            
+
             Log::error('Error creating asset barang: ' . $e->getMessage());
-            
+
             return redirect()
                 ->back()
                 ->withInput()
@@ -299,13 +344,15 @@ class AssetBarangController extends Controller
     public function show(Asset $assetBarang)
     {
         $assetBarang->load([
-            'lokasi',
-            'dinas',
-            'assetBarang.penanggungJawab',
+            'assetBarang',
+            'assetBarang.lokasi',
             'assetBarang.vendor',
             'assetBarang.subKategori',
-            'assetBarang'
+            'unitKerja.dinas',
+            // 'penanggungJawab',
         ]);
+
+        // dd($assetBarang);
 
         return view('admin.asset-barang.show', compact('assetBarang'));
     }
@@ -332,12 +379,12 @@ class AssetBarangController extends Controller
         $lokasi = Lokasi::all();
         $subKategoris = SubKategori::all();
         $vendors = Vendor::all();
-        
+
         // Get users for penanggung jawab (exclude diskominfo and auditor roles)
-        $users = User::whereHas('role', function($query) {
+        $users = User::whereHas('role', function ($query) {
             $query->whereNotIn('name', ['diskominfo', 'auditor']);
         })->get();
-        
+
         // Get parent assets (only barang type, exclude current)
         $assetBarangs = Asset::whereHas('assetBarang')
             ->where('id', '!=', $assetBarang->id)
@@ -348,24 +395,24 @@ class AssetBarangController extends Controller
         $areaDampak = AreaDampakRisiko::where('is_active', true)->get();
 
         // Get existing risk assessments
-        $existingRisks = AssetRisk::where('asset_id', $assetBarang->id)
-            ->with(['kategori', 'areaDampak', 'creator'])
-            ->orderByPriority()
-            ->get();
+        // $existingRisks = AssetRisk::where('asset_id', $assetBarang->id)
+        //     ->with(['kategori', 'areaDampak', 'creator'])
+        //     ->orderByPriority()
+        //     ->get();
 
         return view('admin.asset-barang.edit', compact(
-            'assetBarang', 
+            'assetBarang',
             'dinas',
             'unitKerjas',
             'userRole',
-            'lokasi', 
-            'subKategoris', 
-            'vendors', 
-            'users', 
+            'lokasi',
+            'subKategoris',
+            'vendors',
+            'users',
             'assetBarangs',
             'kategoriRisiko',
             'areaDampak',
-            'existingRisks'
+            // 'existingRisks'
         ));
     }
 
@@ -378,13 +425,13 @@ class AssetBarangController extends Controller
         $request->validate([
             // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'unit_kerja_id' => 'required|exists:unit_kerja,id',
-            'lokasi_id' => 'required|exists:lokasis,id',
+            'lokasi_id' => 'required|exists:lokasi,id',
             'nama_asset' => 'required|string|max:255',
             'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $assetBarang->id,
             'nomor_seri' => 'nullable|string|max:255',
             'kategori' => 'required|in:ti,non-ti',
             'periode_pemeliharaan' => 'nullable|in:3,6,12',
-            
+
             // AssetBarang specific fields
             'sub_kategori_id' => 'nullable|exists:sub_kategoris,id',
             'penanggung_jawab' => 'nullable', // Can be user ID or manual string
@@ -394,7 +441,7 @@ class AssetBarangController extends Controller
             'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'lampiran_link' => 'nullable|url',
             'asset_parent_id' => 'nullable|exists:assets,id',
-            
+
             // Risk assessment fields
             'risk_assessments' => 'nullable|array',
             'risk_assessments.*.id' => 'nullable|exists:asset_risks,id',
@@ -410,7 +457,7 @@ class AssetBarangController extends Controller
             DB::beginTransaction();
 
             $user = Auth::user();
-            
+
             // Determine penanggung jawab value
             // If penanggung_jawab_manual is filled, use that, otherwise use penanggung_jawab
             $penanggungJawabValue = $request->penanggung_jawab_manual ?: $request->penanggung_jawab;
@@ -434,6 +481,8 @@ class AssetBarangController extends Controller
                 'nomor_seri' => $request->nomor_seri,
                 'kategori' => $request->kategori,
                 'periode_pemeliharaan' => $request->periode_pemeliharaan,
+                // If periode_pemeliharaan is provided, recalculate tanggal_pemeliharaan from now
+                'tanggal_pemeliharaan' => ($request->filled('periode_pemeliharaan') && is_numeric($request->periode_pemeliharaan)) ? Carbon::now()->addMonths((int)$request->periode_pemeliharaan)->toDateTimeString() : $assetBarang->tanggal_pemeliharaan,
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
@@ -460,7 +509,7 @@ class AssetBarangController extends Controller
                     $hasOtherChildren = AssetBarang::where('asset_parent_id', $oldParentId)
                         ->where('asset_id', '!=', $assetBarang->id)
                         ->exists();
-                    
+
                     if (!$hasOtherChildren) {
                         $oldParent->assetBarang->update(['is_parent' => false]);
                     }
@@ -479,7 +528,7 @@ class AssetBarangController extends Controller
             if ($request->has('risk_assessments') && is_array($request->risk_assessments)) {
                 $riskService = new RiskCalculationService();
                 $submittedRiskIds = [];
-                
+
                 foreach ($request->risk_assessments as $riskData) {
                     // Calculate besaran risiko and keputusan penanganan
                     $calculation = $riskService->calculateRisk(
@@ -487,10 +536,10 @@ class AssetBarangController extends Controller
                         $riskData['level_dampak'],
                         $riskData['risk_setting_kategori_id']
                     );
-                    
+
                     // Calculate priority
                     $prioritas = $riskService->calculatePriority($calculation['besaran_risiko']);
-                    
+
                     $riskPayload = [
                         'jenis_risiko' => $riskData['jenis_risiko'],
                         'kejadian' => $riskData['kejadian'],
@@ -508,14 +557,14 @@ class AssetBarangController extends Controller
                         'status_penanganan' => $riskData['status_penanganan'] ?? 'belum_ditangani',
                         // 'updated_by' => $user->id, // TODO: Field removed from migration
                     ];
-                    
+
                     // Update or create risk assessment
                     if (!empty($riskData['id'])) {
                         // Update existing
                         $risk = AssetRisk::where('id', $riskData['id'])
                             ->where('asset_id', $assetBarang->id)
                             ->first();
-                        
+
                         if ($risk) {
                             $risk->update($riskPayload);
                             $submittedRiskIds[] = $risk->id;
@@ -529,7 +578,7 @@ class AssetBarangController extends Controller
                         $submittedRiskIds[] = $newRisk->id;
                     }
                 }
-                
+
                 // Delete risks that were not submitted (removed in form)
                 AssetRisk::where('asset_id', $assetBarang->id)
                     ->whereNotIn('id', $submittedRiskIds)
@@ -541,17 +590,16 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Asset Barang berhasil diperbarui');
-
         } catch (Exception $e) {
             DB::rollBack();
-            
+
             // Delete newly uploaded file if transaction fails
             if ($request->hasFile('lampiran_file') && isset($lampiranFilePath) && Storage::disk('public')->exists($lampiranFilePath)) {
                 Storage::disk('public')->delete($lampiranFilePath);
             }
-            
+
             Log::error('Error updating asset barang: ' . $e->getMessage());
-            
+
             return redirect()
                 ->back()
                 ->withInput()
@@ -587,7 +635,7 @@ class AssetBarangController extends Controller
                 if ($parent && $parent->assetBarang) {
                     // Check if parent still has other children
                     $hasOtherChildren = AssetBarang::where('asset_parent_id', $parentId)->exists();
-                    
+
                     if (!$hasOtherChildren) {
                         $parent->assetBarang->update(['is_parent' => false]);
                     }
@@ -599,11 +647,10 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Asset Barang berhasil dihapus');
-
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error deleting asset barang: ' . $e->getMessage());
-            
+
             return redirect()
                 ->back()
                 ->with('error', 'Gagal menghapus asset barang: ' . $e->getMessage());
@@ -622,7 +669,7 @@ class AssetBarangController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             if ($assetBarang->status !== 'pending') {
                 return redirect()
                     ->back()
@@ -647,7 +694,6 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Pengajuan asset berhasil disetujui');
-
         } catch (Exception $e) {
             Log::error('Error approving asset barang: ' . $e->getMessage());
             return redirect()
@@ -664,7 +710,7 @@ class AssetBarangController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             if ($assetBarang->status !== 'pending') {
                 return redirect()
                     ->back()
@@ -689,7 +735,6 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Pengajuan asset ditolak');
-
         } catch (Exception $e) {
             Log::error('Error rejecting asset barang: ' . $e->getMessage());
             return redirect()
@@ -705,7 +750,7 @@ class AssetBarangController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             if ($assetBarang->status !== 'aktif') {
                 return redirect()
                     ->back()
@@ -721,7 +766,6 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Asset berhasil masuk status pemeliharaan');
-
         } catch (Exception $e) {
             Log::error('Error starting maintenance for asset barang: ' . $e->getMessage());
             return redirect()
@@ -738,7 +782,7 @@ class AssetBarangController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             if ($assetBarang->status !== 'pemeliharaan') {
                 return redirect()
                     ->back()
@@ -752,7 +796,7 @@ class AssetBarangController extends Controller
                 'kode_bmd' => 'nullable|string|max:100',
                 'nomor_seri' => 'nullable|string|max:100',
                 'periode_pemeliharaan' => 'nullable|integer|min:1|max:120',
-                
+
                 // Riwayat Pemeliharaan (F2.2)
                 'tanggal_realisasi_pemeliharaan' => 'nullable|date', // Auto-filled dengan hari ini
                 'vendor_id' => 'nullable|exists:vendors,id',
@@ -761,7 +805,7 @@ class AssetBarangController extends Controller
                 'jenis_pemeliharaan' => 'required|in:terjadwal,insidental',
                 'bukti_pemeliharaan' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             ]);
-            
+
             // Auto-set tanggal realisasi ke hari ini jika tidak diisi
             $validated['tanggal_realisasi_pemeliharaan'] = $validated['tanggal_realisasi_pemeliharaan'] ?? now()->format('Y-m-d');
 
@@ -782,16 +826,16 @@ class AssetBarangController extends Controller
                 'kode_bmd' => $validated['kode_bmd'],
                 'nomor_seri' => $validated['nomor_seri'],
                 'periode_pemeliharaan' => $validated['periode_pemeliharaan'],
-                
+
                 // Status back to aktif
                 'status' => 'aktif',
-                
+
                 // Riwayat Pemeliharaan
                 'tanggal_pemeliharaan' => $validated['tanggal_realisasi_pemeliharaan'],
                 'keterangan_pemeliharaan' => $validated['catatan_teknis_pemeliharaan'],
                 'harga_pemeliharaan' => $validated['biaya_pemeliharaan'],
                 'bukti_pemeliharaan' => $validated['bukti_pemeliharaan'] ?? $assetBarang->bukti_pemeliharaan,
-                
+
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
@@ -811,21 +855,21 @@ class AssetBarangController extends Controller
             return redirect()
                 ->back()
                 ->with('success', 'Pemeliharaan selesai dan data asset berhasil diperbarui');
-
         } catch (Exception $e) {
             Log::error('Error completing maintenance for asset barang: ' . $e->getMessage());
             return redirect()
                 ->back()
                 ->with('error', 'Gagal menyelesaikan pemeliharaan: ' . $e->getMessage());
         }
-    }    /**
+    }
+    /**
      * PROPOSE DECOMMISSION
      */
     public function proposeDecommission(Request $request, Asset $assetBarang): RedirectResponse
     {
         try {
             $user = Auth::user();
-            
+
             if ($assetBarang->status !== 'aktif') {
                 return redirect()
                     ->back()
@@ -840,7 +884,6 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Pengajuan decommission berhasil. Status asset diubah menjadi non-aktif.');
-
         } catch (Exception $e) {
             Log::error('Error proposing decommission for asset barang: ' . $e->getMessage());
             return redirect()
@@ -856,7 +899,7 @@ class AssetBarangController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             $assetBarang->update([
                 'status' => 'non_aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -865,7 +908,6 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Decommission asset disetujui');
-
         } catch (Exception $e) {
             Log::error('Error approving decommission for asset barang: ' . $e->getMessage());
             return redirect()
@@ -881,7 +923,7 @@ class AssetBarangController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             $assetBarang->update([
                 'status' => 'aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -890,7 +932,6 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Pengajuan decommission ditolak. Asset kembali aktif.');
-
         } catch (Exception $e) {
             Log::error('Error rejecting decommission for asset barang: ' . $e->getMessage());
             return redirect()
@@ -905,7 +946,7 @@ class AssetBarangController extends Controller
     public function verifyDecommission(Request $request, Asset $assetBarang): RedirectResponse
     {
         $approved = $request->input('approved');
-        
+
         if ($approved == '1' || $approved === true) {
             return $this->approveDecommission($assetBarang);
         } else {
@@ -920,7 +961,7 @@ class AssetBarangController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             if ($assetBarang->status !== 'non_aktif') {
                 return redirect()
                     ->back()
@@ -935,7 +976,6 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Pengajuan disposal berhasil. Asset akan dihapus setelah disetujui.');
-
         } catch (Exception $e) {
             Log::error('Error proposing disposal for asset barang: ' . $e->getMessage());
             return redirect()
@@ -951,7 +991,7 @@ class AssetBarangController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             $assetBarang->update([
                 'status' => 'dihapus',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -960,7 +1000,6 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Disposal asset disetujui. Asset telah dihapus dari inventaris.');
-
         } catch (Exception $e) {
             Log::error('Error approving disposal for asset barang: ' . $e->getMessage());
             return redirect()
@@ -976,7 +1015,7 @@ class AssetBarangController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             $assetBarang->update([
                 'status' => 'non_aktif',
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
@@ -985,7 +1024,6 @@ class AssetBarangController extends Controller
             return redirect()
                 ->route('asset-barang.index')
                 ->with('success', 'Pengajuan disposal ditolak. Asset tetap non-aktif.');
-
         } catch (Exception $e) {
             Log::error('Error rejecting disposal for asset barang: ' . $e->getMessage());
             return redirect()
@@ -1000,7 +1038,7 @@ class AssetBarangController extends Controller
     public function verifyDisposal(Request $request, Asset $assetBarang): RedirectResponse
     {
         $approved = $request->input('approved');
-        
+
         if ($approved == '1' || $approved === true) {
             return $this->approveDisposal($assetBarang);
         } else {

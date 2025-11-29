@@ -43,6 +43,8 @@ class AssetBarang extends Model
         return $this->belongsTo(SubKategori::class, 'sub_kategori_id');
     }
 
+
+
     public function vendor()
     {
         return $this->belongsTo(Vendor::class, 'vendor_id');
