@@ -186,6 +186,160 @@ class JabatanKompetensiSeeder extends Seeder
                 'core' => ['Technical Writing', 'Documentation', 'Knowledge Management', 'Content Writing'],
                 'supporting' => ['Microsoft Office (Word, Excel, PowerPoint)', 'Microsoft Visio', 'Bahasa Inggris', 'Critical Thinking']
             ],
+            'Documentation Specialist' => [
+                'core' => ['Documentation', 'Technical Writing', 'Knowledge Management', 'Document Management System'],
+                'supporting' => ['Microsoft Office (Word, Excel, PowerPoint)', 'Microsoft Visio', 'Content Writing', 'Detail Oriented']
+            ],
+
+            // Section Heads (Kepala Seksi)
+            'Kepala Seksi Infrastruktur Jaringan' => [
+                'core' => ['Administrasi Jaringan Komputer', 'Network Security', 'Team Management', 'Strategic Planning'],
+                'supporting' => ['Konfigurasi Router dan Switch', 'Project Management', 'Vendor Management', 'Troubleshooting Jaringan']
+            ],
+            'Kepala Seksi Data Center' => [
+                'core' => ['Data Center Management', 'Virtualization (VMware/Hyper-V)', 'Team Management', 'Disaster Recovery Planning'],
+                'supporting' => ['Administrasi Server Linux', 'Administrasi Server Windows', 'Monitoring & Logging', 'Strategic Planning']
+            ],
+            'Kepala Seksi Pengembangan Aplikasi' => [
+                'core' => ['API Development', 'Framework Laravel', 'Team Management', 'Project Management'],
+                'supporting' => ['Pemrograman PHP', 'Version Control (Git)', 'Agile/Scrum Methodology', 'Quality Assurance']
+            ],
+            'Kepala Seksi Integrasi Sistem' => [
+                'core' => ['Microservices Architecture', 'API Development', 'Team Management', 'Interoperability Standards'],
+                'supporting' => ['RESTful Web Services', 'E-Government Architecture', 'Project Management', 'System Integration']
+            ],
+
+            // Sub Bagian Heads (Kasubag)
+            'Kasubag Umum dan Kepegawaian' => [
+                'core' => ['Administrasi Perkantoran', 'Team Management', 'Kepegawaian', 'Policy Development'],
+                'supporting' => ['Microsoft Office (Word, Excel, PowerPoint)', 'Document Management System', 'Komunikasi Efektif', 'Performance Management']
+            ],
+            'Kasubag Keuangan' => [
+                'core' => ['Budgeting & Financial Planning', 'Administrasi Perkantoran', 'Financial Management', 'Team Management'],
+                'supporting' => ['Microsoft Office (Word, Excel, PowerPoint)', 'e-Procurement', 'LKPP Regulations', 'Accounting']
+            ],
+            'Kasubag Perencanaan dan Pelaporan' => [
+                'core' => ['Strategic Planning', 'Data Analytics', 'Report Writing', 'Project Management'],
+                'supporting' => ['Microsoft Office (Word, Excel, PowerPoint)', 'Business Intelligence', 'Performance Management', 'Documentation']
+            ],
+
+            // Administrative Staff
+            'Staf Administrasi Keuangan' => [
+                'core' => ['Administrasi Perkantoran', 'Financial Administration', 'Microsoft Office (Word, Excel, PowerPoint)', 'e-Procurement'],
+                'supporting' => ['Budgeting & Financial Planning', 'LKPP Regulations', 'Document Management System', 'Detail Oriented']
+            ],
+            'Staf Kepegawaian' => [
+                'core' => ['Administrasi Perkantoran', 'HR Administration', 'Microsoft Office (Word, Excel, PowerPoint)', 'Document Management System'],
+                'supporting' => ['Komunikasi Efektif', 'Performance Management', 'Time Management', 'Customer Service Excellence']
+            ],
+            'Operator Data Entry' => [
+                'core' => ['Microsoft Office (Word, Excel, PowerPoint)', 'Data Entry', 'Detail Oriented', 'Office Automation'],
+                'supporting' => ['Document Management System', 'Time Management', 'Quality Control', 'Database Operations']
+            ],
+
+            // Network & Infrastructure Engineers
+            'Network Engineer' => [
+                'core' => ['Administrasi Jaringan Komputer', 'Konfigurasi Router dan Switch', 'Network Security', 'Troubleshooting Jaringan'],
+                'supporting' => ['VPN Configuration', 'Wireless Network Management', 'Monitoring & Logging', 'Network Design']
+            ],
+            'Data Center Operator' => [
+                'core' => ['Data Center Management', 'Administrasi Server Linux', 'Administrasi Server Windows', 'Monitoring & Logging'],
+                'supporting' => ['Virtualization (VMware/Hyper-V)', 'Disaster Recovery Planning', 'IT Asset Management', 'Documentation']
+            ],
+            'Teknisi Jaringan' => [
+                'core' => ['Troubleshooting Jaringan', 'Konfigurasi Router dan Switch', 'Network Maintenance', 'Hardware Installation'],
+                'supporting' => ['Administrasi Jaringan Komputer', 'Wireless Network Management', 'Documentation', 'Customer Service Excellence']
+            ],
+
+            // Development Specialists
+            'Backend Developer' => [
+                'core' => ['Pemrograman PHP', 'Framework Laravel', 'MySQL Administration', 'API Development'],
+                'supporting' => ['RESTful Web Services', 'Version Control (Git)', 'Database Design', 'Microservices Architecture']
+            ],
+            'Frontend Developer' => [
+                'core' => ['Pemrograman JavaScript', 'Framework React.js', 'Framework Vue.js', 'UI/UX Design'],
+                'supporting' => ['HTML/CSS', 'RESTful Web Services', 'Version Control (Git)', 'Responsive Design']
+            ],
+            'Software Engineer' => [
+                'core' => ['Pemrograman PHP', 'Framework Laravel', 'Version Control (Git)', 'Software Testing'],
+                'supporting' => ['API Development', 'Database Design', 'Agile/Scrum Methodology', 'DevOps Implementation']
+            ],
+            'System Analyst' => [
+                'core' => ['System Analysis', 'Business Requirements Analysis', 'Documentation', 'Project Management'],
+                'supporting' => ['UML Modeling', 'Database Design', 'Process Improvement', 'Komunikasi Efektif']
+            ],
+            'Business Analyst' => [
+                'core' => ['Business Requirements Analysis', 'Process Analysis', 'Documentation', 'Data Analytics'],
+                'supporting' => ['Microsoft Office (Word, Excel, PowerPoint)', 'Business Intelligence', 'Project Management', 'Communication Skills']
+            ],
+
+            // Security Specialists
+            'Security Administrator' => [
+                'core' => ['Information Security Management', 'Network Security', 'Security Audit', 'Access Control Management'],
+                'supporting' => ['Keamanan Siber', 'Incident Response', 'Policy Development', 'Monitoring & Logging']
+            ],
+            'IT Auditor' => [
+                'core' => ['IT Audit', 'Compliance Assessment', 'Risk Management', 'Security Audit'],
+                'supporting' => ['ISO 27001 Implementation', 'COBIT Framework', 'Documentation', 'Report Writing']
+            ],
+
+            // Data & Analytics Specialists
+            'Business Intelligence Analyst' => [
+                'core' => ['Business Intelligence', 'Data Analytics', 'Data Visualization', 'Power BI'],
+                'supporting' => ['Tableau', 'Statistical Analysis', 'Microsoft Office (Word, Excel, PowerPoint)', 'Report Writing']
+            ],
+            'Database Developer' => [
+                'core' => ['Database Design', 'MySQL Administration', 'Database Performance Tuning', 'SQL Programming'],
+                'supporting' => ['PostgreSQL Administration', 'Data Backup & Recovery', 'ETL Process', 'Data Modeling']
+            ],
+
+            // Product & Quality Management
+            'Product Manager' => [
+                'core' => ['Product Management', 'Strategic Planning', 'Project Management', 'Market Research'],
+                'supporting' => ['Agile/Scrum Methodology', 'User Research', 'Data Analytics', 'Communication Skills']
+            ],
+            'Quality Control Tester' => [
+                'core' => ['Software Testing', 'Quality Control', 'Test Documentation', 'Bug Tracking'],
+                'supporting' => ['Quality Assurance', 'Automation Testing', 'Agile/Scrum Methodology', 'Critical Thinking']
+            ],
+
+            // Multimedia & Content
+            'Videographer' => [
+                'core' => ['Video Production', 'Video Editing', 'Motion Graphics', 'Creative Direction'],
+                'supporting' => ['Adobe Photoshop', 'Adobe Illustrator', 'Content Writing', 'Social Media Management']
+            ],
+            'Multimedia Specialist' => [
+                'core' => ['Graphic Design', 'Video Editing', 'Adobe Photoshop', 'Adobe Illustrator'],
+                'supporting' => ['Motion Graphics', 'UI/UX Design', 'Content Writing', 'Digital Marketing']
+            ],
+
+            // IT Operations & Management
+            'IT Operations Manager' => [
+                'core' => ['IT Operations Management', 'Team Management', 'Strategic Planning', 'IT Asset Management'],
+                'supporting' => ['Project Management', 'Vendor Management', 'Budgeting & Financial Planning', 'Performance Management']
+            ],
+            'IT Asset Manager' => [
+                'core' => ['IT Asset Management', 'IT Inventory Management', 'Asset Lifecycle Management', 'Documentation'],
+                'supporting' => ['IT Procurement', 'Vendor Management', 'Microsoft Office (Word, Excel, PowerPoint)', 'Cost Management']
+            ],
+            'IT Procurement Officer' => [
+                'core' => ['IT Procurement', 'Vendor Management', 'e-Procurement', 'LKPP Regulations'],
+                'supporting' => ['Contract Management', 'Budgeting & Financial Planning', 'Negotiation', 'Risk Management']
+            ],
+            'Vendor Management Officer' => [
+                'core' => ['Vendor Management', 'Contract Management', 'Performance Management', 'Relationship Management'],
+                'supporting' => ['IT Procurement', 'Negotiation', 'Risk Management', 'Communication Skills']
+            ],
+
+            // Innovation & Smart City
+            'IoT Specialist' => [
+                'core' => ['IoT for Smart City', 'IoT Architecture', 'Sensor Technology', 'Data Analytics'],
+                'supporting' => ['Smart City Implementation', 'Network Security', 'Cloud Infrastructure (AWS/Azure/GCP)', 'Machine Learning']
+            ],
+            'Innovation Officer' => [
+                'core' => ['Innovation Management', 'Innovation & Creativity', 'Strategic Planning', 'Change Management'],
+                'supporting' => ['Digital Transformation', 'Project Management', 'Research & Development', 'Technology Adoption']
+            ],
         ];
 
         foreach ($mappings as $jabatanNama => $kompetensiList) {

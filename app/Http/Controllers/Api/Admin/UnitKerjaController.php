@@ -18,9 +18,9 @@ class UnitKerjaController extends Controller
      *      summary="Get list of all work units",
      *      description="Returns list of all registered work units. Optional filter by dinas_id.",
      *      @OA\Parameter(
-     // *          name="dinas_id", // TODO: Field removed from migration
+     *          name="dinas_id",
      *          in="query",
-     *          description="Filter by dinas_id",
+     *          description="Filter by dinas_id (currently disabled - field removed from migration)",
      *          @OA\Schema(type="integer", example=1)
      *      ),
      *      @OA\Response(
@@ -34,7 +34,6 @@ class UnitKerjaController extends Controller
      *                  @OA\Items(
      *                      @OA\Property(property="id", type="integer", example=1),
      *                      @OA\Property(property="name", type="string", example="Bidang Infrastruktur"),
-     // *                      @OA\Property(property="dinas_id", type="integer", example=1), // TODO: Field removed from migration
      *                      @OA\Property(property="created_at", type="string", format="date-time"),
      *                      @OA\Property(property="updated_at", type="string", format="date-time"),
      *                      @OA\Property(
@@ -106,7 +105,6 @@ class UnitKerjaController extends Controller
      *                  type="object",
      *                  @OA\Property(property="id", type="integer", example=1),
      *                  @OA\Property(property="name", type="string", example="Bidang Infrastruktur"),
-     // *                  @OA\Property(property="dinas_id", type="integer", example=1), // TODO: Field removed from migration
      *                  @OA\Property(property="created_at", type="string", format="date-time"),
      *                  @OA\Property(property="updated_at", type="string", format="date-time"),
      *                  @OA\Property(
