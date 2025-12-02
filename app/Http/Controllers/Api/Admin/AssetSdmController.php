@@ -16,6 +16,104 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Exception;
 
+/**
+ * @OA\Schema(
+ *     schema="Jabatan",
+ *     title="Jabatan",
+ *     description="Jabatan model",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="nama", type="string", example="Kepala Dinas Komunikasi dan Informatika")
+ * )
+ */
+/**
+ * @OA\Schema(
+ *     schema="Kompetensi",
+ *     title="Kompetensi",
+ *     description="Kompetensi model",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="nama", type="string", example="Administrasi Jaringan Komputer")
+ * )
+ */
+/**
+ * @OA\Schema(
+ *     schema="AssetSdm",
+ *     title="Asset SDM Model",
+ *     description="Asset SDM model with relationships",
+ *     @OA\Property(property="id", type="integer", example=1, description="Asset ID"),
+ *     @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID"),
+ *     @OA\Property(property="nama_asset", type="string", maxLength=255, example="Dr. Budi Santoso, S.T., M.T.", description="Asset name (person name)"),
+ *     @OA\Property(property="kode_bmd", type="string", maxLength=255, example="SDM-001", description="BMD code"),
+ *     @OA\Property(property="nomor_seri", type="string", maxLength=255, example="NIP-1985010112345678", description="Serial number/NIP"),
+ *     @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category"),
+ *     @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01", description="Maintenance date"),
+ *     @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months"),
+ *     @OA\Property(property="status", type="string", enum={"pending", "aktif", "non_aktif", "pemeliharaan", "dihapus", "ditolak"}, example="pending", description="Asset status"),
+ *     @OA\Property(property="created_at", type="string", format="date-time", example="2024-01-15T10:30:00Z", description="Creation timestamp"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time", example="2024-01-15T10:30:00Z", description="Last update timestamp"),
+ *     @OA\Property(
+ *         property="lokasi",
+ *         type="object"
+ *     ),
+ *     @OA\Property(
+ *         property="dinas",
+ *         type="object"
+ *     ),
+ *     @OA\Property(
+ *         property="assetSdm",
+ *         type="object"
+ *     )
+ * )
+ */
+/**
+ * @OA\Schema(
+ *     schema="AssetSdmDetail",
+ *     title="Asset SDM Detail Model",
+ *     description="Detailed Asset SDM information",
+ *     @OA\Property(property="id", type="integer", example=1, description="Asset SDM detail ID"),
+ *     @OA\Property(property="asset_id", type="integer", example=1, description="Main Asset ID"),
+ *     @OA\Property(property="unit_kerja_id", type="integer", example=1, description="Unit kerja ID"),
+ *     @OA\Property(property="nip", type="string", maxLength=255, example="1985010112345678", description="NIP"),
+ *     @OA\Property(property="jabatan", type="string", maxLength=255, example="Kepala Dinas Komunikasi dan Informatika", description="Position/Jabatan"),
+ *     @OA\Property(property="jabatan_id", type="integer", example=1, description="Jabatan ID"),
+ *     @OA\Property(property="sdm_parent_id", type="integer", example=2, description="Parent SDM ID"),
+ *     @OA\Property(property="catatan", type="string", example="Staf ahli bidang IT", description="Additional notes"),
+ *     @OA\Property(property="tanggal_pemeliharaan", type="string", format="date-time", example="2024-12-01T00:00:00Z", description="Maintenance date"),
+ *     @OA\Property(property="last_maintenance_date", type="string", format="date-time", example="2024-06-01T00:00:00Z", description="Last maintenance date"),
+ *     @OA\Property(property="next_maintenance_date", type="string", format="date-time", example="2025-06-01T00:00:00Z", description="Next maintenance date"),
+ *     @OA\Property(
+ *         property="sertifikat",
+ *         type="array",
+ *         @OA\Items(type="object")
+ *     ),
+ *     @OA\Property(
+ *         property="unitKerja",
+ *         type="object"
+ *     ),
+ *     @OA\Property(
+ *         property="jabatanDetail",
+ *         type="object"
+ *     )
+ * )
+ */
+/**
+ * @OA\Schema(
+ *     schema="AssetSdmSertifikat",
+ *     title="Asset SDM Sertifikat Model",
+ *     description="Certificate information for SDM assets",
+ *     @OA\Property(property="id", type="integer", example=1, description="Certificate ID"),
+ *     @OA\Property(property="asset_sdm_id", type="integer", example=1, description="Asset SDM ID"),
+ *     @OA\Property(property="kompetensi_id", type="integer", example=1, description="Kompetensi ID"),
+ *     @OA\Property(property="nama", type="string", maxLength=255, example="Sertifikat Administrasi Jaringan Komputer", description="Certificate name"),
+ *     @OA\Property(property="lampiran", type="string", example="sertifikat/php-cert.pdf", description="File path"),
+ *     @OA\Property(property="created_at", type="string", format="date-time", example="2024-01-15T10:30:00Z", description="Creation timestamp"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time", example="2024-01-15T10:30:00Z", description="Last update timestamp"),
+ *     @OA\Property(
+ *         property="kompetensi",
+ *         type="object"
+ *     )
+ * )
+ */
+
 class AssetSdmController extends Controller
 {
     /**
@@ -81,9 +179,9 @@ class AssetSdmController extends Controller
         try {
             $perPage = $request->get('per_page', 10);
             $query = Asset::with([
-                'lokasi',
-                'dinas',
-                'assetSdm'
+                'unitKerja.dinas',
+                'assetSdm.jabatan',
+                'assetSdm.sertifikat.kompetensi'
             ])->whereHas('assetSdm'); // Only assets that have assetSdm relationship
 
             $user = Auth::user();
@@ -100,15 +198,14 @@ class AssetSdmController extends Controller
                 $query->where(function ($q) use ($search) {
                     $q->where('kode_bmd', 'like', "%{$search}%")
                         ->orWhere('nama_asset', 'like', "%{$search}%")
-                        ->orWhereHas('lokasi', function ($lokQ) use ($search) {
-                            $lokQ->where('nama', 'like', "%{$search}%");
-                        })
-                        ->orWhereHas('dinas', function ($dinQ) use ($search) {
-                            $dinQ->where('name', 'like', "%{$search}%");
+                        ->orWhereHas('unitKerja.dinas', function ($dinQ) use ($search) {
+                            $dinQ->where('nama', 'like', "%{$search}%");
                         })
                         ->orWhereHas('assetSdm', function ($sdmQ) use ($search) {
-                            $sdmQ->where('nip', 'like', "%{$search}%")
-                                ->orWhere('jabatan', 'like', "%{$search}%");
+                            $sdmQ->where('nip', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('assetSdm.jabatan', function ($jabQ) use ($search) {
+                            $jabQ->where('nama', 'like', "%{$search}%");
                         });
                 });
             }
@@ -153,6 +250,44 @@ class AssetSdmController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-sdm",
+     *     operationId="storeAssetSdm",
+     *     tags={"Asset SDM"},
+     *     summary="Create new SDM asset",
+     *     description="Create a new SDM asset with pending status. Includes NIP, position, and competency information.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID"),
+     *             @OA\Property(property="nama_asset", type="string", maxLength=255, example="Dr. Budi Santoso, S.T., M.T.", description="Asset name (person name)"),
+     *             @OA\Property(property="kode_bmd", type="string", maxLength=255, example="SDM-001", description="BMD code"),
+     *             @OA\Property(property="nomor_seri", type="string", maxLength=255, example="NIP-1985010112345678", description="Serial number/NIP"),
+     *             @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category"),
+     *             @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01", description="Maintenance date"),
+     *             @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months"),
+     *             @OA\Property(property="unit_kerja_id", type="integer", example=5, description="Unit kerja ID"),
+     *             @OA\Property(property="nip", type="string", maxLength=255, example="1985010112345678", description="NIP"),
+     *             @OA\Property(property="jabatan", type="string", maxLength=255, example="Kepala Seksi Pengembangan Sistem Informasi", description="Position/Jabatan"),
+     *             @OA\Property(property="sdm_parent_id", type="integer", example=2, description="Parent SDM ID"),
+     *             @OA\Property(property="catatan", type="string", example="Staf ahli bidang IT", description="Additional notes")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Asset created successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Asset SDM berhasil dibuat"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=422, description="Validation failed"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * Store a newly created SDM asset in storage
      */
     public function store(Request $request): JsonResponse
@@ -211,9 +346,9 @@ class AssetSdmController extends Controller
                 'status' => 'success',
                 'message' => 'Asset SDM berhasil dibuat',
                 'data' => $asset->load([
-                    'lokasi',
-                    'dinas',
-                    'assetSdm'
+                    'unitKerja.dinas',
+                    'assetSdm.jabatan',
+                    'assetSdm.sertifikat.kompetensi'
                 ])
             ], 201);
         } catch (ValidationException $e) {
@@ -235,15 +370,43 @@ class AssetSdmController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/api/asset-sdm/{id}",
+     *     operationId="showAssetSdm",
+     *     tags={"Asset SDM"},
+     *     summary="Get specific SDM asset",
+     *     description="Retrieve detailed information about a specific SDM asset including position, NIP, and competency information",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Asset retrieved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Asset SDM retrieved successfully"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * Display the specified SDM asset
      */
     public function show($id): JsonResponse
     {
         try {
             $asset = Asset::with([
-                'lokasi',
-                'dinas',
-                'assetSdm'
+                'unitKerja.dinas',
+                'assetSdm.jabatan',
+                'assetSdm.sertifikat.kompetensi'
             ])->whereHas('assetSdm')->findOrFail($id);
 
             return response()->json([
@@ -261,6 +424,52 @@ class AssetSdmController extends Controller
     }
 
     /**
+     * @OA\Put(
+     *     path="/api/asset-sdm/{id}",
+     *     operationId="updateAssetSdm",
+     *     tags={"Asset SDM"},
+     *     summary="Update existing SDM asset",
+     *     description="Update existing SDM asset information including position, NIP, and competency information",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID"),
+     *             @OA\Property(property="nama_asset", type="string", maxLength=255, example="Dr. Budi Santoso, S.T., M.T.", description="Asset name (person name)"),
+     *             @OA\Property(property="kode_bmd", type="string", maxLength=255, example="SDM-001", description="BMD code"),
+     *             @OA\Property(property="nomor_seri", type="string", maxLength=255, example="NIP-1985010112345678", description="Serial number/NIP"),
+     *             @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category"),
+     *             @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01", description="Maintenance date"),
+     *             @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months"),
+     *             @OA\Property(property="unit_kerja_id", type="integer", example=5, description="Unit kerja ID"),
+     *             @OA\Property(property="nip", type="string", maxLength=255, example="1985010112345678", description="NIP"),
+     *             @OA\Property(property="jabatan", type="string", maxLength=255, example="Kepala Seksi Pengembangan Sistem Informasi", description="Position/Jabatan"),
+     *             @OA\Property(property="sdm_parent_id", type="integer", example=2, description="Parent SDM ID"),
+     *             @OA\Property(property="catatan", type="string", example="Staf ahli bidang IT", description="Additional notes")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Asset updated successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Asset SDM berhasil diupdate"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Validation failed"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * Update the specified SDM asset in storage
      */
     public function update(Request $request, $id): JsonResponse
@@ -318,9 +527,9 @@ class AssetSdmController extends Controller
                 'status' => 'success',
                 'message' => 'Asset SDM berhasil diupdate',
                 'data' => $asset->load([
-                    'lokasi',
-                    'dinas',
-                    'assetSdm'
+                    'unitKerja.dinas',
+                    'assetSdm.jabatan',
+                    'assetSdm.sertifikat.kompetensi'
                 ])
             ], 200);
         } catch (ValidationException $e) {
@@ -342,6 +551,33 @@ class AssetSdmController extends Controller
     }
 
     /**
+     * @OA\Delete(
+     *     path="/api/asset-sdm/{id}",
+     *     operationId="destroyAssetSdm",
+     *     tags={"Asset SDM"},
+     *     summary="Delete SDM asset",
+     *     description="Permanently delete SDM asset and all related information",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Asset deleted successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Asset SDM 'Dr. Budi Santoso' berhasil dihapus")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * Remove the specified SDM asset from storage
      */
     public function destroy($id): JsonResponse
@@ -372,6 +608,35 @@ class AssetSdmController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-sdm/{id}/approve",
+     *     operationId="approveAssetSdm",
+     *     tags={"Asset SDM Workflow"},
+     *     summary="Approve pending SDM asset",
+     *     description="Approve a pending SDM asset and change status to 'aktif'. Only verifikator can approve assets from their dinas.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Asset approved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Pengajuan asset berhasil disetujui"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Asset not in pending status"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * APPROVE PENGAJUAN ASSET
      */
     public function approve($id): JsonResponse
@@ -396,9 +661,9 @@ class AssetSdmController extends Controller
                 'status' => 'success',
                 'message' => 'Pengajuan asset berhasil disetujui',
                 'data' => $asset->load([
-                    'lokasi',
-                    'dinas',
-                    'assetSdm'
+                    'unitKerja.dinas',
+                    'assetSdm.jabatan',
+                    'assetSdm.sertifikat.kompetensi'
                 ])
             ], 200);
         } catch (\Exception $e) {
@@ -412,6 +677,35 @@ class AssetSdmController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-sdm/{id}/reject",
+     *     operationId="rejectAssetSdm",
+     *     tags={"Asset SDM Workflow"},
+     *     summary="Reject pending SDM asset",
+     *     description="Reject a pending SDM asset and change status to 'ditolak'. Only verifikator can reject assets from their dinas.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Asset rejected successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Pengajuan asset ditolak"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Asset not in pending status"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * REJECT PENGAJUAN ASSET
      */
     public function reject($id): JsonResponse
@@ -436,9 +730,9 @@ class AssetSdmController extends Controller
                 'status' => 'success',
                 'message' => 'Pengajuan asset ditolak',
                 'data' => $asset->load([
-                    'lokasi',
-                    'dinas',
-                    'assetSdm.unitKerja'
+                    'unitKerja.dinas',
+                    'assetSdm.jabatan',
+                    'assetSdm.sertifikat.kompetensi'
                 ])
             ], 200);
         } catch (\Exception $e) {
@@ -452,6 +746,35 @@ class AssetSdmController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-sdm/{id}/maintenance/start",
+     *     operationId="startMaintenanceAssetSdm",
+     *     tags={"Asset SDM Workflow"},
+     *     summary="Start maintenance for SDM asset",
+     *     description="Change SDM asset status from 'aktif' to 'pemeliharaan'. Only active assets can enter maintenance for competency updates.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Maintenance started successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Asset berhasil masuk status pemeliharaan"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Asset not in active status"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * START MAINTENANCE
      */
     public function startMaintenance($id): JsonResponse
@@ -525,6 +848,35 @@ class AssetSdmController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-sdm/{id}/decommission/propose",
+     *     operationId="proposeDecommissionAssetSdm",
+     *     tags={"Asset SDM Workflow"},
+     *     summary="Propose SDM asset for decommission",
+     *     description="Propose an active SDM asset for decommission and change status to 'non_aktif'. Only active assets can be proposed for decommission.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Decommission proposed successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Pengajuan decommission berhasil"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Asset not in active status"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * PROPOSE DECOMMISSION
      */
     public function proposeDecommission($id): JsonResponse
@@ -619,6 +971,35 @@ class AssetSdmController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-sdm/{id}/disposal/propose",
+     *     operationId="proposeDisposalAssetSdm",
+     *     tags={"Asset SDM Workflow"},
+     *     summary="Propose SDM asset for disposal",
+     *     description="Propose a non-active SDM asset for disposal and change status to 'dihapus'. Only non-active assets can be proposed for disposal.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Disposal proposed successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Pengajuan disposal berhasil"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Asset not in non-active status"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * PROPOSE DISPOSAL
      */
     public function proposeDisposal($id): JsonResponse

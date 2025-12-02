@@ -20,6 +20,100 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Exception;
 
+/**
+ * @OA\Schema(
+ *     schema="Lokasi",
+ *     title="Lokasi",
+ *     description="Lokasi model",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="nama", type="string", example="Gedung Utama Lantai 1 - Lobby & Front Office"),
+ *     @OA\Property(property="alamat", type="string", example="Jl. Jend. Sudirman No.1, Jakarta Selatan, DKI Jakarta, Indonesia"),
+ *     @OA\Property(property="latitude", type="string", example="-6.200000"),
+ *     @OA\Property(property="longitude", type="string", example="106.816666")
+ * )
+ */
+/**
+ * @OA\Schema(
+ *     schema="Dinas",
+ *     title="Dinas",
+ *     description="Dinas model",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="nama", type="string", example="Dinas Kesehatan")
+ * )
+ */
+/**
+ * @OA\Schema(
+ *     schema="SubKategori",
+ *     title="SubKategori",
+ *     description="Sub Kategori model",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="nama", type="string", example="Server")
+ * )
+ */
+/**
+ * @OA\Schema(
+ *     schema="User",
+ *     title="User",
+ *     description="User model",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="name", type="string", example="Diskominfo"),
+ *     @OA\Property(property="username", type="string", example="diskominfo"),
+ *     @OA\Property(property="email", type="string", example="diskominfo@diskominfo.go.id")
+ * )
+ */
+/**
+ * @OA\Schema(
+ *     schema="Vendor",
+ *     title="Vendor",
+ *     description="Vendor model",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="nama", type="string", example="PT Dell Indonesia")
+ * )
+ */
+/**
+ * @OA\Schema(
+ *     schema="AssetBarang",
+ *     title="Asset Barang Model",
+ *     description="Asset Barang model with relationships",
+ *     @OA\Property(property="id", type="integer", example=1, description="Asset ID"),
+ *     @OA\Property(property="unit_kerja_id", type="integer", example=1, description="Unit Kerja ID"),
+ *     @OA\Property(property="nama_asset", type="string", maxLength=255, example="Laptop Dell Latitude 5420", description="Asset name"),
+ *     @OA\Property(property="kode_bmd", type="string", maxLength=255, example="BRG-2024-001", description="BMD code"),
+ *     @OA\Property(property="nomor_seri", type="string", maxLength=255, example="DELL5420SN001", description="Serial number"),
+ *     @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category"),
+ *     @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01", description="Maintenance date"),
+ *     @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months"),
+ *     @OA\Property(property="status", type="string", enum={"pending", "aktif", "non_aktif", "pemeliharaan", "dihapus", "ditolak"}, example="pending", description="Asset status"),
+ *     @OA\Property(property="created_at", type="string", format="date-time", example="2024-01-15T10:30:00Z", description="Creation timestamp"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time", example="2024-01-15T10:30:00Z", description="Last update timestamp"),
+ *     @OA\Property(property="lokasi", type="object"),
+ *     @OA\Property(property="dinas", type="object"),
+ *     @OA\Property(property="assetBarang", type="object")
+ * )
+ */
+/**
+ * @OA\Schema(
+ *     schema="AssetBarangDetail",
+ *     title="Asset Barang Detail Model",
+ *     description="Detailed Asset Barang information",
+ *     @OA\Property(property="id", type="integer", example=1, description="Asset Barang detail ID"),
+ *     @OA\Property(property="asset_id", type="integer", example=1, description="Main Asset ID"),
+ *     @OA\Property(property="sub_kategori_id", type="integer", example=1, description="Sub-category ID"),
+ *     @OA\Property(property="penanggung_jawab", type="string", example="Diskominfo", description="Responsible person name"),
+ *     @OA\Property(property="vendor_id", type="integer", example=1, description="Vendor ID"),
+ *     @OA\Property(property="nilai_perolehan", type="integer", example=15000000, description="Acquisition value"),
+ *     @OA\Property(property="tanggal_perolehan", type="string", format="date", example="2023-01-15", description="Acquisition date"),
+ *     @OA\Property(property="kondisi", type="string", example="baik", description="Asset condition"),
+ *     @OA\Property(property="lampiran_file", type="string", example="asset-barang/lampiran/document.pdf", description="File path"),
+ *     @OA\Property(property="lampiran_link", type="string", example="https://www.arise.com/", description="External link URL"),
+ *     @OA\Property(property="keterangan", type="string", example="Laptop untuk keperluan administrasi kantor", description="Notes"),
+ *     @OA\Property(property="asset_parent_id", type="integer", example=2, description="Parent Asset ID"),
+ *     @OA\Property(property="subKategori", type="object"),
+ *     @OA\Property(property="penanggungJawab", type="object"),
+ *     @OA\Property(property="vendor", type="object")
+ * )
+ */
+
 class AssetBarangController extends Controller
 {
     /**
@@ -92,9 +186,8 @@ class AssetBarangController extends Controller
         try {
             $perPage = $request->get('per_page', 10);
             $query = Asset::with([
-                'lokasi',
-                'dinas',
-                'assetBarang.penanggungJawab',
+                'unitKerja.dinas',
+                'assetBarang.lokasi',
                 'assetBarang.vendor',
                 'assetBarang.subKategori'
             ])->whereHas('assetBarang'); // Only assets that have assetBarang relationship
@@ -173,6 +266,62 @@ class AssetBarangController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-barang",
+     *     operationId="storeAssetBarang",
+     *     tags={"Asset Barang"},
+     *     summary="Create new barang asset",
+     *     description="Create a new barang asset with pending status. File uploads supported.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID"),
+     *             @OA\Property(property="nama_asset", type="string", maxLength=255, example="Laptop Dell Latitude 5420", description="Asset name"),
+     *             @OA\Property(property="kode_bmd", type="string", maxLength=255, example="BRG-001", description="BMD code"),
+     *             @OA\Property(property="nomor_seri", type="string", maxLength=255, example="DL5420-001", description="Serial number"),
+     *             @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category"),
+     *             @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01", description="Maintenance date"),
+     *             @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months"),
+     *             @OA\Property(property="sub_kategori_id", type="integer", example=1, description="Sub-category ID"),
+     *             @OA\Property(property="penanggung_jawab", type="integer", example=5, description="Responsible person ID"),
+     *             @OA\Property(property="vendor_id", type="integer", example=3, description="Vendor ID"),
+     *             @OA\Property(property="nilai_perolehan", type="integer", minimum=0, example=15000000, description="Acquisition value"),
+     *             @OA\Property(property="lampiran_link", type="string", format="url", example="https://example.com/spec.pdf", description="Attachment URL")
+     *         ),
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 @OA\Property(property="lokasi_id", type="integer", example=1),
+     *                 @OA\Property(property="nama_asset", type="string", maxLength=255, example="Laptop Dell Latitude 5420"),
+     *                 @OA\Property(property="kode_bmd", type="string", maxLength=255, example="BRG-001"),
+     *                 @OA\Property(property="nomor_seri", type="string", maxLength=255, example="DL5420-001"),
+     *                 @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti"),
+     *                 @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01"),
+     *                 @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12),
+     *                 @OA\Property(property="sub_kategori_id", type="integer", example=1),
+     *                 @OA\Property(property="penanggung_jawab", type="integer", example=5),
+     *                 @OA\Property(property="vendor_id", type="integer", example=3),
+     *                 @OA\Property(property="nilai_perolehan", type="integer", minimum=0, example=15000000),
+     *                 @OA\Property(property="lampiran_link", type="string", format="url", example="https://example.com/spec.pdf"),
+     *                 @OA\Property(property="lampiran_file", type="string", format="binary", description="Attachment file (PDF, JPG, JPEG, PNG, max 5MB)")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Asset created successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Asset Barang berhasil dibuat"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=422, description="Validation failed"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * Store a newly created Barang asset in storage
      */
     public function store(Request $request): JsonResponse
@@ -241,8 +390,8 @@ class AssetBarangController extends Controller
                 'status' => 'success',
                 'message' => 'Asset Barang berhasil dibuat',
                 'data' => $asset->load([
-                    'lokasi',
-                    'dinas',
+                    'unitKerja.dinas',
+                    'assetBarang.lokasi',
                     'assetBarang.penanggungJawab',
                     'assetBarang.vendor',
                     'assetBarang.subKategori'
@@ -272,15 +421,42 @@ class AssetBarangController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/api/asset-barang/{id}",
+     *     operationId="showAssetBarang",
+     *     tags={"Asset Barang"},
+     *     summary="Get specific barang asset",
+     *     description="Retrieve detailed information about a specific barang asset including relationships",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Asset retrieved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Asset Barang retrieved successfully"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * Display the specified Barang asset
      */
     public function show($id): JsonResponse
     {
         try {
             $asset = Asset::with([
-                'lokasi',
-                'dinas',
-                'assetBarang.penanggungJawab',
+                'unitKerja.dinas',
+                'assetBarang.lokasi',
                 'assetBarang.vendor',
                 'assetBarang.subKategori'
             ])->whereHas('assetBarang')->findOrFail($id);
@@ -300,6 +476,70 @@ class AssetBarangController extends Controller
     }
 
     /**
+     * @OA\Put(
+     *     path="/api/asset-barang/{id}",
+     *     operationId="updateAssetBarang",
+     *     tags={"Asset Barang"},
+     *     summary="Update existing barang asset",
+     *     description="Update existing barang asset information. File upload will replace existing file.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID"),
+     *             @OA\Property(property="nama_asset", type="string", maxLength=255, example="Laptop Dell Latitude 5420", description="Asset name"),
+     *             @OA\Property(property="kode_bmd", type="string", maxLength=255, example="BRG-001", description="BMD code"),
+     *             @OA\Property(property="nomor_seri", type="string", maxLength=255, example="DL5420-001", description="Serial number"),
+     *             @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category"),
+     *             @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01", description="Maintenance date"),
+     *             @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months"),
+     *             @OA\Property(property="sub_kategori_id", type="integer", example=1, description="Sub-category ID"),
+     *             @OA\Property(property="penanggung_jawab", type="integer", example=5, description="Responsible person ID"),
+     *             @OA\Property(property="vendor_id", type="integer", example=3, description="Vendor ID"),
+     *             @OA\Property(property="nilai_perolehan", type="integer", minimum=0, example=15000000, description="Acquisition value"),
+     *             @OA\Property(property="lampiran_link", type="string", format="url", example="https://example.com/spec.pdf", description="Attachment URL")
+     *         ),
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 @OA\Property(property="lokasi_id", type="integer", example=1),
+     *                 @OA\Property(property="nama_asset", type="string", maxLength=255, example="Laptop Dell Latitude 5420"),
+     *                 @OA\Property(property="kode_bmd", type="string", maxLength=255, example="BRG-001"),
+     *                 @OA\Property(property="nomor_seri", type="string", maxLength=255, example="DL5420-001"),
+     *                 @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti"),
+     *                 @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01"),
+     *                 @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12),
+     *                 @OA\Property(property="sub_kategori_id", type="integer", example=1),
+     *                 @OA\Property(property="penanggung_jawab", type="integer", example=5),
+     *                 @OA\Property(property="vendor_id", type="integer", example=3),
+     *                 @OA\Property(property="nilai_perolehan", type="integer", minimum=0, example=15000000),
+     *                 @OA\Property(property="lampiran_link", type="string", format="url", example="https://example.com/spec.pdf"),
+     *                 @OA\Property(property="lampiran_file", type="string", format="binary", description="Attachment file (PDF, JPG, JPEG, PNG, max 5MB)")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Asset updated successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Asset Barang berhasil diupdate"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Validation failed"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * Update the specified Barang asset in storage
      */
     public function update(Request $request, $id): JsonResponse
@@ -370,8 +610,8 @@ class AssetBarangController extends Controller
                 'status' => 'success',
                 'message' => 'Asset Barang berhasil diupdate',
                 'data' => $asset->load([
-                    'lokasi',
-                    'dinas',
+                    'unitKerja.dinas',
+                    'assetBarang.lokasi',
                     'assetBarang.penanggungJawab',
                     'assetBarang.vendor',
                     'assetBarang.subKategori'
@@ -401,6 +641,33 @@ class AssetBarangController extends Controller
     }
 
     /**
+     * @OA\Delete(
+     *     path="/api/asset-barang/{id}",
+     *     operationId="destroyAssetBarang",
+     *     tags={"Asset Barang"},
+     *     summary="Delete barang asset",
+     *     description="Permanently delete barang asset and its file attachments",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Asset deleted successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Asset Barang 'Laptop Dell' berhasil dihapus")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * Remove the specified Barang asset from storage
      */
     public function destroy($id): JsonResponse
@@ -439,6 +706,35 @@ class AssetBarangController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-barang/{id}/approve",
+     *     operationId="approveAssetBarang",
+     *     tags={"Asset Barang Workflow"},
+     *     summary="Approve pending asset",
+     *     description="Approve a pending asset and change status to 'aktif'. Only verifikator can approve assets from their dinas.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Asset approved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Pengajuan asset berhasil disetujui"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Asset not in pending status"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * APPROVE PENGAJUAN ASSET
      */
     public function approve($id): JsonResponse
@@ -463,8 +759,8 @@ class AssetBarangController extends Controller
                 'status' => 'success',
                 'message' => 'Pengajuan asset berhasil disetujui',
                 'data' => $asset->load([
-                    'lokasi',
-                    'dinas',
+                    'unitKerja.dinas',
+                    'assetBarang.lokasi',
                     'assetBarang.penanggungJawab',
                     'assetBarang.vendor',
                     'assetBarang.subKategori'
@@ -481,6 +777,35 @@ class AssetBarangController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-barang/{id}/reject",
+     *     operationId="rejectAssetBarang",
+     *     tags={"Asset Barang Workflow"},
+     *     summary="Reject pending asset",
+     *     description="Reject a pending asset and change status to 'ditolak'. Only verifikator can reject assets from their dinas.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Asset rejected successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Pengajuan asset ditolak"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Asset not in pending status"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * REJECT PENGAJUAN ASSET
      */
     public function reject($id): JsonResponse
@@ -505,8 +830,8 @@ class AssetBarangController extends Controller
                 'status' => 'success',
                 'message' => 'Pengajuan asset ditolak',
                 'data' => $asset->load([
-                    'lokasi',
-                    'dinas',
+                    'unitKerja.dinas',
+                    'assetBarang.lokasi',
                     'assetBarang.penanggungJawab',
                     'assetBarang.vendor',
                     'assetBarang.subKategori'
@@ -523,6 +848,35 @@ class AssetBarangController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-barang/{id}/maintenance/start",
+     *     operationId="startMaintenanceAssetBarang",
+     *     tags={"Asset Barang Workflow"},
+     *     summary="Start maintenance for asset",
+     *     description="Change asset status from 'aktif' to 'pemeliharaan'. Only active assets can enter maintenance.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Maintenance started successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Asset berhasil masuk status pemeliharaan"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Asset not in active status"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * START MAINTENANCE
      */
     public function startMaintenance($id): JsonResponse
@@ -560,6 +914,35 @@ class AssetBarangController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-barang/{id}/maintenance/complete",
+     *     operationId="completeMaintenanceAssetBarang",
+     *     tags={"Asset Barang Workflow"},
+     *     summary="Complete maintenance for asset",
+     *     description="Change asset status from 'pemeliharaan' to 'aktif'. Only assets in maintenance can be completed.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Maintenance completed successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Pemeliharaan selesai"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Asset not in maintenance status"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * COMPLETE MAINTENANCE
      */
     public function completeMaintenance(Request $request, $id): JsonResponse
@@ -596,6 +979,35 @@ class AssetBarangController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-barang/{id}/decommission/propose",
+     *     operationId="proposeDecommissionAssetBarang",
+     *     tags={"Asset Barang Workflow"},
+     *     summary="Propose asset for decommission",
+     *     description="Propose an active asset for decommission and change status to 'non_aktif'. Only active assets can be proposed for decommission.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Decommission proposed successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Pengajuan decommission berhasil"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Asset not in active status"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * PROPOSE DECOMMISSION
      */
     public function proposeDecommission($id): JsonResponse
@@ -690,6 +1102,35 @@ class AssetBarangController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/api/asset-barang/{id}/disposal/propose",
+     *     operationId="proposeDisposalAssetBarang",
+     *     tags={"Asset Barang Workflow"},
+     *     summary="Propose asset for disposal",
+     *     description="Propose a non-active asset for disposal and change status to 'dihapus'. Only non-active assets can be proposed for disposal.",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Asset ID",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Disposal proposed successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Pengajuan disposal berhasil"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=404, description="Asset not found"),
+     *     @OA\Response(response=422, description="Asset not in non-active status"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     *
      * PROPOSE DISPOSAL
      */
     public function proposeDisposal($id): JsonResponse

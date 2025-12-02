@@ -849,6 +849,940 @@
                         "bearerAuth": []
                     }
                 ]
+            },
+            "post": {
+                "tags": [
+                    "Asset Barang"
+                ],
+                "summary": "Create new barang asset",
+                "description": "Create a new barang asset with pending status. File uploads supported.",
+                "operationId": "storeAssetBarang",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "lokasi_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nama_asset": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Laptop Dell Latitude 5420"
+                                    },
+                                    "kode_bmd": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "BRG-001"
+                                    },
+                                    "nomor_seri": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "DL5420-001"
+                                    },
+                                    "kategori": {
+                                        "type": "string",
+                                        "enum": [
+                                            "ti",
+                                            "non-ti"
+                                        ],
+                                        "example": "ti"
+                                    },
+                                    "tanggal_pemeliharaan": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2024-12-01"
+                                    },
+                                    "periode_pemeliharaan": {
+                                        "type": "integer",
+                                        "enum": [
+                                            3,
+                                            6,
+                                            12
+                                        ],
+                                        "example": 12
+                                    },
+                                    "sub_kategori_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "penanggung_jawab": {
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "vendor_id": {
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "nilai_perolehan": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "example": 15000000
+                                    },
+                                    "lampiran_link": {
+                                        "type": "string",
+                                        "format": "url",
+                                        "example": "https://example.com/spec.pdf"
+                                    },
+                                    "lampiran_file": {
+                                        "description": "Attachment file (PDF, JPG, JPEG, PNG, max 5MB)",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "lokasi_id": {
+                                        "description": "Location ID",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nama_asset": {
+                                        "description": "Asset name",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Laptop Dell Latitude 5420"
+                                    },
+                                    "kode_bmd": {
+                                        "description": "BMD code",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "BRG-001"
+                                    },
+                                    "nomor_seri": {
+                                        "description": "Serial number",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "DL5420-001"
+                                    },
+                                    "kategori": {
+                                        "description": "Asset category",
+                                        "type": "string",
+                                        "enum": [
+                                            "ti",
+                                            "non-ti"
+                                        ],
+                                        "example": "ti"
+                                    },
+                                    "tanggal_pemeliharaan": {
+                                        "description": "Maintenance date",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2024-12-01"
+                                    },
+                                    "periode_pemeliharaan": {
+                                        "description": "Maintenance period in months",
+                                        "type": "integer",
+                                        "enum": [
+                                            3,
+                                            6,
+                                            12
+                                        ],
+                                        "example": 12
+                                    },
+                                    "sub_kategori_id": {
+                                        "description": "Sub-category ID",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "penanggung_jawab": {
+                                        "description": "Responsible person ID",
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "vendor_id": {
+                                        "description": "Vendor ID",
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "nilai_perolehan": {
+                                        "description": "Acquisition value",
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "example": 15000000
+                                    },
+                                    "lampiran_link": {
+                                        "description": "Attachment URL",
+                                        "type": "string",
+                                        "format": "url",
+                                        "example": "https://example.com/spec.pdf"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Asset created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset Barang berhasil dibuat"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-barang/{id}": {
+            "get": {
+                "tags": [
+                    "Asset Barang"
+                ],
+                "summary": "Get specific barang asset",
+                "description": "Retrieve detailed information about a specific barang asset including relationships",
+                "operationId": "showAssetBarang",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset Barang retrieved successfully"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Asset Barang"
+                ],
+                "summary": "Update existing barang asset",
+                "description": "Update existing barang asset information. File upload will replace existing file.",
+                "operationId": "updateAssetBarang",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "lokasi_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nama_asset": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Laptop Dell Latitude 5420"
+                                    },
+                                    "kode_bmd": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "BRG-001"
+                                    },
+                                    "nomor_seri": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "DL5420-001"
+                                    },
+                                    "kategori": {
+                                        "type": "string",
+                                        "enum": [
+                                            "ti",
+                                            "non-ti"
+                                        ],
+                                        "example": "ti"
+                                    },
+                                    "tanggal_pemeliharaan": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2024-12-01"
+                                    },
+                                    "periode_pemeliharaan": {
+                                        "type": "integer",
+                                        "enum": [
+                                            3,
+                                            6,
+                                            12
+                                        ],
+                                        "example": 12
+                                    },
+                                    "sub_kategori_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "penanggung_jawab": {
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "vendor_id": {
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "nilai_perolehan": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "example": 15000000
+                                    },
+                                    "lampiran_link": {
+                                        "type": "string",
+                                        "format": "url",
+                                        "example": "https://example.com/spec.pdf"
+                                    },
+                                    "lampiran_file": {
+                                        "description": "Attachment file (PDF, JPG, JPEG, PNG, max 5MB)",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "lokasi_id": {
+                                        "description": "Location ID",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nama_asset": {
+                                        "description": "Asset name",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Laptop Dell Latitude 5420"
+                                    },
+                                    "kode_bmd": {
+                                        "description": "BMD code",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "BRG-001"
+                                    },
+                                    "nomor_seri": {
+                                        "description": "Serial number",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "DL5420-001"
+                                    },
+                                    "kategori": {
+                                        "description": "Asset category",
+                                        "type": "string",
+                                        "enum": [
+                                            "ti",
+                                            "non-ti"
+                                        ],
+                                        "example": "ti"
+                                    },
+                                    "tanggal_pemeliharaan": {
+                                        "description": "Maintenance date",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2024-12-01"
+                                    },
+                                    "periode_pemeliharaan": {
+                                        "description": "Maintenance period in months",
+                                        "type": "integer",
+                                        "enum": [
+                                            3,
+                                            6,
+                                            12
+                                        ],
+                                        "example": 12
+                                    },
+                                    "sub_kategori_id": {
+                                        "description": "Sub-category ID",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "penanggung_jawab": {
+                                        "description": "Responsible person ID",
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "vendor_id": {
+                                        "description": "Vendor ID",
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "nilai_perolehan": {
+                                        "description": "Acquisition value",
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "example": 15000000
+                                    },
+                                    "lampiran_link": {
+                                        "description": "Attachment URL",
+                                        "type": "string",
+                                        "format": "url",
+                                        "example": "https://example.com/spec.pdf"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Asset updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset Barang berhasil diupdate"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Asset Barang"
+                ],
+                "summary": "Delete barang asset",
+                "description": "Permanently delete barang asset and its file attachments",
+                "operationId": "destroyAssetBarang",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset Barang 'Laptop Dell' berhasil dihapus"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-barang/{id}/approve": {
+            "post": {
+                "tags": [
+                    "Asset Barang Workflow"
+                ],
+                "summary": "Approve pending asset",
+                "description": "Approve a pending asset and change status to 'aktif'. Only verifikator can approve assets from their dinas.",
+                "operationId": "approveAssetBarang",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset approved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pengajuan asset berhasil disetujui"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset not in pending status"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-barang/{id}/reject": {
+            "post": {
+                "tags": [
+                    "Asset Barang Workflow"
+                ],
+                "summary": "Reject pending asset",
+                "description": "Reject a pending asset and change status to 'ditolak'. Only verifikator can reject assets from their dinas.",
+                "operationId": "rejectAssetBarang",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset rejected successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pengajuan asset ditolak"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset not in pending status"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-barang/{id}/maintenance/start": {
+            "post": {
+                "tags": [
+                    "Asset Barang Workflow"
+                ],
+                "summary": "Start maintenance for asset",
+                "description": "Change asset status from 'aktif' to 'pemeliharaan'. Only active assets can enter maintenance.",
+                "operationId": "startMaintenanceAssetBarang",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Maintenance started successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset berhasil masuk status pemeliharaan"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset not in active status"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-barang/{id}/maintenance/complete": {
+            "post": {
+                "tags": [
+                    "Asset Barang Workflow"
+                ],
+                "summary": "Complete maintenance for asset",
+                "description": "Change asset status from 'pemeliharaan' to 'aktif'. Only assets in maintenance can be completed.",
+                "operationId": "completeMaintenanceAssetBarang",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Maintenance completed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pemeliharaan selesai"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset not in maintenance status"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-barang/{id}/decommission/propose": {
+            "post": {
+                "tags": [
+                    "Asset Barang Workflow"
+                ],
+                "summary": "Propose asset for decommission",
+                "description": "Propose an active asset for decommission and change status to 'non_aktif'. Only active assets can be proposed for decommission.",
+                "operationId": "proposeDecommissionAssetBarang",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Decommission proposed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pengajuan decommission berhasil"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset not in active status"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-barang/{id}/disposal/propose": {
+            "post": {
+                "tags": [
+                    "Asset Barang Workflow"
+                ],
+                "summary": "Propose asset for disposal",
+                "description": "Propose a non-active asset for disposal and change status to 'dihapus'. Only non-active assets can be proposed for disposal.",
+                "operationId": "proposeDisposalAssetBarang",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Disposal proposed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pengajuan disposal berhasil"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset not in non-active status"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/api/assets/{asset}/lifecycle/maintenance/start": {
@@ -1395,6 +2329,726 @@
                     },
                     "401": {
                         "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Asset SDM"
+                ],
+                "summary": "Create new SDM asset",
+                "description": "Create a new SDM asset with pending status. Includes NIP, position, and competency information.",
+                "operationId": "storeAssetSdm",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "lokasi_id": {
+                                        "description": "Location ID",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nama_asset": {
+                                        "description": "Asset name (person name)",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Dr. Budi Santoso, S.T., M.T."
+                                    },
+                                    "kode_bmd": {
+                                        "description": "BMD code",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "SDM-001"
+                                    },
+                                    "nomor_seri": {
+                                        "description": "Serial number/NIP",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "NIP-1985010112345678"
+                                    },
+                                    "kategori": {
+                                        "description": "Asset category",
+                                        "type": "string",
+                                        "enum": [
+                                            "ti",
+                                            "non-ti"
+                                        ],
+                                        "example": "ti"
+                                    },
+                                    "tanggal_pemeliharaan": {
+                                        "description": "Maintenance date",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2024-12-01"
+                                    },
+                                    "periode_pemeliharaan": {
+                                        "description": "Maintenance period in months",
+                                        "type": "integer",
+                                        "enum": [
+                                            3,
+                                            6,
+                                            12
+                                        ],
+                                        "example": 12
+                                    },
+                                    "unit_kerja_id": {
+                                        "description": "Unit kerja ID",
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "nip": {
+                                        "description": "NIP",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "1985010112345678"
+                                    },
+                                    "jabatan": {
+                                        "description": "Position/Jabatan",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Kepala Seksi Pengembangan Sistem Informasi"
+                                    },
+                                    "sdm_parent_id": {
+                                        "description": "Parent SDM ID",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "catatan": {
+                                        "description": "Additional notes",
+                                        "type": "string",
+                                        "example": "Staf ahli bidang IT"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Asset created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset SDM berhasil dibuat"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-sdm/{id}": {
+            "get": {
+                "tags": [
+                    "Asset SDM"
+                ],
+                "summary": "Get specific SDM asset",
+                "description": "Retrieve detailed information about a specific SDM asset including position, NIP, and competency information",
+                "operationId": "showAssetSdm",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset SDM retrieved successfully"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Asset SDM"
+                ],
+                "summary": "Update existing SDM asset",
+                "description": "Update existing SDM asset information including position, NIP, and competency information",
+                "operationId": "updateAssetSdm",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "lokasi_id": {
+                                        "description": "Location ID",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nama_asset": {
+                                        "description": "Asset name (person name)",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Dr. Budi Santoso, S.T., M.T."
+                                    },
+                                    "kode_bmd": {
+                                        "description": "BMD code",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "SDM-001"
+                                    },
+                                    "nomor_seri": {
+                                        "description": "Serial number/NIP",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "NIP-1985010112345678"
+                                    },
+                                    "kategori": {
+                                        "description": "Asset category",
+                                        "type": "string",
+                                        "enum": [
+                                            "ti",
+                                            "non-ti"
+                                        ],
+                                        "example": "ti"
+                                    },
+                                    "tanggal_pemeliharaan": {
+                                        "description": "Maintenance date",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2024-12-01"
+                                    },
+                                    "periode_pemeliharaan": {
+                                        "description": "Maintenance period in months",
+                                        "type": "integer",
+                                        "enum": [
+                                            3,
+                                            6,
+                                            12
+                                        ],
+                                        "example": 12
+                                    },
+                                    "unit_kerja_id": {
+                                        "description": "Unit kerja ID",
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "nip": {
+                                        "description": "NIP",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "1985010112345678"
+                                    },
+                                    "jabatan": {
+                                        "description": "Position/Jabatan",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Kepala Seksi Pengembangan Sistem Informasi"
+                                    },
+                                    "sdm_parent_id": {
+                                        "description": "Parent SDM ID",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "catatan": {
+                                        "description": "Additional notes",
+                                        "type": "string",
+                                        "example": "Staf ahli bidang IT"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Asset updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset SDM berhasil diupdate"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Asset SDM"
+                ],
+                "summary": "Delete SDM asset",
+                "description": "Permanently delete SDM asset and all related information",
+                "operationId": "destroyAssetSdm",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset SDM 'Dr. Budi Santoso' berhasil dihapus"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-sdm/{id}/approve": {
+            "post": {
+                "tags": [
+                    "Asset SDM Workflow"
+                ],
+                "summary": "Approve pending SDM asset",
+                "description": "Approve a pending SDM asset and change status to 'aktif'. Only verifikator can approve assets from their dinas.",
+                "operationId": "approveAssetSdm",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset approved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pengajuan asset berhasil disetujui"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset not in pending status"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-sdm/{id}/reject": {
+            "post": {
+                "tags": [
+                    "Asset SDM Workflow"
+                ],
+                "summary": "Reject pending SDM asset",
+                "description": "Reject a pending SDM asset and change status to 'ditolak'. Only verifikator can reject assets from their dinas.",
+                "operationId": "rejectAssetSdm",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Asset rejected successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pengajuan asset ditolak"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset not in pending status"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-sdm/{id}/maintenance/start": {
+            "post": {
+                "tags": [
+                    "Asset SDM Workflow"
+                ],
+                "summary": "Start maintenance for SDM asset",
+                "description": "Change SDM asset status from 'aktif' to 'pemeliharaan'. Only active assets can enter maintenance for competency updates.",
+                "operationId": "startMaintenanceAssetSdm",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Maintenance started successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Asset berhasil masuk status pemeliharaan"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset not in active status"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-sdm/{id}/decommission/propose": {
+            "post": {
+                "tags": [
+                    "Asset SDM Workflow"
+                ],
+                "summary": "Propose SDM asset for decommission",
+                "description": "Propose an active SDM asset for decommission and change status to 'non_aktif'. Only active assets can be proposed for decommission.",
+                "operationId": "proposeDecommissionAssetSdm",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Decommission proposed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pengajuan decommission berhasil"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset not in active status"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/asset-sdm/{id}/disposal/propose": {
+            "post": {
+                "tags": [
+                    "Asset SDM Workflow"
+                ],
+                "summary": "Propose SDM asset for disposal",
+                "description": "Propose a non-active SDM asset for disposal and change status to 'dihapus'. Only non-active assets can be proposed for disposal.",
+                "operationId": "proposeDisposalAssetSdm",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Asset ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Disposal proposed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pengajuan disposal berhasil"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Asset not found"
+                    },
+                    "422": {
+                        "description": "Asset not in non-active status"
                     },
                     "500": {
                         "description": "Server Error"
@@ -2686,17 +4340,6 @@
                 "summary": "Get list of all work units",
                 "description": "Returns list of all registered work units. Optional filter by dinas_id.",
                 "operationId": "getUnitKerjaList",
-                "parameters": [
-                    {
-                        "name": "dinas_id",
-                        "in": "query",
-                        "description": "Filter by dinas_id",
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "Work units retrieved successfully",
@@ -2716,9 +4359,9 @@
                                                         "type": "integer",
                                                         "example": 1
                                                     },
-                                                    "name": {
+                                                    "nama": {
                                                         "type": "string",
-                                                        "example": "Bidang Infrastruktur"
+                                                        "example": "Sekretariat Dinas Kesehatan"
                                                     },
                                                     "dinas_id": {
                                                         "type": "integer",
@@ -2738,9 +4381,9 @@
                                                                 "type": "integer",
                                                                 "example": 1
                                                             },
-                                                            "name": {
+                                                            "nama": {
                                                                 "type": "string",
-                                                                "example": "Dinas Komunikasi dan Informatika"
+                                                                "example": "Dinas Kesehatan"
                                                             }
                                                         },
                                                         "type": "object",
@@ -2799,9 +4442,9 @@
                                                     "type": "integer",
                                                     "example": 1
                                                 },
-                                                "name": {
+                                                "nama": {
                                                     "type": "string",
-                                                    "example": "Bidang Infrastruktur"
+                                                    "example": "Sekretariat Dinas Kesehatan"
                                                 },
                                                 "dinas_id": {
                                                     "type": "integer",
@@ -2821,9 +4464,9 @@
                                                             "type": "integer",
                                                             "example": 1
                                                         },
-                                                        "name": {
+                                                        "nama": {
                                                             "type": "string",
-                                                            "example": "Dinas Komunikasi dan Informatika"
+                                                            "example": "Dinas Kesehatan"
                                                         }
                                                     },
                                                     "type": "object",
@@ -3159,9 +4802,9 @@
                                 ],
                                 "properties": {
                                     "login": {
-                                        "description": "Email or username. Available test accounts: diskominfo@example.com (or username: diskominfo), opd@dinkominfo.go.id (opd_kominfo), opd@dinkes.go.id (opd_kesehatan), verifikator@dinkominfo.go.id (verif_kominfo), verifikator@dinkes.go.id (verif_kesehatan), auditor@example.com (auditor), admin@dinkominfo.go.id (admin_kominfo), admin@dinkes.go.id (admin_kesehatan), teknisi@dinkominfo.go.id (teknisi_kominfo), bidang@dinkes.go.id (bidang_kesehatan), seksi@dinkominfo.go.id (seksi_kominfo)",
+                                        "description": "Email or username. Available test accounts: diskominfo@diskominfo.go.id (or username: diskominfo), opd@dinkominfo.go.id (opd_kominfo), opd@dinkes.go.id (opd_kesehatan), verifikator@dinkominfo.go.id (verif_kominfo), verifikator@dinkes.go.id (verif_kesehatan), auditor@example.com (auditor), admin@dinkominfo.go.id (admin_kominfo), admin@dinkes.go.id (admin_kesehatan), teknisi@dinkominfo.go.id (teknisi_kominfo), bidang@dinkes.go.id (bidang_kesehatan), seksi@dinkominfo.go.id (seksi_kominfo)",
                                         "type": "string",
-                                        "example": "diskominfo@example.com"
+                                        "example": "diskominfo@diskominfo.go.id"
                                     },
                                     "password": {
                                         "description": "Default password for all seeder users is 'password'",
@@ -3204,7 +4847,7 @@
                                                         },
                                                         "email": {
                                                             "type": "string",
-                                                            "example": "diskominfo@example.com"
+                                                            "example": "diskominfo@diskominfo.go.idd"
                                                         },
                                                         "username": {
                                                             "type": "string",
@@ -3763,7 +5406,7 @@
                                                 },
                                                 "email": {
                                                     "type": "string",
-                                                    "example": "diskominfo@example.com"
+                                                    "example": "diskominfo@diskominfo.go.id"
                                                 },
                                                 "username": {
                                                     "type": "string",
@@ -3841,7 +5484,7 @@
                                                 },
                                                 "email": {
                                                     "type": "string",
-                                                    "example": "diskominfo@example.com"
+                                                    "example": "diskominfo@diskominfo.go.id"
                                                 },
                                                 "username": {
                                                     "type": "string",
@@ -4230,6 +5873,150 @@
     },
     "components": {
         "schemas": {
+            "AssetBarangDetail": {
+                "title": "Asset Barang Detail Model",
+                "description": "Detailed Asset Barang information",
+                "properties": {
+                    "id": {
+                        "description": "Asset Barang detail ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "asset_id": {
+                        "description": "Main Asset ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "sub_kategori_id": {
+                        "description": "Sub-category ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "penanggung_jawab": {
+                        "description": "Responsible person name",
+                        "type": "string",
+                        "example": "Diskominfo"
+                    },
+                    "vendor_id": {
+                        "description": "Vendor ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nilai_perolehan": {
+                        "description": "Acquisition value",
+                        "type": "integer",
+                        "example": 15000000
+                    },
+                    "tanggal_perolehan": {
+                        "description": "Acquisition date",
+                        "type": "string",
+                        "format": "date",
+                        "example": "2023-01-15"
+                    },
+                    "kondisi": {
+                        "description": "Asset condition",
+                        "type": "string",
+                        "example": "baik"
+                    },
+                    "lampiran_file": {
+                        "description": "File path",
+                        "type": "string",
+                        "example": "asset-barang/lampiran/document.pdf"
+                    },
+                    "lampiran_link": {
+                        "description": "External link URL",
+                        "type": "string",
+                        "example": "https://www.arise.com/"
+                    },
+                    "keterangan": {
+                        "description": "Notes",
+                        "type": "string",
+                        "example": "Laptop untuk keperluan administrasi kantor"
+                    },
+                    "asset_parent_id": {
+                        "description": "Parent Asset ID",
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "subKategori": {
+                        "type": "object"
+                    },
+                    "penanggungJawab": {
+                        "type": "object"
+                    },
+                    "vendor": {
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "AssetSdmSertifikat": {
+                "title": "Asset SDM Sertifikat Model",
+                "description": "Certificate information for SDM assets",
+                "properties": {
+                    "id": {
+                        "description": "Certificate ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "asset_sdm_id": {
+                        "description": "Asset SDM ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "kompetensi_id": {
+                        "description": "Kompetensi ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nama": {
+                        "description": "Certificate name",
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "Sertifikat Administrasi Jaringan Komputer"
+                    },
+                    "lampiran": {
+                        "description": "File path",
+                        "type": "string",
+                        "example": "sertifikat/php-cert.pdf"
+                    },
+                    "created_at": {
+                        "description": "Creation timestamp",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-15T10:30:00Z"
+                    },
+                    "updated_at": {
+                        "description": "Last update timestamp",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-15T10:30:00Z"
+                    },
+                    "kompetensi": {
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "UnitKerja": {
+                "title": "Unit Kerja",
+                "description": "Unit Kerja model",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nama": {
+                        "type": "string",
+                        "example": "Sekretariat Dinas Kesehatan"
+                    },
+                    "dinas_id": {
+                        "type": "integer",
+                        "example": 1
+                    }
+                },
+                "type": "object"
+            },
             "User": {
                 "title": "User",
                 "description": "User model - Based on UserSeeder data",
@@ -4506,12 +6293,20 @@
             "description": "Asset Barang"
         },
         {
+            "name": "Asset Barang Workflow",
+            "description": "Asset Barang Workflow"
+        },
+        {
             "name": "Asset Lifecycle",
             "description": "Asset Lifecycle"
         },
         {
             "name": "Asset SDM",
             "description": "Asset SDM"
+        },
+        {
+            "name": "Asset SDM Workflow",
+            "description": "Asset SDM Workflow"
         }
     ]
 }

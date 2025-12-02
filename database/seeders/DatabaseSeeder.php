@@ -27,6 +27,10 @@ class DatabaseSeeder extends Seeder
             JabatanSeeder::class,
             JabatanKompetensiSeeder::class,
 
+            // Asset seeders
+            AssetSeeder::class,
+            AssetBarangSeeder::class,
+            AssetSdmSeeder::class,
 
             // Risk management seeders
             KategoriRisikoSeeder::class,

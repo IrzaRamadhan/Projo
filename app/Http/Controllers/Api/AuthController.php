@@ -41,8 +41,8 @@ class AuthController extends Controller
      *              @OA\Property(
      *                  property="login", 
      *                  type="string", 
-     *                  example="diskominfo@example.com", 
-     *                  description="Email or username. Available test accounts: diskominfo@example.com (or username: diskominfo), opd@dinkominfo.go.id (opd_kominfo), opd@dinkes.go.id (opd_kesehatan), verifikator@dinkominfo.go.id (verif_kominfo), verifikator@dinkes.go.id (verif_kesehatan), auditor@example.com (auditor), admin@dinkominfo.go.id (admin_kominfo), admin@dinkes.go.id (admin_kesehatan), teknisi@dinkominfo.go.id (teknisi_kominfo), bidang@dinkes.go.id (bidang_kesehatan), seksi@dinkominfo.go.id (seksi_kominfo)"
+     *                  example="diskominfo@diskominfo.go.id", 
+     *                  description="Email or username. Available test accounts: diskominfo@diskominfo.go.id (or username: diskominfo), opd@dinkominfo.go.id (opd_kominfo), opd@dinkes.go.id (opd_kesehatan), verifikator@dinkominfo.go.id (verif_kominfo), verifikator@dinkes.go.id (verif_kesehatan), auditor@example.com (auditor), admin@dinkominfo.go.id (admin_kominfo), admin@dinkes.go.id (admin_kesehatan), teknisi@dinkominfo.go.id (teknisi_kominfo), bidang@dinkes.go.id (bidang_kesehatan), seksi@dinkominfo.go.id (seksi_kominfo)"
      *              ),
      *              @OA\Property(property="password", type="string", format="password", example="password", description="Default password for all seeder users is 'password'")
      *          ),
@@ -61,7 +61,7 @@ class AuthController extends Controller
      *                      type="object",
      *                      @OA\Property(property="id", type="integer", example=1),
      *                      @OA\Property(property="name", type="string", example="Diskominfo User"),
-     *                      @OA\Property(property="email", type="string", example="diskominfo@example.com"),
+     *                      @OA\Property(property="email", type="string", example="diskominfo@diskominfo.go.idd"),
      *                      @OA\Property(property="username", type="string", example="diskominfo"),
      *                      @OA\Property(property="status", type="string", example="Active"),
      *                      @OA\Property(property="role_id", type="integer", example=1)
@@ -558,7 +558,7 @@ class AuthController extends Controller
      *                  type="object",
      *                  @OA\Property(property="id", type="integer", example=1),
      *                  @OA\Property(property="name", type="string", example="Diskominfo User"),
-     *                  @OA\Property(property="email", type="string", example="diskominfo@example.com"),
+     *                  @OA\Property(property="email", type="string", example="diskominfo@diskominfo.go.id"),
      *                  @OA\Property(property="username", type="string", example="diskominfo"),
      *                  @OA\Property(property="role_id", type="integer", example=1)
      *              )
@@ -607,7 +607,7 @@ class AuthController extends Controller
      *                  type="object",
      *                  @OA\Property(property="id", type="integer", example=1),
      *                  @OA\Property(property="name", type="string", example="Diskominfo User"),
-     *                  @OA\Property(property="email", type="string", example="diskominfo@example.com"),
+     *                  @OA\Property(property="email", type="string", example="diskominfo@diskominfo.go.id"),
      *                  @OA\Property(property="username", type="string", example="diskominfo"),
      *                  @OA\Property(property="status", type="string", example="Active"),
      *                  @OA\Property(property="role_id", type="integer", example=1)

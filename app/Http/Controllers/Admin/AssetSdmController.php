@@ -802,7 +802,6 @@ class AssetSdmController extends Controller
 
             $assetSdm->update([
                 'status' => 'non_aktif',
-                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             return redirect()

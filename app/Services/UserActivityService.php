@@ -50,12 +50,20 @@ class UserActivityService
      */
     public static function logLogin(User $user): UserLog
     {
-        return self::log(
-            'create',
-            'login',
-            $user->id,
-            "{$user->name} melakukan login"
-        );
+        return UserLog::create([
+            'user_id' => $user->id, // Explicitly use user ID instead of Auth::id()
+            'action_type' => 'create',
+            'target_type' => 'login',
+            'target_id' => $user->id,
+            'description' => "{$user->name} melakukan login",
+            'meta' => [],
+            'ip_address' => Request::ip(),
+            'user_agent' => Request::userAgent(),
+            'method' => Request::method(),
+            'url' => Request::fullUrl(),
+            'requires_verification' => false,
+            'status' => 'approved',
+        ]);
     }
 
     /**

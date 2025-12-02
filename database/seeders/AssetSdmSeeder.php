@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Asset;
 use App\Models\AssetSdm;
-use App\Models\UnitKerja;
+use App\Models\Jabatan;
 use Illuminate\Database\Seeder;
 
 class AssetSdmSeeder extends Seeder
@@ -14,36 +14,36 @@ class AssetSdmSeeder extends Seeder
      */
     public function run(): void
     {
-        // Get assets with jenis_asset = 'sdm'
-        $sdmAssets = Asset::where('jenis_asset', 'sdm')->get();
+        // Get assets with jenis = 'sdm'
+        $sdmAssets = Asset::where('jenis', 'sdm')->get();
 
         if ($sdmAssets->isEmpty()) {
             $this->command->info('No SDM assets found. Please run AssetSeeder first.');
             return;
         }
 
-        $unitKerja = UnitKerja::first();
+        $jabatan = Jabatan::first();
 
         // Detail data untuk setiap asset SDM
         $sdmDetails = [
             [
-                'nip' => '198501012010011001',
-                'jabatan' => 'Kepala Dinas',
-                'catatan' => 'Pejabat struktural eselon II'
+                'nip' => '992729729727297',
+                'jabatan_id' => $jabatan?->id,
+                'catatan' => 'SDM Catatan'
             ],
             [
                 'nip' => '198703152011012002',
-                'jabatan' => 'Sekretaris Dinas',
+                'jabatan_id' => $jabatan?->id,
                 'catatan' => 'Pejabat struktural eselon III'
             ],
             [
                 'nip' => '199002202015011003',
-                'jabatan' => 'Kepala Bidang',
+                'jabatan_id' => $jabatan?->id,
                 'catatan' => 'Pejabat struktural eselon III'
             ],
             [
                 'nip' => '199205102018012004',
-                'jabatan' => 'Staff Programmer',
+                'jabatan_id' => $jabatan?->id,
                 'catatan' => 'Menunggu approval SK pengangkatan'
             ],
         ];
@@ -53,9 +53,8 @@ class AssetSdmSeeder extends Seeder
             
             AssetSdm::create([
                 'asset_id' => $asset->id,
-                'unit_kerja_id' => $unitKerja?->id,
                 'nip' => $detail['nip'] ?? null,
-                'jabatan' => $detail['jabatan'] ?? 'Staff',
+                'jabatan_id' => $detail['jabatan_id'] ?? null,
                 'catatan' => $detail['catatan'] ?? null,
             ]);
         }

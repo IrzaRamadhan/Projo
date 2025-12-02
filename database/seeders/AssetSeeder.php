@@ -3,11 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Asset;
-use App\Models\SubKategori;
-use App\Models\Lokasi;
-use App\Models\Dinas;
-use App\Models\Vendor;
-use App\Models\User;
+use App\Models\UnitKerja;
 use Illuminate\Database\Seeder;
 
 class AssetSeeder extends Seeder
@@ -17,12 +13,11 @@ class AssetSeeder extends Seeder
      */
     public function run(): void
     {
-        // Get first available records from each related table
-        $lokasi = Lokasi::first();
-        $dinas = Dinas::first();
+        // Get first available unit kerja
+        $unitKerja = UnitKerja::first();
 
-        if (!$lokasi || !$dinas) {
-            $this->command->info('Please run other seeders first (Lokasi, Dinas)');
+        if (!$unitKerja) {
+            $this->command->info('Please run UnitKerjaSeeder first');
             return;
         }
 
@@ -31,121 +26,121 @@ class AssetSeeder extends Seeder
             [
                 'kode_bmd' => 'BMD.01.001.001',
                 'nomor_seri' => 'LNV-TP-X230-001',
-                'nama' => 'Laptop Lenovo ThinkPad X230',
+                'nama_asset' => 'Laptop Lenovo ThinkPad X230',
                 'kategori' => 'ti',
                 'jenis' => 'barang',
-                'unit_kerja_id' => $lokasi->id,
+                'unit_kerja_id' => $unitKerja->id,
                 'tanggal_pemeliharaan' => '2023-07-15',
-                'periode_pemeliharaan' => '6',
+                'periode_pemeliharaan' => 6,
                 'status' => 'aktif',
             ],
             [
                 'kode_bmd' => 'BMD.02.001.001',
                 'nomor_seri' => 'HP-LJ-P1102W-001',
-                'nama' => 'Printer HP LaserJet Pro P1102w',
+                'nama_asset' => 'Printer HP LaserJet Pro P1102w',
                 'kategori' => 'non-ti',
                 'jenis' => 'barang',
-                'unit_kerja_id' => $lokasi->id,
+                'unit_kerja_id' => $unitKerja->id,
                 'tanggal_pemeliharaan' => '2023-09-20',
-                'periode_pemeliharaan' => '6',
+                'periode_pemeliharaan' => 6,
                 'status' => 'pemeliharaan',
             ],
             [
                 'kode_bmd' => 'BMD.01.001.002',
                 'nomor_seri' => 'DELL-OP-3020-001',
-                'nama' => 'PC Dell OptiPlex 3020',
+                'nama_asset' => 'PC Dell OptiPlex 3020',
                 'kategori' => 'ti',
                 'jenis' => 'barang',
-                'unit_kerja_id' => $lokasi->id,
+                'unit_kerja_id' => $unitKerja->id,
                 'tanggal_pemeliharaan' => '2023-11-10',
-                'periode_pemeliharaan' => '12',
+                'periode_pemeliharaan' => 12,
                 'status' => 'non_aktif',
             ],
             [
                 'kode_bmd' => 'BMD.01.002.001',
                 'nomor_seri' => 'ASUS-ZB-UX305-001',
-                'nama' => 'Laptop ASUS ZenBook UX305FA',
+                'nama_asset' => 'Laptop ASUS ZenBook UX305FA',
                 'kategori' => 'ti',
                 'jenis' => 'barang',
-                'unit_kerja_id' => $lokasi->id,
+                'unit_kerja_id' => $unitKerja->id,
                 'tanggal_pemeliharaan' => '2024-05-28',
-                'periode_pemeliharaan' => '3',
+                'periode_pemeliharaan' => 3,
                 'status' => 'aktif',
             ],
             [
                 'kode_bmd' => 'BMD.03.001.001',
                 'nomor_seri' => 'CANON-MP-287-001',
-                'nama' => 'Printer Canon PIXMA MP287',
+                'nama_asset' => 'Printer Canon PIXMA MP287',
                 'kategori' => 'non-ti',
                 'jenis' => 'barang',
-                'unit_kerja_id' => $lokasi->id,
+                'unit_kerja_id' => $unitKerja->id,
                 'tanggal_pemeliharaan' => '2024-01-05',
-                'periode_pemeliharaan' => '6',
+                'periode_pemeliharaan' => 6,
                 'status' => 'dihapus',
             ],
             [
                 'kode_bmd' => 'BMD.01.003.001',
                 'nomor_seri' => 'HP-EB-840-001',
-                'nama' => 'Laptop HP EliteBook 840',
+                'nama_asset' => 'Laptop HP EliteBook 840',
                 'kategori' => 'ti',
                 'jenis' => 'barang',
-                'unit_kerja_id' => $lokasi->id,
+                'unit_kerja_id' => $unitKerja->id,
                 'tanggal_pemeliharaan' => '2024-11-10',
-                'periode_pemeliharaan' => '6',
+                'periode_pemeliharaan' => 6,
                 'status' => 'pending',
             ],
             [
                 'kode_bmd' => 'BMD.02.002.001',
                 'nomor_seri' => 'EPSON-L3110-001',
-                'nama' => 'Printer Epson L3110',
+                'nama_asset' => 'Printer Epson L3110',
                 'kategori' => 'non-ti',
                 'jenis' => 'barang',
-                'unit_kerja_id' => $lokasi->id,
+                'unit_kerja_id' => $unitKerja->id,
                 'tanggal_pemeliharaan' => '2024-09-15',
-                'periode_pemeliharaan' => '3',
+                'periode_pemeliharaan' => 3,
                 'status' => 'ditolak',
             ],
             // Asset SDM
             [
                 'kode_bmd' => 'SDM.01.001.001',
-                'nomor_seri' => null,
-                'nama' => 'Kepala Dinas Komunikasi dan Informatika',
+                'nomor_seri' => '992729729727297',
+                'nama_asset' => 'Dr. Ahmad Hidayat, S.Kom., M.T.',
                 'kategori' => 'ti',
                 'jenis' => 'sdm',
-                'unit_kerja_id' => $lokasi->id,
+                'unit_kerja_id' => $unitKerja->id,
                 'tanggal_pemeliharaan' => null,
                 'periode_pemeliharaan' => null,
                 'status' => 'aktif',
             ],
             [
                 'kode_bmd' => 'SDM.01.002.001',
-                'nomor_seri' => null,
-                'nama' => 'Sekretaris Dinas',
+                'nomor_seri' => '198703152011012002',
+                'nama_asset' => 'Ir. Siti Nurhaliza, M.M.',
                 'kategori' => 'ti',
                 'jenis' => 'sdm',
-                'unit_kerja_id' => $lokasi->id,
+                'unit_kerja_id' => $unitKerja->id,
                 'tanggal_pemeliharaan' => null,
                 'periode_pemeliharaan' => null,
                 'status' => 'aktif',
             ],
             [
                 'kode_bmd' => 'SDM.01.003.001',
-                'nomor_seri' => null,
-                'nama' => 'Kepala Bidang Infrastruktur TI',
+                'nomor_seri' => '199002202015011003',
+                'nama_asset' => 'Budi Santoso, S.T., M.Kom.',
                 'kategori' => 'ti',
                 'jenis' => 'sdm',
-                'unit_kerja_id' => $lokasi->id,
+                'unit_kerja_id' => $unitKerja->id,
                 'tanggal_pemeliharaan' => null,
                 'periode_pemeliharaan' => null,
                 'status' => 'aktif',
             ],
             [
                 'kode_bmd' => 'SDM.01.004.001',
-                'nomor_seri' => null,
-                'nama' => 'Staff Programmer',
+                'nomor_seri' => '199205102018012004',
+                'nama_asset' => 'Rina Wijaya, S.Kom.',
                 'kategori' => 'ti',
                 'jenis' => 'sdm',
-                'unit_kerja_id' => $lokasi->id,
+                'unit_kerja_id' => $unitKerja->id,
                 'tanggal_pemeliharaan' => null,
                 'periode_pemeliharaan' => null,
                 'status' => 'pending',
