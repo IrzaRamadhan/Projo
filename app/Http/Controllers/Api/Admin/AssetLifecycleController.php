@@ -53,7 +53,7 @@ class AssetLifecycleController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' => 'Asset berhasil dipindahkan ke status pemeliharaan. Silakan lengkapi form pemeliharaan.',
-                'data' => $asset->load(['lifecycleLogs' => function($query) {
+                'data' => $asset->load(['lifecycleLogs' => function ($query) {
                     $query->latest()->limit(5);
                 }])
             ]);
@@ -102,7 +102,7 @@ class AssetLifecycleController extends Controller
             'kode_bmd' => 'nullable|string|max:100',
             'nomor_seri' => 'nullable|string|max:100',
             'kategori' => 'nullable|string|max:100',
-            'lokasi_id' => 'nullable|exists:lokasis,id',
+            'lokasi_id' => 'nullable|exists:lokasi,id',
             'dinas_id' => 'nullable|exists:dinas,id',
             'periode_pemeliharaan' => 'nullable|integer|min:1|max:120',
         ]);
@@ -128,7 +128,7 @@ class AssetLifecycleController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' => 'Pemeliharaan selesai. Asset kembali ke status aktif.',
-                'data' => $asset->load(['lifecycleLogs' => function($query) {
+                'data' => $asset->load(['lifecycleLogs' => function ($query) {
                     $query->latest()->limit(5);
                 }])
             ]);
@@ -187,7 +187,7 @@ class AssetLifecycleController extends Controller
                 return response()->json([
                     'status' => 'success',
                     'message' => $result['message'],
-                    'data' => $result['asset']->load(['pengusulPenghentian', 'lifecycleLogs' => function($query) {
+                    'data' => $result['asset']->load(['pengusulPenghentian', 'lifecycleLogs' => function ($query) {
                         $query->latest()->limit(5);
                     }])
                 ]);
@@ -254,7 +254,7 @@ class AssetLifecycleController extends Controller
                 return response()->json([
                     'status' => 'success',
                     'message' => $result['message'],
-                    'data' => $result['asset']->load(['lifecycleLogs' => function($query) {
+                    'data' => $result['asset']->load(['lifecycleLogs' => function ($query) {
                         $query->latest()->limit(5);
                     }])
                 ]);
@@ -321,7 +321,7 @@ class AssetLifecycleController extends Controller
                 return response()->json([
                     'status' => 'success',
                     'message' => $result['message'],
-                    'data' => $result['asset']->load(['pengusulPembuangan', 'lifecycleLogs' => function($query) {
+                    'data' => $result['asset']->load(['pengusulPembuangan', 'lifecycleLogs' => function ($query) {
                         $query->latest()->limit(5);
                     }])
                 ]);
@@ -388,7 +388,7 @@ class AssetLifecycleController extends Controller
                 return response()->json([
                     'status' => 'success',
                     'message' => $result['message'],
-                    'data' => $result['asset']->load(['lifecycleLogs' => function($query) {
+                    'data' => $result['asset']->load(['lifecycleLogs' => function ($query) {
                         $query->latest()->limit(5);
                     }])
                 ]);
@@ -437,7 +437,7 @@ class AssetLifecycleController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' => 'Disposal process selesai',
-                'data' => $asset->load(['lifecycleLogs' => function($query) {
+                'data' => $asset->load(['lifecycleLogs' => function ($query) {
                     $query->latest()->limit(5);
                 }])
             ]);
@@ -480,7 +480,7 @@ class AssetLifecycleController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' => 'Asset berhasil direaktivasi',
-                'data' => $asset->load(['lifecycleLogs' => function($query) {
+                'data' => $asset->load(['lifecycleLogs' => function ($query) {
                     $query->latest()->limit(5);
                 }])
             ]);

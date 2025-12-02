@@ -27,6 +27,12 @@ class UnitKerjaController extends Controller
      *      tags={"Unit Kerja"},
      *      summary="Get list of all work units",
      *      description="Returns list of all registered work units. Optional filter by dinas_id.",
+     *      @OA\Parameter(
+     *          name="dinas_id",
+     *          in="query",
+     *          description="Filter by dinas_id (currently disabled - field removed from migration)",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
      *      @OA\Response(
      *          response=200,
      *          description="Work units retrieved successfully",
@@ -37,8 +43,7 @@ class UnitKerjaController extends Controller
      *                  type="array",
      *                  @OA\Items(
      *                      @OA\Property(property="id", type="integer", example=1),
-     *                      @OA\Property(property="nama", type="string", example="Sekretariat Dinas Kesehatan"),
-     *                      @OA\Property(property="dinas_id", type="integer", example=1),
+     *                      @OA\Property(property="name", type="string", example="Bidang Infrastruktur"),
      *                      @OA\Property(property="created_at", type="string", format="date-time"),
      *                      @OA\Property(property="updated_at", type="string", format="date-time"),
      *                      @OA\Property(
@@ -109,8 +114,7 @@ class UnitKerjaController extends Controller
      *                  property="data",
      *                  type="object",
      *                  @OA\Property(property="id", type="integer", example=1),
-     *                  @OA\Property(property="nama", type="string", example="Sekretariat Dinas Kesehatan"),
-     *                  @OA\Property(property="dinas_id", type="integer", example=1),
+     *                  @OA\Property(property="name", type="string", example="Bidang Infrastruktur"),
      *                  @OA\Property(property="created_at", type="string", format="date-time"),
      *                  @OA\Property(property="updated_at", type="string", format="date-time"),
      *                  @OA\Property(
