@@ -28,7 +28,7 @@ class FaqBantuanController extends Controller
      *      ),
      *      @OA\Parameter(
      *          name="search",
-     *          description="Search by title (judul) or content (jawaban)",
+     *          description="Search by title (pertanyaan) or content (jawaban)",
      *          required=false,
      *          in="query",
      *          @OA\Schema(type="string", example="login")
@@ -78,9 +78,9 @@ class FaqBantuanController extends Controller
             // Search functionality
             if ($request->filled('search')) {
                 $search = $request->get('search');
-                $query->where(function($q) use ($search) {
-                    $q->where('judul', 'like', "%{$search}%")
-                      ->orWhere('jawaban', 'like', "%{$search}%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('pertanyaan', 'like', "%{$search}%")
+                        ->orWhere('jawaban', 'like', "%{$search}%");
                 });
             }
 
@@ -174,8 +174,8 @@ class FaqBantuanController extends Controller
      *      @OA\RequestBody(
      *          required=true,
      *          @OA\JsonContent(
-     *              required={"judul","jawaban","role_id"},
-     *              @OA\Property(property="judul", type="string", example="Bagaimana cara login ke sistem?", description="FAQ title/question"),
+     *              required={"pertanyaan","jawaban","role_id"},
+     *              @OA\Property(property="pertanyaan", type="string", example="Bagaimana cara login ke sistem?", description="FAQ title/question"),
      *              @OA\Property(property="jawaban", type="string", example="Untuk login, silakan gunakan email dan password yang telah diberikan. Email tersedia: diskominfo@example.com, opd@example.com, verificator@example.com, auditor@example.com dengan password: 'password'", description="FAQ answer/content"),
      *              @OA\Property(property="role_id", type="integer", example=1, description="Target role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor")
      *          ),
@@ -267,8 +267,8 @@ class FaqBantuanController extends Controller
      *      @OA\RequestBody(
      *          required=true,
      *          @OA\JsonContent(
-     *              required={"judul","jawaban","role_id"},
-     *              @OA\Property(property="judul", type="string", example="Bagaimana cara reset password?", description="Updated FAQ title/question"),
+     *              required={"pertanyaan","jawaban","role_id"},
+     *              @OA\Property(property="pertanyaan", type="string", example="Bagaimana cara reset password?", description="Updated FAQ title/question"),
      *              @OA\Property(property="jawaban", type="string", example="Untuk melakukan reset password, silakan hubungi administrator sistem melalui email support@example.com.", description="Updated FAQ answer/content"),
      *              @OA\Property(property="role_id", type="integer", example=2, description="Target role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor")
      *          ),
@@ -366,7 +366,7 @@ class FaqBantuanController extends Controller
     {
         try {
             $faq = FaqBantuan::findOrFail($id);
-            $faqTitle = $faq->judul;
+            $faqTitle = $faq->pertanyaan;
 
             $faq->delete();
 

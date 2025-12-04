@@ -17,6 +17,7 @@ class FaqBantuan extends Model
         'kategori',
         'urutan',
         'is_active',
+        'role_id',
     ];
 
     protected $casts = [
@@ -30,5 +31,13 @@ class FaqBantuan extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Get the role associated with the FAQ item
+     */
+    public function role()
+    {
+        return $this->belongsTo(Role::class, 'role_id');
     }
 }
