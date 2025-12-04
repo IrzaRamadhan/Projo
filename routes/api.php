@@ -19,6 +19,14 @@ use Illuminate\Support\Facades\Route;
 
 // Public routes
 Route::post('/login', [AuthController::class, 'login']);
+
+// Unit Kerja API routes
+Route::get('/unit-kerja/by-dinas/{dinasId}', function ($dinasId) {
+    return \App\Models\UnitKerja::where('dinas_id', $dinasId)
+        ->select('id', 'nama')
+        ->orderBy('nama')
+        ->get();
+});
 Route::post('/register', [AuthController::class, 'register']);
 // Forgot password / OTP (public)
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);

@@ -1,11 +1,15 @@
 <aside class="pe-app-sidebar" id="sidebar">
     <div class="pe-app-sidebar-logo px-6 d-flex align-items-center position-relative">
         <!--begin::Brand Image-->
-        <a href="{{  route('dashboard')}}" class="fs-18 fw-semibold">
-            <img height="90" class="pe-app-sidebar-logo-default d-none" alt="Logo" src="{{  asset('assets/images/logo.png')  }}">
-            <img height="90" class="pe-app-sidebar-logo-light d-none" alt="Logo" src="{{  asset('assets/images/logo-light.png')  }}">
-            <img height="30" class="pe-app-sidebar-logo-minimize d-none" alt="Logo" src="{{  asset('assets/images/logo-md.png')  }}">
-            <img height="30" class="pe-app-sidebar-logo-minimize-light d-none" alt="Logo" src="{{  asset('assets/images/logo-md-light.png')  }}">
+        <a href="{{ route('dashboard') }}" class="fs-18 fw-semibold">
+            <img height="90" class="pe-app-sidebar-logo-default d-none" alt="Logo"
+                src="{{ asset('assets/images/logo.png') }}">
+            <img height="90" class="pe-app-sidebar-logo-light d-none" alt="Logo"
+                src="{{ asset('assets/images/logo-light.png') }}">
+            <img height="30" class="pe-app-sidebar-logo-minimize d-none" alt="Logo"
+                src="{{ asset('assets/images/logo-md.png') }}">
+            <img height="30" class="pe-app-sidebar-logo-minimize-light d-none" alt="Logo"
+                src="{{ asset('assets/images/logo-md-light.png') }}">
             <!-- Arise -->
         </a>
         <!--end::Brand Image-->
@@ -16,7 +20,8 @@
                 Main Hehe
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('dashboard') }}" class="pe-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <a href="{{ route('dashboard') }}"
+                    class="pe-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                     <i class="bi bi-speedometer2 pe-nav-icon"></i>
                     <span class="pe-nav-content">Dashboard</span>
                     <!-- <i class="ri-arrow-down-s-line pe-nav-arrow"></i> -->
@@ -60,98 +65,120 @@
                 </ul> -->
             </li>
 
-            @if(Auth::check() && Auth::user()->role->nama === 'diskominfo')
+            @if (Auth::check() && Auth::user()->role->nama === 'diskominfo')
+                <li class="pe-menu-title">
+                    Asset Management
+                </li>
+                <li class="pe-slide pe-has-sub">
+                    <a href="{{ route('asset-barang.index') }}"
+                        class="pe-nav-link {{ request()->routeIs('asset-barang.*') ? 'active' : '' }}">
+                        <i class="bi bi-box-seam pe-nav-icon"></i>
+                        <span class="pe-nav-content">Asset Barang</span>
+                    </a>
+                </li>
+                <li class="pe-slide pe-has-sub">
+                    <a href="{{ route('asset-sdm.index') }}"
+                        class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}">
+                        <i class="bi bi-people pe-nav-icon"></i>
+                        <span class="pe-nav-content">Asset SDM</span>
+                    </a>
+                </li>
+
+                <li class="pe-menu-title">
+                    Manajemen Risiko SPBE
+                </li>
+                <li class="pe-slide pe-has-sub">
+                    <a href="{{ route('risk-information.index') }}"
+                        class="pe-nav-link {{ request()->routeIs('risk-information.index') ? 'active' : '' }}">
+                        <i class="ri-information-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Informasi Umum</span>
+                    </a>
+                </li>
+                <li class="pe-slide pe-has-sub">
+                    <a href="{{ route('risk-assessments.index') }}"
+                        class="pe-nav-link {{ request()->routeIs('risk-assessments.*') ? 'active' : '' }}">
+                        <i class="ri-shield-check-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Penilaian Risiko</span>
+                    </a>
+                </li>
+
+                <li class="pe-menu-title">
+                    FAQ & Bantuan Management
+                </li>
+                <li class="pe-slide pe-has-sub">
+                    <a href="{{ route('admin.faq-bantuan.index') }}"
+                        class="pe-nav-link {{ request()->routeIs('admin.faq-bantuan.*') ? 'active' : '' }}">
+                        <i class="bi bi-question-circle pe-nav-icon"></i>
+                        <span class="pe-nav-content">FAQ & Bantuan</span>
+                    </a>
+                </li>
+
+                <li class="pe-menu-title">
+                    Master Data
+                </li>
+                <li class="pe-slide pe-has-sub">
+                    <a href="#collapseIcons"
+                        class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') || request()->routeIs('admin.sub-kategori.*') || request()->routeIs('risk-master-data.*') || request()->routeIs('diskominfo.risk-settings.*') ? 'active' : '' }}"
+                        data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseIcons">
+                        <i class="bi bi-diagram-3 pe-nav-icon"></i>
+                        <span class="pe-nav-content">Master Data</span>
+                        <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                    </a>
+                    <ul class="pe-slide-menu collapse {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') || request()->routeIs('admin.sub-kategori.*') || request()->routeIs('risk-master-data.*') || request()->routeIs('diskominfo.risk-settings.*') ? 'show' : '' }}"
+                        id="collapseIcons">
+                        <li class="pe-slide-item">
+                            <a href="{{ route('admin.lokasi.index') }}"
+                                class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') ? 'active' : '' }}">
+                                Lokasi
+                            </a>
+                        </li>
+                        <li class="pe-slide-item">
+                            <a href="{{ route('admin.vendor.index') }}"
+                                class="pe-nav-link {{ request()->routeIs('admin.vendor.*') ? 'active' : '' }}">
+                                Vendor
+                            </a>
+                        </li>
+                        <li class="pe-slide-item">
+                            <a href="{{ route('admin.sub-kategori.index') }}"
+                                class="pe-nav-link {{ request()->routeIs('admin.sub-kategori.*') ? 'active' : '' }}">
+                                Sub Kategori
+                            </a>
+                        </li>
+                        <li class="pe-slide-item">
+                            <a href="{{ route('diskominfo.risk-settings.index') }}"
+                                class="pe-nav-link {{ request()->routeIs('diskominfo.risk-settings.*') || request()->routeIs('risk-master-data.*') ? 'active' : '' }}">
+                                Risiko
+                            </a>
+                        </li>
+                </li>
+        </ul>
+        </li>
+        @endif
+
+        @if (Auth::check() && Auth::user()->role->nama === 'verifikator')
             <li class="pe-menu-title">
                 Asset Management
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('asset-barang.index') }}" class="pe-nav-link {{ request()->routeIs('asset-barang.*') ? 'active' : '' }}">
-                    <i class="bi bi-box-seam pe-nav-icon"></i>
-                    <span class="pe-nav-content">Asset Barang</span>
-                </a>
-            </li>
-            <li class="pe-slide pe-has-sub">
-                <a href="{{ route('asset-sdm.index') }}" class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}">
-                    <i class="bi bi-people pe-nav-icon"></i>
-                    <span class="pe-nav-content">Asset SDM</span>
-                </a>
-            </li>
-
-            <li class="pe-menu-title">
-                Manajemen Risiko SPBE
-            </li>
-            <li class="pe-slide pe-has-sub">
-                <a href="{{ route('risk-information.index') }}" class="pe-nav-link {{ request()->routeIs('risk-information.index') ? 'active' : '' }}">
-                    <i class="ri-information-line pe-nav-icon"></i>
-                    <span class="pe-nav-content">Informasi Umum</span>
-                </a>
-            </li>
-            <li class="pe-slide pe-has-sub">
-                <a href="{{ route('risk-assessments.index') }}" class="pe-nav-link {{ request()->routeIs('risk-assessments.*') ? 'active' : '' }}">
-                    <i class="ri-shield-check-line pe-nav-icon"></i>
-                    <span class="pe-nav-content">Penilaian Risiko</span>
-                </a>
-            </li>
-
-            <li class="pe-menu-title">
-                FAQ & Bantuan Management
-            </li>
-            <li class="pe-slide pe-has-sub">
-                <a href="{{  route('admin.faq-bantuan.index')}}" class="pe-nav-link {{ request()->routeIs('admin.faq-bantuan.*') ? 'active' : '' }}">
-                    <i class="bi bi-question-circle pe-nav-icon"></i>
-                    <span class="pe-nav-content">FAQ & Bantuan</span>
-                </a>
-            </li>
-
-            <li class="pe-menu-title">
-                Master Data
-            </li>
-            <li class="pe-slide pe-has-sub">
-                <a href="#collapseIcons" class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') || request()->routeIs('risk-master-data.*') || request()->routeIs('diskominfo.risk-settings.*') ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseIcons">
-                    <i class="bi bi-diagram-3 pe-nav-icon"></i>
-                    <span class="pe-nav-content">Master Data</span>
-                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
-                </a>
-                <ul class="pe-slide-menu collapse {{ request()->routeIs('admin.lokasi.*') || request()->routeIs('admin.vendor.*') || request()->routeIs('risk-master-data.*') || request()->routeIs('diskominfo.risk-settings.*') ? 'show' : '' }}" id="collapseIcons">
-                    <li class="pe-slide-item">
-                        <a href="{{  route('admin.lokasi.index')}}" class="pe-nav-link {{ request()->routeIs('admin.lokasi.*') ? 'active' : '' }}">
-                            Lokasi
-                        </a>
-                    </li>
-                    <li class="pe-slide-item">
-                        <a href="{{  route('admin.vendor.index')}}" class="pe-nav-link {{ request()->routeIs('admin.vendor.*') ? 'active' : '' }}">
-                            Vendor
-                        </a>
-                    </li>
-                    <li class="pe-slide-item">
-                        <a href="{{ route('diskominfo.risk-settings.index') }}" class="pe-nav-link {{ request()->routeIs('diskominfo.risk-settings.*') || request()->routeIs('risk-master-data.*') ? 'active' : '' }}">
-                            Risiko
-                        </a>
-                    </li>
-                    </li>
-                </ul>
-            </li>
-            @endif
-
-            @if(Auth::check() && Auth::user()->role->nama === 'verifikator')
-            <li class="pe-menu-title">
-                Asset Management
-            </li>
-            <li class="pe-slide pe-has-sub">
-                <a href="#collapseAssetBarang" class="pe-nav-link {{ request()->routeIs('asset-barang.*') ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseAssetBarang">
+                <a href="#collapseAssetBarang"
+                    class="pe-nav-link {{ request()->routeIs('asset-barang.*') ? 'active' : '' }}"
+                    data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseAssetBarang">
                     <i class="bi bi-box-seam pe-nav-icon"></i>
                     <span class="pe-nav-content">Asset Barang</span>
                     <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
                 </a>
-                <ul class="pe-slide-menu collapse {{ request()->routeIs('asset-barang.*') ? 'show' : '' }}" id="collapseAssetBarang">
+                <ul class="pe-slide-menu collapse {{ request()->routeIs('asset-barang.*') ? 'show' : '' }}"
+                    id="collapseAssetBarang">
                     <li class="pe-slide-item">
-                        <a href="{{ route('asset-barang.verification-queue') }}" class="pe-nav-link {{ request()->routeIs('asset-barang.verification-queue') ? 'active' : '' }}">
+                        <a href="{{ route('asset-barang.verification-queue') }}"
+                            class="pe-nav-link {{ request()->routeIs('asset-barang.verification-queue') ? 'active' : '' }}">
                             <i class="bi bi-clock-history me-2"></i>
                             Butuh Verifikasi
                         </a>
                     </li>
                     <li class="pe-slide-item">
-                        <a href="{{ route('asset-barang.index') }}" class="pe-nav-link {{ request()->routeIs('asset-barang.index') && !request()->filled('status') ? 'active' : '' }}">
+                        <a href="{{ route('asset-barang.index') }}"
+                            class="pe-nav-link {{ request()->routeIs('asset-barang.index') && !request()->filled('status') ? 'active' : '' }}">
                             <i class="bi bi-check-circle me-2"></i>
                             Semua Asset
                         </a>
@@ -159,20 +186,25 @@
                 </ul>
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="#collapseAssetSDM" class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseAssetSDM">
+                <a href="#collapseAssetSDM"
+                    class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}"
+                    data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseAssetSDM">
                     <i class="bi bi-people pe-nav-icon"></i>
                     <span class="pe-nav-content">Asset SDM</span>
                     <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
                 </a>
-                <ul class="pe-slide-menu collapse {{ request()->routeIs('asset-sdm.*') ? 'show' : '' }}" id="collapseAssetSDM">
+                <ul class="pe-slide-menu collapse {{ request()->routeIs('asset-sdm.*') ? 'show' : '' }}"
+                    id="collapseAssetSDM">
                     <li class="pe-slide-item">
-                        <a href="{{ route('asset-sdm.index', ['status' => 'pending']) }}" class="pe-nav-link {{ request()->routeIs('asset-sdm.index') && request()->get('status') === 'pending' ? 'active' : '' }}">
+                        <a href="{{ route('asset-sdm.index', ['status' => 'pending']) }}"
+                            class="pe-nav-link {{ request()->routeIs('asset-sdm.index') && request()->get('status') === 'pending' ? 'active' : '' }}">
                             <i class="bi bi-clock-history me-2"></i>
                             Butuh Verifikasi
                         </a>
                     </li>
                     <li class="pe-slide-item">
-                        <a href="{{ route('asset-sdm.index') }}" class="pe-nav-link {{ request()->routeIs('asset-sdm.index') && !request()->filled('status') ? 'active' : '' }}">
+                        <a href="{{ route('asset-sdm.index') }}"
+                            class="pe-nav-link {{ request()->routeIs('asset-sdm.index') && !request()->filled('status') ? 'active' : '' }}">
                             <i class="bi bi-check-circle me-2"></i>
                             Semua Asset
                         </a>
@@ -180,22 +212,24 @@
                 </ul>
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{  route('sdm.index')}}" class="pe-nav-link {{ request()->routeIs('sdm.*') ? 'active' : '' }}">
+                <a href="{{ route('sdm.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('sdm.*') ? 'active' : '' }}">
                     <i class="bi bi-people pe-nav-icon"></i>
                     <span class="pe-nav-content">SDM</span>
                 </a>
             </li>
-            @endif
+        @endif
 
-            @if(Auth::check() && in_array(Auth::user()->role->nama, ['auditor', 'opd']))
+        @if (Auth::check() && in_array(Auth::user()->role->nama, ['auditor', 'opd']))
             <li class="pe-menu-title">
                 Asset Management
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('asset-barang.index') }}" class="pe-nav-link {{ request()->routeIs('asset-barang.*') ? 'active' : '' }}">
+                <a href="{{ route('asset-barang.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('asset-barang.*') ? 'active' : '' }}">
                     <i class="bi bi-box-seam pe-nav-icon"></i>
                     <span class="pe-nav-content">
-                        @if(Auth::user()->role->nama === 'auditor')
+                        @if (Auth::user()->role->nama === 'auditor')
                             Audit Asset Barang
                         @else
                             Asset Barang
@@ -204,10 +238,11 @@
                 </a>
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('asset-sdm.index') }}" class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}">
+                <a href="{{ route('asset-sdm.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}">
                     <i class="bi bi-people pe-nav-icon"></i>
                     <span class="pe-nav-content">
-                        @if(Auth::user()->role->nama === 'auditor')
+                        @if (Auth::user()->role->nama === 'auditor')
                             Audit Asset SDM
                         @else
                             Asset SDM
@@ -215,112 +250,123 @@
                     </span>
                 </a>
             </li>
-            
+
             <li class="pe-menu-title">
                 Manajemen Risiko SPBE
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('risk-information.index') }}" class="pe-nav-link {{ request()->routeIs('risk-information.*') ? 'active' : '' }}">
+                <a href="{{ route('risk-information.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('risk-information.*') ? 'active' : '' }}">
                     <i class="ri-information-line pe-nav-icon"></i>
                     <span class="pe-nav-content">Informasi Umum</span>
                 </a>
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('risk-assessments.index') }}" class="pe-nav-link {{ request()->routeIs('risk-assessments.*') ? 'active' : '' }}">
+                <a href="{{ route('risk-assessments.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('risk-assessments.*') ? 'active' : '' }}">
                     <i class="ri-shield-check-line pe-nav-icon"></i>
                     <span class="pe-nav-content">Penilaian Risiko</span>
                 </a>
             </li>
-            
+
             <li class="pe-menu-title">
                 Master Data
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('risk-master-data.index') }}" class="pe-nav-link {{ request()->routeIs('risk-master-data.*') || request()->routeIs('risk-settings.*') ? 'active' : '' }}">
+                <a href="{{ route('risk-master-data.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('risk-master-data.*') || request()->routeIs('risk-settings.*') ? 'active' : '' }}">
                     <i class="bi bi-diagram-3 pe-nav-icon"></i>
                     <span class="pe-nav-content">Master Data Risiko</span>
                 </a>
             </li>
-            @endif
-            
-            @if(Auth::check() && in_array(Auth::user()->role->nama, ['teknisi', 'bidang', 'seksi']))
+        @endif
+
+        @if (Auth::check() && in_array(Auth::user()->role->nama, ['teknisi', 'bidang', 'seksi']))
             <li class="pe-menu-title">
                 Asset Management
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('asset-barang.index') }}" class="pe-nav-link {{ request()->routeIs('asset-barang.*') ? 'active' : '' }}">
+                <a href="{{ route('asset-barang.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('asset-barang.*') ? 'active' : '' }}">
                     <i class="bi bi-box-seam pe-nav-icon"></i>
                     <span class="pe-nav-content">Asset Barang</span>
                 </a>
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('asset-sdm.index') }}" class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}">
+                <a href="{{ route('asset-sdm.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}">
                     <i class="bi bi-people pe-nav-icon"></i>
                     <span class="pe-nav-content">Asset SDM</span>
                 </a>
             </li>
-            @endif
-            
-            @if(Auth::check() && Auth::user()->role->nama === 'admin dinas')
+        @endif
+
+        @if (Auth::check() && Auth::user()->role->nama === 'admin dinas')
             <li class="pe-menu-title">
                 Asset Management
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('asset-barang.index') }}" class="pe-nav-link {{ request()->routeIs('asset-barang.*') ? 'active' : '' }}">
+                <a href="{{ route('asset-barang.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('asset-barang.*') ? 'active' : '' }}">
                     <i class="bi bi-box-seam pe-nav-icon"></i>
                     <span class="pe-nav-content">Asset Barang</span>
                 </a>
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('asset-sdm.index') }}" class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}">
+                <a href="{{ route('asset-sdm.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('asset-sdm.*') ? 'active' : '' }}">
                     <i class="bi bi-people pe-nav-icon"></i>
                     <span class="pe-nav-content">Asset SDM</span>
                 </a>
             </li>
-            
+
             <li class="pe-menu-title">
                 Manajemen Risiko SPBE
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('risk-information.index') }}" class="pe-nav-link {{ request()->routeIs('risk-information.*') ? 'active' : '' }}">
+                <a href="{{ route('risk-information.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('risk-information.*') ? 'active' : '' }}">
                     <i class="ri-information-line pe-nav-icon"></i>
                     <span class="pe-nav-content">Informasi Umum</span>
                 </a>
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('risk-assessments.index') }}" class="pe-nav-link {{ request()->routeIs('risk-assessments.*') ? 'active' : '' }}">
+                <a href="{{ route('risk-assessments.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('risk-assessments.*') ? 'active' : '' }}">
                     <i class="ri-shield-check-line pe-nav-icon"></i>
                     <span class="pe-nav-content">Penilaian Risiko</span>
                 </a>
             </li>
-            
+
             <li class="pe-menu-title">
                 Master Data
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('risk-master-data.index') }}" class="pe-nav-link {{ request()->routeIs('risk-master-data.*') || request()->routeIs('risk-settings.*') ? 'active' : '' }}">
+                <a href="{{ route('risk-master-data.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('risk-master-data.*') || request()->routeIs('risk-settings.*') ? 'active' : '' }}">
                     <i class="bi bi-diagram-3 pe-nav-icon"></i>
                     <span class="pe-nav-content">Master Data Risiko</span>
                 </a>
             </li>
-            @endif
-            
-            @if(Auth::check() && in_array(Auth::user()->role->nama, ['diskominfo', 'admin dinas', 'auditor']))
+        @endif
+
+        @if (Auth::check() && in_array(Auth::user()->role->nama, ['diskominfo', 'admin dinas', 'auditor']))
             <li class="pe-menu-title">
                 Account Management
             </li>
             <li class="pe-slide pe-has-sub">
-                <a href="{{ route('admin.account-management.index') }}" class="pe-nav-link {{ request()->routeIs('admin.account-management.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.account-management.index') }}"
+                    class="pe-nav-link {{ request()->routeIs('admin.account-management.*') ? 'active' : '' }}">
                     <i class="bi bi-person pe-nav-icon"></i>
                     <span class="pe-nav-content">Manajemen Akun</span>
                 </a>
             </li>
-            @endif
-            
+        @endif
 
 
 
-            <!-- <li class="pe-menu-title">
+
+        <!-- <li class="pe-menu-title">
                 Applications
             </li>
             <li class="pe-slide pe-has-sub">
@@ -1156,7 +1202,7 @@
                     </li>
                 </ul>
             </li> -->
-            
+
         </ul>
     </nav>
 </aside>

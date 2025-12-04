@@ -58,15 +58,17 @@ class AccountManagement extends Controller
             // Special handling for role sorting (join with roles table)
             $query->join('roles', 'users.role_id', '=', 'roles.id')
                 ->select('users.*')
-                ->orderBy('roles.name', $sortDirection);
+                ->orderBy('roles.nama', $sortDirection);
         } else {
             $query->orderBy('created_at', 'desc');
         }
 
         // Apply role-based filtering: Admin Dinas should only see users within their dinas
         $currentRole = Auth::user()->role->nama ?? '';
-        if (strtolower($currentRole) === 'admin dinas') {
-            // $query->where('dinas_id', Auth::user()->dinas_id); // TODO: Field removed from migration
+        if (strtolower($currentRole) === 'admin dinas' && Auth::user()->unitKerja) {
+            $query->whereHas('unitKerja', function ($q) {
+                $q->where('dinas_id', Auth::user()->unitKerja->dinas_id);
+            });
         }
 
         $data = $query->paginate(10);
@@ -83,17 +85,23 @@ class AccountManagement extends Controller
 
     public function create()
     {
-        return view('admin.account-management.create');
+        $roles = Role::all();
+        $dinas = Dinas::all();
+        return view('admin.account-management.create', compact('roles', 'dinas'));
     }
 
     public function show($id)
     {
-        $user = User::findOrFail($id);
+        $user = User::with(['unitKerja.dinas', 'role'])->findOrFail($id);
         $current = Auth::user();
         $currentRole = $current->role->nama ?? '';
 
-        // Admin Dinas can only view users in their dinas
-        if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== $current->dinas_id) {
+        // Admin Dinas can only view users in their unit kerja's dinas
+        if (
+            strtolower($currentRole) === 'admin dinas' &&
+            $user->unitKerja && $current->unitKerja &&
+            $user->unitKerja->dinas_id !== $current->unitKerja->dinas_id
+        ) {
             abort(403, 'Anda tidak memiliki akses untuk melihat akun ini.');
         }
 
@@ -108,6 +116,7 @@ class AccountManagement extends Controller
     public function store(Request $request)
     {
         // return $request;
+        // dd($request->all());
         try {
             // Basic validation
             $request->validate([
@@ -118,48 +127,50 @@ class AccountManagement extends Controller
                 'role' => 'required|integer',
             ]);
 
-            // Determine if selected role requires a dinas
+            // Determine if selected role requires a unit kerja
             $selectedRole = Role::find($request->role);
-            $dinasId = null;
+            $unitKerjaId = null;
             if ($selectedRole) {
-                $roleName = strtolower($selectedRole->name);
+                $roleName = strtolower($selectedRole->nama);
                 if (!in_array($roleName, ['diskominfo', 'auditor'])) {
-                    // Roles that require dinas
+                    // Roles that require unit kerja
                     $currentRole = Auth::user()->role->nama ?? '';
-                    
-                    // Admin Dinas: force use their own dinas_id
+
+                    // Admin Dinas: validate unit_kerja_id from request (must be within their dinas)
                     if (strtolower($currentRole) === 'admin dinas') {
-                        $dinasId = Auth::user()->dinas_id;
-                    } 
-                    // Diskominfo: validate dinas_id from request
+                        $request->validate([
+                            'unit_kerja_id' => 'required|exists:unit_kerja,id',
+                        ]);
+
+                        // Verify unit kerja belongs to admin's dinas
+                        $unitKerja = \App\Models\UnitKerja::find($request->unit_kerja_id);
+                        if (!$unitKerja || $unitKerja->dinas_id !== Auth::user()->unitKerja->dinas_id) {
+                            return back()->withInput()->withErrors(['unit_kerja_id' => 'Admin Dinas hanya dapat membuat akun untuk unit kerja dalam dinasnya sendiri.']);
+                        }
+                        $unitKerjaId = $request->unit_kerja_id;
+                    }
+                    // Diskominfo: validate unit_kerja_id from request
                     else {
                         $request->validate([
-                            // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
+                            'unit_kerja_id' => 'required|exists:unit_kerja,id',
                         ]);
-                        $dinasId = $request->dinas_id;
+                        $unitKerjaId = $request->unit_kerja_id;
                     }
                 }
-            }
-
-            // Authorization: only Diskominfo and Admin Dinas can create accounts
+            }            // Authorization: only Diskominfo and Admin Dinas can create accounts
             $currentRole = Auth::user()->role->nama ?? '';
             if (!in_array(strtolower($currentRole), ['diskominfo', 'admin dinas'])) {
                 abort(403, 'Anda tidak memiliki izin untuk membuat akun.');
             }
 
-            // Double-check: Admin Dinas can only create for their dinas
-            if (strtolower($currentRole) === 'admin dinas' && $dinasId !== Auth::user()->dinas_id) {
-                return back()->withErrors(['dinas_id' => 'Admin Dinas hanya dapat membuat akun untuk dinasnya sendiri.']);
-            }
-
-            User::create([
+            $newUser = User::create([
                 'name' => $request->name,
                 'username' => $request->username,
                 'email' => $request->email,
                 'password' => bcrypt($request->password),
                 'role_id' => $request->role,
-                'dinas_id' => $dinasId,
-                'status' => 'Active', // Set inactive until verified
+                'unit_kerja_id' => $unitKerjaId,
+                'status' => 'Active',
                 'status_verifikasi' => 'disetujui',
                 'aksi_type' => 'tambah',
                 // 'created_by' => Auth::id(), // TODO: Field removed from migration
@@ -170,9 +181,9 @@ class AccountManagement extends Controller
             // Pass the created user so we can create a UserLog and notify admins
             $this->sendVerificationNotification('tambah', $newUser);
 
-            return redirect()->back()->with('success', 'Pembuatan akun baru berhasil .');
+            return redirect()->route('admin.account-management.index')->with('success', 'Pembuatan akun baru berhasil.');
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'An error occurred while creating the account. Please try again.']);
+            return back()->withInput()->with('error', 'Terjadi kesalahan saat membuat akun. Silakan coba lagi. ' . $e->getMessage());
         }
     }
 
@@ -185,13 +196,13 @@ class AccountManagement extends Controller
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
             'role_id' => 'sometimes|required|in:1,2,3,4,5,6',
             'status' => 'required|in:Active,Inactive,Suspended',
-            'dinas_id' => 'nullable|exists:dinas,id',
+            'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
             'alamat' => 'nullable|string',
         ]);
 
-        // Authorization: Admin Dinas can only update users within their dinas
+        // Authorization: Admin Dinas can only update users within their unit kerja's dinas
         $currentRole = Auth::user()->role->nama ?? '';
-        if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== Auth::user()->dinas_id) {
+        if (strtolower($currentRole) === 'admin dinas' && $user->unitKerja && $user->unitKerja->dinas_id !== Auth::user()->unitKerja->dinas_id) {
             abort(403, 'Anda tidak memiliki izin untuk mengubah akun ini.');
         }
 
@@ -200,6 +211,7 @@ class AccountManagement extends Controller
         $user->role_id = $request->role_id ?? $user->role_id;
         $user->status = $request->status ?? $user->status;
         $user->alamat = $request->alamat ?? $user->alamat;
+        $user->unit_kerja_id = $request->unit_kerja_id ?? $user->unit_kerja_id;
         // $user->updated_by = Auth::id(); // TODO: Field removed from migration
 
         if ($request->filled('password')) {
@@ -209,11 +221,7 @@ class AccountManagement extends Controller
             $user->password = bcrypt($request->password);
         }
 
-        // Allow setting dinas_id when editor is Diskominfo; Admin Dinas cannot change dinas via this form
-        $currentRole = Auth::user()->role->nama ?? '';
-        if ($request->filled('dinas_id') && strtolower($currentRole) === 'diskominfo') {
-            $user->dinas_id = $request->dinas_id;
-        }
+        // Unit kerja is already set above, no need for separate dinas_id since it's derived from unit_kerja relationship
 
         $user->save();
 
@@ -230,10 +238,14 @@ class AccountManagement extends Controller
                 return redirect()->route('admin.account-management.index')
                     ->with('error', 'You cannot delete your own account.');
             }
-            
+
             // Authorization: Admin Dinas can only delete users within their dinas
             $currentRole = Auth::user()->role->nama ?? '';
-            if (strtolower($currentRole) === 'admin dinas' && $user->dinas_id !== Auth::user()->dinas_id) {
+            if (
+                strtolower($currentRole) === 'admin dinas' &&
+                $user->unitKerja && Auth::user()->unitKerja &&
+                $user->unitKerja->dinas_id !== Auth::user()->unitKerja->dinas_id
+            ) {
                 return redirect()->route('admin.account-management.index')
                     ->with('error', 'Anda tidak memiliki izin untuk menghapus akun ini.');
             }

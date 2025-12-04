@@ -50,8 +50,8 @@ class AssetBarangController extends Controller
             'assetBarang.vendor',
             'assetBarang.subKategori'
         ])
-        ->whereHas('assetBarang')
-        ->where('status', 'pending');
+            ->whereHas('assetBarang')
+            ->where('status', 'pending');
 
         // Get pending decommissions
         $pendingDecommissions = Asset::with([
@@ -59,8 +59,8 @@ class AssetBarangController extends Controller
             'assetBarang.vendor',
             'assetBarang.subKategori'
         ])
-        ->whereHas('assetBarang')
-        ->where('status', 'pending_decommission');
+            ->whereHas('assetBarang')
+            ->where('status', 'pending_decommission');
 
         // Get pending disposals
         $pendingDisposals = Asset::with([
@@ -68,25 +68,28 @@ class AssetBarangController extends Controller
             'assetBarang.vendor',
             'assetBarang.subKategori'
         ])
-        ->whereHas('assetBarang')
-        ->where('status', 'pending_disposal');
+            ->whereHas('assetBarang')
+            ->where('status', 'pending_disposal');
 
         // Filter by dinas for verifikator
-        if ($user->dinas_id) {
+        if ($user->unitKerja->dinas_id) {
+            // unit_kerja table contains the dinas_id; filter assets by their unitKerja's dinas_id
             $pendingApprovals->whereHas('unitKerja', function ($q) use ($user) {
-                // Filter by dinas if needed
+                $q->where('dinas_id', $user->unitKerja->dinas_id);
             });
             $pendingDecommissions->whereHas('unitKerja', function ($q) use ($user) {
-                // Filter by dinas if needed
+                $q->where('dinas_id', $user->unitKerja->dinas_id);
             });
             $pendingDisposals->whereHas('unitKerja', function ($q) use ($user) {
-                // Filter by dinas if needed
+                $q->where('dinas_id', $user->unitKerja->dinas_id);
             });
         }
 
         $pendingApprovals = $pendingApprovals->get();
         $pendingDecommissions = $pendingDecommissions->get();
         $pendingDisposals = $pendingDisposals->get();
+
+        // dd($user->unitKerja->dinas_id, $pendingApprovals);
 
         return view('admin.asset-barang.verification-queue', compact(
             'pendingApprovals',
@@ -114,10 +117,10 @@ class AssetBarangController extends Controller
         // Role-based filtering
         // Diskominfo & Auditor: can see all assets from any dinas
         // Admin OPD, OPD Dinas, Verifikator: can only see assets from their dinas
-        if (in_array($userRole, ['admin dinas', 'opd', 'verifikator']) && $user->dinas_id) {
+        if (!in_array($userRole, ['diskominfo', 'auditor']) && $user->unitKerja->dinas_id) {
             // Filter by unit_kerja that belongs to user's dinas
             $query->whereHas('unitKerja', function ($q) use ($user) {
-                // $q->where('dinas_id', $user->dinas_id); // TODO: Field removed from migration
+                $q->where('dinas_id', $user->unitKerja->dinas_id);
             });
         }
         // dd($query->toSql());
@@ -198,9 +201,10 @@ class AssetBarangController extends Controller
         $userRole = $user->role->nama ?? null;
 
         // Get dinas and unit_kerja based on role
-        if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
-            $dinas = Dinas::where('id', $user->dinas_id)->get();
-            // $unitKerjas = \App\Models\UnitKerja::where('dinas_id', $user->dinas_id)->get(); // TODO: Field removed from migration
+        if (in_array($userRole, ['admin dinas', 'opd']) && $user->unitKerja->dinas_id) {
+            $dinas = Dinas::where('id', $user->unitKerja->dinas_id)->get();
+            $unitKerjas = \App\Models\UnitKerja::where('dinas_id', $user->unitKerja->dinas_id)->get();
+            // TODO: Field removed from migration
         } else {
             $dinas = Dinas::all();
             $unitKerjas = \App\Models\UnitKerja::all();
@@ -244,6 +248,12 @@ class AssetBarangController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Sanitize formatted currency inputs (e.g. "1.500.000") to plain integers
+        if ($request->filled('nilai_perolehan')) {
+            $clean = preg_replace('/[^0-9]/', '', $request->input('nilai_perolehan'));
+            $request->merge(['nilai_perolehan' => $clean === '' ? null : (int) $clean]);
+        }
+
         $request->validate([
             // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'unit_kerja_id' => 'required|exists:unit_kerja,id',
@@ -381,6 +391,7 @@ class AssetBarangController extends Controller
                 }
             }
 
+
             DB::commit();
 
             return redirect()
@@ -433,9 +444,9 @@ class AssetBarangController extends Controller
         $userRole = $user->role->nama ?? null;
 
         // Get dinas and unit_kerja based on role
-        if (in_array($userRole, ['admin dinas', 'opd']) && $user->dinas_id) {
-            $dinas = Dinas::where('id', $user->dinas_id)->get();
-            // $unitKerjas = \App\Models\UnitKerja::where('dinas_id', $user->dinas_id)->get(); // TODO: Field removed from migration
+        if (in_array($userRole, ['admin dinas', 'opd']) && $user->unitKerja->dinas_id) {
+            $dinas = Dinas::where('id', $user->unitKerja->dinas_id)->get();
+            // $unitKerjas = \App\Models\UnitKerja::where('dinas_id', $user->unitKerja->dinas_id)->get(); // TODO: Field removed from migration
         } else {
             $dinas = Dinas::all();
             $unitKerjas = \App\Models\UnitKerja::all();
@@ -487,6 +498,14 @@ class AssetBarangController extends Controller
      */
     public function update(Request $request, Asset $assetBarang): RedirectResponse
     {
+
+        // dd($request->all());
+        // Sanitize formatted currency inputs (e.g. "1.500.000") to plain integers
+        if ($request->filled('nilai_perolehan')) {
+            $clean = preg_replace('/[^0-9]/', '', $request->input('nilai_perolehan'));
+            $request->merge(['nilai_perolehan' => $clean === '' ? null : (int) $clean]);
+        }
+
         $request->validate([
             // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'unit_kerja_id' => 'required|exists:unit_kerja,id',
@@ -498,10 +517,10 @@ class AssetBarangController extends Controller
             'periode_pemeliharaan' => 'nullable|in:3,6,12',
 
             // AssetBarang specific fields
-            'sub_kategori_id' => 'nullable|exists:sub_kategoris,id',
+            'sub_kategori_id' => 'nullable|exists:sub_kategori,id',
             'penanggung_jawab' => 'nullable', // Can be user ID or manual string
             'penanggung_jawab_manual' => 'nullable|string|max:255',
-            'vendor_id' => 'nullable|exists:vendors,id',
+            'vendor_id' => 'nullable|exists:vendor,id',
             'nilai_perolehan' => 'nullable|integer|min:0',
             'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'lampiran_link' => 'nullable|url',
@@ -537,10 +556,40 @@ class AssetBarangController extends Controller
                 $lampiranFilePath = $request->file('lampiran_file')->store('asset-barang/lampiran', 'public');
             }
 
+
+            //  $asset = Asset::create([
+            //     'unit_kerja_id' => $request->unit_kerja_id,
+            //     'nama_asset' => $request->nama_asset,
+            //     'kode_bmd' => $request->kode_bmd,
+            //     'nomor_seri' => $request->nomor_seri,
+            //     'kategori' => $request->kategori,
+            //     'periode_pemeliharaan' => $request->periode_pemeliharaan,
+            //     'tanggal_pemeliharaan' => $calculatedTanggalPemeliharaan,
+            //     'status' => 'pending', // SPRINT-2: Always start as pending
+            //     'penanggung_jawab' => $penanggungJawabValue,
+
+            //     // 'created_by' => $user->id, // TODO: Field removed from migration
+            //     // 'updated_by' => $user->id, // TODO: Field removed from migration
+            // ]);
+
+            // // Create AssetBarang
+            // $assetBarangData = [
+            //     'asset_id' => $asset->id,
+            //     'lokasi_id' => $request->lokasi_id,
+            //     'sub_kategori_id' => $request->sub_kategori_id,
+            //     'vendor_id' => $request->vendor_id,
+            //     'nilai_perolehan' => $request->nilai_perolehan,
+            //     'tanggal_perolehan' => $request->tanggal_perolehan,
+            //     'keterangan' => $request->keterangan,
+            //     'lampiran_file' => $lampiranFilePath,
+            //     'lampiran_link' => $request->lampiran_link,
+            //     'asset_parent_id' => $request->asset_parent_id,
+            //     'is_parent' => false,
+            //     'is_child' => $request->asset_parent_id ? true : false,
+            // ];
             // Update Asset (without changing status)
             $assetBarang->update([
                 'unit_kerja_id' => $request->unit_kerja_id,
-                'lokasi_id' => $request->lokasi_id,
                 'nama_asset' => $request->nama_asset,
                 'kode_bmd' => $request->kode_bmd,
                 'nomor_seri' => $request->nomor_seri,
@@ -549,6 +598,8 @@ class AssetBarangController extends Controller
                 // If periode_pemeliharaan is provided, recalculate tanggal_pemeliharaan from now
                 'tanggal_pemeliharaan' => ($request->filled('periode_pemeliharaan') && is_numeric($request->periode_pemeliharaan)) ? Carbon::now()->addMonths((int)$request->periode_pemeliharaan)->toDateTimeString() : $assetBarang->tanggal_pemeliharaan,
                 // 'updated_by' => $user->id, // TODO: Field removed from migration
+                'penanggung_jawab' => $penanggungJawabValue,
+
             ]);
 
             // Update AssetBarang
@@ -556,10 +607,12 @@ class AssetBarangController extends Controller
             $newParentId = $request->asset_parent_id;
 
             $assetBarang->assetBarang->update([
+                'lokasi_id' => $request->lokasi_id,
                 'sub_kategori_id' => $request->sub_kategori_id,
-                'penanggung_jawab' => $penanggungJawabValue,
                 'vendor_id' => $request->vendor_id,
-                'nilai_perolehan' => $request->nilai_perolehan,
+                'nilai_perolehan' =>  $request->nilai_perolehan,
+                'tanggal_perolehan' => $request->tanggal_perolehan,
+                'keterangan' => $request->keterangan,
                 'lampiran_file' => $lampiranFilePath,
                 'lampiran_link' => $request->lampiran_link,
                 'asset_parent_id' => $newParentId,
@@ -744,7 +797,7 @@ class AssetBarangController extends Controller
             $userRole = $user->role->nama ?? null;
             if ($userRole === 'verifikator') {
                 $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
-                if ($user->dinas_id !== $assetDinasId) {
+                if ($user->unitKerja->dinas_id !== $assetDinasId) {
                     return redirect()
                         ->back()
                         ->with('error', 'Anda hanya dapat menyetujui asset dari dinas Anda');
@@ -785,7 +838,7 @@ class AssetBarangController extends Controller
             $userRole = $user->role->nama ?? null;
             if ($userRole === 'verifikator') {
                 $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
-                if ($user->dinas_id !== $assetDinasId) {
+                if ($user->unitKerja->dinas_id !== $assetDinasId) {
                     return redirect()
                         ->back()
                         ->with('error', 'Anda hanya dapat menolak asset dari dinas Anda');
@@ -977,7 +1030,7 @@ class AssetBarangController extends Controller
             $userRole = $user->role->nama ?? null;
             if ($userRole === 'verifikator') {
                 $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
-                if ($user->dinas_id !== $assetDinasId) {
+                if ($user->unitKerja->dinas_id !== $assetDinasId) {
                     return redirect()
                         ->back()
                         ->with('error', 'Anda hanya dapat menyetujui asset dari dinas Anda');
@@ -1019,7 +1072,7 @@ class AssetBarangController extends Controller
             $userRole = $user->role->nama ?? null;
             if ($userRole === 'verifikator') {
                 $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
-                if ($user->dinas_id !== $assetDinasId) {
+                if ($user->unitKerja->dinas_id !== $assetDinasId) {
                     return redirect()
                         ->back()
                         ->with('error', 'Anda hanya dapat menolak asset dari dinas Anda');
@@ -1106,7 +1159,7 @@ class AssetBarangController extends Controller
             $userRole = $user->role->nama ?? null;
             if ($userRole === 'verifikator') {
                 $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
-                if ($user->dinas_id !== $assetDinasId) {
+                if ($user->unitKerja->dinas_id !== $assetDinasId) {
                     return redirect()
                         ->back()
                         ->with('error', 'Anda hanya dapat menyetujui asset dari dinas Anda');
@@ -1148,7 +1201,7 @@ class AssetBarangController extends Controller
             $userRole = $user->role->nama ?? null;
             if ($userRole === 'verifikator') {
                 $assetDinasId = $assetBarang->unitKerja ? $assetBarang->unitKerja->dinas_id : null;
-                if ($user->dinas_id !== $assetDinasId) {
+                if ($user->unitKerja->dinas_id !== $assetDinasId) {
                     return redirect()
                         ->back()
                         ->with('error', 'Anda hanya dapat menolak asset dari dinas Anda');
@@ -1200,16 +1253,18 @@ class AssetBarangController extends Controller
     public function lifecycleHistory(Asset $assetBarang)
     {
         $assetBarang->load([
-            'lokasi',
-            'dinas',
-            'assetBarang.penanggungJawab',
+            // 'lokasi',
+            // 'dinas',
+            // 'assetBarang.penanggungJawab',
+
             'assetBarang.vendor',
             'assetBarang.subKategori',
             'assetBarang',
             'pengusulPenghentian',
             'verifikatorPenghentian',
             'pengusulPembuangan',
-            'verifikatorPembuangan'
+            'verifikatorPembuangan',
+            'unitKerja.dinas',
         ]);
 
         // Get lifecycle events/history
