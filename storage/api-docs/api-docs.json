@@ -14,7 +14,7 @@
     },
     "servers": [
         {
-            "url": "http://127.0.0.1:8000",
+            "url": "https://arise-app.my.id",
             "description": "API Server"
         }
     ],
@@ -760,18 +760,18 @@
                         }
                     },
                     {
-                        "name": "sub_kategori_id",
+                        "name": "unit_kerja_id",
                         "in": "query",
-                        "description": "Filter by sub-category ID",
+                        "description": "Filter by unit kerja ID",
                         "required": false,
                         "schema": {
                             "type": "integer"
                         }
                     },
                     {
-                        "name": "lokasi_id",
+                        "name": "sub_kategori_id",
                         "in": "query",
-                        "description": "Filter by location ID",
+                        "description": "Filter by sub-category ID",
                         "required": false,
                         "schema": {
                             "type": "integer"
@@ -949,6 +949,16 @@
                                         "format": "date",
                                         "example": "2024-01-15"
                                     },
+                                    "kondisi": {
+                                        "description": "Asset condition",
+                                        "type": "string",
+                                        "enum": [
+                                            "baik",
+                                            "rusak-ringan",
+                                            "rusak-berat"
+                                        ],
+                                        "example": "baik"
+                                    },
                                     "keterangan": {
                                         "description": "Notes/remarks",
                                         "type": "string",
@@ -966,7 +976,7 @@
                                         "format": "binary"
                                     },
                                     "asset_parent_id": {
-                                        "description": "Parent asset_barang ID (not asset ID, if this is a child asset)",
+                                        "description": "Parent asset_barang ID (from asset_barang table, not assets table)",
                                         "type": "integer",
                                         "example": 1
                                     }
@@ -1082,7 +1092,7 @@
                     "Asset Barang"
                 ],
                 "summary": "Update existing barang asset",
-                "description": "Update existing barang asset information. File upload will replace existing file.",
+                "description": "Update existing barang asset information. All fields are optional - only send fields you want to update. File upload will replace existing file.",
                 "operationId": "updateAssetBarang",
                 "parameters": [
                     {
@@ -1097,29 +1107,23 @@
                     }
                 ],
                 "requestBody": {
-                    "required": true,
+                    "required": false,
                     "content": {
                         "multipart/form-data": {
                             "schema": {
-                                "required": [
-                                    "unit_kerja_id",
-                                    "lokasi_id",
-                                    "nama_asset",
-                                    "kategori"
-                                ],
                                 "properties": {
                                     "unit_kerja_id": {
-                                        "description": "Work unit ID (required)",
+                                        "description": "Work unit ID",
                                         "type": "integer",
                                         "example": 1
                                     },
                                     "lokasi_id": {
-                                        "description": "Location ID (required)",
+                                        "description": "Location ID",
                                         "type": "integer",
                                         "example": 1
                                     },
                                     "nama_asset": {
-                                        "description": "Asset name (required)",
+                                        "description": "Asset name",
                                         "type": "string",
                                         "maxLength": 255,
                                         "example": "Laptop Dell Latitude 5420 Updated"
@@ -1131,13 +1135,13 @@
                                         "example": "BRG-001"
                                     },
                                     "nomor_seri": {
-                                        "description": "Serial number",
+                                        "description": "Serial number (unique, excluding current)",
                                         "type": "string",
                                         "maxLength": 255,
                                         "example": "DL5420-001"
                                     },
                                     "kategori": {
-                                        "description": "Asset category (required)",
+                                        "description": "Asset category",
                                         "type": "string",
                                         "enum": [
                                             "ti",
@@ -1188,6 +1192,16 @@
                                         "format": "date",
                                         "example": "2024-02-20"
                                     },
+                                    "kondisi": {
+                                        "description": "Asset condition",
+                                        "type": "string",
+                                        "enum": [
+                                            "baik",
+                                            "rusak-ringan",
+                                            "rusak-berat"
+                                        ],
+                                        "example": "baik"
+                                    },
                                     "keterangan": {
                                         "description": "Notes/remarks",
                                         "type": "string",
@@ -1205,7 +1219,7 @@
                                         "format": "binary"
                                     },
                                     "asset_parent_id": {
-                                        "description": "Parent asset_barang ID (not asset ID, updates parent/child relationships)",
+                                        "description": "Parent asset_barang ID (from asset_barang table, updates parent/child relationships)",
                                         "type": "integer",
                                         "example": 2
                                     }
@@ -2182,15 +2196,6 @@
                         }
                     },
                     {
-                        "name": "lokasi_id",
-                        "in": "query",
-                        "description": "Filter by location ID",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
                         "name": "status",
                         "in": "query",
                         "description": "Filter by status",
@@ -2542,10 +2547,10 @@
                         "application/json": {
                             "schema": {
                                 "properties": {
-                                    "lokasi_id": {
-                                        "description": "Location ID",
+                                    "unit_kerja_id": {
+                                        "description": "Unit kerja ID",
                                         "type": "integer",
-                                        "example": 1
+                                        "example": 5
                                     },
                                     "nama_asset": {
                                         "description": "Asset name (person name)",
@@ -2574,12 +2579,6 @@
                                         ],
                                         "example": "ti"
                                     },
-                                    "tanggal_pemeliharaan": {
-                                        "description": "Maintenance date",
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2024-12-01"
-                                    },
                                     "periode_pemeliharaan": {
                                         "description": "Maintenance period in months",
                                         "type": "integer",
@@ -2590,27 +2589,21 @@
                                         ],
                                         "example": 12
                                     },
-                                    "unit_kerja_id": {
-                                        "description": "Unit kerja ID",
-                                        "type": "integer",
-                                        "example": 5
+                                    "penanggung_jawab": {
+                                        "description": "Person in charge",
+                                        "type": "string",
+                                        "example": "John Doe"
                                     },
                                     "nip": {
-                                        "description": "NIP",
+                                        "description": "NIP (must be unique)",
                                         "type": "string",
                                         "maxLength": 255,
                                         "example": "1985010112345678"
                                     },
-                                    "jabatan": {
-                                        "description": "Position/Jabatan",
-                                        "type": "string",
-                                        "maxLength": 255,
-                                        "example": "Kepala Seksi Pengembangan Sistem Informasi"
-                                    },
-                                    "sdm_parent_id": {
-                                        "description": "Parent SDM ID",
+                                    "jabatan_id": {
+                                        "description": "Jabatan ID",
                                         "type": "integer",
-                                        "example": 2
+                                        "example": 1
                                     },
                                     "catatan": {
                                         "description": "Additional notes",
@@ -3181,7 +3174,7 @@
                     {
                         "name": "search",
                         "in": "query",
-                        "description": "Search by title (judul) or content (jawaban)",
+                        "description": "Search by title (pertanyaan) or content (jawaban)",
                         "required": false,
                         "schema": {
                             "type": "string",
@@ -3189,9 +3182,27 @@
                         }
                     },
                     {
+                        "name": "kategori",
+                        "in": "query",
+                        "description": "Filter by FAQ category",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "Umum",
+                                "Akun",
+                                "Asset",
+                                "SDM",
+                                "Risiko",
+                                "Teknis"
+                            ],
+                            "example": "Akun"
+                        }
+                    },
+                    {
                         "name": "role_id",
                         "in": "query",
-                        "description": "Filter by role ID (1=diskominfo, 2=opd, 3=verificator, 4=auditor)",
+                        "description": "Filter by role ID",
                         "required": false,
                         "schema": {
                             "type": "integer",
@@ -3263,12 +3274,12 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "judul",
+                                    "pertanyaan",
                                     "jawaban",
-                                    "role_id"
+                                    "kategori"
                                 ],
                                 "properties": {
-                                    "judul": {
+                                    "pertanyaan": {
                                         "description": "FAQ title/question",
                                         "type": "string",
                                         "example": "Bagaimana cara login ke sistem?"
@@ -3278,8 +3289,26 @@
                                         "type": "string",
                                         "example": "Untuk login, silakan gunakan email dan password yang telah diberikan. Email tersedia: diskominfo@example.com, opd@example.com, verificator@example.com, auditor@example.com dengan password: 'password'"
                                     },
+                                    "kategori": {
+                                        "description": "FAQ category",
+                                        "type": "string",
+                                        "enum": [
+                                            "Umum",
+                                            "Akun",
+                                            "Asset",
+                                            "SDM",
+                                            "Risiko",
+                                            "Teknis"
+                                        ],
+                                        "example": "Akun"
+                                    },
                                     "role_id": {
-                                        "description": "Target role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor",
+                                        "description": "Target role ID (optional)",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "urutan": {
+                                        "description": "Display order (optional)",
                                         "type": "integer",
                                         "example": 1
                                     }
@@ -3417,12 +3446,12 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "judul",
+                                    "pertanyaan",
                                     "jawaban",
-                                    "role_id"
+                                    "kategori"
                                 ],
                                 "properties": {
-                                    "judul": {
+                                    "pertanyaan": {
                                         "description": "Updated FAQ title/question",
                                         "type": "string",
                                         "example": "Bagaimana cara reset password?"
@@ -3432,8 +3461,26 @@
                                         "type": "string",
                                         "example": "Untuk melakukan reset password, silakan hubungi administrator sistem melalui email support@example.com."
                                     },
+                                    "kategori": {
+                                        "description": "FAQ category",
+                                        "type": "string",
+                                        "enum": [
+                                            "Umum",
+                                            "Akun",
+                                            "Asset",
+                                            "SDM",
+                                            "Risiko",
+                                            "Teknis"
+                                        ],
+                                        "example": "Akun"
+                                    },
                                     "role_id": {
-                                        "description": "Target role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor",
+                                        "description": "Target role ID (optional)",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "urutan": {
+                                        "description": "Display order (optional)",
                                         "type": "integer",
                                         "example": 2
                                     }
@@ -3965,6 +4012,1769 @@
                     },
                     "404": {
                         "description": "Lokasi not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-information": {
+            "get": {
+                "tags": [
+                    "Risk Information"
+                ],
+                "summary": "Get risk information overview",
+                "description": "Get all risk regulations and stakeholders",
+                "operationId": "getRiskInformation",
+                "responses": {
+                    "200": {
+                        "description": "Risk information retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Risk information retrieved successfully"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "peraturan": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama_peraturan": {
+                                                                "type": "string",
+                                                                "example": "Peraturan Gubernur No. 1 Tahun 2023"
+                                                            },
+                                                            "amanat": {
+                                                                "type": "string",
+                                                                "example": "Amanat peraturan mengenai manajemen risiko"
+                                                            },
+                                                            "created_by": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string",
+                                                                "format": "date-time"
+                                                            },
+                                                            "updated_at": {
+                                                                "type": "string",
+                                                                "format": "date-time"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "stakeholders": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "John Doe"
+                                                            },
+                                                            "jabatan": {
+                                                                "type": "string",
+                                                                "example": "Kepala Bagian"
+                                                            },
+                                                            "unit_organisasi": {
+                                                                "type": "string",
+                                                                "example": "Bagian IT"
+                                                            },
+                                                            "peran": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Pemilik Risiko",
+                                                                    "Pengelola Risiko",
+                                                                    "Tim Manajemen Risiko",
+                                                                    "Auditor Internal"
+                                                                ],
+                                                                "example": "Pemilik Risiko"
+                                                            },
+                                                            "email": {
+                                                                "type": "string",
+                                                                "example": "john@example.com"
+                                                            },
+                                                            "telepon": {
+                                                                "type": "string",
+                                                                "example": "08123456789"
+                                                            },
+                                                            "tanggung_jawab": {
+                                                                "type": "string",
+                                                                "example": "Bertanggung jawab terhadap identifikasi risiko"
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean",
+                                                                "example": true
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-information/peraturan": {
+            "get": {
+                "tags": [
+                    "Risk Information - Peraturan"
+                ],
+                "summary": "Get all risk regulations",
+                "description": "Get list of all risk regulations",
+                "operationId": "getRiskInformationPeraturan",
+                "responses": {
+                    "200": {
+                        "description": "Risk regulations retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Risk regulations retrieved successfully"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "nama_peraturan": {
+                                                        "type": "string",
+                                                        "example": "Peraturan Gubernur No. 1 Tahun 2023"
+                                                    },
+                                                    "amanat": {
+                                                        "type": "string",
+                                                        "example": "Amanat peraturan mengenai manajemen risiko"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Risk Information - Peraturan"
+                ],
+                "summary": "Create new risk regulation",
+                "description": "Create a new risk regulation",
+                "operationId": "createRiskInformationPeraturan",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama_peraturan"
+                                ],
+                                "properties": {
+                                    "nama_peraturan": {
+                                        "type": "string",
+                                        "example": "Peraturan Gubernur No. 1 Tahun 2023"
+                                    },
+                                    "amanat": {
+                                        "type": "string",
+                                        "example": "Amanat peraturan mengenai manajemen risiko"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Risk regulation created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Risk regulation created successfully"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-information/peraturan/{id}": {
+            "get": {
+                "tags": [
+                    "Risk Information - Peraturan"
+                ],
+                "summary": "Get specific risk regulation",
+                "description": "Get details of a specific risk regulation",
+                "operationId": "showRiskInformationPeraturan",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Risk regulation ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Risk Information - Peraturan"
+                ],
+                "summary": "Update risk regulation",
+                "description": "Update a specific risk regulation",
+                "operationId": "updateRiskInformationPeraturan",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Risk regulation ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nama_peraturan": {
+                                        "type": "string"
+                                    },
+                                    "amanat": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Risk Information - Peraturan"
+                ],
+                "summary": "Delete risk regulation",
+                "description": "Delete a specific risk regulation",
+                "operationId": "deleteRiskInformationPeraturan",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Risk regulation ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-information/stakeholders": {
+            "get": {
+                "tags": [
+                    "Risk Information - Stakeholders"
+                ],
+                "summary": "Get all risk stakeholders",
+                "description": "Get list of all risk stakeholders",
+                "operationId": "getStakeholders",
+                "parameters": [
+                    {
+                        "name": "is_active",
+                        "in": "query",
+                        "description": "Filter by active status",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Stakeholders retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Stakeholders retrieved successfully"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "nama": {
+                                                        "type": "string",
+                                                        "example": "John Doe"
+                                                    },
+                                                    "jabatan": {
+                                                        "type": "string",
+                                                        "example": "Kepala Bagian"
+                                                    },
+                                                    "peran": {
+                                                        "type": "string",
+                                                        "example": "Pemilik Risiko"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Risk Information - Stakeholders"
+                ],
+                "summary": "Create new risk stakeholder",
+                "description": "Create a new risk stakeholder",
+                "operationId": "createStakeholder",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama",
+                                    "peran"
+                                ],
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "John Doe"
+                                    },
+                                    "jabatan": {
+                                        "type": "string",
+                                        "example": "Kepala Bagian"
+                                    },
+                                    "unit_organisasi": {
+                                        "type": "string",
+                                        "example": "Bagian IT"
+                                    },
+                                    "peran": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Pemilik Risiko",
+                                            "Pengelola Risiko",
+                                            "Tim Manajemen Risiko",
+                                            "Auditor Internal"
+                                        ],
+                                        "example": "Pemilik Risiko"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "telepon": {
+                                        "type": "string",
+                                        "example": "08123456789"
+                                    },
+                                    "tanggung_jawab": {
+                                        "type": "string",
+                                        "example": "Bertanggung jawab terhadap identifikasi risiko"
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Stakeholder created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Stakeholder created successfully"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-information/stakeholders/{id}": {
+            "get": {
+                "tags": [
+                    "Risk Information - Stakeholders"
+                ],
+                "summary": "Get specific stakeholder",
+                "description": "Get details of a specific stakeholder",
+                "operationId": "showStakeholder",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Stakeholder ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Risk Information - Stakeholders"
+                ],
+                "summary": "Update stakeholder",
+                "description": "Update a specific stakeholder",
+                "operationId": "updateStakeholder",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Stakeholder ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nama": {
+                                        "type": "string"
+                                    },
+                                    "jabatan": {
+                                        "type": "string"
+                                    },
+                                    "unit_organisasi": {
+                                        "type": "string"
+                                    },
+                                    "peran": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Pemilik Risiko",
+                                            "Pengelola Risiko",
+                                            "Tim Manajemen Risiko",
+                                            "Auditor Internal"
+                                        ]
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "telepon": {
+                                        "type": "string"
+                                    },
+                                    "tanggung_jawab": {
+                                        "type": "string"
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Risk Information - Stakeholders"
+                ],
+                "summary": "Delete stakeholder",
+                "description": "Delete a specific stakeholder",
+                "operationId": "deleteStakeholder",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Stakeholder ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-information/stakeholder-roles": {
+            "get": {
+                "tags": [
+                    "Risk Information - Stakeholders"
+                ],
+                "summary": "Get available stakeholder roles",
+                "description": "Get list of available stakeholder roles for dropdowns",
+                "operationId": "getStakeholderRoles",
+                "responses": {
+                    "200": {
+                        "description": "Roles retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Stakeholder roles retrieved successfully"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string",
+                                                "example": "Pemilik Risiko"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings": {
+            "get": {
+                "tags": [
+                    "Risk Settings"
+                ],
+                "summary": "Get all risk settings",
+                "description": "Get all active risk categories, impact areas, and risk levels",
+                "operationId": "getRiskSettings",
+                "responses": {
+                    "200": {
+                        "description": "Risk settings retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Risk settings retrieved successfully"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "kategori_risiko": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "Risiko Operasional"
+                                                            },
+                                                            "deskripsi": {
+                                                                "type": "string",
+                                                                "example": "Risiko yang berkaitan dengan operasional sehari-hari"
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean",
+                                                                "example": true
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "area_dampak": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "Layanan Publik"
+                                                            },
+                                                            "deskripsi": {
+                                                                "type": "string",
+                                                                "example": "Dampak terhadap kualitas layanan publik"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "level_kemungkinan": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "level": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "Sangat Jarang"
+                                                            },
+                                                            "nilai": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "level_dampak": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "level": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "Sangat Rendah"
+                                                            },
+                                                            "nilai": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings/kategori": {
+            "get": {
+                "tags": [
+                    "Risk Settings - Kategori"
+                ],
+                "summary": "Get all risk categories",
+                "description": "Get all risk categories",
+                "operationId": "getKategoriRisiko",
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Risk Settings - Kategori"
+                ],
+                "summary": "Create new risk category",
+                "description": "Create a new risk category",
+                "operationId": "createKategoriRisiko",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama"
+                                ],
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Risiko Operasional"
+                                    },
+                                    "deskripsi": {
+                                        "type": "string",
+                                        "example": "Risiko yang berkaitan dengan operasional sehari-hari"
+                                    },
+                                    "selera_positif": {
+                                        "description": "Risk appetite for positive risks",
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "selera_negatif": {
+                                        "description": "Risk appetite for negative risks",
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings/kategori/{id}": {
+            "get": {
+                "tags": [
+                    "Risk Settings - Kategori"
+                ],
+                "summary": "Get specific risk category",
+                "description": "Get specific risk category by ID",
+                "operationId": "showKategoriRisiko",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Risk Settings - Kategori"
+                ],
+                "summary": "Update risk category",
+                "description": "Update specific risk category",
+                "operationId": "updateKategoriRisiko",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nama": {
+                                        "type": "string"
+                                    },
+                                    "deskripsi": {
+                                        "type": "string"
+                                    },
+                                    "selera_positif": {
+                                        "type": "integer"
+                                    },
+                                    "selera_negatif": {
+                                        "type": "integer"
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Risk Settings - Kategori"
+                ],
+                "summary": "Delete risk category",
+                "description": "Delete specific risk category",
+                "operationId": "deleteKategoriRisiko",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings/area-dampak": {
+            "get": {
+                "tags": [
+                    "Risk Settings - Area Dampak"
+                ],
+                "summary": "Get all impact areas",
+                "description": "Get all impact areas",
+                "operationId": "getAreaDampak",
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Risk Settings - Area Dampak"
+                ],
+                "summary": "Create new impact area",
+                "operationId": "createAreaDampak",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama"
+                                ],
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Layanan Publik"
+                                    },
+                                    "deskripsi": {
+                                        "type": "string",
+                                        "example": "Dampak terhadap kualitas layanan publik"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings/area-dampak/{id}": {
+            "get": {
+                "tags": [
+                    "Risk Settings - Area Dampak"
+                ],
+                "summary": "Get specific impact area",
+                "operationId": "showAreaDampak",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Risk Settings - Area Dampak"
+                ],
+                "summary": "Update impact area",
+                "operationId": "updateAreaDampak",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Risk Settings - Area Dampak"
+                ],
+                "summary": "Delete impact area",
+                "operationId": "deleteAreaDampak",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings/level-kemungkinan": {
+            "get": {
+                "tags": [
+                    "Risk Settings - Level Kemungkinan"
+                ],
+                "summary": "Get all possibility levels",
+                "operationId": "getLevelKemungkinan",
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Risk Settings - Level Kemungkinan"
+                ],
+                "summary": "Create new possibility level",
+                "operationId": "createLevelKemungkinan",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama",
+                                    "nilai"
+                                ],
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Sangat Jarang"
+                                    },
+                                    "deskripsi": {
+                                        "type": "string",
+                                        "example": "Kemungkinan sangat jarang terjadi"
+                                    },
+                                    "nilai": {
+                                        "type": "integer",
+                                        "maximum": 5,
+                                        "minimum": 1,
+                                        "example": 1
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings/level-kemungkinan/{id}": {
+            "get": {
+                "tags": [
+                    "Risk Settings - Level Kemungkinan"
+                ],
+                "summary": "Get specific possibility level",
+                "operationId": "showLevelKemungkinan",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Risk Settings - Level Kemungkinan"
+                ],
+                "summary": "Update possibility level",
+                "operationId": "updateLevelKemungkinan",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nama": {
+                                        "type": "string"
+                                    },
+                                    "deskripsi": {
+                                        "type": "string"
+                                    },
+                                    "nilai": {
+                                        "type": "integer",
+                                        "maximum": 5,
+                                        "minimum": 1
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Risk Settings - Level Kemungkinan"
+                ],
+                "summary": "Delete possibility level",
+                "operationId": "deleteLevelKemungkinan",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings/level-dampak": {
+            "get": {
+                "tags": [
+                    "Risk Settings - Level Dampak"
+                ],
+                "summary": "Get all impact levels",
+                "operationId": "getLevelDampak",
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Risk Settings - Level Dampak"
+                ],
+                "summary": "Create new impact level",
+                "operationId": "createLevelDampak",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama",
+                                    "nilai"
+                                ],
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Sangat Rendah"
+                                    },
+                                    "deskripsi": {
+                                        "type": "string",
+                                        "example": "Dampak sangat rendah"
+                                    },
+                                    "nilai": {
+                                        "type": "integer",
+                                        "maximum": 5,
+                                        "minimum": 1,
+                                        "example": 1
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings/level-dampak/{id}": {
+            "get": {
+                "tags": [
+                    "Risk Settings - Level Dampak"
+                ],
+                "summary": "Get specific impact level",
+                "operationId": "showLevelDampak",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Risk Settings - Level Dampak"
+                ],
+                "summary": "Update impact level",
+                "operationId": "updateLevelDampak",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nama": {
+                                        "type": "string"
+                                    },
+                                    "deskripsi": {
+                                        "type": "string"
+                                    },
+                                    "nilai": {
+                                        "type": "integer",
+                                        "maximum": 5,
+                                        "minimum": 1
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Risk Settings - Level Dampak"
+                ],
+                "summary": "Delete impact level",
+                "operationId": "deleteLevelDampak",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings/matrix": {
+            "get": {
+                "tags": [
+                    "Risk Settings - Matrix"
+                ],
+                "summary": "Get risk matrix configuration",
+                "description": "Get the current risk matrix configuration",
+                "operationId": "getRiskMatrix",
+                "responses": {
+                    "200": {
+                        "description": "Risk matrix retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Risk matrix retrieved successfully"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "matrix_grid": {
+                                                    "type": "object"
+                                                },
+                                                "matrix_configs": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "level_kemungkinan": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "level_dampak": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings/peraturan": {
+            "get": {
+                "tags": [
+                    "Risk Settings - Peraturan"
+                ],
+                "summary": "Get all risk regulations",
+                "operationId": "getPeraturanRisiko",
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Risk Settings - Peraturan"
+                ],
+                "summary": "Create new risk regulation",
+                "operationId": "createPeraturanRisiko",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama_peraturan"
+                                ],
+                                "properties": {
+                                    "nama_peraturan": {
+                                        "type": "string",
+                                        "example": "Peraturan Gubernur No. 1 Tahun 2023"
+                                    },
+                                    "amanat": {
+                                        "type": "string",
+                                        "example": "Amanat peraturan mengenai manajemen risiko"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/risk-settings/peraturan/{id}": {
+            "get": {
+                "tags": [
+                    "Risk Settings - Peraturan"
+                ],
+                "summary": "Get specific risk regulation",
+                "operationId": "showPeraturanRisiko",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Risk Settings - Peraturan"
+                ],
+                "summary": "Update risk regulation",
+                "operationId": "updatePeraturanRisiko",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Risk Settings - Peraturan"
+                ],
+                "summary": "Delete risk regulation",
+                "operationId": "deletePeraturanRisiko",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
                     }
                 },
                 "security": [
@@ -5520,6 +7330,179 @@
                 ]
             }
         },
+        "/api/profile": {
+            "patch": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Update user profile",
+                "description": "Update authenticated user profile information including name, username, email, password, role and unit kerja",
+                "operationId": "updateProfile",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "username",
+                                    "email",
+                                    "role_id",
+                                    "unit_kerja_id"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "description": "Full name",
+                                        "type": "string",
+                                        "example": "Bayu Saputra"
+                                    },
+                                    "username": {
+                                        "description": "Username (must be unique)",
+                                        "type": "string",
+                                        "example": "bayu28739"
+                                    },
+                                    "email": {
+                                        "description": "Email address (must be unique)",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "bayusaputra563@gmail.com"
+                                    },
+                                    "password": {
+                                        "description": "New password (optional - if empty, password won't be changed)",
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "newpassword123"
+                                    },
+                                    "role_id": {
+                                        "description": "Role ID (1=admin, 2=opd, 3=verifikator, etc.)",
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "unit_kerja_id": {
+                                        "description": "Unit kerja/dinas ID",
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profile updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Profile updated successfully"
+                                        },
+                                        "user": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Bayu Saputra"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "bayusaputra563@gmail.com"
+                                                },
+                                                "username": {
+                                                    "type": "string",
+                                                    "example": "bayu28739"
+                                                },
+                                                "role_id": {
+                                                    "type": "integer",
+                                                    "example": 3
+                                                },
+                                                "unit_kerja_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Validation failed"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "email": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The email has already been taken."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthorized"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/dashboard": {
             "get": {
                 "tags": [
@@ -5877,19 +7860,20 @@
                         "type": "integer",
                         "example": 1
                     },
-                    "penanggung_jawab": {
-                        "description": "Responsible person name",
-                        "type": "string",
-                        "example": "Diskominfo"
-                    },
                     "vendor_id": {
                         "description": "Vendor ID",
                         "type": "integer",
                         "example": 1
                     },
+                    "lokasi_id": {
+                        "description": "Location ID",
+                        "type": "integer",
+                        "example": 1
+                    },
                     "nilai_perolehan": {
                         "description": "Acquisition value",
-                        "type": "integer",
+                        "type": "number",
+                        "format": "decimal",
                         "example": 15000000
                     },
                     "tanggal_perolehan": {
@@ -5901,6 +7885,11 @@
                     "kondisi": {
                         "description": "Asset condition",
                         "type": "string",
+                        "enum": [
+                            "baik",
+                            "rusak-ringan",
+                            "rusak-berat"
+                        ],
                         "example": "baik"
                     },
                     "lampiran_file": {
@@ -5919,18 +7908,52 @@
                         "example": "Laptop untuk keperluan administrasi kantor"
                     },
                     "asset_parent_id": {
-                        "description": "Parent Asset ID",
+                        "description": "Parent Asset Barang ID (not asset ID)",
                         "type": "integer",
                         "example": 2
                     },
+                    "is_parent": {
+                        "description": "Is this a parent asset",
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "is_child": {
+                        "description": "Is this a child asset",
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-15T10:30:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-15T10:30:00Z"
+                    },
                     "subKategori": {
+                        "description": "Sub Kategori relationship",
                         "type": "object"
                     },
-                    "penanggungJawab": {
+                    "lokasi": {
+                        "description": "Lokasi relationship",
                         "type": "object"
                     },
                     "vendor": {
+                        "description": "Vendor relationship",
                         "type": "object"
+                    },
+                    "parent": {
+                        "description": "Parent asset barang if is_child=true",
+                        "type": "object"
+                    },
+                    "children": {
+                        "description": "Child assets if is_parent=true",
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
                     }
                 },
                 "type": "object"
@@ -6076,39 +8099,85 @@
             },
             "FaqBantuan": {
                 "title": "FAQ Bantuan",
-                "description": "FAQ Bantuan model - Based on FaqBantuanSeeder (10 entries with faker data)",
+                "description": "FAQ Bantuan model with complete fields",
+                "required": [
+                    "id",
+                    "pertanyaan",
+                    "jawaban",
+                    "kategori"
+                ],
                 "properties": {
                     "id": {
+                        "description": "FAQ ID",
                         "type": "integer",
                         "example": 1
                     },
-                    "judul": {
-                        "description": "Generated from faker sentence",
+                    "pertanyaan": {
+                        "description": "FAQ question/title",
                         "type": "string",
-                        "example": "Bagaimana cara mengakses dashboard sesuai role?"
+                        "example": "Bagaimana cara login ke sistem?"
                     },
                     "jawaban": {
-                        "description": "Generated from faker paragraphs",
+                        "description": "FAQ answer/content",
                         "type": "string",
-                        "example": "Dashboard akan menampilkan menu yang sesuai dengan role Anda. Role diskominfo memiliki akses penuh, role opd terbatas pada modul tertentu, role verificator dapat melakukan verifikasi, dan role auditor dapat mengaudit sistem."
+                        "example": "Untuk login, silakan gunakan email dan password yang telah diberikan."
+                    },
+                    "kategori": {
+                        "description": "FAQ category",
+                        "type": "string",
+                        "enum": [
+                            "Umum",
+                            "Akun",
+                            "Asset",
+                            "SDM",
+                            "Risiko",
+                            "Teknis"
+                        ],
+                        "example": "Akun"
                     },
                     "role_id": {
-                        "description": "Random role ID 1-4 from seeder",
+                        "description": "Associated role ID",
+                        "type": "integer",
+                        "example": 1,
+                        "nullable": true
+                    },
+                    "urutan": {
+                        "description": "Display order",
                         "type": "integer",
                         "example": 1
+                    },
+                    "is_active": {
+                        "description": "Whether FAQ is active",
+                        "type": "boolean",
+                        "example": true
                     },
                     "created_at": {
                         "type": "string",
-                        "format": "datetime",
-                        "example": "2024-01-01T00:00:00Z"
+                        "format": "date-time",
+                        "example": "2023-01-01T00:00:00.000000Z"
                     },
                     "updated_at": {
                         "type": "string",
-                        "format": "datetime",
-                        "example": "2024-01-01T00:00:00Z"
+                        "format": "date-time",
+                        "example": "2023-01-01T00:00:00.000000Z"
                     },
                     "role": {
-                        "$ref": "#/components/schemas/Role"
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "diskominfo"
+                            },
+                            "nama": {
+                                "type": "string",
+                                "example": "Administrator"
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -6292,6 +8361,46 @@
         {
             "name": "Asset SDM Workflow",
             "description": "Asset SDM Workflow"
+        },
+        {
+            "name": "Risk Information",
+            "description": "Risk Information"
+        },
+        {
+            "name": "Risk Information - Peraturan",
+            "description": "Risk Information - Peraturan"
+        },
+        {
+            "name": "Risk Information - Stakeholders",
+            "description": "Risk Information - Stakeholders"
+        },
+        {
+            "name": "Risk Settings",
+            "description": "Risk Settings"
+        },
+        {
+            "name": "Risk Settings - Kategori",
+            "description": "Risk Settings - Kategori"
+        },
+        {
+            "name": "Risk Settings - Area Dampak",
+            "description": "Risk Settings - Area Dampak"
+        },
+        {
+            "name": "Risk Settings - Level Kemungkinan",
+            "description": "Risk Settings - Level Kemungkinan"
+        },
+        {
+            "name": "Risk Settings - Level Dampak",
+            "description": "Risk Settings - Level Dampak"
+        },
+        {
+            "name": "Risk Settings - Matrix",
+            "description": "Risk Settings - Matrix"
+        },
+        {
+            "name": "Risk Settings - Peraturan",
+            "description": "Risk Settings - Peraturan"
         }
     ]
 }

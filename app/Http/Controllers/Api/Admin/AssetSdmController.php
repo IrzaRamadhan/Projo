@@ -41,27 +41,27 @@ use Exception;
  *     title="Asset SDM Model",
  *     description="Asset SDM model with relationships",
  *     @OA\Property(property="id", type="integer", example=1, description="Asset ID"),
- *     @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID"),
+ *     @OA\Property(property="unit_kerja_id", type="integer", example=1, description="Unit Kerja ID"),
  *     @OA\Property(property="nama_asset", type="string", maxLength=255, example="Dr. Budi Santoso, S.T., M.T.", description="Asset name (person name)"),
  *     @OA\Property(property="kode_bmd", type="string", maxLength=255, example="SDM-001", description="BMD code"),
  *     @OA\Property(property="nomor_seri", type="string", maxLength=255, example="NIP-1985010112345678", description="Serial number/NIP"),
  *     @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category"),
- *     @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01", description="Maintenance date"),
+ *     @OA\Property(property="jenis", type="string", enum={"barang", "sdm"}, example="sdm", description="Asset type"),
+ *     @OA\Property(property="tanggal_pemeliharaan", type="string", format="date-time", example="2024-12-01T00:00:00Z", description="Maintenance date"),
  *     @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months"),
- *     @OA\Property(property="status", type="string", enum={"pending", "aktif", "non_aktif", "pemeliharaan", "dihapus", "ditolak"}, example="pending", description="Asset status"),
+ *     @OA\Property(property="status", type="string", enum={"pending", "ditolak", "aktif", "pemeliharaan", "non_aktif", "dihapus"}, example="pending", description="Asset status"),
+ *     @OA\Property(property="penanggung_jawab", type="string", example="John Doe", description="Person in charge"),
  *     @OA\Property(property="created_at", type="string", format="date-time", example="2024-01-15T10:30:00Z", description="Creation timestamp"),
  *     @OA\Property(property="updated_at", type="string", format="date-time", example="2024-01-15T10:30:00Z", description="Last update timestamp"),
  *     @OA\Property(
- *         property="lokasi",
- *         type="object"
- *     ),
- *     @OA\Property(
- *         property="dinas",
- *         type="object"
+ *         property="unitKerja",
+ *         type="object",
+ *         description="Unit Kerja relationship"
  *     ),
  *     @OA\Property(
  *         property="assetSdm",
- *         type="object"
+ *         type="object",
+ *         description="Asset SDM detail relationship"
  *     )
  * )
  */
@@ -72,27 +72,26 @@ use Exception;
  *     description="Detailed Asset SDM information",
  *     @OA\Property(property="id", type="integer", example=1, description="Asset SDM detail ID"),
  *     @OA\Property(property="asset_id", type="integer", example=1, description="Main Asset ID"),
- *     @OA\Property(property="unit_kerja_id", type="integer", example=1, description="Unit kerja ID"),
- *     @OA\Property(property="nip", type="string", maxLength=255, example="1985010112345678", description="NIP"),
- *     @OA\Property(property="jabatan", type="string", maxLength=255, example="Kepala Dinas Komunikasi dan Informatika", description="Position/Jabatan"),
+ *     @OA\Property(property="nip", type="string", maxLength=255, example="1985010112345678", description="NIP (unique)"),
  *     @OA\Property(property="jabatan_id", type="integer", example=1, description="Jabatan ID"),
- *     @OA\Property(property="sdm_parent_id", type="integer", example=2, description="Parent SDM ID"),
  *     @OA\Property(property="catatan", type="string", example="Staf ahli bidang IT", description="Additional notes"),
- *     @OA\Property(property="tanggal_pemeliharaan", type="string", format="date-time", example="2024-12-01T00:00:00Z", description="Maintenance date"),
- *     @OA\Property(property="last_maintenance_date", type="string", format="date-time", example="2024-06-01T00:00:00Z", description="Last maintenance date"),
- *     @OA\Property(property="next_maintenance_date", type="string", format="date-time", example="2025-06-01T00:00:00Z", description="Next maintenance date"),
+ *     @OA\Property(property="created_at", type="string", format="date-time", example="2024-01-15T10:30:00Z", description="Creation timestamp"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time", example="2024-01-15T10:30:00Z", description="Last update timestamp"),
  *     @OA\Property(
  *         property="sertifikat",
  *         type="array",
- *         @OA\Items(type="object")
+ *         @OA\Items(type="object"),
+ *         description="Array of certificates"
  *     ),
  *     @OA\Property(
- *         property="unitKerja",
- *         type="object"
+ *         property="jabatan",
+ *         type="object",
+ *         description="Jabatan relationship"
  *     ),
  *     @OA\Property(
- *         property="jabatanDetail",
- *         type="object"
+ *         property="asset",
+ *         type="object",
+ *         description="Main asset relationship"
  *     )
  * )
  */
@@ -135,13 +134,6 @@ class AssetSdmController extends Controller
      *      @OA\Parameter(
      *          name="unit_kerja_id",
      *          description="Filter by unit kerja ID",
-     *          required=false,
-     *          in="query",
-     *          @OA\Schema(type="integer")
-     *      ),
-     *      @OA\Parameter(
-     *          name="lokasi_id",
-     *          description="Filter by location ID",
      *          required=false,
      *          in="query",
      *          @OA\Schema(type="integer")
@@ -209,6 +201,11 @@ class AssetSdmController extends Controller
                             $jabQ->where('nama', 'like', "%{$search}%");
                         });
                 });
+            }
+
+            // Filter by unit_kerja_id
+            if ($request->filled('unit_kerja_id')) {
+                $query->where('unit_kerja_id', $request->get('unit_kerja_id'));
             }
 
             // Filter by status
@@ -371,7 +368,6 @@ class AssetSdmController extends Controller
             // Create AssetSdm
             $assetSdm = AssetSdm::create([
                 'asset_id' => $asset->id,
-                'unit_kerja_id' => $request->unit_kerja_id,
                 'nip' => $request->nip,
                 'jabatan_id' => $request->jabatan_id,
                 'catatan' => $request->catatan,
@@ -517,17 +513,15 @@ class AssetSdmController extends Controller
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
-     *             @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID"),
+     *             @OA\Property(property="unit_kerja_id", type="integer", example=5, description="Unit kerja ID"),
      *             @OA\Property(property="nama_asset", type="string", maxLength=255, example="Dr. Budi Santoso, S.T., M.T.", description="Asset name (person name)"),
      *             @OA\Property(property="kode_bmd", type="string", maxLength=255, example="SDM-001", description="BMD code"),
      *             @OA\Property(property="nomor_seri", type="string", maxLength=255, example="NIP-1985010112345678", description="Serial number/NIP"),
      *             @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category"),
-     *             @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01", description="Maintenance date"),
      *             @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months"),
-     *             @OA\Property(property="unit_kerja_id", type="integer", example=5, description="Unit kerja ID"),
-     *             @OA\Property(property="nip", type="string", maxLength=255, example="1985010112345678", description="NIP"),
-     *             @OA\Property(property="jabatan", type="string", maxLength=255, example="Kepala Seksi Pengembangan Sistem Informasi", description="Position/Jabatan"),
-     *             @OA\Property(property="sdm_parent_id", type="integer", example=2, description="Parent SDM ID"),
+     *             @OA\Property(property="penanggung_jawab", type="string", example="John Doe", description="Person in charge"),
+     *             @OA\Property(property="nip", type="string", maxLength=255, example="1985010112345678", description="NIP (must be unique)"),
+     *             @OA\Property(property="jabatan_id", type="integer", example=1, description="Jabatan ID"),
      *             @OA\Property(property="catatan", type="string", example="Staf ahli bidang IT", description="Additional notes")
      *         )
      *     ),
@@ -556,11 +550,14 @@ class AssetSdmController extends Controller
             $validated = $request->validate([
                 'unit_kerja_id' => 'required|exists:unit_kerja,id',
                 'nama_asset' => 'required|string|max:255',
+                'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $asset->id,
+                'nomor_seri' => 'nullable|string|max:255|unique:assets,nomor_seri,' . $asset->id,
                 'kategori' => 'required|in:ti,non-ti',
                 'periode_pemeliharaan' => 'nullable|in:3,6,12',
+                'penanggung_jawab' => 'nullable|string|max:255',
 
                 // AssetSdm specific fields
-                'nip' => 'required|string|max:255',
+                'nip' => 'required|string|max:255|unique:asset_sdm,nip,' . $asset->assetSdm->id,
                 'jabatan_id' => 'required|exists:jabatan,id',
                 'catatan' => 'nullable|string',
             ]);
@@ -583,17 +580,30 @@ class AssetSdmController extends Controller
             }
 
             // Update Asset
-            $asset->update([
+            $updateData = [
                 'unit_kerja_id' => $request->unit_kerja_id,
                 'nama_asset' => $request->nama_asset,
                 'kategori' => $request->kategori,
-                'periode_pemeliharaan' => $request->periode_pemeliharaan,
-                'tanggal_pemeliharaan' => $calculatedTanggalPemeliharaan,
-            ]);
+            ];
+
+            if ($request->filled('kode_bmd')) {
+                $updateData['kode_bmd'] = $request->kode_bmd;
+            }
+            if ($request->filled('nomor_seri')) {
+                $updateData['nomor_seri'] = $request->nomor_seri;
+            }
+            if ($request->filled('penanggung_jawab')) {
+                $updateData['penanggung_jawab'] = $request->penanggung_jawab;
+            }
+            if ($request->filled('periode_pemeliharaan')) {
+                $updateData['periode_pemeliharaan'] = $request->periode_pemeliharaan;
+                $updateData['tanggal_pemeliharaan'] = $calculatedTanggalPemeliharaan;
+            }
+
+            $asset->update($updateData);
 
             // Update AssetSdm
             $asset->assetSdm->update([
-                'unit_kerja_id' => $request->unit_kerja_id,
                 'nip' => $request->nip,
                 'jabatan_id' => $request->jabatan_id,
                 'catatan' => $request->catatan,
