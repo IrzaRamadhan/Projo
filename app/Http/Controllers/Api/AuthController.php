@@ -635,6 +635,128 @@ class AuthController extends Controller
     }
 
     /**
+     * @OA\Patch(
+     *      path="/api/profile",
+     *      operationId="updateProfile",
+     *      tags={"Authentication"},
+     *      summary="Update user profile",
+     *      description="Update authenticated user profile information including name, username, email, password, role and unit kerja",
+     *      security={{"bearerAuth":{}}},
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              required={"name","username","email","role_id","unit_kerja_id"},
+     *              @OA\Property(property="name", type="string", example="Bayu Saputra", description="Full name"),
+     *              @OA\Property(property="username", type="string", example="bayu28739", description="Username (must be unique)"),
+     *              @OA\Property(property="email", type="string", format="email", example="bayusaputra563@gmail.com", description="Email address (must be unique)"),
+     *              @OA\Property(property="password", type="string", format="password", example="newpassword123", description="New password (optional - if empty, password won't be changed)"),
+     *              @OA\Property(property="role_id", type="integer", example=3, description="Role ID (1=admin, 2=opd, 3=verifikator, etc.)"),
+     *              @OA\Property(property="unit_kerja_id", type="integer", example=1, description="Unit kerja/dinas ID")
+     *          ),
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Profile updated successfully",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="success"),
+     *              @OA\Property(property="message", type="string", example="Profile updated successfully"),
+     *              @OA\Property(
+     *                  property="user",
+     *                  type="object",
+     *                  @OA\Property(property="id", type="integer", example=1),
+     *                  @OA\Property(property="name", type="string", example="Bayu Saputra"),
+     *                  @OA\Property(property="email", type="string", example="bayusaputra563@gmail.com"),
+     *                  @OA\Property(property="username", type="string", example="bayu28739"),
+     *                  @OA\Property(property="role_id", type="integer", example=3),
+     *                  @OA\Property(property="unit_kerja_id", type="integer", example=1),
+     *                  @OA\Property(property="updated_at", type="string", format="date-time")
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Validation failed",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="error"),
+     *              @OA\Property(property="message", type="string", example="Validation failed"),
+     *              @OA\Property(
+     *                  property="errors",
+     *                  type="object",
+     *                  @OA\Property(
+     *                      property="email",
+     *                      type="array",
+     *                      @OA\Items(type="string", example="The email has already been taken.")
+     *                  )
+     *              )
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="status", type="string", example="error"),
+     *              @OA\Property(property="message", type="string", example="Unauthorized")
+     *          )
+     *      )
+     * )
+     *
+     * Update authenticated user profile.
+     */
+    public function updateProfile(Request $request)
+    {
+        $user = Auth::guard('api')->user();
+
+        if (!$user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Unauthorized'
+            ], 401);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|between:2,100',
+            'username' => 'required|string|max:50|unique:users,username,' . $user->id,
+            'email' => 'required|string|email|max:100|unique:users,email,' . $user->id,
+            'password' => 'nullable|string|min:6',
+            'role_id' => 'required|integer|exists:roles,id',
+            'unit_kerja_id' => 'required|integer|exists:unit_kerjas,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        // Update user data
+        $updateData = [
+            'name' => $request->name,
+            'username' => $request->username,
+            'email' => $request->email,
+            'role_id' => $request->role_id,
+            'unit_kerja_id' => $request->unit_kerja_id,
+        ];
+
+        // Only update password if provided
+        if ($request->filled('password')) {
+            $updateData['password'] = Hash::make($request->password);
+        }
+
+        $user->update($updateData);
+
+        // Refresh user data from database to get updated values
+        $user->refresh();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Profile updated successfully',
+            'user' => $user
+        ], 200);
+    }
+
+    /**
      * Get the token array structure.
      */
     protected function respondWithToken($token)

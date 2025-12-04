@@ -19,6 +19,14 @@ use Illuminate\Support\Facades\Route;
 
 // Public routes
 Route::post('/login', [AuthController::class, 'login']);
+
+// Unit Kerja API routes
+Route::get('/unit-kerja/by-dinas/{dinasId}', function ($dinasId) {
+    return \App\Models\UnitKerja::where('dinas_id', $dinasId)
+        ->select('id', 'nama')
+        ->orderBy('nama')
+        ->get();
+});
 Route::post('/register', [AuthController::class, 'register']);
 // Forgot password / OTP (public)
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
@@ -96,6 +104,7 @@ Route::middleware('auth:api')->group(function () {
     // Auth routes
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::patch('/profile', [AuthController::class, 'updateProfile']);
 
     // Dashboard routes
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('api.dashboard');
@@ -187,6 +196,72 @@ Route::middleware('auth:api')->group(function () {
     Route::delete('/vendors/{id}', 'App\Http\Controllers\Api\Admin\VendorController@destroy');
 
     // Note: removed separate /lokasi-admin routes to avoid duplication; CRUD now under /lokasi
+
+    // Risk Settings API routes
+    Route::group(['prefix' => 'risk-settings'], function () {
+        Route::get('/', 'App\Http\Controllers\Api\Admin\RiskSettingController@index');
+
+        // Kategori Risiko routes
+        Route::get('/kategori', 'App\Http\Controllers\Api\Admin\RiskSettingController@getKategoriRisiko');
+        Route::post('/kategori', 'App\Http\Controllers\Api\Admin\RiskSettingController@storeKategoriRisiko');
+        Route::get('/kategori/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@showKategoriRisiko');
+        Route::put('/kategori/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@updateKategoriRisiko');
+        Route::delete('/kategori/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@destroyKategoriRisiko');
+
+        // Area Dampak routes
+        Route::get('/area-dampak', 'App\Http\Controllers\Api\Admin\RiskSettingController@getAreaDampak');
+        Route::post('/area-dampak', 'App\Http\Controllers\Api\Admin\RiskSettingController@storeAreaDampak');
+        Route::get('/area-dampak/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@showAreaDampak');
+        Route::put('/area-dampak/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@updateAreaDampak');
+        Route::delete('/area-dampak/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@destroyAreaDampak');
+
+        // Level Kemungkinan routes
+        Route::get('/level-kemungkinan', 'App\Http\Controllers\Api\Admin\RiskSettingController@getLevelKemungkinan');
+        Route::post('/level-kemungkinan', 'App\Http\Controllers\Api\Admin\RiskSettingController@storeLevelKemungkinan');
+        Route::get('/level-kemungkinan/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@showLevelKemungkinan');
+        Route::put('/level-kemungkinan/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@updateLevelKemungkinan');
+        Route::delete('/level-kemungkinan/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@destroyLevelKemungkinan');
+
+        // Level Dampak routes
+        Route::get('/level-dampak', 'App\Http\Controllers\Api\Admin\RiskSettingController@getLevelDampak');
+        Route::post('/level-dampak', 'App\Http\Controllers\Api\Admin\RiskSettingController@storeLevelDampak');
+        Route::get('/level-dampak/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@showLevelDampak');
+        Route::put('/level-dampak/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@updateLevelDampak');
+        Route::delete('/level-dampak/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@destroyLevelDampak');
+
+        // Risk Matrix routes
+        Route::get('/matrix', 'App\Http\Controllers\Api\Admin\RiskSettingController@getMatrix');
+        Route::put('/matrix', 'App\Http\Controllers\Api\Admin\RiskSettingController@updateMatrix');
+
+        // Peraturan Risiko routes
+        Route::get('/peraturan', 'App\Http\Controllers\Api\Admin\RiskSettingController@getPeraturanRisiko');
+        Route::post('/peraturan', 'App\Http\Controllers\Api\Admin\RiskSettingController@storePeraturanRisiko');
+        Route::get('/peraturan/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@showPeraturanRisiko');
+        Route::put('/peraturan/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@updatePeraturanRisiko');
+        Route::delete('/peraturan/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@destroyPeraturanRisiko');
+    });
+
+    // Risk Information API routes
+    Route::group(['prefix' => 'risk-information'], function () {
+        Route::get('/', 'App\Http\Controllers\Api\Admin\RiskInformationController@index');
+
+        // Peraturan Risiko routes
+        Route::get('/peraturan', 'App\Http\Controllers\Api\Admin\RiskInformationController@getPeraturan');
+        Route::post('/peraturan', 'App\Http\Controllers\Api\Admin\RiskInformationController@storePeraturan');
+        Route::get('/peraturan/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@showPeraturan');
+        Route::put('/peraturan/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@updatePeraturan');
+        Route::delete('/peraturan/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@destroyPeraturan');
+
+        // Stakeholder routes
+        Route::get('/stakeholders', 'App\Http\Controllers\Api\Admin\RiskInformationController@getStakeholders');
+        Route::post('/stakeholders', 'App\Http\Controllers\Api\Admin\RiskInformationController@storeStakeholder');
+        Route::get('/stakeholders/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@showStakeholder');
+        Route::put('/stakeholders/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@updateStakeholder');
+        Route::delete('/stakeholders/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@destroyStakeholder');
+
+        // Helper routes
+        Route::get('/stakeholder-roles', 'App\Http\Controllers\Api\Admin\RiskInformationController@getStakeholderRoles');
+    });
 
     // Endpoint lain yang membutuhkan autentikasi dapat ditambahkan di sini    // Role-based routes
     Route::middleware(['role:opd'])->group(function () {

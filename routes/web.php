@@ -30,13 +30,13 @@ Route::post('/reset-password', [AuthController::class, 'resetPasswordPost'])->na
 // Test Email Route (Remove in production)
 Route::get('/test-email', function () {
     $to = request('to', 'test@example.com');
-    
+
     try {
         Mail::raw('🎉 Selamat! Email configuration Anda sudah bekerja dengan baik.\n\nIni adalah test email dari Arise Digital App.\n\nTanggal: ' . now()->format('d M Y H:i:s'), function ($message) use ($to) {
             $message->to($to)
-                    ->subject('Test Email - Arise Digital App');
+                ->subject('Test Email - Arise Digital App');
         });
-        
+
         return response()->json([
             'success' => true,
             'message' => 'Email berhasil dikirim ke ' . $to,
@@ -66,26 +66,26 @@ Route::get('/preview-otp-email', function () {
         'email' => 'johndoe@example.com'
     ];
     $otp = '123456';
-    
+
     return view('emails.otp', compact('user', 'otp'));
 })->name('preview-otp-email');
 
 // Send Test OTP Email (Remove in production)
 Route::get('/send-test-otp', function () {
     $to = request('to', 'test@example.com');
-    
+
     try {
         $user = (object) [
             'name' => 'Test User',
             'email' => $to
         ];
         $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        
+
         Mail::send('emails.otp', ['otp' => $otp, 'user' => $user], function ($message) use ($user) {
             $message->to($user->email)
-                    ->subject('Kode OTP Reset Password - Test');
+                ->subject('Kode OTP Reset Password - Test');
         });
-        
+
         return response()->json([
             'success' => true,
             'message' => 'Email OTP berhasil dikirim ke ' . $to,
@@ -129,23 +129,25 @@ Route::group(['middleware' => 'auth'], function () {
 });
 
 // Include account-management routes before catch-all
-require __DIR__.'/account-management/web.php';
+require __DIR__ . '/account-management/web.php';
 
 // Include faq-bantuan routes before catch-all
-require __DIR__.'/faq-bantuan/web.php';
+require __DIR__ . '/faq-bantuan/web.php';
 
 // Include assets routes before catch-all
-require __DIR__.'/asset/web.php';
+require __DIR__ . '/asset/web.php';
 
 // Include SDM routes before catch-all
-require __DIR__.'/sdm/web.php';
+require __DIR__ . '/sdm/web.php';
 
-require __DIR__.'/lokasi/web.php';
+require __DIR__ . '/lokasi/web.php';
 
-require __DIR__.'/vendor/web.php';
+require __DIR__ . '/vendor/web.php';
+
+require __DIR__ . '/sub-kategori/web.php';
 
 // Include risk management routes
-require __DIR__.'/risk-management.php';
+require __DIR__ . '/risk-management.php';
 
 // User Logs routes (protected)
 Route::group(['middleware' => 'auth', 'prefix' => 'user-logs'], function () {

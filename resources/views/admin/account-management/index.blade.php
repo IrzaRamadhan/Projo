@@ -6,11 +6,11 @@
 @section('pagetitle', 'Account')
 @section('css')
     <!-- Picker CSS -->
-    <link rel="stylesheet" href="{{  asset('assets/libs/air-datepicker/air-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/libs/air-datepicker/air-datepicker.css') }}">
     <!-- Selector Css -->
-    <link rel="stylesheet" href="{{  asset('assets/libs/choices.js/public/assets/styles/choices.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/libs/choices.js/public/assets/styles/choices.min.css') }}">
     <!-- Sweet Alert css-->
-    <link href="{{  asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
     <style>
         /* Sortable column styles */
         .sortable a {
@@ -69,10 +69,12 @@
                     <div class="card-header">
                         <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center">
                             <h6 class="card-title mb-0 fw-semibold">
-                                Account <span class="badge bg-secondary-subtle text-secondary ms-1">{{ $data->total() }}</span>
+                                Account <span
+                                    class="badge bg-secondary-subtle text-secondary ms-1">{{ $data->total() }}</span>
                             </h6>
                             <div class="d-flex flex-wrap gap-3 align-items-center">
-                                <a href="{{ route('admin.account-management.export', request()->all()) }}" class="btn btn-success">
+                                <a href="{{ route('admin.account-management.export', request()->all()) }}"
+                                    class="btn btn-success">
                                     <i class="ri-file-excel-2-line me-1"></i>Export Excel
                                 </a>
                                 <div class="dropdown">
@@ -82,18 +84,18 @@
                                         <li><a class="dropdown-item" href="javascript:void(0)">A - Z</a></li>
                                     </ul>
                                 </div>
-                                @if(auth()->user()->role && in_array(strtolower(auth()->user()->role->nama), ['diskominfo', 'admin dinas']))
-                                <button type="button" class="btn btn-light-primary" data-bs-toggle="modal"
-                                    data-bs-target="#createContactModal">
-                                    <i class="bi bi-plus-lg me-1"></i>Create Acccount
-                                </button>
+                                @if (auth()->user()->role && in_array(strtolower(auth()->user()->role->nama), ['diskominfo', 'admin dinas']))
+                                    <a href="{{ route('admin.account-management.create') }}" class="btn btn-light-primary">
+                                        <i class="bi bi-plus-lg me-1"></i>Create Account
+                                    </a>
                                 @endif
-                                
-                                @if(auth()->user()->role && strtolower(auth()->user()->role->nama) === 'diskominfo')
-                                <button id="bulkDeleteBtn" type="button" class="btn btn-light-danger d-none">
-                                    <i class="ri-delete-bin-line me-1"></i>Delete Selected
-                                    <span class="badge bg-white text-danger rounded-pill ms-2 d-none" id="selectedCount">0</span>
-                                </button>
+
+                                @if (auth()->user()->role && strtolower(auth()->user()->role->nama) === 'diskominfo')
+                                    <button id="bulkDeleteBtn" type="button" class="btn btn-light-danger d-none">
+                                        <i class="ri-delete-bin-line me-1"></i>Delete Selected
+                                        <span class="badge bg-white text-danger rounded-pill ms-2 d-none"
+                                            id="selectedCount">0</span>
+                                    </button>
                                 @endif
                             </div>
                         </div>
@@ -101,34 +103,42 @@
 
                     <!-- Search & Filter -->
                     <div class="card-body border-bottom">
-                        <form id="account-filter-form" method="GET" action="{{ route('admin.account-management.index') }}" class="row g-3">
+                        <form id="account-filter-form" method="GET" action="{{ route('admin.account-management.index') }}"
+                            class="row g-3">
                             <input type="hidden" name="sort" value="{{ request('sort', '') }}">
                             <input type="hidden" name="direction" value="{{ request('direction', '') }}">
                             <div class="col-md-4">
                                 <div class="position-relative">
-                                    <input type="text" name="search" class="form-control pe-5" 
-                                           placeholder="Cari nama, email, atau username..." 
-                                           value="{{ request('search') }}">
+                                    <input type="text" name="search" class="form-control pe-5"
+                                        placeholder="Cari nama, email, atau username..." value="{{ request('search') }}">
                                     <div class="position-absolute top-50 end-0 translate-middle-y me-3">
                                         <i class="ri-search-2-line text-muted"></i>
                                     </div>
                                 </div>
                             </div>
                             <div class="col-md-2">
-                                @php $roleFilterOptions = $roles->pluck('name','id')->toArray(); @endphp
+                                @php
+                                    $roleFilterOptions = $roles->pluck('nama', 'id')->toArray();
+                                    $roleOptions = ['' => 'Semua Role'] + $roleFilterOptions;
+                                @endphp
                                 @include('partials.searchable-select', [
                                     'name' => 'role',
-                                    'options' => array_merge(['' => 'Semua Role'], $roleFilterOptions),
+                                    'options' => $roleOptions,
                                     'selected' => request('role'),
-                                    'id' => 'roleFilter'
+                                    'id' => 'roleFilter',
                                 ])
                             </div>
                             <div class="col-md-2">
                                 @include('partials.searchable-select', [
                                     'name' => 'status',
-                                    'options' => ['' => 'Semua Status', 'Active' => 'Active', 'Inactive' => 'Inactive', 'Suspended' => 'Suspended'],
+                                    'options' => [
+                                        '' => 'Semua Status',
+                                        'Active' => 'Active',
+                                        'Inactive' => 'Inactive',
+                                        'Suspended' => 'Suspended',
+                                    ],
                                     'selected' => request('status'),
-                                    'id' => 'statusFilter'
+                                    'id' => 'statusFilter',
                                 ])
                             </div>
                             <div class="col-md-2">
@@ -136,7 +146,8 @@
                                     <button type="submit" class="btn btn-outline-primary">
                                         <i class="ri-search-2-line"></i>
                                     </button>
-                                    <a href="{{ route('admin.account-management.index') }}" class="btn btn-outline-secondary">
+                                    <a href="{{ route('admin.account-management.index') }}"
+                                        class="btn btn-outline-secondary">
                                         <i class="ri-refresh-line"></i>
                                     </a>
                                 </div>
@@ -153,89 +164,8 @@
             </div>
         </div>
 
-        <!-- Contact Create Modal -->
-        <div class="modal fade" id="createContactModal" data-bs-keyboard="false" tabindex="-1"
-            aria-labelledby="createContactModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="createContactModalLabel">Create New Account</h5>
-                        <button type="button" class="btn-close icon-btn-sm" data-bs-dismiss="modal" aria-label="Close">
-                            <i class="ri-close-large-line fw-semibold"></i>
-                        </button>
-                    </div>
-                    <form method="POST" action="{{ route('admin.account-management.store') }}" class="row g-3">
-                    @csrf
-                        <div class="modal-body">
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <label for="contactName" class="form-label">Account Name</label>
-                                    <input name="name" type="text" class="form-control" id="contactName"
-                                        placeholder="Enter Account name" required>
-                                </div>
-                                <div class="col-12">
-                                    <label for="contactEmail" class="form-label">Email</label>
-                                    <input name="email" type="email" class="form-control" id="contactEmail"
-                                        placeholder="Enter email address" required>
-                                </div>
-                                <div class="col-12">
-                                    <label for="contactUsername" class="form-label">Username</label>
-                                    <input name="username" type="text" class="form-control" id="contactUsername"
-                                        placeholder="Enter username" required>
-                                </div>
-                                <div class="col-12">
-                                    <label for="contactPhone" class="form-label">Password</label>
-                                    <div class="position-relative">
-                                        <input name="password" type="password" class="form-control pe-5" id="contactPhone"
-                                            placeholder="Enter password" required>
-                                        <button type="button" class="btn position-absolute top-50 end-0 translate-middle-y me-2 p-0 border-0 bg-transparent" 
-                                                onclick="togglePassword('contactPhone', this)">
-                                            <i class="bi bi-eye text-muted" style="font-size: 16px;"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="col-12">
-                                    <label for="contactStatus" class="form-label">Role</label>
-                                    @php $roleOptions = $roles->pluck('name','id')->toArray(); @endphp
-                                    @include('partials.searchable-select', [
-                                        'name' => 'role',
-                                        'options' => $roleOptions,
-                                        'id' => 'contactStatus',
-                                        'placeholder' => 'Select Role'
-                                    ])
-                                </div>
-                                <div class="col-12" id="dinasSelectWrapper" style="display: none;">
-                                    <label for="dinas_id" class="form-label">Dinas</label>
-                                    @php 
-                                        $currentRole = strtolower(auth()->user()->role->nama ?? '');
-                                        $dinasOptions = $dinas->pluck('name','id')->toArray();
-                                    @endphp
-                                    
-                                    @if($currentRole === 'admin dinas')
-                                        {{-- Admin Dinas can only create users for their own dinas --}}
-                                        <input type="hidden" name="dinas_id" value="{{ auth()->user()->dinas_id }}">
-                                        <p class="form-control-plaintext">{{ auth()->user()->dinas ? auth()->user()->dinas->name : '-' }}</p>
-                                    @else
-                                        {{-- Diskominfo can select any dinas --}}
-                                        @include('partials.searchable-select', [
-                                            // 'name' => 'dinas_id', // TODO: Field removed from migration
-                                            'options' => array_merge(['' => 'Pilih Dinas'], $dinasOptions),
-                                            'id' => 'dinas_id'
-                                        ])
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-                            <button type="submit" class="btn btn-primary">Create Acccount</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <div id="flash-data" style="display:none" 
-            data-success="{{ session('success') }}" 
+
+        <div id="flash-data" style="display:none" data-success="{{ session('success') }}"
             data-error="{{ session('error') }}">
         </div>
     </div>
@@ -253,7 +183,14 @@
         document.addEventListener('DOMContentLoaded', function() {
             // Initialize Choices for all searchable selects
             document.querySelectorAll('.choices-select').forEach(function(el) {
-                try { new Choices(el, { searchEnabled: true, shouldSort: false }); } catch(e) { console.error(e); }
+                try {
+                    new Choices(el, {
+                        searchEnabled: true,
+                        shouldSort: false
+                    });
+                } catch (e) {
+                    console.error(e);
+                }
             });
         });
     </script>
@@ -262,14 +199,14 @@
     <!-- File Js -->
     <script src="{{ asset('assets/js/app/crm-contact.init.js') }}"></script>
     <!-- App js -->
-    <script type="module" src="{{  asset('assets/js/app.js') }}"></script>
-    
+    <script type="module" src="{{ asset('assets/js/app.js') }}"></script>
+
     <!-- Password Toggle Script -->
     <script>
         function togglePassword(inputId, button) {
             const input = document.getElementById(inputId);
             const icon = button.querySelector('i');
-            
+
             if (input.type === 'password') {
                 input.type = 'text';
                 icon.classList.remove('bi-eye');
@@ -307,10 +244,18 @@
                 const count = selected.length;
                 if (bulkDeleteBtn) {
                     bulkDeleteBtn.classList.toggle('d-none', count === 0);
-                    if (count > 0) { bulkDeleteBtn.classList.add('btn-danger'); bulkDeleteBtn.classList.remove('btn-light-danger'); }
-                    else { bulkDeleteBtn.classList.add('btn-light-danger'); bulkDeleteBtn.classList.remove('btn-danger'); }
+                    if (count > 0) {
+                        bulkDeleteBtn.classList.add('btn-danger');
+                        bulkDeleteBtn.classList.remove('btn-light-danger');
+                    } else {
+                        bulkDeleteBtn.classList.add('btn-light-danger');
+                        bulkDeleteBtn.classList.remove('btn-danger');
+                    }
                 }
-                if (selectedCount) { selectedCount.textContent = count; selectedCount.classList.toggle('d-none', count === 0); }
+                if (selectedCount) {
+                    selectedCount.textContent = count;
+                    selectedCount.classList.toggle('d-none', count === 0);
+                }
                 if (rowCheckboxes.length) {
                     selectAllCheckbox.checked = count === rowCheckboxes.length;
                     selectAllCheckbox.indeterminate = count > 0 && count < rowCheckboxes.length;
@@ -327,7 +272,8 @@
 
             if (bulkDeleteBtn) {
                 bulkDeleteBtn.addEventListener('click', function() {
-                    const ids = Array.from(rowCheckboxes).filter(cb => cb.checked).map(cb => cb.getAttribute('data-id'));
+                    const ids = Array.from(rowCheckboxes).filter(cb => cb.checked).map(cb => cb
+                        .getAttribute('data-id'));
                     if (ids.length === 0) return;
                     Swal.fire({
                         title: 'Delete selected accounts?',
@@ -338,30 +284,47 @@
                         cancelButtonColor: '#6c757d',
                         confirmButtonText: '<i class="ri-delete-bin-line me-1"></i>Yes, Delete!',
                         cancelButtonText: '<i class="ri-close-line me-1"></i>Cancel',
-                        customClass: { confirmButton: 'btn btn-danger', cancelButton: 'btn btn-secondary' },
+                        customClass: {
+                            confirmButton: 'btn btn-danger',
+                            cancelButton: 'btn btn-secondary'
+                        },
                         focusCancel: true
                     }).then((result) => {
                         if (result.isConfirmed) {
                             const form = document.createElement('form');
                             form.method = 'POST';
                             form.action = `{{ route('admin.account-management.bulk-destroy') }}`;
-                            const csrf = document.createElement('input'); csrf.type='hidden'; csrf.name='_token'; csrf.value='{{ csrf_token() }}';
-                            const method = document.createElement('input'); method.type='hidden'; method.name='_method'; method.value='DELETE';
-                            form.appendChild(csrf); form.appendChild(method);
-                            ids.forEach(id => { const input = document.createElement('input'); input.type='hidden'; input.name='ids[]'; input.value=id; form.appendChild(input); });
-                            document.body.appendChild(form); form.submit();
+                            const csrf = document.createElement('input');
+                            csrf.type = 'hidden';
+                            csrf.name = '_token';
+                            csrf.value = '{{ csrf_token() }}';
+                            const method = document.createElement('input');
+                            method.type = 'hidden';
+                            method.name = '_method';
+                            method.value = 'DELETE';
+                            form.appendChild(csrf);
+                            form.appendChild(method);
+                            ids.forEach(id => {
+                                const input = document.createElement('input');
+                                input.type = 'hidden';
+                                input.name = 'ids[]';
+                                input.value = id;
+                                form.appendChild(input);
+                            });
+                            document.body.appendChild(form);
+                            form.submit();
                         }
                     });
                 });
             }
-            
+
             deleteButtons.forEach(button => {
                 button.addEventListener('click', function(e) {
                     e.preventDefault();
-                    
+
                     const userId = this.getAttribute('data-user-id');
                     const userName = this.getAttribute('data-user-name');
-                    
+
                     // Show SweetAlert confirmation
                     Swal.fire({
                         title: 'Are you sure?',
@@ -382,22 +345,23 @@
                             // Create and submit form for DELETE request
                             const form = document.createElement('form');
                             form.method = 'POST';
-                            form.action = `{{ route('admin.account-management.index') }}/${userId}`;
-                            
+                            form.action =
+                                `{{ route('admin.account-management.index') }}/${userId}`;
+
                             // Add CSRF token
                             const csrfToken = document.createElement('input');
                             csrfToken.type = 'hidden';
                             csrfToken.name = '_token';
                             csrfToken.value = '{{ csrf_token() }}';
                             form.appendChild(csrfToken);
-                            
+
                             // Add DELETE method
                             const methodField = document.createElement('input');
                             methodField.type = 'hidden';
                             methodField.name = '_method';
                             methodField.value = 'DELETE';
                             form.appendChild(methodField);
-                            
+
                             // Submit form
                             document.body.appendChild(form);
                             form.submit();
@@ -413,14 +377,20 @@
         if (flashEl) {
             const successMessage = flashEl.getAttribute('data-success');
             const errorMessage = flashEl.getAttribute('data-error');
-            if (successMessage) ToastMixin.fire({ icon: 'success', title: successMessage });
-            if (errorMessage) ToastMixin.fire({ icon: 'error', title: errorMessage });
+            if (successMessage) ToastMixin.fire({
+                icon: 'success',
+                title: successMessage
+            });
+            if (errorMessage) ToastMixin.fire({
+                icon: 'error',
+                title: errorMessage
+            });
         }
 
         // AJAX Search, Filter, Sorting and Pagination
         const container = document.getElementById('accounts-table-container');
         const form = document.getElementById('account-filter-form');
-        
+
         function buildUrl(baseUrl, params) {
             const url = new URL(baseUrl, window.location.origin);
             Object.keys(params).forEach(k => {
@@ -445,24 +415,26 @@
             if (!params.status && formData.get('status')) {
                 params.status = formData.get('status');
             }
-            
-            const url = buildUrl('{{ route("admin.account-management.index") }}', params);
+
+            const url = buildUrl('{{ route('admin.account-management.index') }}', params);
             // Update address bar without reload
             window.history.replaceState({}, '', url.toString());
             container.classList.add('opacity-50');
             try {
-                const res = await fetch(url.toString(), { 
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' } 
+                const res = await fetch(url.toString(), {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
                 });
                 const html = await res.text();
                 container.innerHTML = html;
-                
+
                 // Reinitialize tooltips after content update
                 const tooltipTriggerList = [].slice.call(container.querySelectorAll('[data-bs-toggle="tooltip"]'));
-                tooltipTriggerList.map(function (tooltipTriggerEl) {
+                tooltipTriggerList.map(function(tooltipTriggerEl) {
                     return new bootstrap.Tooltip(tooltipTriggerEl);
                 });
-                
+
                 // Reinitialize checkboxes after content update
                 initializeCheckboxes();
             } catch (e) {
@@ -484,17 +456,17 @@
                 const count = selected.length;
                 if (bulkDeleteBtn) {
                     bulkDeleteBtn.classList.toggle('d-none', count === 0);
-                    if (count > 0) { 
-                        bulkDeleteBtn.classList.add('btn-danger'); 
-                        bulkDeleteBtn.classList.remove('btn-light-danger'); 
-                    } else { 
-                        bulkDeleteBtn.classList.add('btn-light-danger'); 
-                        bulkDeleteBtn.classList.remove('btn-danger'); 
+                    if (count > 0) {
+                        bulkDeleteBtn.classList.add('btn-danger');
+                        bulkDeleteBtn.classList.remove('btn-light-danger');
+                    } else {
+                        bulkDeleteBtn.classList.add('btn-light-danger');
+                        bulkDeleteBtn.classList.remove('btn-danger');
                     }
                 }
-                if (selectedCount) { 
-                    selectedCount.textContent = count; 
-                    selectedCount.classList.toggle('d-none', count === 0); 
+                if (selectedCount) {
+                    selectedCount.textContent = count;
+                    selectedCount.classList.toggle('d-none', count === 0);
                 }
                 if (rowCheckboxes.length && selectAllCheckbox) {
                     selectAllCheckbox.checked = count === rowCheckboxes.length;
@@ -518,21 +490,21 @@
             if (sortLink) {
                 e.preventDefault();
                 const sortField = sortLink.getAttribute('data-sort');
-                
+
                 // Get current sort and direction from URL
                 const urlParams = new URLSearchParams(window.location.search);
                 const currentSort = urlParams.get('sort');
                 const currentDirection = urlParams.get('direction') || 'desc';
-                
+
                 const params = {};
-                
+
                 // Toggle direction if clicking on the same column
                 if (currentSort === sortField) {
                     params.direction = currentDirection === 'asc' ? 'desc' : 'asc';
                 } else {
                     params.direction = 'asc';
                 }
-                
+
                 params.sort = sortField;
                 fetchTable(params);
             }
@@ -545,19 +517,19 @@
                 e.preventDefault();
                 const url = new URL(paginationLink.href);
                 const params = {};
-                
+
                 // Get current sort parameters
                 const urlParams = new URLSearchParams(window.location.search);
                 const sort = urlParams.get('sort');
                 const direction = urlParams.get('direction');
-                
+
                 if (sort) params.sort = sort;
                 if (direction) params.direction = direction;
-                
+
                 // Get page number
                 const page = url.searchParams.get('page');
                 if (page) params.page = page;
-                
+
                 fetchTable(params);
             }
         });
@@ -565,40 +537,86 @@
         // Initialize checkboxes on page load
         initializeCheckboxes();
 
-        // Show/hide Dinas select in Create Account modal based on selected role
+        // Show/hide Dinas and Unit Kerja selects in Create Account modal based on selected role
         document.addEventListener('DOMContentLoaded', function() {
             const roleSelect = document.getElementById('contactStatus');
             const dinasWrapper = document.getElementById('dinasSelectWrapper');
-            const currentUserRole = '{{ strtolower(auth()->user()->role->nama ?? "") }}';
-            
-            if (roleSelect && dinasWrapper) {
-                function updateDinasVisibility() {
-                    // For Admin Dinas, always show their dinas (read-only)
+            const unitKerjaWrapper = document.getElementById('unitKerjaSelectWrapper');
+            const createDinasSelect = document.getElementById('create_dinas_id');
+            const createUnitKerjaSelect = document.getElementById('create_unit_kerja_id');
+            const currentUserRole = '{{ strtolower(auth()->user()->role->nama ?? '') }}';
+
+            if (roleSelect && dinasWrapper && unitKerjaWrapper) {
+                function updateVisibility() {
+                    // For Admin Dinas, always show their dinas and unit kerja options
                     if (currentUserRole === 'admin dinas') {
                         dinasWrapper.style.display = 'block';
+                        unitKerjaWrapper.style.display = 'block';
                         return;
                     }
-                    
+
                     // For Diskominfo, show/hide based on selected role
                     const selectedOption = roleSelect.options[roleSelect.selectedIndex];
                     const selectedText = selectedOption?.text.toLowerCase() || '';
-                    
+
                     // Hide for diskominfo and auditor roles
                     if (selectedText.includes('diskominfo') || selectedText.includes('auditor')) {
                         dinasWrapper.style.display = 'none';
-                        // Clear selection
-                        const dinasSelect = dinasWrapper.querySelector('select');
-                        if (dinasSelect) dinasSelect.value = '';
+                        unitKerjaWrapper.style.display = 'none';
+                        // Clear selections
+                        if (createDinasSelect) createDinasSelect.value = '';
+                        if (createUnitKerjaSelect) {
+                            createUnitKerjaSelect.innerHTML = '<option value="">Pilih Unit Kerja</option>';
+                            createUnitKerjaSelect.value = '';
+                        }
                     } else {
                         dinasWrapper.style.display = 'block';
+                        unitKerjaWrapper.style.display = 'block';
                     }
                 }
 
+                // Handle chained dropdown for Create Modal: Dinas -> Unit Kerja
+                if (createDinasSelect && createUnitKerjaSelect && currentUserRole === 'diskominfo') {
+                    createDinasSelect.addEventListener('change', function() {
+                        const dinasId = this.value;
+
+                        // Clear unit kerja options
+                        createUnitKerjaSelect.innerHTML = '<option value="">Loading...</option>';
+                        createUnitKerjaSelect.disabled = true;
+
+                        if (dinasId) {
+                            // Fetch unit kerja based on selected dinas
+                            fetch(`/api/unit-kerja/by-dinas/${dinasId}`)
+                                .then(response => response.json())
+                                .then(data => {
+                                    createUnitKerjaSelect.innerHTML =
+                                        '<option value="">Pilih Unit Kerja</option>';
+                                    data.forEach(unitKerja => {
+                                        const option = document.createElement('option');
+                                        option.value = unitKerja.id;
+                                        option.textContent = unitKerja.nama;
+                                        createUnitKerjaSelect.appendChild(option);
+                                    });
+                                    createUnitKerjaSelect.disabled = false;
+                                })
+                                .catch(error => {
+                                    console.error('Error fetching unit kerja:', error);
+                                    createUnitKerjaSelect.innerHTML =
+                                        '<option value="">Error loading data</option>';
+                                    createUnitKerjaSelect.disabled = false;
+                                });
+                        } else {
+                            createUnitKerjaSelect.innerHTML = '<option value="">Pilih Unit Kerja</option>';
+                            createUnitKerjaSelect.disabled = false;
+                        }
+                    });
+                }
+
                 // Initialize visibility
-                updateDinasVisibility();
+                updateVisibility();
 
                 // Update on role change
-                roleSelect.addEventListener('change', updateDinasVisibility);
+                roleSelect.addEventListener('change', updateVisibility);
             }
         });
 
@@ -609,15 +627,17 @@
             searchInput.addEventListener('input', function() {
                 clearTimeout(searchTimeout);
                 searchTimeout = setTimeout(() => {
-                    const params = { search: this.value };
-                    
+                    const params = {
+                        search: this.value
+                    };
+
                     // Keep current sort
                     const urlParams = new URLSearchParams(window.location.search);
                     const sort = urlParams.get('sort');
                     const direction = urlParams.get('direction');
                     if (sort) params.sort = sort;
                     if (direction) params.direction = direction;
-                    
+
                     fetchTable(params);
                 }, 400);
             });
@@ -627,15 +647,17 @@
         const roleFilter = document.getElementById('roleFilter');
         if (roleFilter) {
             roleFilter.addEventListener('change', function() {
-                const params = { role: this.value };
-                
+                const params = {
+                    role: this.value
+                };
+
                 // Keep current sort
                 const urlParams = new URLSearchParams(window.location.search);
                 const sort = urlParams.get('sort');
                 const direction = urlParams.get('direction');
                 if (sort) params.sort = sort;
                 if (direction) params.direction = direction;
-                
+
                 fetchTable(params);
             });
         }
@@ -644,15 +666,17 @@
         const statusFilter = document.getElementById('statusFilter');
         if (statusFilter) {
             statusFilter.addEventListener('change', function() {
-                const params = { status: this.value };
-                
+                const params = {
+                    status: this.value
+                };
+
                 // Keep current sort
                 const urlParams = new URLSearchParams(window.location.search);
                 const sort = urlParams.get('sort');
                 const direction = urlParams.get('direction');
                 if (sort) params.sort = sort;
                 if (direction) params.direction = direction;
-                
+
                 fetchTable(params);
             });
         }

@@ -10,7 +10,7 @@ class PeraturanRisiko extends Model
     protected $table = 'risiko_peraturan';
 
     protected $fillable = [
-        'nama_peraturan',
+        'nama',
         'amanat',
     ];
 

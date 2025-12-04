@@ -47,6 +47,13 @@
         .choices__list--dropdown .choices__item--selectable.is-highlighted {
             background-color: #0d6efd;
         }
+
+        /* Ensure submit button is clickable */
+        .btn[type="submit"] {
+            pointer-events: auto !important;
+            z-index: 1 !important;
+            position: relative !important;
+        }
     </style>
 @endpush
 
@@ -367,7 +374,7 @@
                                         class="form-control @error('nilai_perolehan') is-invalid @enderror"
                                         id="nilai_perolehan_display" placeholder="0" autocomplete="off">
                                     <input type="hidden" id="nilai_perolehan" name="nilai_perolehan"
-                                        value="{{ old('nilai_perolehan', $assetBarang->assetBarang->nilai_perolehan ?? 0) }}">
+                                        value="{{ old('nilai_perolehan') ? preg_replace('/\\D/', '', old('nilai_perolehan')) : (int) ($assetBarang->assetBarang->nilai_perolehan ?? 0) }}">
                                 </div>
                                 @error('nilai_perolehan')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -442,9 +449,13 @@
                     </div>
 
                     <div class="d-flex gap-2 mt-4">
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-primary" id="submitAssetBtn">
                             <i class="ri-save-line me-1"></i>Update Asset Barang
                         </button>
+                        {{-- <button type="button" class="btn btn-success" onclick="manualSubmit()" style="display: none;"
+                            id="manualSubmitBtn">
+                            <i class="ri-send-plane-line me-1"></i>Manual Submit (Debug)
+                        </button> --}}
                         <a href="{{ route('asset-barang.index') }}" class="btn btn-outline-secondary">
                             <i class="ri-close-line me-1"></i>Batal
                         </a>
@@ -963,11 +974,90 @@
             const form = document.getElementById('editAssetBarangForm');
             const submitBtn = form.querySelector('button[type="submit"]');
 
-            form.addEventListener('submit', function() {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML =
-                    '<i class="ri-loader-4-line spinner-border spinner-border-sm me-1"></i>Updating...';
-            });
+            if (form && submitBtn) {
+                console.log('Form and submit button found:', {
+                    form,
+                    submitBtn
+                });
+
+                // Add click handler for debugging
+                submitBtn.addEventListener('click', function(e) {
+                    console.log('Submit button clicked');
+
+                    // Check specific required fields
+                    const requiredFields = [
+                        'nama_asset', 'kode_bmd', 'nomor_seri', 'kategori', 'lokasi_id', 'dinas_id',
+                        'unit_kerja_id'
+                    ];
+
+                    let missingFields = [];
+                    requiredFields.forEach(fieldName => {
+                        const field = form.querySelector(`[name="${fieldName}"]`);
+                        if (field && !field.disabled && (!field.value || field.value === '')) {
+                            missingFields.push(fieldName);
+                            console.log(`Missing field: ${fieldName}`, field);
+                        }
+                    });
+
+                    if (missingFields.length > 0) {
+                        console.log('Missing required fields:', missingFields);
+                        alert('Harap lengkapi semua field yang wajib diisi: ' + missingFields.join(', '));
+                        e.preventDefault();
+                        return false;
+                    }
+
+                    // Check if form is valid
+                    if (!form.checkValidity()) {
+                        console.log('Form validation failed');
+                        form.reportValidity();
+                        e.preventDefault();
+                        return false;
+                    }
+
+                    console.log('Form is valid, submitting...');
+                });
+
+                form.addEventListener('submit', function(e) {
+                    console.log('Form submit event triggered');
+
+                    // Only disable after successful validation
+                    setTimeout(() => {
+                        if (!submitBtn.disabled) {
+                            submitBtn.disabled = true;
+                            submitBtn.innerHTML =
+                                '<i class="ri-loader-4-line spinner-border spinner-border-sm me-1"></i>Updating...';
+                        }
+                    }, 100);
+                });
+
+                // Alternative: Add manual form submission if automatic doesn't work
+                window.manualSubmit = function() {
+                    console.log('Manual submit triggered');
+                    const formData = new FormData(form);
+
+                    // Log form data for debugging
+                    for (let [key, value] of formData.entries()) {
+                        console.log(`${key}: ${value}`);
+                    }
+
+                    // Submit form normally
+                    form.submit();
+                };
+            } else {
+                console.error('Form or submit button not found:', {
+                    form,
+                    submitBtn
+                });
+            }
+
+            // Show manual submit button after 3 seconds if user hasn't clicked submit yet
+            setTimeout(() => {
+                const manualBtn = document.getElementById('manualSubmitBtn');
+                if (manualBtn) {
+                    manualBtn.style.display = 'inline-block';
+                    console.log('Manual submit button is now visible for debugging');
+                }
+            }, 3000);
         });
     </script>
 @endpush
