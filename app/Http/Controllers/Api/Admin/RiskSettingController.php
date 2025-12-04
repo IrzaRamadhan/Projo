@@ -148,6 +148,8 @@ class RiskSettingController extends Controller
      *              required={"nama"},
      *              @OA\Property(property="nama", type="string", example="Risiko Operasional"),
      *              @OA\Property(property="deskripsi", type="string", example="Risiko yang berkaitan dengan operasional sehari-hari"),
+     *              @OA\Property(property="selera_positif", type="integer", example=5, description="Risk appetite for positive risks"),
+     *              @OA\Property(property="selera_negatif", type="integer", example=3, description="Risk appetite for negative risks"),
      *              @OA\Property(property="is_active", type="boolean", example=true)
      *          )
      *      ),
@@ -160,6 +162,8 @@ class RiskSettingController extends Controller
         $validator = Validator::make($request->all(), [
             'nama' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
+            'selera_positif' => 'nullable|integer',
+            'selera_negatif' => 'nullable|integer',
             'is_active' => 'boolean'
         ]);
 
@@ -229,6 +233,8 @@ class RiskSettingController extends Controller
      *          @OA\JsonContent(
      *              @OA\Property(property="nama", type="string"),
      *              @OA\Property(property="deskripsi", type="string"),
+     *              @OA\Property(property="selera_positif", type="integer"),
+     *              @OA\Property(property="selera_negatif", type="integer"),
      *              @OA\Property(property="is_active", type="boolean")
      *          )
      *      ),
@@ -241,6 +247,8 @@ class RiskSettingController extends Controller
         $validator = Validator::make($request->all(), [
             'nama' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
+            'selera_positif' => 'nullable|integer',
+            'selera_negatif' => 'nullable|integer',
             'is_active' => 'boolean'
         ]);
 
@@ -915,81 +923,6 @@ class RiskSettingController extends Controller
         }
     }
 
-    /**
-     * @OA\Put(
-     *      path="/api/risk-settings/matrix",
-     *      operationId="updateRiskMatrix",
-     *      tags={"Risk Settings - Matrix"},
-     *      summary="Update risk matrix configuration",
-     *      description="Update the risk matrix configuration",
-     *      security={{"bearerAuth":{}}},
-     *      @OA\RequestBody(
-     *          required=true,
-     *          @OA\JsonContent(
-     *              required={"matrix"},
-     *              @OA\Property(
-     *                  property="matrix",
-     *                  type="array",
-     *                  @OA\Items(
-     *                      @OA\Property(property="level_kemungkinan_id", type="integer", example=1),
-     *                      @OA\Property(property="level_dampak_id", type="integer", example=1),
-     *                      @OA\Property(property="besaran", type="integer", example=1)
-     *                  )
-     *              )
-     *          )
-     *      ),
-     *      @OA\Response(response=200, description="Matrix updated successfully")
-     * )
-     */
-    public function updateMatrix(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'matrix' => 'required|array',
-            'matrix.*.level_kemungkinan_id' => 'required|integer|exists:level_kemungkinan_risiko,id',
-            'matrix.*.level_dampak_id' => 'required|integer|exists:level_dampak_risiko,id',
-            'matrix.*.besaran' => 'required|integer|min:1|max:25',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
-        try {
-            DB::beginTransaction();
-
-            foreach ($request->matrix as $matrixData) {
-                $besaran = $matrixData['besaran'];
-
-                RisikoMatrix::updateOrCreate(
-                    [
-                        'level_kemungkinan_id' => $matrixData['level_kemungkinan_id'],
-                        'level_dampak_id' => $matrixData['level_dampak_id'],
-                    ],
-                    [
-                        'besaran' => $besaran,
-                        'klasifikasi' => RisikoMatrix::getKlasifikasi($besaran),
-                    ]
-                );
-            }
-
-            DB::commit();
-
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Risk matrix updated successfully'
-            ], 200);
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Failed to update risk matrix: ' . $e->getMessage()
-            ], 500);
-        }
-    }
 
     // PERATURAN RISIKO CRUD
 

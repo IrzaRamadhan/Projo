@@ -241,6 +241,28 @@ Route::middleware('auth:api')->group(function () {
         Route::delete('/peraturan/{id}', 'App\Http\Controllers\Api\Admin\RiskSettingController@destroyPeraturanRisiko');
     });
 
+    // Risk Information API routes
+    Route::group(['prefix' => 'risk-information'], function () {
+        Route::get('/', 'App\Http\Controllers\Api\Admin\RiskInformationController@index');
+
+        // Peraturan Risiko routes
+        Route::get('/peraturan', 'App\Http\Controllers\Api\Admin\RiskInformationController@getPeraturan');
+        Route::post('/peraturan', 'App\Http\Controllers\Api\Admin\RiskInformationController@storePeraturan');
+        Route::get('/peraturan/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@showPeraturan');
+        Route::put('/peraturan/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@updatePeraturan');
+        Route::delete('/peraturan/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@destroyPeraturan');
+
+        // Stakeholder routes
+        Route::get('/stakeholders', 'App\Http\Controllers\Api\Admin\RiskInformationController@getStakeholders');
+        Route::post('/stakeholders', 'App\Http\Controllers\Api\Admin\RiskInformationController@storeStakeholder');
+        Route::get('/stakeholders/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@showStakeholder');
+        Route::put('/stakeholders/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@updateStakeholder');
+        Route::delete('/stakeholders/{id}', 'App\Http\Controllers\Api\Admin\RiskInformationController@destroyStakeholder');
+
+        // Helper routes
+        Route::get('/stakeholder-roles', 'App\Http\Controllers\Api\Admin\RiskInformationController@getStakeholderRoles');
+    });
+
     // Endpoint lain yang membutuhkan autentikasi dapat ditambahkan di sini    // Role-based routes
     Route::middleware(['role:opd'])->group(function () {
         Route::get('/opd/dashboard', function () {
