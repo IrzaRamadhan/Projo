@@ -245,7 +245,6 @@ class AssetBarangController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
             'unit_kerja_id' => 'required|exists:unit_kerja,id',
             'lokasi_id' => 'required|exists:lokasi,id',
             'nama_asset' => 'required|string|max:255',
@@ -284,9 +283,6 @@ class AssetBarangController extends Controller
 
             $user = Auth::user();
 
-            // dd($request->all());
-            // Determine penanggung jawab value
-            // If penanggung_jawab_manual is filled, use that, otherwise use penanggung_jawab
             $penanggungJawabValue = null;
             if ($request->penanggung_jawab !== "" && $request->penanggung_jawab_manual == "") {
                 $dataPenanggungJawab = User::find($request->penanggung_jawab);
@@ -294,7 +290,6 @@ class AssetBarangController extends Controller
             } else {
                 $penanggungJawabValue = $request->penanggung_jawab_manual;
             }
-            // $penanggungJawabValue = $request->penanggung_jawab_manual ?: $request->penanggung_jawab;
 
             // Handle file upload
             $lampiranFilePath = null;
@@ -302,8 +297,6 @@ class AssetBarangController extends Controller
                 $lampiranFilePath = $request->file('lampiran_file')->store('asset-barang/lampiran', 'public');
             }
 
-            // Create Asset with PENDING status (SPRINT-2 Business Flow)
-            // Calculate initial `tanggal_pemeliharaan` based on periode_pemeliharaan (months)
             $calculatedTanggalPemeliharaan = null;
             if ($request->filled('periode_pemeliharaan') && is_numeric($request->periode_pemeliharaan)) {
                 try {
@@ -327,9 +320,6 @@ class AssetBarangController extends Controller
                 'tanggal_pemeliharaan' => $calculatedTanggalPemeliharaan,
                 'status' => 'pending', // SPRINT-2: Always start as pending
                 'penanggung_jawab' => $penanggungJawabValue,
-
-                // 'created_by' => $user->id, // TODO: Field removed from migration
-                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             // Create AssetBarang

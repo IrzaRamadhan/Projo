@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Carbon\Carbon;
 use Exception;
 
 /**
@@ -275,36 +276,27 @@ class AssetBarangController extends Controller
      *     security={{"bearerAuth":{}}},
      *     @OA\RequestBody(
      *         required=true,
-     *         @OA\JsonContent(
-     *             @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID"),
-     *             @OA\Property(property="nama_asset", type="string", maxLength=255, example="Laptop Dell Latitude 5420", description="Asset name"),
-     *             @OA\Property(property="kode_bmd", type="string", maxLength=255, example="BRG-001", description="BMD code"),
-     *             @OA\Property(property="nomor_seri", type="string", maxLength=255, example="DL5420-001", description="Serial number"),
-     *             @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category"),
-     *             @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01", description="Maintenance date"),
-     *             @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months"),
-     *             @OA\Property(property="sub_kategori_id", type="integer", example=1, description="Sub-category ID"),
-     *             @OA\Property(property="penanggung_jawab", type="integer", example=5, description="Responsible person ID"),
-     *             @OA\Property(property="vendor_id", type="integer", example=3, description="Vendor ID"),
-     *             @OA\Property(property="nilai_perolehan", type="integer", minimum=0, example=15000000, description="Acquisition value"),
-     *             @OA\Property(property="lampiran_link", type="string", format="url", example="https://example.com/spec.pdf", description="Attachment URL")
-     *         ),
      *         @OA\MediaType(
      *             mediaType="multipart/form-data",
      *             @OA\Schema(
-     *                 @OA\Property(property="lokasi_id", type="integer", example=1),
-     *                 @OA\Property(property="nama_asset", type="string", maxLength=255, example="Laptop Dell Latitude 5420"),
-     *                 @OA\Property(property="kode_bmd", type="string", maxLength=255, example="BRG-001"),
-     *                 @OA\Property(property="nomor_seri", type="string", maxLength=255, example="DL5420-001"),
-     *                 @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti"),
-     *                 @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01"),
-     *                 @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12),
-     *                 @OA\Property(property="sub_kategori_id", type="integer", example=1),
-     *                 @OA\Property(property="penanggung_jawab", type="integer", example=5),
-     *                 @OA\Property(property="vendor_id", type="integer", example=3),
-     *                 @OA\Property(property="nilai_perolehan", type="integer", minimum=0, example=15000000),
-     *                 @OA\Property(property="lampiran_link", type="string", format="url", example="https://example.com/spec.pdf"),
-     *                 @OA\Property(property="lampiran_file", type="string", format="binary", description="Attachment file (PDF, JPG, JPEG, PNG, max 5MB)")
+     *                 required={"unit_kerja_id", "lokasi_id", "nama_asset", "kategori"},
+     *                 @OA\Property(property="unit_kerja_id", type="integer", example=1, description="Work unit ID (required)"),
+     *                 @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID (required)"),
+     *                 @OA\Property(property="nama_asset", type="string", maxLength=255, example="Laptop Dell Latitude 5420", description="Asset name (required)"),
+     *                 @OA\Property(property="kode_bmd", type="string", maxLength=255, example="BRG-001", description="BMD code (unique)"),
+     *                 @OA\Property(property="nomor_seri", type="string", maxLength=255, example="DL5420-001", description="Serial number"),
+     *                 @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category (required)"),
+     *                 @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period (months, auto-calculates tanggal_pemeliharaan)"),
+     *                 @OA\Property(property="sub_kategori_id", type="integer", example=1, description="Sub-category ID"),
+     *                 @OA\Property(property="penanggung_jawab", type="integer", example=5, description="Responsible person user ID (use this OR penanggung_jawab_manual)"),
+     *                 @OA\Property(property="penanggung_jawab_manual", type="string", maxLength=255, example="John Doe", description="Manual responsible person name (use this OR penanggung_jawab)"),
+     *                 @OA\Property(property="vendor_id", type="integer", example=3, description="Vendor ID"),
+     *                 @OA\Property(property="nilai_perolehan", type="integer", minimum=0, example=15000000, description="Acquisition value in IDR"),
+     *                 @OA\Property(property="tanggal_perolehan", type="string", format="date", example="2024-01-15", description="Acquisition date"),
+     *                 @OA\Property(property="keterangan", type="string", example="Asset untuk keperluan development", description="Notes/remarks"),
+     *                 @OA\Property(property="lampiran_link", type="string", format="url", example="https://example.com/spec.pdf", description="Attachment URL"),
+     *                 @OA\Property(property="lampiran_file", type="string", format="binary", description="Attachment file (PDF, JPG, JPEG, PNG, max 5MB)"),
+     *                 @OA\Property(property="asset_parent_id", type="integer", example=1, description="Parent asset_barang ID (not asset ID, if this is a child asset)")
      *             )
      *         )
      *     ),
@@ -328,28 +320,38 @@ class AssetBarangController extends Controller
     {
         try {
             $validated = $request->validate([
-                // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
+                'unit_kerja_id' => 'required|exists:unit_kerja,id',
                 'lokasi_id' => 'required|exists:lokasi,id',
                 'nama_asset' => 'required|string|max:255',
                 'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd',
                 'nomor_seri' => 'nullable|string|max:255',
                 'kategori' => 'required|in:ti,non-ti',
-                'tanggal_pemeliharaan' => 'nullable|date',
                 'periode_pemeliharaan' => 'nullable|in:3,6,12',
 
                 // AssetBarang specific fields
-                'sub_kategori_id' => 'nullable|exists:sub_kategoris,id',
-                'penanggung_jawab' => 'nullable|exists:users,id',
-                'vendor_id' => 'nullable|exists:vendors,id',
+                'sub_kategori_id' => 'nullable|exists:sub_kategori,id',
+                'penanggung_jawab' => 'nullable', // Can be user ID or manual string
+                'penanggung_jawab_manual' => 'nullable|string|max:255',
+                'vendor_id' => 'nullable|exists:vendor,id',
                 'nilai_perolehan' => 'nullable|integer|min:0',
+                'tanggal_perolehan' => 'nullable|date',
                 'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
                 'lampiran_link' => 'nullable|url',
                 'asset_parent_id' => 'nullable|exists:assets,id',
+                'keterangan' => 'nullable|string',
             ]);
 
             DB::beginTransaction();
 
             $user = Auth::user();
+
+            $penanggungJawabValue = null;
+            if ($request->penanggung_jawab !== "" && $request->penanggung_jawab_manual == "") {
+                $dataPenanggungJawab = User::find($request->penanggung_jawab);
+                $penanggungJawabValue = $dataPenanggungJawab ? $dataPenanggungJawab->name : null;
+            } else {
+                $penanggungJawabValue = $request->penanggung_jawab_manual;
+            }
 
             // Handle file upload
             $lampiranFilePath = null;
@@ -357,32 +359,57 @@ class AssetBarangController extends Controller
                 $lampiranFilePath = $request->file('lampiran_file')->store('asset-barang/lampiran', 'public');
             }
 
+            $calculatedTanggalPemeliharaan = null;
+            if ($request->filled('periode_pemeliharaan') && is_numeric($request->periode_pemeliharaan)) {
+                try {
+                    $months = (int) $request->periode_pemeliharaan;
+                    if ($months > 0) {
+                        $calculatedTanggalPemeliharaan = Carbon::now()->addMonths($months)->toDateTimeString();
+                    }
+                } catch (\Exception $e) {
+                    $calculatedTanggalPemeliharaan = null;
+                }
+            }
+
             // Create Asset with PENDING status
             $asset = Asset::create([
-                'dinas_id' => $validated['dinas_id'],
-                'lokasi_id' => $validated['lokasi_id'],
-                'nama_asset' => $validated['nama_asset'],
-                'kode_bmd' => $validated['kode_bmd'] ?? null,
-                'nomor_seri' => $validated['nomor_seri'] ?? null,
-                'kategori' => $validated['kategori'],
-                'tanggal_pemeliharaan' => $validated['tanggal_pemeliharaan'] ?? null,
-                'periode_pemeliharaan' => $validated['periode_pemeliharaan'] ?? null,
+                'unit_kerja_id' => $request->unit_kerja_id,
+                'nama_asset' => $request->nama_asset,
+                'kode_bmd' => $request->kode_bmd,
+                'nomor_seri' => $request->nomor_seri,
+                'kategori' => $request->kategori,
+                'jenis' => 'barang',
+                'periode_pemeliharaan' => $request->periode_pemeliharaan,
+                'tanggal_pemeliharaan' => $calculatedTanggalPemeliharaan,
                 'status' => 'pending',
-                // 'created_by' => $user->id, // TODO: Field removed from migration
-                // 'updated_by' => $user->id, // TODO: Field removed from migration
+                'penanggung_jawab' => $penanggungJawabValue,
             ]);
 
             // Create AssetBarang
-            AssetBarang::create([
+            $assetBarangData = [
                 'asset_id' => $asset->id,
-                'sub_kategori_id' => $validated['sub_kategori_id'] ?? null,
-                'penanggung_jawab' => $validated['penanggung_jawab'] ?? null,
-                'vendor_id' => $validated['vendor_id'] ?? null,
-                'nilai_perolehan' => $validated['nilai_perolehan'] ?? null,
+                'lokasi_id' => $request->lokasi_id,
+                'sub_kategori_id' => $request->sub_kategori_id,
+                'vendor_id' => $request->vendor_id,
+                'nilai_perolehan' => $request->nilai_perolehan,
+                'tanggal_perolehan' => $request->tanggal_perolehan,
+                'keterangan' => $request->keterangan,
                 'lampiran_file' => $lampiranFilePath,
-                'lampiran_link' => $validated['lampiran_link'] ?? null,
-                'asset_parent_id' => $validated['asset_parent_id'] ?? null,
-            ]);
+                'lampiran_link' => $request->lampiran_link,
+                'asset_parent_id' => $request->asset_parent_id,
+                'is_parent' => false,
+                'is_child' => $request->asset_parent_id ? true : false,
+            ];
+
+            $assetBarang = AssetBarang::create($assetBarangData);
+
+            // Update parent asset's is_parent flag if this is a child
+            if ($request->asset_parent_id) {
+                $parentAssetBarang = AssetBarang::find($request->asset_parent_id);
+                if ($parentAssetBarang) {
+                    $parentAssetBarang->update(['is_parent' => true]);
+                }
+            }
 
             DB::commit();
 
@@ -392,7 +419,6 @@ class AssetBarangController extends Controller
                 'data' => $asset->load([
                     'unitKerja.dinas',
                     'assetBarang.lokasi',
-                    'assetBarang.penanggungJawab',
                     'assetBarang.vendor',
                     'assetBarang.subKategori'
                 ])
@@ -492,36 +518,27 @@ class AssetBarangController extends Controller
      *     ),
      *     @OA\RequestBody(
      *         required=true,
-     *         @OA\JsonContent(
-     *             @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID"),
-     *             @OA\Property(property="nama_asset", type="string", maxLength=255, example="Laptop Dell Latitude 5420", description="Asset name"),
-     *             @OA\Property(property="kode_bmd", type="string", maxLength=255, example="BRG-001", description="BMD code"),
-     *             @OA\Property(property="nomor_seri", type="string", maxLength=255, example="DL5420-001", description="Serial number"),
-     *             @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category"),
-     *             @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01", description="Maintenance date"),
-     *             @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months"),
-     *             @OA\Property(property="sub_kategori_id", type="integer", example=1, description="Sub-category ID"),
-     *             @OA\Property(property="penanggung_jawab", type="integer", example=5, description="Responsible person ID"),
-     *             @OA\Property(property="vendor_id", type="integer", example=3, description="Vendor ID"),
-     *             @OA\Property(property="nilai_perolehan", type="integer", minimum=0, example=15000000, description="Acquisition value"),
-     *             @OA\Property(property="lampiran_link", type="string", format="url", example="https://example.com/spec.pdf", description="Attachment URL")
-     *         ),
      *         @OA\MediaType(
      *             mediaType="multipart/form-data",
      *             @OA\Schema(
-     *                 @OA\Property(property="lokasi_id", type="integer", example=1),
-     *                 @OA\Property(property="nama_asset", type="string", maxLength=255, example="Laptop Dell Latitude 5420"),
-     *                 @OA\Property(property="kode_bmd", type="string", maxLength=255, example="BRG-001"),
-     *                 @OA\Property(property="nomor_seri", type="string", maxLength=255, example="DL5420-001"),
-     *                 @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti"),
-     *                 @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01"),
-     *                 @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12),
-     *                 @OA\Property(property="sub_kategori_id", type="integer", example=1),
-     *                 @OA\Property(property="penanggung_jawab", type="integer", example=5),
-     *                 @OA\Property(property="vendor_id", type="integer", example=3),
-     *                 @OA\Property(property="nilai_perolehan", type="integer", minimum=0, example=15000000),
-     *                 @OA\Property(property="lampiran_link", type="string", format="url", example="https://example.com/spec.pdf"),
-     *                 @OA\Property(property="lampiran_file", type="string", format="binary", description="Attachment file (PDF, JPG, JPEG, PNG, max 5MB)")
+     *                 required={"unit_kerja_id", "lokasi_id", "nama_asset", "kategori"},
+     *                 @OA\Property(property="unit_kerja_id", type="integer", example=1, description="Work unit ID (required)"),
+     *                 @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID (required)"),
+     *                 @OA\Property(property="nama_asset", type="string", maxLength=255, example="Laptop Dell Latitude 5420 Updated", description="Asset name (required)"),
+     *                 @OA\Property(property="kode_bmd", type="string", maxLength=255, example="BRG-001", description="BMD code (unique, excluding current)"),
+     *                 @OA\Property(property="nomor_seri", type="string", maxLength=255, example="DL5420-001", description="Serial number"),
+     *                 @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category (required)"),
+     *                 @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=6, description="Maintenance period (months, recalculates tanggal_pemeliharaan)"),
+     *                 @OA\Property(property="sub_kategori_id", type="integer", example=2, description="Sub-category ID"),
+     *                 @OA\Property(property="penanggung_jawab", type="integer", example=5, description="Responsible person user ID (use this OR penanggung_jawab_manual)"),
+     *                 @OA\Property(property="penanggung_jawab_manual", type="string", maxLength=255, example="Jane Smith", description="Manual responsible person name (use this OR penanggung_jawab)"),
+     *                 @OA\Property(property="vendor_id", type="integer", example=3, description="Vendor ID"),
+     *                 @OA\Property(property="nilai_perolehan", type="integer", minimum=0, example=18000000, description="Acquisition value in IDR"),
+     *                 @OA\Property(property="tanggal_perolehan", type="string", format="date", example="2024-02-20", description="Acquisition date"),
+     *                 @OA\Property(property="keterangan", type="string", example="Updated specifications", description="Notes/remarks"),
+     *                 @OA\Property(property="lampiran_link", type="string", format="url", example="https://example.com/updated-spec.pdf", description="Attachment URL"),
+     *                 @OA\Property(property="lampiran_file", type="string", format="binary", description="Attachment file (PDF, JPG, JPEG, PNG, max 5MB, replaces old file)"),
+     *                 @OA\Property(property="asset_parent_id", type="integer", example=2, description="Parent asset_barang ID (not asset ID, updates parent/child relationships)")
      *             )
      *         )
      *     ),
@@ -548,28 +565,38 @@ class AssetBarangController extends Controller
             $asset = Asset::whereHas('assetBarang')->findOrFail($id);
 
             $validated = $request->validate([
-                // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
+                'unit_kerja_id' => 'required|exists:unit_kerja,id',
                 'lokasi_id' => 'required|exists:lokasi,id',
                 'nama_asset' => 'required|string|max:255',
                 'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $id,
                 'nomor_seri' => 'nullable|string|max:255',
                 'kategori' => 'required|in:ti,non-ti',
-                'tanggal_pemeliharaan' => 'nullable|date',
                 'periode_pemeliharaan' => 'nullable|in:3,6,12',
 
                 // AssetBarang specific fields
-                'sub_kategori_id' => 'nullable|exists:sub_kategoris,id',
-                'penanggung_jawab' => 'nullable|exists:users,id',
-                'vendor_id' => 'nullable|exists:vendors,id',
+                'sub_kategori_id' => 'nullable|exists:sub_kategori,id',
+                'penanggung_jawab' => 'nullable',
+                'penanggung_jawab_manual' => 'nullable|string|max:255',
+                'vendor_id' => 'nullable|exists:vendor,id',
                 'nilai_perolehan' => 'nullable|integer|min:0',
+                'tanggal_perolehan' => 'nullable|date',
                 'lampiran_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
                 'lampiran_link' => 'nullable|url',
                 'asset_parent_id' => 'nullable|exists:assets,id',
+                'keterangan' => 'nullable|string',
             ]);
 
             DB::beginTransaction();
 
             $user = Auth::user();
+
+            $penanggungJawabValue = null;
+            if ($request->penanggung_jawab !== "" && $request->penanggung_jawab_manual == "") {
+                $dataPenanggungJawab = User::find($request->penanggung_jawab);
+                $penanggungJawabValue = $dataPenanggungJawab ? $dataPenanggungJawab->name : null;
+            } else {
+                $penanggungJawabValue = $request->penanggung_jawab_manual;
+            }
 
             // Handle file upload
             $lampiranFilePath = $asset->assetBarang->lampiran_file;
@@ -580,29 +607,63 @@ class AssetBarangController extends Controller
                 $lampiranFilePath = $request->file('lampiran_file')->store('asset-barang/lampiran', 'public');
             }
 
+            $calculatedTanggalPemeliharaan = null;
+            if ($request->filled('periode_pemeliharaan') && is_numeric($request->periode_pemeliharaan)) {
+                try {
+                    $months = (int) $request->periode_pemeliharaan;
+                    if ($months > 0) {
+                        $calculatedTanggalPemeliharaan = Carbon::now()->addMonths($months)->toDateTimeString();
+                    }
+                } catch (\Exception $e) {
+                    $calculatedTanggalPemeliharaan = null;
+                }
+            }
+
             // Update Asset
             $asset->update([
-                'dinas_id' => $validated['dinas_id'],
-                'lokasi_id' => $validated['lokasi_id'],
-                'nama_asset' => $validated['nama_asset'],
-                'kode_bmd' => $validated['kode_bmd'] ?? null,
-                'nomor_seri' => $validated['nomor_seri'] ?? null,
-                'kategori' => $validated['kategori'],
-                'tanggal_pemeliharaan' => $validated['tanggal_pemeliharaan'] ?? null,
-                'periode_pemeliharaan' => $validated['periode_pemeliharaan'] ?? null,
-                // 'updated_by' => $user->id, // TODO: Field removed from migration
+                'unit_kerja_id' => $request->unit_kerja_id,
+                'nama_asset' => $request->nama_asset,
+                'kode_bmd' => $request->kode_bmd,
+                'nomor_seri' => $request->nomor_seri,
+                'kategori' => $request->kategori,
+                'periode_pemeliharaan' => $request->periode_pemeliharaan,
+                'tanggal_pemeliharaan' => $calculatedTanggalPemeliharaan,
+                'penanggung_jawab' => $penanggungJawabValue,
             ]);
+
+            // Update old parent if it exists
+            $oldParentId = $asset->assetBarang->asset_parent_id;
+            if ($oldParentId && $oldParentId != $request->asset_parent_id) {
+                $oldParentAssetBarang = AssetBarang::find($oldParentId);
+                if ($oldParentAssetBarang) {
+                    $childCount = AssetBarang::where('asset_parent_id', $oldParentId)->count();
+                    if ($childCount <= 1) {
+                        $oldParentAssetBarang->update(['is_parent' => false]);
+                    }
+                }
+            }
 
             // Update AssetBarang
             $asset->assetBarang->update([
-                'sub_kategori_id' => $validated['sub_kategori_id'] ?? null,
-                'penanggung_jawab' => $validated['penanggung_jawab'] ?? null,
-                'vendor_id' => $validated['vendor_id'] ?? null,
-                'nilai_perolehan' => $validated['nilai_perolehan'] ?? null,
+                'lokasi_id' => $request->lokasi_id,
+                'sub_kategori_id' => $request->sub_kategori_id,
+                'vendor_id' => $request->vendor_id,
+                'nilai_perolehan' => $request->nilai_perolehan,
+                'tanggal_perolehan' => $request->tanggal_perolehan,
+                'keterangan' => $request->keterangan,
                 'lampiran_file' => $lampiranFilePath,
-                'lampiran_link' => $validated['lampiran_link'] ?? null,
-                'asset_parent_id' => $validated['asset_parent_id'] ?? null,
+                'lampiran_link' => $request->lampiran_link,
+                'asset_parent_id' => $request->asset_parent_id,
+                'is_child' => $request->asset_parent_id ? true : false,
             ]);
+
+            // Update new parent if it exists
+            if ($request->asset_parent_id) {
+                $newParentAssetBarang = AssetBarang::find($request->asset_parent_id);
+                if ($newParentAssetBarang) {
+                    $newParentAssetBarang->update(['is_parent' => true]);
+                }
+            }
 
             DB::commit();
 
@@ -612,7 +673,6 @@ class AssetBarangController extends Controller
                 'data' => $asset->load([
                     'unitKerja.dinas',
                     'assetBarang.lokasi',
-                    'assetBarang.penanggungJawab',
                     'assetBarang.vendor',
                     'assetBarang.subKategori'
                 ])
@@ -761,7 +821,6 @@ class AssetBarangController extends Controller
                 'data' => $asset->load([
                     'unitKerja.dinas',
                     'assetBarang.lokasi',
-                    'assetBarang.penanggungJawab',
                     'assetBarang.vendor',
                     'assetBarang.subKategori'
                 ])
@@ -832,7 +891,6 @@ class AssetBarangController extends Controller
                 'data' => $asset->load([
                     'unitKerja.dinas',
                     'assetBarang.lokasi',
-                    'assetBarang.penanggungJawab',
                     'assetBarang.vendor',
                     'assetBarang.subKategori'
                 ])

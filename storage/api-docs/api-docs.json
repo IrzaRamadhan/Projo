@@ -862,95 +862,31 @@
                     "content": {
                         "multipart/form-data": {
                             "schema": {
+                                "required": [
+                                    "unit_kerja_id",
+                                    "lokasi_id",
+                                    "nama_asset",
+                                    "kategori"
+                                ],
                                 "properties": {
+                                    "unit_kerja_id": {
+                                        "description": "Work unit ID (required)",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
                                     "lokasi_id": {
+                                        "description": "Location ID (required)",
                                         "type": "integer",
                                         "example": 1
                                     },
                                     "nama_asset": {
+                                        "description": "Asset name (required)",
                                         "type": "string",
                                         "maxLength": 255,
                                         "example": "Laptop Dell Latitude 5420"
                                     },
                                     "kode_bmd": {
-                                        "type": "string",
-                                        "maxLength": 255,
-                                        "example": "BRG-001"
-                                    },
-                                    "nomor_seri": {
-                                        "type": "string",
-                                        "maxLength": 255,
-                                        "example": "DL5420-001"
-                                    },
-                                    "kategori": {
-                                        "type": "string",
-                                        "enum": [
-                                            "ti",
-                                            "non-ti"
-                                        ],
-                                        "example": "ti"
-                                    },
-                                    "tanggal_pemeliharaan": {
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2024-12-01"
-                                    },
-                                    "periode_pemeliharaan": {
-                                        "type": "integer",
-                                        "enum": [
-                                            3,
-                                            6,
-                                            12
-                                        ],
-                                        "example": 12
-                                    },
-                                    "sub_kategori_id": {
-                                        "type": "integer",
-                                        "example": 1
-                                    },
-                                    "penanggung_jawab": {
-                                        "type": "integer",
-                                        "example": 5
-                                    },
-                                    "vendor_id": {
-                                        "type": "integer",
-                                        "example": 3
-                                    },
-                                    "nilai_perolehan": {
-                                        "type": "integer",
-                                        "minimum": 0,
-                                        "example": 15000000
-                                    },
-                                    "lampiran_link": {
-                                        "type": "string",
-                                        "format": "url",
-                                        "example": "https://example.com/spec.pdf"
-                                    },
-                                    "lampiran_file": {
-                                        "description": "Attachment file (PDF, JPG, JPEG, PNG, max 5MB)",
-                                        "type": "string",
-                                        "format": "binary"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        },
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "lokasi_id": {
-                                        "description": "Location ID",
-                                        "type": "integer",
-                                        "example": 1
-                                    },
-                                    "nama_asset": {
-                                        "description": "Asset name",
-                                        "type": "string",
-                                        "maxLength": 255,
-                                        "example": "Laptop Dell Latitude 5420"
-                                    },
-                                    "kode_bmd": {
-                                        "description": "BMD code",
+                                        "description": "BMD code (unique)",
                                         "type": "string",
                                         "maxLength": 255,
                                         "example": "BRG-001"
@@ -962,7 +898,7 @@
                                         "example": "DL5420-001"
                                     },
                                     "kategori": {
-                                        "description": "Asset category",
+                                        "description": "Asset category (required)",
                                         "type": "string",
                                         "enum": [
                                             "ti",
@@ -970,14 +906,8 @@
                                         ],
                                         "example": "ti"
                                     },
-                                    "tanggal_pemeliharaan": {
-                                        "description": "Maintenance date",
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2024-12-01"
-                                    },
                                     "periode_pemeliharaan": {
-                                        "description": "Maintenance period in months",
+                                        "description": "Maintenance period (months, auto-calculates tanggal_pemeliharaan)",
                                         "type": "integer",
                                         "enum": [
                                             3,
@@ -992,9 +922,15 @@
                                         "example": 1
                                     },
                                     "penanggung_jawab": {
-                                        "description": "Responsible person ID",
+                                        "description": "Responsible person user ID (use this OR penanggung_jawab_manual)",
                                         "type": "integer",
                                         "example": 5
+                                    },
+                                    "penanggung_jawab_manual": {
+                                        "description": "Manual responsible person name (use this OR penanggung_jawab)",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "John Doe"
                                     },
                                     "vendor_id": {
                                         "description": "Vendor ID",
@@ -1002,16 +938,37 @@
                                         "example": 3
                                     },
                                     "nilai_perolehan": {
-                                        "description": "Acquisition value",
+                                        "description": "Acquisition value in IDR",
                                         "type": "integer",
                                         "minimum": 0,
                                         "example": 15000000
+                                    },
+                                    "tanggal_perolehan": {
+                                        "description": "Acquisition date",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2024-01-15"
+                                    },
+                                    "keterangan": {
+                                        "description": "Notes/remarks",
+                                        "type": "string",
+                                        "example": "Asset untuk keperluan development"
                                     },
                                     "lampiran_link": {
                                         "description": "Attachment URL",
                                         "type": "string",
                                         "format": "url",
                                         "example": "https://example.com/spec.pdf"
+                                    },
+                                    "lampiran_file": {
+                                        "description": "Attachment file (PDF, JPG, JPEG, PNG, max 5MB)",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "asset_parent_id": {
+                                        "description": "Parent asset_barang ID (not asset ID, if this is a child asset)",
+                                        "type": "integer",
+                                        "example": 1
                                     }
                                 },
                                 "type": "object"
@@ -1144,95 +1101,31 @@
                     "content": {
                         "multipart/form-data": {
                             "schema": {
+                                "required": [
+                                    "unit_kerja_id",
+                                    "lokasi_id",
+                                    "nama_asset",
+                                    "kategori"
+                                ],
                                 "properties": {
+                                    "unit_kerja_id": {
+                                        "description": "Work unit ID (required)",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
                                     "lokasi_id": {
+                                        "description": "Location ID (required)",
                                         "type": "integer",
                                         "example": 1
                                     },
                                     "nama_asset": {
+                                        "description": "Asset name (required)",
                                         "type": "string",
                                         "maxLength": 255,
-                                        "example": "Laptop Dell Latitude 5420"
+                                        "example": "Laptop Dell Latitude 5420 Updated"
                                     },
                                     "kode_bmd": {
-                                        "type": "string",
-                                        "maxLength": 255,
-                                        "example": "BRG-001"
-                                    },
-                                    "nomor_seri": {
-                                        "type": "string",
-                                        "maxLength": 255,
-                                        "example": "DL5420-001"
-                                    },
-                                    "kategori": {
-                                        "type": "string",
-                                        "enum": [
-                                            "ti",
-                                            "non-ti"
-                                        ],
-                                        "example": "ti"
-                                    },
-                                    "tanggal_pemeliharaan": {
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2024-12-01"
-                                    },
-                                    "periode_pemeliharaan": {
-                                        "type": "integer",
-                                        "enum": [
-                                            3,
-                                            6,
-                                            12
-                                        ],
-                                        "example": 12
-                                    },
-                                    "sub_kategori_id": {
-                                        "type": "integer",
-                                        "example": 1
-                                    },
-                                    "penanggung_jawab": {
-                                        "type": "integer",
-                                        "example": 5
-                                    },
-                                    "vendor_id": {
-                                        "type": "integer",
-                                        "example": 3
-                                    },
-                                    "nilai_perolehan": {
-                                        "type": "integer",
-                                        "minimum": 0,
-                                        "example": 15000000
-                                    },
-                                    "lampiran_link": {
-                                        "type": "string",
-                                        "format": "url",
-                                        "example": "https://example.com/spec.pdf"
-                                    },
-                                    "lampiran_file": {
-                                        "description": "Attachment file (PDF, JPG, JPEG, PNG, max 5MB)",
-                                        "type": "string",
-                                        "format": "binary"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        },
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "lokasi_id": {
-                                        "description": "Location ID",
-                                        "type": "integer",
-                                        "example": 1
-                                    },
-                                    "nama_asset": {
-                                        "description": "Asset name",
-                                        "type": "string",
-                                        "maxLength": 255,
-                                        "example": "Laptop Dell Latitude 5420"
-                                    },
-                                    "kode_bmd": {
-                                        "description": "BMD code",
+                                        "description": "BMD code (unique, excluding current)",
                                         "type": "string",
                                         "maxLength": 255,
                                         "example": "BRG-001"
@@ -1244,7 +1137,7 @@
                                         "example": "DL5420-001"
                                     },
                                     "kategori": {
-                                        "description": "Asset category",
+                                        "description": "Asset category (required)",
                                         "type": "string",
                                         "enum": [
                                             "ti",
@@ -1252,31 +1145,31 @@
                                         ],
                                         "example": "ti"
                                     },
-                                    "tanggal_pemeliharaan": {
-                                        "description": "Maintenance date",
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2024-12-01"
-                                    },
                                     "periode_pemeliharaan": {
-                                        "description": "Maintenance period in months",
+                                        "description": "Maintenance period (months, recalculates tanggal_pemeliharaan)",
                                         "type": "integer",
                                         "enum": [
                                             3,
                                             6,
                                             12
                                         ],
-                                        "example": 12
+                                        "example": 6
                                     },
                                     "sub_kategori_id": {
                                         "description": "Sub-category ID",
                                         "type": "integer",
-                                        "example": 1
+                                        "example": 2
                                     },
                                     "penanggung_jawab": {
-                                        "description": "Responsible person ID",
+                                        "description": "Responsible person user ID (use this OR penanggung_jawab_manual)",
                                         "type": "integer",
                                         "example": 5
+                                    },
+                                    "penanggung_jawab_manual": {
+                                        "description": "Manual responsible person name (use this OR penanggung_jawab)",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Jane Smith"
                                     },
                                     "vendor_id": {
                                         "description": "Vendor ID",
@@ -1284,16 +1177,37 @@
                                         "example": 3
                                     },
                                     "nilai_perolehan": {
-                                        "description": "Acquisition value",
+                                        "description": "Acquisition value in IDR",
                                         "type": "integer",
                                         "minimum": 0,
-                                        "example": 15000000
+                                        "example": 18000000
+                                    },
+                                    "tanggal_perolehan": {
+                                        "description": "Acquisition date",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2024-02-20"
+                                    },
+                                    "keterangan": {
+                                        "description": "Notes/remarks",
+                                        "type": "string",
+                                        "example": "Updated specifications"
                                     },
                                     "lampiran_link": {
                                         "description": "Attachment URL",
                                         "type": "string",
                                         "format": "url",
-                                        "example": "https://example.com/spec.pdf"
+                                        "example": "https://example.com/updated-spec.pdf"
+                                    },
+                                    "lampiran_file": {
+                                        "description": "Attachment file (PDF, JPG, JPEG, PNG, max 5MB, replaces old file)",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "asset_parent_id": {
+                                        "description": "Parent asset_barang ID (not asset ID, updates parent/child relationships)",
+                                        "type": "integer",
+                                        "example": 2
                                     }
                                 },
                                 "type": "object"
@@ -2345,39 +2259,34 @@
                     "Asset SDM"
                 ],
                 "summary": "Create new SDM asset",
-                "description": "Create a new SDM asset with pending status. Includes NIP, position, and competency information.",
+                "description": "Create a new SDM asset with pending status. Includes NIP, position, competency certificates, and risk assessments.",
                 "operationId": "storeAssetSdm",
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
+                                "required": [
+                                    "unit_kerja_id",
+                                    "nama_asset",
+                                    "kategori",
+                                    "nip",
+                                    "jabatan_id"
+                                ],
                                 "properties": {
-                                    "lokasi_id": {
-                                        "description": "Location ID",
+                                    "unit_kerja_id": {
+                                        "description": "Work unit ID (required)",
                                         "type": "integer",
                                         "example": 1
                                     },
                                     "nama_asset": {
-                                        "description": "Asset name (person name)",
+                                        "description": "Asset name / person name (required)",
                                         "type": "string",
                                         "maxLength": 255,
                                         "example": "Dr. Budi Santoso, S.T., M.T."
                                     },
-                                    "kode_bmd": {
-                                        "description": "BMD code",
-                                        "type": "string",
-                                        "maxLength": 255,
-                                        "example": "SDM-001"
-                                    },
-                                    "nomor_seri": {
-                                        "description": "Serial number/NIP",
-                                        "type": "string",
-                                        "maxLength": 255,
-                                        "example": "NIP-1985010112345678"
-                                    },
                                     "kategori": {
-                                        "description": "Asset category",
+                                        "description": "Asset category (required)",
                                         "type": "string",
                                         "enum": [
                                             "ti",
@@ -2385,14 +2294,8 @@
                                         ],
                                         "example": "ti"
                                     },
-                                    "tanggal_pemeliharaan": {
-                                        "description": "Maintenance date",
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2024-12-01"
-                                    },
                                     "periode_pemeliharaan": {
-                                        "description": "Maintenance period in months",
+                                        "description": "Maintenance period in months (default: 12)",
                                         "type": "integer",
                                         "enum": [
                                             3,
@@ -2401,32 +2304,111 @@
                                         ],
                                         "example": 12
                                     },
-                                    "unit_kerja_id": {
-                                        "description": "Unit kerja ID",
-                                        "type": "integer",
-                                        "example": 5
-                                    },
                                     "nip": {
-                                        "description": "NIP",
+                                        "description": "NIP (required)",
                                         "type": "string",
                                         "maxLength": 255,
-                                        "example": "1985010112345678"
+                                        "example": "198501011234567890"
                                     },
-                                    "jabatan": {
-                                        "description": "Position/Jabatan",
-                                        "type": "string",
-                                        "maxLength": 255,
-                                        "example": "Kepala Seksi Pengembangan Sistem Informasi"
-                                    },
-                                    "sdm_parent_id": {
-                                        "description": "Parent SDM ID",
+                                    "jabatan_id": {
+                                        "description": "Position/Jabatan ID (required)",
                                         "type": "integer",
-                                        "example": 2
+                                        "example": 1
                                     },
                                     "catatan": {
                                         "description": "Additional notes",
                                         "type": "string",
-                                        "example": "Staf ahli bidang IT"
+                                        "example": "Staf ahli bidang IT dengan pengalaman 10 tahun"
+                                    },
+                                    "certificates": {
+                                        "description": "Array of competency certificates",
+                                        "type": "array",
+                                        "items": {
+                                            "required": [
+                                                "kompetensi_id",
+                                                "nama"
+                                            ],
+                                            "properties": {
+                                                "kompetensi_id": {
+                                                    "description": "Competency ID",
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nama": {
+                                                    "description": "Certificate name",
+                                                    "type": "string",
+                                                    "example": "Sertifikat CCNA"
+                                                },
+                                                "lampiran": {
+                                                    "description": "Certificate file (PDF, JPG, JPEG, PNG, max 5MB)",
+                                                    "type": "string",
+                                                    "format": "binary"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "risk_assessments": {
+                                        "description": "Array of risk assessments",
+                                        "type": "array",
+                                        "items": {
+                                            "required": [
+                                                "jenis",
+                                                "kejadian",
+                                                "besaran",
+                                                "klasifikasi"
+                                            ],
+                                            "properties": {
+                                                "jenis": {
+                                                    "description": "Risk type",
+                                                    "type": "string",
+                                                    "example": "Operasional"
+                                                },
+                                                "kejadian": {
+                                                    "description": "Risk event",
+                                                    "type": "string",
+                                                    "example": "Kehilangan pegawai kunci"
+                                                },
+                                                "penyebab": {
+                                                    "description": "Risk cause",
+                                                    "type": "string",
+                                                    "example": "Resign atau pensiun"
+                                                },
+                                                "kategori_risiko_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "area_dampak_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "level_dampak_id": {
+                                                    "type": "integer",
+                                                    "example": 3
+                                                },
+                                                "level_kemungkinan_id": {
+                                                    "type": "integer",
+                                                    "example": 2
+                                                },
+                                                "besaran": {
+                                                    "description": "Risk magnitude",
+                                                    "type": "number",
+                                                    "example": 6
+                                                },
+                                                "klasifikasi": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Sangat Rendah",
+                                                        "Rendah",
+                                                        "Sedang",
+                                                        "Tinggi",
+                                                        "Sangat Tinggi"
+                                                    ],
+                                                    "example": "Sedang"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
                                     }
                                 },
                                 "type": "object"

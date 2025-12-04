@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Carbon\Carbon;
 use Exception;
 
 /**
@@ -255,23 +256,49 @@ class AssetSdmController extends Controller
      *     operationId="storeAssetSdm",
      *     tags={"Asset SDM"},
      *     summary="Create new SDM asset",
-     *     description="Create a new SDM asset with pending status. Includes NIP, position, and competency information.",
+     *     description="Create a new SDM asset with pending status. Includes NIP, position, competency certificates, and risk assessments.",
      *     security={{"bearerAuth":{}}},
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
-     *             @OA\Property(property="lokasi_id", type="integer", example=1, description="Location ID"),
-     *             @OA\Property(property="nama_asset", type="string", maxLength=255, example="Dr. Budi Santoso, S.T., M.T.", description="Asset name (person name)"),
-     *             @OA\Property(property="kode_bmd", type="string", maxLength=255, example="SDM-001", description="BMD code"),
-     *             @OA\Property(property="nomor_seri", type="string", maxLength=255, example="NIP-1985010112345678", description="Serial number/NIP"),
-     *             @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category"),
-     *             @OA\Property(property="tanggal_pemeliharaan", type="string", format="date", example="2024-12-01", description="Maintenance date"),
-     *             @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months"),
-     *             @OA\Property(property="unit_kerja_id", type="integer", example=5, description="Unit kerja ID"),
-     *             @OA\Property(property="nip", type="string", maxLength=255, example="1985010112345678", description="NIP"),
-     *             @OA\Property(property="jabatan", type="string", maxLength=255, example="Kepala Seksi Pengembangan Sistem Informasi", description="Position/Jabatan"),
-     *             @OA\Property(property="sdm_parent_id", type="integer", example=2, description="Parent SDM ID"),
-     *             @OA\Property(property="catatan", type="string", example="Staf ahli bidang IT", description="Additional notes")
+     *             required={"unit_kerja_id", "nama_asset", "kategori", "nip", "jabatan_id"},
+     *             @OA\Property(property="unit_kerja_id", type="integer", example=1, description="Work unit ID (required)"),
+     *             @OA\Property(property="nama_asset", type="string", maxLength=255, example="Dr. Budi Santoso, S.T., M.T.", description="Asset name / person name (required)"),
+     *             @OA\Property(property="kategori", type="string", enum={"ti", "non-ti"}, example="ti", description="Asset category (required)"),
+     *             @OA\Property(property="periode_pemeliharaan", type="integer", enum={3, 6, 12}, example=12, description="Maintenance period in months (default: 12)"),
+     *             @OA\Property(property="nip", type="string", maxLength=255, example="198501011234567890", description="NIP (required)"),
+     *             @OA\Property(property="jabatan_id", type="integer", example=1, description="Position/Jabatan ID (required)"),
+     *             @OA\Property(property="catatan", type="string", example="Staf ahli bidang IT dengan pengalaman 10 tahun", description="Additional notes"),
+     *             @OA\Property(
+     *                 property="certificates",
+     *                 type="array",
+     *                 description="Array of competency certificates",
+     *                 @OA\Items(
+     *                     type="object",
+     *                     required={"kompetensi_id", "nama"},
+     *                     @OA\Property(property="kompetensi_id", type="integer", example=1, description="Competency ID"),
+     *                     @OA\Property(property="nama", type="string", example="Sertifikat CCNA", description="Certificate name"),
+     *                     @OA\Property(property="lampiran", type="string", format="binary", description="Certificate file (PDF, JPG, JPEG, PNG, max 5MB)")
+     *                 )
+     *             ),
+     *             @OA\Property(
+     *                 property="risk_assessments",
+     *                 type="array",
+     *                 description="Array of risk assessments",
+     *                 @OA\Items(
+     *                     type="object",
+     *                     required={"jenis", "kejadian", "besaran", "klasifikasi"},
+     *                     @OA\Property(property="jenis", type="string", example="Operasional", description="Risk type"),
+     *                     @OA\Property(property="kejadian", type="string", example="Kehilangan pegawai kunci", description="Risk event"),
+     *                     @OA\Property(property="penyebab", type="string", example="Resign atau pensiun", description="Risk cause"),
+     *                     @OA\Property(property="kategori_risiko_id", type="integer", example=1),
+     *                     @OA\Property(property="area_dampak_id", type="integer", example=1),
+     *                     @OA\Property(property="level_dampak_id", type="integer", example=3),
+     *                     @OA\Property(property="level_kemungkinan_id", type="integer", example=2),
+     *                     @OA\Property(property="besaran", type="number", example=6, description="Risk magnitude"),
+     *                     @OA\Property(property="klasifikasi", type="string", enum={"Sangat Rendah", "Rendah", "Sedang", "Tinggi", "Sangat Tinggi"}, example="Sedang")
+     *                 )
+     *             )
      *         )
      *     ),
      *     @OA\Response(
@@ -294,51 +321,100 @@ class AssetSdmController extends Controller
     {
         try {
             $validated = $request->validate([
-                // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
-                'lokasi_id' => 'required|exists:lokasi,id',
+                'unit_kerja_id' => 'required|exists:unit_kerja,id',
                 'nama_asset' => 'required|string|max:255',
-                'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd',
-                'nomor_seri' => 'nullable|string|max:255',
                 'kategori' => 'required|in:ti,non-ti',
-                'tanggal_pemeliharaan' => 'nullable|date',
                 'periode_pemeliharaan' => 'nullable|in:3,6,12',
 
                 // AssetSdm specific fields
-                'unit_kerja_id' => 'nullable|exists:unit_kerjas,id',
-                'nip' => 'nullable|string|max:255',
-                'jabatan' => 'nullable|string|max:255',
-                'sdm_parent_id' => 'nullable|exists:asset_sdms,id',
+                'nip' => 'required|string|max:255',
+                'jabatan_id' => 'required|exists:jabatan,id',
                 'catatan' => 'nullable|string',
+
+                // Certificates
+                'certificates' => 'nullable|array',
+                'certificates.*.kompetensi_id' => 'required|exists:kompetensi,id',
+                'certificates.*.nama' => 'required|string|max:255',
+                'certificates.*.lampiran' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+
+                // Risk assessments
+                'risk_assessments' => 'nullable|array',
+                'risk_assessments.*.jenis' => 'required|string',
+                'risk_assessments.*.kejadian' => 'required|string',
+                'risk_assessments.*.kategori_risiko_id' => 'nullable|exists:kategori_risiko,id',
+                'risk_assessments.*.penyebab' => 'nullable|string',
+                'risk_assessments.*.area_dampak_id' => 'nullable|exists:area_dampak_risiko,id',
+                'risk_assessments.*.level_dampak_id' => 'nullable|exists:level_dampak_risiko,id',
+                'risk_assessments.*.level_kemungkinan_id' => 'nullable|exists:level_kemungkinan_risiko,id',
+                'risk_assessments.*.besaran' => 'required|numeric|min:0',
+                'risk_assessments.*.klasifikasi' => 'required|string|in:Sangat Rendah,Rendah,Sedang,Tinggi,Sangat Tinggi',
             ]);
 
             DB::beginTransaction();
 
             $user = Auth::user();
 
+            // Calculate maintenance date (default 12 months)
+            $calculatedTanggalPemeliharaan = Carbon::now()->addMonths(12)->toDateTimeString();
+
             // Create Asset with PENDING status
             $asset = Asset::create([
-                'dinas_id' => $validated['dinas_id'],
-                'lokasi_id' => $validated['lokasi_id'],
-                'nama_asset' => $validated['nama_asset'],
-                'kode_bmd' => $validated['kode_bmd'] ?? null,
-                'nomor_seri' => $validated['nomor_seri'] ?? null,
-                'kategori' => $validated['kategori'],
-                'tanggal_pemeliharaan' => $validated['tanggal_pemeliharaan'] ?? null,
-                'periode_pemeliharaan' => $validated['periode_pemeliharaan'] ?? null,
+                'unit_kerja_id' => $request->unit_kerja_id,
+                'nama_asset' => $request->nama_asset,
+                'kategori' => $request->kategori,
+                'jenis' => 'sdm',
+                'periode_pemeliharaan' => $request->periode_pemeliharaan ?? 12,
+                'tanggal_pemeliharaan' => $calculatedTanggalPemeliharaan,
                 'status' => 'pending',
-                // 'created_by' => $user->id, // TODO: Field removed from migration
-                // 'updated_by' => $user->id, // TODO: Field removed from migration
             ]);
 
             // Create AssetSdm
-            AssetSdm::create([
+            $assetSdm = AssetSdm::create([
                 'asset_id' => $asset->id,
-                'unit_kerja_id' => $validated['unit_kerja_id'] ?? null,
-                'nip' => $validated['nip'] ?? null,
-                'jabatan' => $validated['jabatan'] ?? null,
-                'sdm_parent_id' => $validated['sdm_parent_id'] ?? null,
-                'catatan' => $validated['catatan'] ?? null,
+                'unit_kerja_id' => $request->unit_kerja_id,
+                'nip' => $request->nip,
+                'jabatan_id' => $request->jabatan_id,
+                'catatan' => $request->catatan,
             ]);
+
+            // Save certificates if provided
+            if ($request->has('certificates') && is_array($request->certificates)) {
+                foreach ($request->certificates as $index => $certData) {
+                    $lampiranPath = null;
+
+                    // Handle file upload
+                    if ($request->hasFile("certificates.{$index}.lampiran")) {
+                        $file = $request->file("certificates.{$index}.lampiran");
+                        $lampiranPath = $file->store('certificates', 'public');
+                    }
+
+                    \App\Models\AssetSdmSertifikat::create([
+                        'asset_sdm_id' => $assetSdm->id,
+                        'kompetensi_id' => $certData['kompetensi_id'],
+                        'nama' => $certData['nama'],
+                        'lampiran' => $lampiranPath,
+                    ]);
+                }
+            }
+
+            // Save risk assessments if provided
+            if ($request->has('risk_assessments') && is_array($request->risk_assessments)) {
+                foreach ($request->risk_assessments as $riskData) {
+                    \App\Models\AssetRisk::create([
+                        'asset_id' => $asset->id,
+                        'jenis' => $riskData['jenis'],
+                        'kejadian' => $riskData['kejadian'],
+                        'penyebab' => $riskData['penyebab'] ?? null,
+                        'kategori_risiko_id' => $riskData['kategori_risiko_id'] ?? null,
+                        'area_dampak_id' => $riskData['area_dampak_id'] ?? null,
+                        'level_dampak_id' => $riskData['level_dampak_id'] ?? null,
+                        'level_kemungkinan_id' => $riskData['level_kemungkinan_id'] ?? null,
+                        'nilai_resiko' => $riskData['besaran'],
+                        'label_klasifikasi' => $riskData['klasifikasi'],
+                        'created_by' => $user->id,
+                    ]);
+                }
+            }
 
             DB::commit();
 
@@ -478,20 +554,14 @@ class AssetSdmController extends Controller
             $asset = Asset::whereHas('assetSdm')->findOrFail($id);
 
             $validated = $request->validate([
-                // 'dinas_id' => 'required|exists:dinas,id', // TODO: Field removed from migration
-                'lokasi_id' => 'required|exists:lokasi,id',
+                'unit_kerja_id' => 'required|exists:unit_kerja,id',
                 'nama_asset' => 'required|string|max:255',
-                'kode_bmd' => 'nullable|string|max:255|unique:assets,kode_bmd,' . $id,
-                'nomor_seri' => 'nullable|string|max:255',
                 'kategori' => 'required|in:ti,non-ti',
-                'tanggal_pemeliharaan' => 'nullable|date',
                 'periode_pemeliharaan' => 'nullable|in:3,6,12',
 
                 // AssetSdm specific fields
-                'unit_kerja_id' => 'nullable|exists:unit_kerjas,id',
-                'nip' => 'nullable|string|max:255',
-                'jabatan' => 'nullable|string|max:255',
-                'sdm_parent_id' => 'nullable|exists:asset_sdms,id',
+                'nip' => 'required|string|max:255',
+                'jabatan_id' => 'required|exists:jabatan,id',
                 'catatan' => 'nullable|string',
             ]);
 
@@ -499,26 +569,34 @@ class AssetSdmController extends Controller
 
             $user = Auth::user();
 
+            // Recalculate maintenance date if periode_pemeliharaan is provided
+            $calculatedTanggalPemeliharaan = null;
+            if ($request->filled('periode_pemeliharaan') && is_numeric($request->periode_pemeliharaan)) {
+                try {
+                    $months = (int) $request->periode_pemeliharaan;
+                    if ($months > 0) {
+                        $calculatedTanggalPemeliharaan = Carbon::now()->addMonths($months)->toDateTimeString();
+                    }
+                } catch (\Exception $e) {
+                    $calculatedTanggalPemeliharaan = null;
+                }
+            }
+
             // Update Asset
             $asset->update([
-                'dinas_id' => $validated['dinas_id'],
-                'lokasi_id' => $validated['lokasi_id'],
-                'nama_asset' => $validated['nama_asset'],
-                'kode_bmd' => $validated['kode_bmd'] ?? null,
-                'nomor_seri' => $validated['nomor_seri'] ?? null,
-                'kategori' => $validated['kategori'],
-                'tanggal_pemeliharaan' => $validated['tanggal_pemeliharaan'] ?? null,
-                'periode_pemeliharaan' => $validated['periode_pemeliharaan'] ?? null,
-                // 'updated_by' => $user->id, // TODO: Field removed from migration
+                'unit_kerja_id' => $request->unit_kerja_id,
+                'nama_asset' => $request->nama_asset,
+                'kategori' => $request->kategori,
+                'periode_pemeliharaan' => $request->periode_pemeliharaan,
+                'tanggal_pemeliharaan' => $calculatedTanggalPemeliharaan,
             ]);
 
             // Update AssetSdm
             $asset->assetSdm->update([
-                'unit_kerja_id' => $validated['unit_kerja_id'] ?? null,
-                'nip' => $validated['nip'] ?? null,
-                'jabatan' => $validated['jabatan'] ?? null,
-                'sdm_parent_id' => $validated['sdm_parent_id'] ?? null,
-                'catatan' => $validated['catatan'] ?? null,
+                'unit_kerja_id' => $request->unit_kerja_id,
+                'nip' => $request->nip,
+                'jabatan_id' => $request->jabatan_id,
+                'catatan' => $request->catatan,
             ]);
 
             DB::commit();
