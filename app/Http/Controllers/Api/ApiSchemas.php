@@ -37,16 +37,24 @@ namespace App\Http\Controllers\Api;
  *     schema="FaqBantuan",
  *     type="object",
  *     title="FAQ Bantuan",
- *     description="FAQ Bantuan model - Based on FaqBantuanSeeder (10 entries with faker data)",
- *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="judul", type="string", example="Bagaimana cara mengakses dashboard sesuai role?", description="Generated from faker sentence"),
- *     @OA\Property(property="jawaban", type="string", example="Dashboard akan menampilkan menu yang sesuai dengan role Anda. Role diskominfo memiliki akses penuh, role opd terbatas pada modul tertentu, role verificator dapat melakukan verifikasi, dan role auditor dapat mengaudit sistem.", description="Generated from faker paragraphs"),
- *     @OA\Property(property="role_id", type="integer", example=1, description="Random role ID 1-4 from seeder"),
- *     @OA\Property(property="created_at", type="string", format="datetime", example="2024-01-01T00:00:00Z"),
- *     @OA\Property(property="updated_at", type="string", format="datetime", example="2024-01-01T00:00:00Z"),
+ *     description="FAQ Bantuan model with complete fields",
+ *     required={"id", "pertanyaan", "jawaban", "kategori"},
+ *     @OA\Property(property="id", type="integer", example=1, description="FAQ ID"),
+ *     @OA\Property(property="pertanyaan", type="string", example="Bagaimana cara login ke sistem?", description="FAQ question/title"),
+ *     @OA\Property(property="jawaban", type="string", example="Untuk login, silakan gunakan email dan password yang telah diberikan.", description="FAQ answer/content"),
+ *     @OA\Property(property="kategori", type="string", example="Akun", description="FAQ category", enum={"Umum","Akun","Asset","SDM","Risiko","Teknis"}),
+ *     @OA\Property(property="role_id", type="integer", example=1, description="Associated role ID", nullable=true),
+ *     @OA\Property(property="urutan", type="integer", example=1, description="Display order"),
+ *     @OA\Property(property="is_active", type="boolean", example=true, description="Whether FAQ is active"),
+ *     @OA\Property(property="created_at", type="string", format="date-time", example="2023-01-01T00:00:00.000000Z"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time", example="2023-01-01T00:00:00.000000Z"),
  *     @OA\Property(
  *         property="role",
- *         ref="#/components/schemas/Role"
+ *         type="object",
+ *         nullable=true,
+ *         @OA\Property(property="id", type="integer", example=1),
+ *         @OA\Property(property="name", type="string", example="diskominfo"),
+ *         @OA\Property(property="nama", type="string", example="Administrator")
  *     )
  * )
  * 

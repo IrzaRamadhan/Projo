@@ -9,6 +9,7 @@ use App\Models\LevelDampakRisiko;
 use App\Models\LevelKemungkinanRisiko;
 use App\Models\RisikoMatrix;
 use App\Models\PeraturanRisiko;
+use App\Models\RiskSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -28,7 +29,7 @@ class RiskSettingController extends Controller
 
         // Check user role to determine which view to show
         $userRole = Auth::user()->role->nama ?? null;
-        
+
         // Diskominfo gets full CRUD view, others get read-only view
         if ($userRole === 'diskominfo') {
             return view('diskominfo.risk_settings.index', compact(
@@ -48,6 +49,10 @@ class RiskSettingController extends Controller
         }
     }
 
+    public function create()
+    {
+        return view('diskominfo.risk_settings.create');
+    }
     /**
      * Display the risk matrix configuration.
      */
@@ -57,10 +62,10 @@ class RiskSettingController extends Controller
         $levelKemungkinan = LevelKemungkinanRisiko::where('is_active', true)->orderBy('nilai', 'asc')->get();
         $levelDampak = LevelDampakRisiko::where('is_active', true)->orderBy('nilai', 'asc')->get();
         $matrixConfigs = RisikoMatrix::all();
-        
+
         // Check user role to determine which view to show
         $userRole = Auth::user()->role->nama ?? null;
-        
+
         if ($userRole === 'diskominfo') {
             // Editable matrix view for Diskominfo
             $matrixGrid = RisikoMatrix::getMatrixGrid();
@@ -99,7 +104,7 @@ class RiskSettingController extends Controller
 
             foreach ($request->matrix as $matrixData) {
                 $besaran = $matrixData['besaran'];
-                
+
                 RisikoMatrix::updateOrCreate(
                     [
                         'level_kemungkinan_id' => $matrixData['level_kemungkinan_id'],
@@ -207,6 +212,270 @@ class RiskSettingController extends Controller
         } catch (\Exception $e) {
             return redirect()->route('diskominfo.risk-settings.peraturan.index')
                 ->with('error', 'Gagal menghapus peraturan risiko.');
+        }
+    }
+
+    // KATEGORI RISIKO CREATE & STORE
+    public function createKategori()
+    {
+        return view('diskominfo.risk_settings.create_kategori');
+    }
+
+    public function storeKategori(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'nama' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'selera_positif' => 'nullable|integer',
+            'selera_negatif' => 'nullable|integer',
+            'is_active' => 'boolean'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        KategoriRisiko::create($validator->validated());
+
+        return redirect()->route('diskominfo.risk-settings.index')
+            ->with('success', 'Kategori risiko berhasil ditambahkan');
+    }
+
+    // KATEGORI RISIKO EDIT & UPDATE
+    public function editKategori(KategoriRisiko $kategori)
+    {
+        return view('diskominfo.risk_settings.edit_kategori', compact('kategori'));
+    }
+
+    public function updateKategori(Request $request, KategoriRisiko $kategori)
+    {
+        $validator = Validator::make($request->all(), [
+            'nama' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'selera_positif' => 'nullable|integer',
+            'selera_negatif' => 'nullable|integer',
+            'is_active' => 'boolean'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $kategori->update($validator->validated());
+
+        return redirect()->route('diskominfo.risk-settings.index')
+            ->with('success', 'Kategori risiko berhasil diperbarui');
+    }
+
+    public function destroyKategori(KategoriRisiko $kategori)
+    {
+        try {
+            $kategori->delete();
+            return redirect()->route('diskominfo.risk-settings.index')
+                ->with('success', 'Kategori risiko berhasil dihapus');
+        } catch (\Exception $e) {
+            return redirect()->route('diskominfo.risk-settings.index')
+                ->with('error', 'Gagal menghapus kategori risiko.');
+        }
+    }
+
+    // AREA DAMPAK RISIKO CREATE & STORE
+    public function createAreaDampak()
+    {
+        return view('diskominfo.risk_settings.create_area_dampak');
+    }
+
+    public function storeAreaDampak(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'nama' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'is_active' => 'boolean'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        AreaDampakRisiko::create($validator->validated());
+
+        return redirect()->route('diskominfo.risk-settings.index')
+            ->with('success', 'Area dampak risiko berhasil ditambahkan');
+    }
+
+    // AREA DAMPAK RISIKO EDIT & UPDATE
+    public function editAreaDampak(AreaDampakRisiko $areaDampak)
+    {
+        return view('diskominfo.risk_settings.edit_area_dampak', compact('areaDampak'));
+    }
+
+    public function updateAreaDampak(Request $request, AreaDampakRisiko $areaDampak)
+    {
+        $validator = Validator::make($request->all(), [
+            'nama' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'is_active' => 'boolean'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $areaDampak->update($validator->validated());
+
+        return redirect()->route('diskominfo.risk-settings.index')
+            ->with('success', 'Area dampak risiko berhasil diperbarui');
+    }
+
+    public function destroyAreaDampak(AreaDampakRisiko $areaDampak)
+    {
+        try {
+            $areaDampak->delete();
+            return redirect()->route('diskominfo.risk-settings.index')
+                ->with('success', 'Area dampak risiko berhasil dihapus');
+        } catch (\Exception $e) {
+            return redirect()->route('diskominfo.risk-settings.index')
+                ->with('error', 'Gagal menghapus area dampak risiko.');
+        }
+    }
+
+    // LEVEL KEMUNGKINAN RISIKO CREATE & STORE
+    public function createLevelKemungkinan()
+    {
+        return view('diskominfo.risk_settings.create_level_kemungkinan');
+    }
+
+    public function storeLevelKemungkinan(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'nama' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'nilai' => 'required|integer|min:1|max:5',
+            'is_active' => 'boolean'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        LevelKemungkinanRisiko::create($validator->validated());
+
+        return redirect()->route('diskominfo.risk-settings.index')
+            ->with('success', 'Level kemungkinan risiko berhasil ditambahkan');
+    }
+
+    // LEVEL KEMUNGKINAN RISIKO EDIT & UPDATE
+    public function editLevelKemungkinan(LevelKemungkinanRisiko $levelKemungkinan)
+    {
+        return view('diskominfo.risk_settings.edit_level_kemungkinan', compact('levelKemungkinan'));
+    }
+
+    public function updateLevelKemungkinan(Request $request, LevelKemungkinanRisiko $levelKemungkinan)
+    {
+        $validator = Validator::make($request->all(), [
+            'nama' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'nilai' => 'required|integer|min:1|max:5',
+            'is_active' => 'boolean'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $levelKemungkinan->update($validator->validated());
+
+        return redirect()->route('diskominfo.risk-settings.index')
+            ->with('success', 'Level kemungkinan risiko berhasil diperbarui');
+    }
+
+    public function destroyLevelKemungkinan(LevelKemungkinanRisiko $levelKemungkinan)
+    {
+        try {
+            $levelKemungkinan->delete();
+            return redirect()->route('diskominfo.risk-settings.index')
+                ->with('success', 'Level kemungkinan risiko berhasil dihapus');
+        } catch (\Exception $e) {
+            return redirect()->route('diskominfo.risk-settings.index')
+                ->with('error', 'Gagal menghapus level kemungkinan risiko.');
+        }
+    }
+
+    // LEVEL DAMPAK RISIKO CREATE & STORE
+    public function createLevelDampak()
+    {
+        return view('diskominfo.risk_settings.create_level_dampak');
+    }
+
+    public function storeLevelDampak(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'nama' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'nilai' => 'required|integer|min:1|max:5',
+            'is_active' => 'boolean'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        LevelDampakRisiko::create($validator->validated());
+
+        return redirect()->route('diskominfo.risk-settings.index')
+            ->with('success', 'Level dampak risiko berhasil ditambahkan');
+    }
+
+    // LEVEL DAMPAK RISIKO EDIT & UPDATE
+    public function editLevelDampak(LevelDampakRisiko $levelDampak)
+    {
+        return view('diskominfo.risk_settings.edit_level_dampak', compact('levelDampak'));
+    }
+
+    public function updateLevelDampak(Request $request, LevelDampakRisiko $levelDampak)
+    {
+        $validator = Validator::make($request->all(), [
+            'nama' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'nilai' => 'required|integer|min:1|max:5',
+            'is_active' => 'boolean'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $levelDampak->update($validator->validated());
+
+        return redirect()->route('diskominfo.risk-settings.index')
+            ->with('success', 'Level dampak risiko berhasil diperbarui');
+    }
+
+    public function destroyLevelDampak(LevelDampakRisiko $levelDampak)
+    {
+        try {
+            $levelDampak->delete();
+            return redirect()->route('diskominfo.risk-settings.index')
+                ->with('success', 'Level dampak risiko berhasil dihapus');
+        } catch (\Exception $e) {
+            return redirect()->route('diskominfo.risk-settings.index')
+                ->with('error', 'Gagal menghapus level dampak risiko.');
         }
     }
 }
