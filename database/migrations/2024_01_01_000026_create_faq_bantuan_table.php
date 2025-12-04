@@ -16,7 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('role_id')->nullable()->comment('ID role yang terkait dengan FAQ ini');
             $table->string('pertanyaan');
             $table->text('jawaban');
-            $table->string('kategori');
+            $table->string('kategori')->nullable();
             $table->integer('urutan')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();

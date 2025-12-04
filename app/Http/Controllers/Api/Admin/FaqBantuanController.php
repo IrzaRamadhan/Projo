@@ -34,8 +34,15 @@ class FaqBantuanController extends Controller
      *          @OA\Schema(type="string", example="login")
      *      ),
      *      @OA\Parameter(
+     *          name="kategori",
+     *          description="Filter by FAQ category",
+     *          required=false,
+     *          in="query",
+     *          @OA\Schema(type="string", example="Akun", enum={"Umum","Akun","Asset","SDM","Risiko","Teknis"})
+     *      ),
+     *      @OA\Parameter(
      *          name="role_id",
-     *          description="Filter by role ID (1=diskominfo, 2=opd, 3=verificator, 4=auditor)",
+     *          description="Filter by role ID",
      *          required=false,
      *          in="query",
      *          @OA\Schema(type="integer", example=1)
@@ -87,6 +94,11 @@ class FaqBantuanController extends Controller
             // Filter by kategori
             if ($request->filled('kategori')) {
                 $query->where('kategori', $request->get('kategori'));
+            }
+
+            // Filter by role_id
+            if ($request->filled('role_id')) {
+                $query->where('role_id', $request->get('role_id'));
             }
 
             $data = $query->paginate($perPage);
@@ -174,10 +186,12 @@ class FaqBantuanController extends Controller
      *      @OA\RequestBody(
      *          required=true,
      *          @OA\JsonContent(
-     *              required={"pertanyaan","jawaban","role_id"},
+     *              required={"pertanyaan","jawaban","kategori"},
      *              @OA\Property(property="pertanyaan", type="string", example="Bagaimana cara login ke sistem?", description="FAQ title/question"),
      *              @OA\Property(property="jawaban", type="string", example="Untuk login, silakan gunakan email dan password yang telah diberikan. Email tersedia: diskominfo@example.com, opd@example.com, verificator@example.com, auditor@example.com dengan password: 'password'", description="FAQ answer/content"),
-     *              @OA\Property(property="role_id", type="integer", example=1, description="Target role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor")
+     *              @OA\Property(property="kategori", type="string", example="Akun", description="FAQ category", enum={"Umum","Akun","Asset","SDM","Risiko","Teknis"}),
+     *              @OA\Property(property="role_id", type="integer", example=1, description="Target role ID (optional)"),
+     *              @OA\Property(property="urutan", type="integer", example=1, description="Display order (optional)")
      *          ),
      *      ),
      *      @OA\Response(
@@ -205,7 +219,8 @@ class FaqBantuanController extends Controller
             $request->validate([
                 'pertanyaan' => 'required|string|max:255',
                 'jawaban' => 'required|string|min:10',
-                'kategori' => 'required|string|in:Umum,Akun,Asset,SDM,Risiko,Teknis',
+                // 'kategori' => 'required|string|in:Umum,Akun,Asset,SDM,Risiko,Teknis',
+                'role_id' => 'nullable|exists:roles,id',
                 'urutan' => 'nullable|integer|min:0'
             ]);
 
@@ -214,16 +229,20 @@ class FaqBantuanController extends Controller
                 'pertanyaan' => $request->pertanyaan,
                 'jawaban' => $request->jawaban,
                 'jawaban_length' => strlen($request->jawaban),
-                'kategori' => $request->kategori,
+                // 'kategori' => $request->kategori,
                 'urutan' => $request->urutan
             ]);
 
             $faq = FaqBantuan::create([
                 'pertanyaan' => $request->pertanyaan,
                 'jawaban' => $request->jawaban,
-                'kategori' => $request->kategori,
+                // 'kategori' => $request->kategori,
+                'role_id' => $request->role_id,
                 'urutan' => $request->urutan ?? 0
             ]);
+
+            // Load the role relationship for response
+            $faq->load('role');
 
             Log::info('FAQ Created Successfully:', ['id' => $faq->id]);
 
@@ -267,10 +286,12 @@ class FaqBantuanController extends Controller
      *      @OA\RequestBody(
      *          required=true,
      *          @OA\JsonContent(
-     *              required={"pertanyaan","jawaban","role_id"},
+     *              required={"pertanyaan","jawaban","kategori"},
      *              @OA\Property(property="pertanyaan", type="string", example="Bagaimana cara reset password?", description="Updated FAQ title/question"),
      *              @OA\Property(property="jawaban", type="string", example="Untuk melakukan reset password, silakan hubungi administrator sistem melalui email support@example.com.", description="Updated FAQ answer/content"),
-     *              @OA\Property(property="role_id", type="integer", example=2, description="Target role ID: 1=diskominfo, 2=opd, 3=verificator, 4=auditor")
+     *              @OA\Property(property="kategori", type="string", example="Akun", description="FAQ category", enum={"Umum","Akun","Asset","SDM","Risiko","Teknis"}),
+     *              @OA\Property(property="role_id", type="integer", example=2, description="Target role ID (optional)"),
+     *              @OA\Property(property="urutan", type="integer", example=2, description="Display order (optional)")
      *          ),
      *      ),
      *      @OA\Response(
@@ -303,12 +324,16 @@ class FaqBantuanController extends Controller
             $request->validate([
                 'pertanyaan' => 'required|string|max:255',
                 'jawaban' => 'required|string',
-                'kategori' => 'required|string|in:Umum,Akun,Asset,SDM,Risiko,Teknis',
+                // 'kategori' => 'required|string|in:Umum,Akun,Asset,SDM,Risiko,Teknis',
+                'role_id' => 'nullable|exists:roles,id',
                 'urutan' => 'nullable|integer|min:0'
             ]);
 
             $faq = FaqBantuan::findOrFail($id);
-            $faq->update($request->only(['pertanyaan', 'jawaban', 'kategori', 'urutan']));
+            $faq->update($request->only(['pertanyaan', 'jawaban', 'role_id', 'urutan']));
+
+            // Load the role relationship for response
+            $faq->load('role');
 
             return response()->json([
                 'status' => 'success',
