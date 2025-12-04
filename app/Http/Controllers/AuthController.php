@@ -44,7 +44,10 @@ class AuthController extends Controller
             $token = JWTAuth::fromUser($user);
 
             return redirect()->route('dashboard')->with('jwt_token', $token);
+
+            // dd($credentials);
         }
+
 
         return redirect()->back()->withErrors(['login' => 'Invalid credentials'])->withInput();
     }
@@ -57,10 +60,10 @@ class AuthController extends Controller
             if ($token) {
                 JWTAuth::invalidate($token);
             }
-            
+
             // Logout from Laravel session
             Auth::logout();
-            
+
             // Invalidate the session
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -71,7 +74,7 @@ class AuthController extends Controller
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            
+
             return redirect()->route('login')->with('success', 'Successfully logged out');
         }
     }
@@ -104,7 +107,7 @@ class AuthController extends Controller
 
             // Validate JWT token
             $user = JWTAuth::parseToken()->authenticate();
-            
+
             if (!$user) {
                 return response()->json([
                     'valid' => false,
@@ -122,7 +125,6 @@ class AuthController extends Controller
                 'user' => $user,
                 'token_payload' => JWTAuth::getPayload()
             ], 200);
-
         } catch (\Tymon\JWTAuth\Exceptions\TokenExpiredException $e) {
             return response()->json([
                 'valid' => false,
@@ -130,7 +132,6 @@ class AuthController extends Controller
                 'session_valid' => Auth::check(),
                 'user' => Auth::check() ? Auth::user() : null
             ], 401);
-
         } catch (\Tymon\JWTAuth\Exceptions\TokenInvalidException $e) {
             return response()->json([
                 'valid' => false,
@@ -138,7 +139,6 @@ class AuthController extends Controller
                 'session_valid' => Auth::check(),
                 'user' => Auth::check() ? Auth::user() : null
             ], 401);
-
         } catch (\Tymon\JWTAuth\Exceptions\JWTException $e) {
             return response()->json([
                 'valid' => false,
@@ -146,7 +146,6 @@ class AuthController extends Controller
                 'session_valid' => Auth::check(),
                 'user' => Auth::check() ? Auth::user() : null
             ], 401);
-
         } catch (\Exception $e) {
             return response()->json([
                 'valid' => false,
@@ -202,10 +201,10 @@ class AuthController extends Controller
                 'mailer' => config('mail.default'),
                 'host' => config('mail.mailers.smtp.host')
             ]);
-            
+
             Mail::send('emails.otp', ['otp' => $otp, 'user' => $user], function ($message) use ($user) {
                 $message->to($user->email)
-                        ->subject('Kode OTP Reset Password');
+                    ->subject('Kode OTP Reset Password');
             });
 
             Log::info('OTP email sent successfully', ['email' => $user->email]);
@@ -278,7 +277,7 @@ class AuthController extends Controller
             $user->otp_expires_at = null;
             $user->otp_attempts = 0;
             $user->save();
-            
+
             return redirect()->route('forgot-password')
                 ->withErrors(['error' => 'Terlalu banyak percobaan gagal. Silakan minta kode OTP baru.']);
         }
@@ -288,9 +287,9 @@ class AuthController extends Controller
             // Increment attempt counter
             $user->otp_attempts += 1;
             $user->save();
-            
+
             $remainingAttempts = 5 - $user->otp_attempts;
-            
+
             if ($remainingAttempts > 0) {
                 return redirect()->back()
                     ->with('email', $request->email)

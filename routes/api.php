@@ -104,6 +104,7 @@ Route::middleware('auth:api')->group(function () {
     // Auth routes
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::patch('/profile', [AuthController::class, 'updateProfile']);
 
     // Dashboard routes
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('api.dashboard');

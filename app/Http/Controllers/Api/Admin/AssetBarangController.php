@@ -139,13 +139,6 @@ class AssetBarangController extends Controller
      *          @OA\Schema(type="integer")
      *      ),
      *      @OA\Parameter(
-     *          name="lokasi_id",
-     *          description="Filter by location ID",
-     *          required=false,
-     *          in="query",
-     *          @OA\Schema(type="integer")
-     *      ),
-     *      @OA\Parameter(
      *          name="vendor_id",
      *          description="Filter by vendor ID",
      *          required=false,
@@ -208,15 +201,15 @@ class AssetBarangController extends Controller
                         ->orWhere('nomor_seri', 'like', "%{$search}%")
                         ->orWhere('nama_asset', 'like', "%{$search}%")
                         ->orWhere('kategori', 'like', "%{$search}%")
-                        ->orWhereHas('lokasi', function ($lokQ) use ($search) {
-                            $lokQ->where('nama', 'like', "%{$search}%");
-                        })
-                        ->orWhereHas('dinas', function ($dinQ) use ($search) {
-                            $dinQ->where('name', 'like', "%{$search}%");
-                        })
-                        ->orWhereHas('assetBarang.penanggungJawab', function ($userQ) use ($search) {
-                            $userQ->where('name', 'like', "%{$search}%");
+                        // ->orWhereHas('lokasi', function ($lokQ) use ($search) {
+                        //     $lokQ->where('nama', 'like', "%{$search}%");
+                        // })
+                        ->orWhereHas('unitKerja.dinas', function ($dinQ) use ($search) {
+                            $dinQ->where('nama', 'like', "%{$search}%");
                         });
+                    // ->orWhereHas('assetBarang.penanggungJawab', function ($userQ) use ($search) {
+                    //     $userQ->where('name', 'like', "%{$search}%");
+                    // });
                 });
             }
 
